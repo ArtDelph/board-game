@@ -3,7 +3,6 @@ import './coup.css';
 import type { AcaoId, CartaId } from '../../../games/coup/content/cartas';
 import { Acoes } from './Acoes';
 import { Assento } from './Assento';
-import { Duvidas } from './Duvidas';
 import { Examinar } from './Examinar';
 import { Desordem } from './Desordem';
 import { img } from '../../../assets/coup/CartaFoto';
@@ -67,7 +66,6 @@ export function CoupBoard(props: Props) {
         <h2>Coup</h2>
         <p role="status" aria-live="polite" className="coup-status" data-minha={minhaVez || stage ? 'sim' : undefined} key={status}>{status}</p>
         {!eu && <span className="coup-espectador">Espectador</span>}
-        <Duvidas />
       </header>
 
       <div className="coup-arena" data-jogadores={cadeiras.length} ref={arenaRef}>

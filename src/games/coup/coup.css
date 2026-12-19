@@ -285,7 +285,6 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-vitoria__card[data-eu=sim] h2{color:var(--verm-tx);font-style:italic}
 .coup-vitoria__sub{color:var(--mudo)}
 
-.coup-duvidas { margin-left: auto; font: 600 13px 'DM Sans', sans-serif; padding: 6px 12px; border-radius: 999px; border: 2px solid #1b2250; background: #f2b632; color: #1b2250; cursor: pointer; }
 
 /* Mesa redonda de verdade (circulo, nao oval) e espaco para os botoes fixos (topo) e voz/chat (rodape). */
 .coup-feltro{inset:3% auto 3% 50%;aspect-ratio:1;max-width:96%;transform:translateX(-50%)}
