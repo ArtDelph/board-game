@@ -166,6 +166,13 @@ const DEMOS: Record<string, { nome: string; vaga: string; texto: string; palco: 
       </>
     ),
   },
+  desordemIneficaz: {
+    arte: 'bufao',
+    nome: 'Desordem Ineficaz',
+    vaga: 'variante do Bufão',
+    texto: 'Se a Desordem é bloqueada com sucesso (o alvo alega o Bufão e ninguém contesta, ou a contestação falha), quem a fez não realiza ação alguma: nada de comprar nem trocar carta. Sem esta variante, o ator ainda compra a carta da Corte e pode trocá-la.',
+    palco: (<>{P3('Corte', 'Você (Bufão)', 'Alvo (Bufão)')}<Carta cor="#d8432a" de={85} para={50} volta /><Carta cor="#2f8a3f" de={15} para={50} atraso={0.1} volta /></>),
+  },
   inquisicao: {
     arte: 'inquisidor',
     nome: 'A Inquisição',
@@ -189,7 +196,7 @@ const GRUPOS: { titulo: string; ids: string[] }[] = [
   { titulo: 'Como o jogo funciona', ids: ['geral', 'contestar'] },
   { titulo: 'Personagens do jogo base', ids: ['duque', 'assassino', 'capitao', 'embaixador', 'condessa'] },
   { titulo: 'Personagens extras (opcionais)', ids: ['inquisidor', 'bufao', 'benfeitor', 'burocrata', 'burgues'] },
-  { titulo: 'Variantes', ids: ['religiao-catolico', 'inquisicao'] },
+  { titulo: 'Variantes', ids: ['religiao-catolico', 'inquisicao', 'desordemIneficaz'] },
 ];
 
 export function PromosAnimados() {
