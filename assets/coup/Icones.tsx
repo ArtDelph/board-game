@@ -1,0 +1,98 @@
+import type { ReactElement } from 'react';
+
+// Icones de linha 24x24 (currentColor) para acoes e respostas. Sem texto: o rotulo vem do tema.
+export type IconeId =
+  | 'renda' | 'ajudaExterna' | 'golpe' | 'taxar' | 'assassinar' | 'extorquir' | 'trocar' | 'trocarInq' | 'examinar'
+  | 'contestar' | 'bloquear' | 'passar' | 'confirmar' | 'alvo';
+
+const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+
+const CAMINHOS: Record<IconeId, ReactElement> = {
+  renda: (
+    <g {...S}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3" />
+    </g>
+  ),
+  ajudaExterna: (
+    <g {...S}>
+      <circle cx="9" cy="9" r="5" />
+      <path d="M15 11.5a5 5 0 1 1-4 7.5M9 7v4" />
+    </g>
+  ),
+  golpe: (
+    <g {...S}>
+      <path d="M12 3l2.2 5.3 5.8.6-4.4 3.8 1.3 5.6L12 15.3 7.1 18.3l1.3-5.6L4 8.9l5.8-.6z" />
+    </g>
+  ),
+  taxar: (
+    <g {...S}>
+      <path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z" />
+      <path d="M5 21h14" />
+    </g>
+  ),
+  assassinar: (
+    <g {...S}>
+      <path d="M14 3l5 5-7 7-5-5z" />
+      <path d="M7 10l-3 3 4 4 3-3M5 19l-2 2" />
+    </g>
+  ),
+  extorquir: (
+    <g {...S}>
+      <circle cx="12" cy="5" r="2" />
+      <path d="M12 7v13M8 11h8M5 14a7 7 0 0 0 14 0M3.5 14.5L5 13l1.5 1.5M17.5 14.5L19 13l1.5 1.5" />
+    </g>
+  ),
+  trocar: (
+    <g {...S}>
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+    </g>
+  ),
+  trocarInq: (
+    <g {...S}>
+      <path d="M4 8h13l-3-3M20 16H7l3 3" />
+    </g>
+  ),
+  examinar: (
+    <g {...S}>
+      <circle cx="10" cy="10" r="6" />
+      <path d="M15 15l5 5M8 8.5a3 3 0 0 1 3-1.5" />
+    </g>
+  ),
+  contestar: (
+    <g {...S}>
+      <path d="M12 4v10M12 18v2" strokeWidth="2.6" />
+    </g>
+  ),
+  bloquear: (
+    <g {...S}>
+      <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </g>
+  ),
+  passar: (
+    <g {...S}>
+      <path d="M5 12h12M13 7l5 5-5 5" />
+    </g>
+  ),
+  confirmar: (
+    <g {...S}>
+      <path d="M5 12.5l4.5 4.5L19 7" strokeWidth="2.4" />
+    </g>
+  ),
+  alvo: (
+    <g {...S}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+    </g>
+  ),
+};
+
+export function Icone({ id, tamanho = 22 }: { id: IconeId; tamanho?: number }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={tamanho} height={tamanho} aria-hidden="true" focusable="false">
+      {CAMINHOS[id]}
+    </svg>
+  );
+}

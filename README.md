@@ -1,0 +1,39 @@
+# Board Game
+
+Site privado de jogos de tabuleiro online para um grupo de amigos.
+
+**Jogos:** Coup, Xadrez, Dama e Dixit.
+
+## Stack
+React + Vite + TypeScript, boardgame.io (servidor Koa), motion, Supabase (`supabase-js`; contas, histórico e salas).
+
+## Como rodar
+```bash
+npm install
+npm run server   # servidor na porta 8000
+npm run dev      # front (Vite)
+npm test         # vitest
+npm run build
+```
+
+## Estrutura
+- `games/<jogo>/`: regras, meta, conteúdo e temas.
+- `src/`: Lobby, Sala e UI de cada jogo (`src/games/<jogo>/`).
+- `server/`: servidor (grupos, voz, contas, histórico, storage Supabase).
+- `assets/`: arte. `docs/`: manuais e propostas (ex.: `docs/perfis.md`).
+
+## Salas
+Link direto: `?game=<jogo>&match=<id>&tema=<funbox|classico>`.
+
+## Contas e histórico
+Login opcional (nome + senha). Convidado joga, mas sem histórico.
+Dados no Supabase (`SUPABASE_URL` e `SUPABASE_SECRET_KEY`, veja `.env.example`; rode `server/schema.sql` uma vez no SQL Editor). Detalhes em `docs/perfis.md`.
+
+Plano geral em `PLANO.md`.
+
+## Publicar
+1. **Supabase**: rode `server/schema.sql` no SQL Editor.
+2. **Servidor (Render)**: novo Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.
+3. **Front (Vercel)**: importe o repositório; variáveis `VITE_API_URL` = URL do servidor Render e `VITE_GOOGLE_CLIENT_ID` (opcional).
+4. Google OAuth: adicione a URL do front em "origens JS autorizadas".
+5. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.

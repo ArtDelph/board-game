@@ -1,0 +1,70 @@
+import type { CSSProperties } from 'react';
+import { ACOES, bloqueadoresDe, personagemDaAcao, type CartaId } from '../../../games/coup/content/cartas';
+import type { Pendente } from '../../../games/coup/game';
+import { arte, nomeDe, tema, type Props } from './util';
+
+interface R {
+  pend: Pendente;
+  etapa: 'responderAcao' | 'responderBloqueio';
+  eu: string;
+  inquisidor?: boolean;
+  matchData: Props['matchData'];
+  moves: Props['moves'];
+}
+
+export function Respostas({ pend, etapa, eu, inquisidor, matchData, moves }: R) {
+  const { CartaFrente, Icone } = arte;
+  const nome = (id: string) => nomeDe(matchData, id);
+  const emBloqueio = etapa === 'responderBloqueio';
+  const usada: CartaId | null = emBloqueio ? (pend.cartaBloqueio ?? null) : personagemDaAcao(pend.acao);
+  const podeContestar = emBloqueio || (!!usada && !pend.contestada);
+  const bloqueios: CartaId[] =
+    emBloqueio
+      ? []
+      : bloqueadoresDe(pend.acao, inquisidor).filter(() => !ACOES[pend.acao].temAlvo || pend.alvo === eu);
+
+  const titulo = emBloqueio
+    ? `${nome(pend.bloqueador!)} bloqueia ${tema.acoes[pend.acao]} com ${usada ? tema.cartas[usada].nome : ''}`
+    : `${nome(pend.ator)} declara ${tema.acoes[pend.acao]}${pend.alvo ? ` em ${nome(pend.alvo)}` : ''}`;
+
+  const corDe = (c: CartaId) => ({ '--c': arte.tokens.cartas[c].botao }) as CSSProperties;
+
+  return (
+    <section className="coup-resposta" aria-label="Sua resposta">
+      <div className="coup-resposta__cab">
+        {usada && <CartaFrente id={usada} tamanho={72} tema={tema} />}
+        <div>
+          <p className="coup-resposta__pre">{emBloqueio ? 'Bloqueio declarado' : 'Ação declarada'}</p>
+          <h3 className="coup-titulo coup-titulo--resp">{titulo}</h3>
+        </div>
+      </div>
+      <div className="coup-resposta__btns" role="group">
+        {podeContestar && (
+          <button type="button" className="coup-resp coup-resp--contestar" onClick={() => moves.contestar()}>
+            <Icone id="contestar" />
+            <span>
+              Contestar
+              <small>{usada ? `Acusar de blefe: ${tema.cartas[usada].nome}` : 'Acusar de blefe'}</small>
+            </span>
+          </button>
+        )}
+        {bloqueios.map((c) => (
+          <button key={c} type="button" className="coup-resp coup-resp--bloquear" style={corDe(c)} onClick={() => moves.bloquear(c)}>
+            <Icone id="bloquear" />
+            <span>
+              Bloquear
+              <small>como {tema.cartas[c].nome}</small>
+            </span>
+          </button>
+        ))}
+        <button type="button" className="coup-resp coup-resp--passar" onClick={() => moves.passar()}>
+          <Icone id="passar" />
+          <span>
+            Passar
+            <small>Deixar acontecer</small>
+          </span>
+        </button>
+      </div>
+    </section>
+  );
+}

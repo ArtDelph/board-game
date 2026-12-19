@@ -1,0 +1,17 @@
+﻿# Board Game
+
+Site privado de jogos de tabuleiro online (Coup, Xadrez e Dama prontos). React+Vite+TS, boardgame.io (servidor Koa), motion. Plano em PLANO.md.
+- Comandos: `npm run dev` (front), `npm run server` (porta 8000), `npm test` (vitest), `npm run build`.
+- Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas).
+- Design: estilo papelaria (creme #f7f0df, azul #1b2250, vermelho #d8432a, ouro #f2b632; Fraunces + DM Sans). Fonte: `src/home.css`; mesa em `src/games/coup/coup.css`.
+- Sala por link: `?game=&match=&tema=` (tema funbox|classico).
+- Próximo: Fase 1 (LiveKit, chat, reconexão), jogo 2, dúvidas de Coup.
+
+## Regras de economia (obrigatórias)
+- Respostas curtas. Sem resumo do que acabou de ser feito além de 1-2 linhas.
+- Grep/Glob e leitura por trecho; nunca abrir arquivo grande inteiro nem node_modules/dist.
+- Sem screenshot, dev server ou testes sem pedido. Build/lint 1x no fim, só se mudou código.
+- Delegar por custo: busca -> `buscador` (haiku); código -> `implementador` (sonnet); arquitetura/revisão difícil -> `arquiteto` (opus). Só usar agente se o trabalho for grande; tarefa pequena faz direto.
+- **Ao concluir cada tarefa, lembrar o usuário: "use /clear antes da próxima".**
+- Manter este arquivo < 40 linhas; atualizar quando stack/comandos mudarem.
+- Agentes animacao/arte/frontend: modelo opus. Se a cota do Claude acabar, rodar via Antigravity: `agy --model <opus 5.5> -p "<tarefa>"` (manual, sem troca automática).
