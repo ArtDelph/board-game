@@ -33,7 +33,6 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
         )}
         {jogo === 'coup' && (
           <>
-            <h3 style={{ marginBottom: 0 }}>Personagens extras (opcionais)</h3>
             <PromosAnimados />
           </>
         )}
