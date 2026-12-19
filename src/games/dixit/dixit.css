@@ -1,4 +1,4 @@
-.dx-mesa{min-height:100dvh;padding:56px 14px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.dx-mesa{min-height:100dvh;padding:56px 14px 64px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
 .dx-topo{text-align:center}.dx-topo h2{margin:0;font-family:'Fraunces',serif;font-size:1.6rem}
 .dx-status{margin:4px 0;font-weight:600}.dx-rodada{margin:0;opacity:.7;font-size:.85rem}
 .dx-placar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
