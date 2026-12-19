@@ -3,6 +3,7 @@ import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
 import {
   ACOES,
+  CARTA_CORRUPCAO,
   COPIAS_POR_CARTA,
   acoesDisponiveis,
   bloqueadoresDe,
@@ -16,6 +17,8 @@ import {
 // Fonte: docs/manuais/coup.md (secoes citadas como "§Secao").
 // Promos (Bufao/Burocrata/Burgues/Benfeitor): docs/expansoes-coup.md ("Promo §Secao").
 // Decisoes de interpretacao: docs/duvidas.md, secao "Promos oficiais".
+// Reforma / Inquisicao / Desordem Ineficaz ("Reforma §X", "Inquisicao §X"): regra oficial transcrita em
+// docs/duvidas.md, secao "Reforma e Inquisicao" (manual coup.md ainda nao tem essas secoes).
 
 export interface Carta {
   /** null no playerView quando a carta e oculta de outro jogador. */
@@ -90,8 +93,27 @@ export interface CoupState {
   redistribuiu?: { n: number; ator: string; doador: string; receptor: string; qtd: number };
   /** Ultimos Dividendos pagos (so p/ a UI): declarantes que receberam 1 moeda. */
   pagouDividendos?: { n: number; ator: string; pagos: string[] };
-  contestacao?: { n: number; quem: string; acusado: string; carta: CartaId; verdade: boolean };
+  /** `negacao`: Corrupcao (o acusado alegou NAO ter `carta`; `verdade` = de fato nao tinha).
+   *  `mostradas`: cartas ocultas que ele mostrou ao vencer (ja substituidas na mao). */
+  contestacao?: {
+    n: number; quem: string; acusado: string; carta: CartaId; verdade: boolean;
+    negacao?: true; mostradas?: CartaId[];
+  };
+  /** Variante A Reforma (so presente quando ligada). */
+  reforma?: boolean;
+  religiao?: Record<string, Religiao>;
+  /** Moedas no Asilo (Reforma). */
+  asilo?: number;
+  /** Variante A Inquisicao (so presente quando ligada; implica inquisidor). */
+  inquisicao?: boolean;
+  marcador?: 'duque' | 'inquisidor';
+  /** Variante Desordem Ineficaz (Bufao). */
+  desordemIneficaz?: boolean;
+  /** Ultimo Taxar reduzido pela Inquisicao (so p/ a UI). */
+  inquisicaoTaxou?: { n: number; ator: string; alegante: string };
 }
+
+export type Religiao = 'catolico' | 'protestante';
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
 type Events = {
@@ -112,7 +134,25 @@ const ocultas = (j: Jogador) => j.cartas.filter((c) => !c.revelada);
 const vivo = (G: CoupState, p: string) => ocultas(G.jogadores[p]).length > 0;
 const vivos = (G: CoupState, ctx: Ctx) => ctx.playOrder.filter((p) => vivo(G, p));
 /** Opcoes de cartas da partida (campos ausentes em partidas antigas = jogo base). */
-const opcoes = (G: CoupState): OpcoesCoup => ({ inquisidor: !!G.inquisidor, embaixador: G.embaixador, duque: G.duque });
+const opcoes = (G: CoupState): OpcoesCoup => ({
+  inquisidor: !!G.inquisidor, embaixador: G.embaixador, duque: G.duque,
+  reforma: !!G.reforma, inquisicao: !!G.inquisicao, marcador: G.marcador, desordemIneficaz: !!G.desordemIneficaz,
+});
+
+/**
+ * Reforma §Religiao: true = proibido (Golpe/Assassinar/Extorquir no alvo, ou bloquear a Ajuda Externa do ator)
+ * entre jogadores da mesma religiao, salvo se todos os vivos forem da mesma religiao. Sem Reforma: sempre false.
+ */
+export function religiaoImpede(G: CoupState, ator: string, alvo: string): boolean {
+  const r = G.religiao;
+  if (!G.reforma || !r || ator === alvo) return false;
+  const vs = Object.keys(G.jogadores).filter((p) => vivo(G, p));
+  if (vs.every((p) => r[p] === r[vs[0]])) return false;
+  return r[ator] === r[alvo];
+}
+
+/** Reforma §Corrupcao: contestavel embora nao seja "acao de personagem" (personagemDaAcao = null). */
+const contestavel = (acao: AcaoId) => !!personagemDaAcao(acao) || acao === 'corrupcao';
 
 /** §Contestacao: tem a carta -> devolve a Corte, embaralha e compra nova. */
 function provarCarta(G: CoupState, p: string, carta: CartaId, random: Random): boolean {
@@ -174,13 +214,15 @@ function respondentes(G: CoupState, ctx: Ctx): string[] {
   let base: string[];
   if (G.etapa === 'responderBloqueio') {
     base = vivos(G, ctx).filter((p) => p !== pend.bloqueador);
-  } else if (pend.contestada || !personagemDaAcao(pend.acao)) {
+  } else if (pend.contestada || !contestavel(pend.acao)) {
     // §Bloqueios: apos contestacao falha (ou acao geral, nao contestavel) so resta bloquear
     // (so o alvo, se houver alvo). Sem bloqueador na partida (ex.: Ajuda Externa com Burgues) ninguem responde.
     base = ACOES[pend.acao].temAlvo
       ? vivos(G, ctx).filter((p) => p === pend.alvo)
       : vivos(G, ctx).filter((p) => p !== pend.ator);
     if (!podeSerBloqueada(G, pend.acao)) base = [];
+    // Reforma §Religiao: mesma religiao do ator nao bloqueia a Ajuda Externa.
+    if (pend.acao === 'ajudaExterna') base = base.filter((p) => !religiaoImpede(G, p, pend.ator));
   } else {
     base = vivos(G, ctx).filter((p) => p !== pend.ator);
   }
@@ -192,7 +234,24 @@ const podeSerBloqueada = (G: CoupState, acao: AcaoId) => bloqueadoresDe(acao, op
 
 /** §Bloqueios: bloqueio valeu -> acao falha. Promo §Acoes contrarias: Desordem bloqueada ainda deixa o ator comprar/trocar com a Corte. */
 function bloqueioValeu(c: Ctx2) {
-  if (c.G.pendente?.acao === 'desordem') return iniciarDesordem(c, false);
+  const { G } = c;
+  const pend = G.pendente;
+  if (pend?.acao === 'desordem') {
+    // Variante Desordem Ineficaz: "quem tem a Desordem bloqueada nao realiza acao alguma".
+    if (!G.desordemIneficaz) return iniciarDesordem(c, false);
+    G.desordenou = { n: (G.desordenou?.n ?? 0) + 1, ator: pend.ator, alvo: pend.alvo!, bloqueada: true, trocou: false };
+  } else if (pend?.acao === 'taxar' && vivo(G, pend.ator)) {
+    // Inquisicao §Taxar: alegacao do Inquisidor vale -> Taxar NAO e cancelado: ator recebe 2 do Tesouro e paga
+    // 1 ao alegante (Taxar so e "bloqueavel" com G.inquisicao e marcador 'inquisidor').
+    const ator = G.jogadores[pend.ator];
+    ator.moedas += 3;
+    const b = pend.bloqueador!;
+    if (vivo(G, b)) {
+      ator.moedas -= 1;
+      G.jogadores[b].moedas += 1;
+      G.inquisicaoTaxou = { n: (G.inquisicaoTaxou?.n ?? 0) + 1, ator: pend.ator, alegante: b };
+    }
+  }
   fimTurno(c);
 }
 
@@ -278,6 +337,13 @@ function executar(c: Ctx2) {
       }
       break;
     }
+    case 'corrupcao':
+      // Reforma §Corrupcao: pega todas as moedas do Asilo.
+      if (vivo(G, pend.ator)) {
+        ator.moedas += G.asilo ?? 0;
+        G.asilo = 0;
+      }
+      break;
   }
   fimTurno(c);
 }
@@ -391,11 +457,20 @@ function declarar(c: Ctx2, acao: AcaoId, alvo?: string, extra?: Partial<Pendente
       return INVALID_MOVE;
     }
   } else alvo = undefined;
+  // Reforma §Religiao: nao Golpe/Assassinar/Extorquir na mesma religiao (salvo todos iguais).
+  if ((acao === 'golpe' || acao === 'assassinar' || acao === 'extorquir') && religiaoImpede(G, playerID, alvo!)) {
+    return INVALID_MOVE;
+  }
 
   eu.moedas -= def.custo; // §Bloqueios: custo pago mesmo se bloqueada
 
   if (acao === 'renda') {
     eu.moedas += 1; // §Acoes gerais: nao bloqueavel
+    return fimTurno(c);
+  }
+  if (acao === 'subverter') {
+    // Inquisicao §Subverter: acao geral (1 moeda ao Tesouro, ja paga), vira o marcador; resolve na hora.
+    G.marcador = G.marcador === 'duque' ? 'inquisidor' : 'duque';
     return fimTurno(c);
   }
   if (acao === 'golpe') {
@@ -436,6 +511,25 @@ const moves: Record<string, Move> = {
   desordem: (c, alvo: string) => declarar(c, 'desordem', alvo),
   cooperacao: (c, alvo: string) => declarar(c, 'cooperacao', alvo),
   dividendos: (c) => declarar(c, 'dividendos'),
+  // Reforma §Corrupcao: alega NAO ter a carta da vaga do Duque; contestavel (logica invertida em `contestar`).
+  corrupcao: (c) => declarar(c, 'corrupcao'),
+  // Inquisicao §Subverter.
+  subverter: (c) => declarar(c, 'subverter'),
+  /** Reforma §Conversao: sem alvo (ou alvo = si) paga 1 e troca a propria religiao; alvo vivo paga 2 e troca a dele. */
+  conversao: (c, alvo?: string | null) => {
+    const { G, ctx, playerID } = c;
+    if (G.etapa !== 'acao' || playerID !== ctx.currentPlayer || !G.reforma || !G.religiao) return INVALID_MOVE;
+    const eu = G.jogadores[playerID];
+    if (eu.moedas >= 10) return INVALID_MOVE; // §Turno: Golpe obrigatorio com 10+
+    const quem = alvo == null || alvo === playerID ? playerID : alvo;
+    if (!G.jogadores[quem] || !vivo(G, quem)) return INVALID_MOVE;
+    const custo = quem === playerID ? 1 : 2;
+    if (eu.moedas < custo) return INVALID_MOVE;
+    eu.moedas -= custo;
+    G.asilo = (G.asilo ?? 0) + custo; // Reforma §Conversao: moedas vao ao Asilo
+    G.religiao[quem] = G.religiao[quem] === 'catolico' ? 'protestante' : 'catolico';
+    fimTurno(c);
+  },
   redistribuicao: (c, doador?: string | null, receptor?: string | null) => {
     const { G, ctx } = c;
     if (G.etapa !== 'acao' || c.playerID !== ctx.currentPlayer) return INVALID_MOVE;
@@ -468,6 +562,29 @@ const responderAcao: Record<string, Move> = {
     const pend = G.pendente;
     if (G.etapa !== 'responderAcao' || !pend || pend.contestada) return INVALID_MOVE;
     if (!respondentes(G, c.ctx).includes(playerID)) return INVALID_MOVE;
+    if (pend.acao === 'corrupcao') {
+      // Reforma §Corrupcao: contestador acusa o ator de TER a carta da vaga do Duque.
+      const carta = CARTA_CORRUPCAO(opcoes(G));
+      const minhas = ocultas(G.jogadores[pend.ator]);
+      const possui = minhas.some((x) => x.id === carta);
+      pend.contestada = true;
+      if (possui) {
+        // Deve admitir: nada pego (Asilo fica), ator perde 1 (escolhe qual); contestador nada perde.
+        G.contestacao = { n: (G.contestacao?.n ?? 0) + 1, quem: playerID, acusado: pend.ator, carta, verdade: false, negacao: true };
+        G.perdas = [pend.ator];
+        G.aposPerdas = 'fimTurno';
+      } else {
+        // Mostra as ocultas, que vao a Corte e sao substituidas ao acaso; contestador perde 1; Corrupcao resolve.
+        const mostradas = minhas.map((x) => x.id as CartaId);
+        G.contestacao = { n: (G.contestacao?.n ?? 0) + 1, quem: playerID, acusado: pend.ator, carta, verdade: true, negacao: true, mostradas };
+        G.corte.push(...mostradas);
+        G.corte = random.Shuffle(G.corte);
+        for (const x of minhas) x.id = G.corte.pop()!;
+        G.perdas = [playerID];
+        G.aposPerdas = 'executar';
+      }
+      return prosseguir(c);
+    }
     const carta = personagemDaAcao(pend.acao);
     if (!carta) return INVALID_MOVE; // acao geral nao e contestavel
     const verdade = provarCarta(G, pend.ator, carta, random);
@@ -496,6 +613,8 @@ const responderAcao: Record<string, Move> = {
     if (!bloqueadoresDe(pend.acao, opcoes(G)).includes(carta)) return INVALID_MOVE;
     // Com alvo, so o alvo bloqueia; sem alvo (Ajuda Externa, Redistribuicao), qualquer um.
     if (ACOES[pend.acao].temAlvo && playerID !== pend.alvo) return INVALID_MOVE;
+    // Reforma §Religiao: nao bloqueia a Ajuda Externa de quem e da mesma religiao.
+    if (pend.acao === 'ajudaExterna' && religiaoImpede(G, playerID, pend.ator)) return INVALID_MOVE;
     pend.bloqueador = playerID;
     pend.cartaBloqueio = carta;
     pend.passaram = [];
@@ -701,14 +820,21 @@ export const CoupGame: Game<CoupState> = {
 
   setup: (
     { ctx, random },
-    setupData?: { inquisidor?: boolean; embaixador?: 'bufao' | 'benfeitor'; duque?: 'burocrata' | 'burgues' },
+    setupData?: {
+      inquisidor?: boolean; embaixador?: 'bufao' | 'benfeitor'; duque?: 'burocrata' | 'burgues';
+      reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean;
+    },
   ) => {
+    // Inquisicao: exige Inquisidor e o Duque original -> ignora promos das duas vagas.
+    const inquisicao = !!setupData?.inquisicao;
     // Promo §Substituicao: uma carta por vaga; promo na vaga do Embaixador vence o Inquisidor.
     const embaixador: CartaId | undefined =
-      setupData?.embaixador === 'bufao' || setupData?.embaixador === 'benfeitor' ? setupData.embaixador : undefined;
+      !inquisicao && (setupData?.embaixador === 'bufao' || setupData?.embaixador === 'benfeitor') ? setupData.embaixador : undefined;
     const duque: CartaId | undefined =
-      setupData?.duque === 'burocrata' || setupData?.duque === 'burgues' ? setupData.duque : undefined;
-    const inquisidor = !embaixador && !!setupData?.inquisidor;
+      !inquisicao && (setupData?.duque === 'burocrata' || setupData?.duque === 'burgues') ? setupData.duque : undefined;
+    const inquisidor = inquisicao || (!embaixador && !!setupData?.inquisidor);
+    const reforma = !!setupData?.reforma;
+    const desordemIneficaz = !!setupData?.desordemIneficaz;
     // §Preparacao 1: 15 cartas embaralhadas, 2 ocultas por jogador, resto e a Corte.
     const baralho: CartaId[] = random.Shuffle(
       cartasDoJogo({ inquisidor, embaixador, duque }).flatMap((id) => Array<CartaId>(COPIAS_POR_CARTA).fill(id)),
@@ -726,6 +852,17 @@ export const CoupGame: Game<CoupState> = {
       jogadores, corte: baralho, etapa: 'acao', pendente: null, perdas: [], aposPerdas: null, inquisidor,
       ...(embaixador && { embaixador }),
       ...(duque && { duque }),
+      // Reforma §Preparacao: religioes alternadas a partir de playOrder[0] = catolico (duvidas.md); Asilo vazio.
+      ...(reforma && {
+        reforma: true,
+        religiao: Object.fromEntries(
+          ctx.playOrder.map((p, i) => [p, (i % 2 === 0 ? 'catolico' : 'protestante') as Religiao]),
+        ),
+        asilo: 0,
+      }),
+      // Inquisicao §Preparacao: marcador comeca no Inquisidor.
+      ...(inquisicao && { inquisicao: true, marcador: 'inquisidor' as const }),
+      ...(desordemIneficaz && { desordemIneficaz: true }),
     };
   },
 

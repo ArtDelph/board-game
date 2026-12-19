@@ -4,6 +4,9 @@ import { CameraSlot } from './CameraSlot';
 import { Ampliar } from '../../Ampliar';
 import { descCarta } from './descCartas';
 import { arte, tema, vivo } from './util';
+import { img } from '../../../assets/coup/CartaFoto';
+
+const imgRel = (r: string) => img(`religiao-${r}`);
 
 interface Props {
   id: string;
@@ -18,9 +21,11 @@ interface Props {
   /** Video ao vivo (LiveKit) para o CameraSlot; opcional. */
   stream?: MediaStream | null;
   camera?: ReactNode;
+  /** Variante A Reforma. */
+  religiao?: 'catolico' | 'protestante';
 }
 
-export function Assento({ id, nome, j, atual, aguardando, eu, tamanho = 64, onCarta, stream, camera }: Props) {
+export function Assento({ id, nome, j, atual, aguardando, eu, tamanho = 64, onCarta, stream, camera, religiao }: Props) {
   const { CartaFrente, CartaVerso, Moeda } = arte;
   const morto = !vivo(j);
   // Animacoes so reagem a mudancas do estado; nunca o originam.
@@ -45,12 +50,13 @@ export function Assento({ id, nome, j, atual, aguardando, eu, tamanho = 64, onCa
     .join(' ');
   return (
     <section className={cls} data-jogador={id} aria-label={`${nome}${eu ? ' (você)' : ''}${morto ? ', eliminado' : ''}${atual ? ', na vez' : ''}`}>
+      {atual && <span className="coup-vez" aria-hidden="true">{eu ? 'Sua vez' : 'Na vez'}</span>}
       <div className="coup-assento__id">
-        <CameraSlot nome={nome} stream={stream} eu={eu}>{camera}</CameraSlot>
+        <CameraSlot id={id} nome={nome} stream={stream} eu={eu}>{camera}</CameraSlot>
         <h3 className="coup-assento__nome">
           {nome}
-          {atual && <span className="coup-selo"> na vez</span>}
           {morto && <span className="coup-selo"> eliminado</span>}
+          {religiao && imgRel(religiao) && <img className="coup-relig" src={imgRel(religiao)} alt={religiao === 'catolico' ? 'Católico' : 'Protestante'} title={religiao === 'catolico' ? 'Católico' : 'Protestante'} />}
         </h3>
       </div>
       <div className="coup-cartas">

@@ -19,3 +19,23 @@ Fonte: PDFs oficiais "Regras Bufao e Burocrata" e "Regras Burgues e Benfeitor" (
 - **Burocrata**: bloqueia **Ajuda Externa** (qualquer jogador que reivindique; quem tentava não recebe moedas).
 - **Benfeitor**: bloqueia **Redistribuição** (qualquer jogador que reivindique; ninguém redistribui neste turno).
 - Burguês: sem bloqueio.
+
+# Variantes oficiais (PDFs "A Reforma", "A Inquisição", cartas Religiões e Asilo)
+
+Opções de sala (`setupData`): `reforma`, `inquisicao`, `desordemIneficaz` (além de `inquisidor`, `embaixador`, `duque`).
+
+## A Reforma (`reforma`)
+- Cada jogador tem uma Religião (Católico ou Protestante), alternadas pela ordem de turno (o 1º jogador é Católico). Carta Asilo no centro (`G.asilo`).
+- Não é permitido Golpe, Assassinar, Extorquir nem bloquear a Ajuda Externa de jogador da mesma Religião, a menos que todos os vivos sejam da mesma.
+- **Conversão** (ação geral): pague 1 moeda para mudar a própria Religião ou 2 para mudar a de outro jogador. As moedas vão para o Asilo.
+- **Corrupção**: alegue NÃO possuir o Duque e pegue todas as moedas do Asilo. Qualquer um pode contestar (acusando que possui o Duque). Se possui: admite, perde a contestação, devolve as moedas e perde uma influência. Se não possui: mostra as cartas, o desafiante perde uma influência e as cartas reveladas são embaralhadas na Corte e substituídas.
+
+## A Inquisição (`inquisicao`)
+- Usa o Inquisidor no lugar do Embaixador e o Duque original (ignora as promos). Marcador começa no lado do Inquisidor (`G.marcador`).
+- **Subverter** (ação geral): pague 1 moeda ao Tesouro e vire o marcador.
+- Com o marcador no Inquisidor e alguém usando **Taxar**: outro jogador pode alegar o Inquisidor; o Duque paga 1 moeda a ele e recebe só 2 do Tesouro (contestável). Vários alegantes: preferência a quem tem menos moedas (empate: o Duque escolhe). Nesta mesa: vale o primeiro a alegar (simplificação registrada em `docs/duvidas.md`).
+
+## Desordem Ineficaz (`desordemIneficaz`)
+- Variante do Bufão: se a Desordem é bloqueada com sucesso, o jogador que a fez não realiza ação alguma.
+
+Arte: `assets/originais/coup/religiao-catolico.jpg`, `religiao-protestante.jpg`, `asilo.jpg` (dos PDFs).

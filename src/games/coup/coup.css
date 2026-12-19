@@ -290,3 +290,25 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 /* Mesa redonda de verdade (circulo, nao oval) e espaco para os botoes fixos (topo) e voz/chat (rodape). */
 .coup-feltro{inset:3% auto 3% 50%;aspect-ratio:1;max-width:96%;transform:translateX(-50%)}
 .coup-mesa{padding-top:clamp(48px,7vmin,56px);padding-bottom:clamp(52px,8vmin,60px)}
+
+/* Indicador de vez: selo flutuante + placa destacada no assento atual. */
+.coup-assento{position:relative}
+.coup-assento--atual{background:color-mix(in srgb,var(--ouro) 28%,transparent);border-radius:18px;padding:18px 10px 6px;box-shadow:0 0 0 3px var(--verm),0 0 22px color-mix(in srgb,var(--ouro) 70%,transparent)}
+.coup-vez{position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:2;padding:2px 12px;border-radius:999px;background:var(--verm);color:#fff;border:2px solid var(--azul);box-shadow:0 2px 0 var(--azul);font:700 .78rem 'DM Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;animation:coup-vez-selo 1.4s ease-in-out infinite}
+@keyframes coup-vez-selo{50%{transform:translateX(-50%) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.coup-vez{animation:none}}
+
+/* Tesouro e Corte legiveis sobre o fundo creme (sem feltro): placas de papel. */
+.coup-centro-mesa{gap:clamp(14px,4vmin,36px)}
+.coup-pilha{padding:10px 18px 8px;border-radius:18px;background:var(--papel,#fffaf0);border:2px solid var(--azul);box-shadow:0 4px 0 var(--azul);gap:8px}
+.coup-pilha small{color:var(--azul);font:700 clamp(.85rem,2vmin,1.05rem) 'Fraunces',Georgia,serif;text-shadow:none;letter-spacing:.02em}
+.coup-pilha--tesouro{background:color-mix(in srgb,var(--ouro) 35%,#fffaf0)}
+.coup-pilha--corte{background:color-mix(in srgb,var(--azul) 10%,#fffaf0)}
+.coup-pilha__moedas{filter:drop-shadow(0 2px 0 #1b225040)}
+
+.coup-cam:has(video) .coup-cam__avatar{display:none}
+.coup-cam[data-eu-cam] video{transform:scaleX(-1)}
+
+.coup-relig{height:1.6em;width:auto;margin-left:6px;vertical-align:middle;border-radius:4px;box-shadow:0 1px 4px #0006;background:#fff}
+.coup-asilo{display:grid;justify-items:center;gap:4px;color:var(--ouro-claro)}.coup-asilo img{width:64px;border-radius:6px;box-shadow:0 2px 6px #0008}
+.coup-marcador{padding:2px 10px;border-radius:999px;border:1px solid var(--ouro);background:#0004;color:var(--ouro-claro);font-size:.8rem}

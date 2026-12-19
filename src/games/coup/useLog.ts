@@ -39,7 +39,7 @@ export function useLog({ G, ctx, matchData }: Pick<Props, 'G' | 'ctx' | 'matchDa
       // Contestacao primeiro: a animacao dela segura as perdas que vem junto.
       if (cont && cont.n !== p.contestacao) {
         const nc = tema.cartas[cont.carta].nome;
-        novos.push({ tipo: cont.verdade ? 'verdade' : 'blefe', carta: cont.carta, t: cont.verdade ? `${n(cont.acusado)} provou ter ${nc}` : `${n(cont.acusado)} blefou ${nc}` });
+        novos.push({ tipo: cont.verdade ? 'verdade' : 'blefe', carta: cont.carta, t: cont.negacao ? (cont.verdade ? `${n(cont.acusado)} não tinha ${nc}` : `${n(cont.acusado)} tinha ${nc} e mentiu`) : cont.verdade ? `${n(cont.acusado)} provou ter ${nc}` : `${n(cont.acusado)} blefou ${nc}` });
         cb.current?.({ t: 'contestar', quem: cont.quem, acusado: cont.acusado, carta: cont.carta, verdade: cont.verdade });
       }
       if (exa && exa.n !== p.examinou) {

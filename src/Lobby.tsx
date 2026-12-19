@@ -3,7 +3,7 @@ import { LobbyClient } from 'boardgame.io/client';
 import { games } from '../games';
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
-import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb } from './CoupOpcoes';
+import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { API, chamar, salvarId, type Identidade } from './grupoApi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
@@ -65,6 +65,7 @@ export function Lobby() {
   const [tema, setTema] = useState('funbox');
   const [emb, setEmb] = useState<Emb>('');
   const [duq, setDuq] = useState<Duq>('');
+  const [vars, setVars] = useState<Vars>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -74,7 +75,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema) : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : undefined });
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -195,9 +196,9 @@ export function Lobby() {
                 </div>
               </fieldset>}
 
-              {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} />}
+              {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 
-              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema) ? ` · ${rotuloCoup(emb, duq, tema)}` : ''}`}</p>
+              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
               <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando…' : 'Criar sala'}</button>
               <p className="hp-msg" role="status" aria-live="polite">{msg}</p>

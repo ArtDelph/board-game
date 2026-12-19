@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
 import { games } from '../games';
 import { ComoJogar } from './ComoJogar';
-import { CoupOpcoes, setupCoup, type Duq, type Emb } from './CoupOpcoes';
+import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
 import { API, chamar, lerId, salvarId, useGrupo, type Identidade } from './grupoApi';
 
@@ -18,6 +18,7 @@ export function Grupo({ id }: { id: string }) {
   const [tema, setTema] = useState('funbox');
   const [emb, setEmb] = useState<Emb>('');
   const [duq, setDuq] = useState<Duq>('');
+  const [vars, setVars] = useState<Vars>({});
   const { g, erro } = useGrupo(id);
   const entrando = useRef(false);
   const [amigos, setAmigos] = useState<Pick<Eu, 'id' | 'nome' | 'avatar'>[]>([]);
@@ -65,7 +66,7 @@ export function Grupo({ id }: { id: string }) {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema) : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : undefined });
       await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: meta.id, match: matchID, tema });
     } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
   }
@@ -150,7 +151,7 @@ export function Grupo({ id }: { id: string }) {
               </label>
             )}
             {jogoId === 'coup' && (
-              <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} />
+              <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />
             )}
             {!cabe && <p className="ui-msg ui-msg--erro">{meta.nome} precisa de {meta.minPlayers}–{meta.maxPlayers} jogadores; o grupo tem {n}.</p>}
             <ComoJogar jogo={meta.id} nome={meta.nome} />

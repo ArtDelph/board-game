@@ -35,5 +35,8 @@ export const temaClassico: TemaCoup = {
     cooperacao: 'Cooperação',
     redistribuicao: 'Redistribuição',
     dividendos: 'Dividendos',
+    conversao: 'Conversão',
+    corrupcao: 'Corrupção',
+    subverter: 'Subverter',
   },
 };

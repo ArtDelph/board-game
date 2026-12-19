@@ -11,7 +11,7 @@ export const ajuda: Record<string, Ajuda> = {
       'Você pode declarar qualquer personagem, tendo a carta ou não. Qualquer jogador pode contestar.',
       'Contestação: se quem agiu mostra a carta, o contestador perde uma influência; se não tem, quem agiu a perde.',
       'Com 10 ou mais moedas, o Golpe é obrigatório.',
-      'Opcional: ao criar a sala, dá para jogar com o Inquisidor, o Bufão ou o Benfeitor no lugar do Embaixador, e com o Burocrata ou o Burguês no lugar do Duque (tema Funbox).',
+      'Opcional: ao criar a sala, dá para jogar com o Inquisidor, o Bufão ou o Benfeitor no lugar do Embaixador, e com o Burocrata ou o Burguês no lugar do Duque (tema Funbox). Variantes: A Reforma (religiões, Asilo, Conversão e Corrupção), A Inquisição (marcador e Subverter) e Desordem Ineficaz.',
     ],
     dicas: ['Blefar com moderação: ser pego custa uma carta.', 'Acompanhe quais personagens os outros já revelaram.'],
   },

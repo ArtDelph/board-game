@@ -3,12 +3,21 @@ import type { ReactElement } from 'react';
 // Icones de linha 24x24 (currentColor) para acoes e respostas. Sem texto: o rotulo vem do tema.
 export type IconeId =
   | 'renda' | 'ajudaExterna' | 'golpe' | 'taxar' | 'assassinar' | 'extorquir' | 'trocar' | 'trocarInq' | 'examinar'
-  | 'desordem' | 'cooperacao' | 'redistribuicao' | 'dividendos'
+  | 'conversao' | 'corrupcao' | 'subverter' | 'desordem' | 'cooperacao' | 'redistribuicao' | 'dividendos'
   | 'contestar' | 'bloquear' | 'passar' | 'confirmar' | 'alvo';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 const CAMINHOS: Record<IconeId, ReactElement> = {
+  conversao: (
+    <g {...S}><path d="M12 3v18M7 8h10" /><circle cx="12" cy="12" r="9" /></g>
+  ),
+  corrupcao: (
+    <g {...S}><circle cx="12" cy="12" r="4" /><path d="M4 20c2-3 5-4 8-4s6 1 8 4M12 3v3" /></g>
+  ),
+  subverter: (
+    <g {...S}><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5" /></g>
+  ),
   desordem: (
     <g {...S}><circle cx="12" cy="12" r="9" /><path d="M8.5 10h.01M15.5 10h.01M7.5 14c1.2 2.6 7.8 2.6 9 0" /></g>
   ),

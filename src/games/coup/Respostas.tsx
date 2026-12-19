@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ACOES, bloqueadoresDe, personagemDaAcao, type CartaId, type OpcoesCoup } from '../../../games/coup/content/cartas';
+import { ACOES, bloqueadoresDe, personagemDaAcao, type CartaId, type OpcoesCoup, CARTA_CORRUPCAO } from '../../../games/coup/content/cartas';
 import type { Pendente } from '../../../games/coup/game';
 import { arte, nomeDe, tema, type Props } from './util';
 
@@ -18,13 +18,16 @@ export function Respostas({ pend, etapa, eu, opts, matchData, moves }: R) {
   const emBloqueio = etapa === 'responderBloqueio';
   const emDiv = etapa === 'dividendosContestar';
   const usada: CartaId | null = emBloqueio ? (pend.cartaBloqueio ?? null) : personagemDaAcao(pend.acao);
-  const podeContestar = emBloqueio || emDiv || (!!usada && !pend.contestada);
+  const corrup = !emBloqueio && !emDiv && pend.acao === 'corrupcao';
+  const podeContestar = emBloqueio || emDiv || (corrup && !pend.contestada) || (!!usada && !pend.contestada);
   const bloqueios: CartaId[] =
     emBloqueio || emDiv
       ? []
       : bloqueadoresDe(pend.acao, opts).filter(() => !ACOES[pend.acao].temAlvo || pend.alvo === eu);
 
-  const titulo = emDiv
+  const titulo = corrup
+    ? `${nome(pend.ator)} alega não ter o ${tema.cartas[CARTA_CORRUPCAO(opts)].nome} e pega o Asilo`
+    : emDiv
     ? `${nome(pend.dividendos!.fila[0])} reivindica ${usada ? tema.cartas[usada].nome : 'o personagem'} (Dividendos)`
     : emBloqueio
     ? `${nome(pend.bloqueador!)} bloqueia ${tema.acoes[pend.acao]} com ${usada ? tema.cartas[usada].nome : ''}`
@@ -47,7 +50,7 @@ export function Respostas({ pend, etapa, eu, opts, matchData, moves }: R) {
             <Icone id="contestar" />
             <span>
               Contestar
-              <small>{usada ? `Acusar de blefe: ${tema.cartas[usada].nome}` : 'Acusar de blefe'}</small>
+              <small>{corrup ? `Acusar de ter o ${tema.cartas[CARTA_CORRUPCAO(opts)].nome}` : usada ? `Acusar de blefe: ${tema.cartas[usada].nome}` : 'Acusar de blefe'}</small>
             </span>
           </button>
         )}
@@ -55,8 +58,8 @@ export function Respostas({ pend, etapa, eu, opts, matchData, moves }: R) {
           <button key={c} type="button" className="coup-resp coup-resp--bloquear" style={corDe(c)} onClick={() => moves.bloquear(c)}>
             <Icone id="bloquear" />
             <span>
-              Bloquear
-              <small>como {tema.cartas[c].nome}</small>
+              {pend.acao === 'taxar' ? 'Alegar' : 'Bloquear'}
+              <small>{pend.acao === 'taxar' ? `${tema.cartas[c].nome}: você recebe 1 moeda, Taxar paga só 2` : `como ${tema.cartas[c].nome}`}</small>
             </span>
           </button>
         ))}

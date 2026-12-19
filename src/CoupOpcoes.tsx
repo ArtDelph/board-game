@@ -2,22 +2,26 @@ import { ExplicaPromos } from './ExplicaPromos';
 
 export type Emb = '' | 'inquisidor' | 'bufao' | 'benfeitor';
 export type Duq = '' | 'burocrata' | 'burgues';
+export interface Vars { reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean }
 
 /** setupData do Coup. Cartas promocionais so existem no tema funbox (arte por foto). */
-export function setupCoup(emb: Emb, duq: Duq, tema: string) {
+export function setupCoup(emb: Emb, duq: Duq, tema: string, vars: Vars = {}) {
   const promo = tema !== 'classico';
-  const e = promo ? emb : emb === 'inquisidor' ? emb : '';
-  const d = promo ? duq : '';
-  if (!e && !d) return undefined;
+  const inq = !!vars.inquisicao; // Inquisicao usa Duque e Inquisidor originais
+  const e = inq ? 'inquisidor' : promo ? emb : emb === 'inquisidor' ? emb : '';
+  const d = inq ? '' : promo ? duq : '';
+  const v = { ...(vars.reforma ? { reforma: true } : {}), ...(inq ? { inquisicao: true } : {}), ...(vars.desordemIneficaz && e === 'bufao' ? { desordemIneficaz: true } : {}) };
+  if (!e && !d && !Object.keys(v).length) return undefined;
   return {
+    ...v,
     ...(e === 'inquisidor' ? { inquisidor: true } : {}),
     ...(e === 'bufao' || e === 'benfeitor' ? { embaixador: e } : {}),
     ...(d ? { duque: d } : {}),
   };
 }
 
-export const rotuloCoup = (emb: Emb, duq: Duq, tema: string) =>
-  [emb === 'inquisidor' ? 'Inquisidor' : tema !== 'classico' && emb ? { bufao: 'Bufão', benfeitor: 'Benfeitor', '': '' }[emb] : '', tema !== 'classico' && duq ? { burocrata: 'Burocrata', burgues: 'Burguês', '': '' }[duq] : '']
+export const rotuloCoup = (emb: Emb, duq: Duq, tema: string, vars: Vars = {}) =>
+  [vars.reforma ? 'Reforma' : '', vars.inquisicao ? 'Inquisição' : '', emb === 'inquisidor' ? 'Inquisidor' : tema !== 'classico' && emb ? { bufao: 'Bufão', benfeitor: 'Benfeitor', '': '' }[emb] : '', tema !== 'classico' && duq ? { burocrata: 'Burocrata', burgues: 'Burguês', '': '' }[duq] : '']
     .filter(Boolean)
     .join(' + ');
 
@@ -34,11 +38,33 @@ const DUQS: { id: Duq; nome: string; sub: string }[] = [
 ];
 
 /** Escolha dos personagens que ocupam a vaga do Embaixador e a do Duque (cartas promocionais so no tema Funbox). */
-export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema }: { emb: Emb; setEmb: (e: Emb) => void; duq: Duq; setDuq: (d: Duq) => void; tema: string }) {
+export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema, vars = {}, setVars }: { emb: Emb; setEmb: (e: Emb) => void; duq: Duq; setDuq: (d: Duq) => void; tema: string; vars?: Vars; setVars?: (v: Vars) => void }) {
   const promo = tema !== 'classico';
   const embAtual = promo || emb === 'inquisidor' ? emb : '';
   return (
     <>
+      {setVars && (
+        <fieldset>
+          <legend>Variantes</legend>
+          <div className="hp-opcoes">
+            <label className={vars.reforma ? 'is-sel' : ''}>
+              <input type="checkbox" checked={!!vars.reforma} onChange={(e) => setVars({ ...vars, reforma: e.target.checked })} />
+              <strong>A Reforma</strong><span>Católicos x Protestantes, Asilo, Conversão e Corrupção</span>
+            </label>
+            <label className={vars.inquisicao ? 'is-sel' : ''}>
+              <input type="checkbox" checked={!!vars.inquisicao} onChange={(e) => setVars({ ...vars, inquisicao: e.target.checked })} />
+              <strong>A Inquisição</strong><span>Marcador, Subverter e Inquisidor contra Taxar (usa Duque e Inquisidor originais)</span>
+            </label>
+            {promo && (
+              <label className={vars.desordemIneficaz ? 'is-sel' : ''}>
+                <input type="checkbox" checked={!!vars.desordemIneficaz} onChange={(e) => setVars({ ...vars, desordemIneficaz: e.target.checked })} />
+                <strong>Desordem Ineficaz</strong><span>Com Bufão: Desordem bloqueada não faz nada</span>
+              </label>
+            )}
+          </div>
+        </fieldset>
+      )}
+      {!vars.inquisicao && <>
       <fieldset>
         <legend>Vaga do Embaixador</legend>
         <div className="hp-opcoes">
@@ -63,7 +89,8 @@ export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema }: { emb: Emb; setEm
           </div>
         </fieldset>
       )}
-      {promo && <ExplicaPromos />}
+      </>}
+      <ExplicaPromos />
     </>
   );
 }

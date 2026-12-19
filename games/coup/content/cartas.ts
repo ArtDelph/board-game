@@ -27,7 +27,11 @@ export type AcaoId =
   | 'desordem'
   | 'cooperacao'
   | 'redistribuicao'
-  | 'dividendos';
+  | 'dividendos'
+  // Reforma / Inquisicao (regras em docs/duvidas.md §Reforma e Inquisicao).
+  | 'conversao'
+  | 'corrupcao'
+  | 'subverter';
 
 export interface DefCarta {
   /** Acao de personagem que a carta permite declarar (null = so bloqueia). */
@@ -75,6 +79,12 @@ export const ACOES: Record<AcaoId, DefAcao> = {
   cooperacao: { custo: 0, temAlvo: true }, // alvo = adversario que recebe 1 moeda
   redistribuicao: { custo: 0, temAlvo: false }, // doador/receptor ficam em Pendente.redistribuicao
   dividendos: { custo: 0, temAlvo: false },
+  // Reforma §Conversao: 1 (a propria religiao) ou 2 (de outro jogador); alvo opcional, tratado no move.
+  conversao: { custo: 1, temAlvo: false },
+  // Reforma §Corrupcao: sem custo; pega o Asilo.
+  corrupcao: { custo: 0, temAlvo: false },
+  // Inquisicao §Subverter: 1 moeda ao Tesouro, vira o marcador.
+  subverter: { custo: 1, temAlvo: false },
 };
 
 export const IDS_CARTAS = Object.keys(CARTAS) as CartaId[];
@@ -84,6 +94,14 @@ export interface OpcoesCoup {
   inquisidor?: boolean;
   embaixador?: CartaId;
   duque?: CartaId;
+  /** Variante A Reforma: religioes, Asilo, Conversao e Corrupcao. */
+  reforma?: boolean;
+  /** Variante A Inquisicao: forca Inquisidor e Duque originais; marcador + Subverter. */
+  inquisicao?: boolean;
+  /** Marcador da Inquisicao (ausente = 'inquisidor', estado inicial). */
+  marcador?: 'duque' | 'inquisidor';
+  /** Variante Desordem Ineficaz (Bufao). */
+  desordemIneficaz?: boolean;
 }
 
 // expansoes-coup.md §Substituicao: quem pode ocupar cada vaga.
@@ -95,6 +113,8 @@ const normalizar = (opts: OpcoesCoup | boolean | undefined): OpcoesCoup =>
 
 function vagas(opts: OpcoesCoup | boolean | undefined): { duque: CartaId; embaixador: CartaId } {
   const o = normalizar(opts);
+  // Inquisicao: regra sobre o Duque original + Inquisidor; ignora promos das duas vagas.
+  if (o.inquisicao) return { duque: 'duque', embaixador: 'inquisidor' };
   // Promo na vaga do Embaixador vence o Inquisidor.
   const emb = o.embaixador && VAGA_EMBAIXADOR.includes(o.embaixador) ? o.embaixador : o.inquisidor ? 'inquisidor' : 'embaixador';
   const duq = o.duque && VAGA_DUQUE.includes(o.duque) ? o.duque : 'duque';
@@ -119,7 +139,15 @@ export function personagemDaAcao(acao: AcaoId): CartaId | null {
 
 /** Cartas da partida que bloqueiam a acao (a carta substituida perde seus bloqueios). */
 export function bloqueadoresDe(acao: AcaoId, opts: OpcoesCoup | boolean = {}): CartaId[] {
-  return cartasDoJogo(opts).filter((c) => CARTAS[c].bloqueia.includes(acao));
+  const o = normalizar(opts);
+  // Inquisicao: com o marcador no Inquisidor, alegar o Inquisidor "bloqueia" Taxar (paga 1 ao alegante).
+  const inqTaxa = acao === 'taxar' && !!o.inquisicao && (o.marcador ?? 'inquisidor') === 'inquisidor';
+  return cartasDoJogo(opts).filter((c) => CARTAS[c].bloqueia.includes(acao) || (inqTaxa && c === 'inquisidor'));
+}
+
+/** Reforma §Corrupcao: a carta da vaga do Duque (Duque/Burocrata/Burgues) que o ator alega NAO ter. */
+export function CARTA_CORRUPCAO(opts: OpcoesCoup | boolean = {}): CartaId {
+  return vagas(opts).duque;
 }
 
 /** Acoes que o jogador da vez pode declarar nesta partida. */
@@ -129,5 +157,10 @@ export function acoesDisponiveis(opts: OpcoesCoup | boolean = {}): AcaoId[] {
   const doDuque = CARTAS[v.duque].acao!; // taxar | cooperacao | dividendos
   // Inquisidor: Trocar (compra 1) + Examinar.
   const doEmb: AcaoId[] = v.embaixador === 'inquisidor' ? ['trocarInq', 'examinar'] : [CARTAS[v.embaixador].acao!];
-  return [...base, doDuque, ...doEmb];
+  const o = normalizar(opts);
+  const extras: AcaoId[] = [
+    ...(o.reforma ? (['conversao', 'corrupcao'] as AcaoId[]) : []),
+    ...(o.inquisicao ? (['subverter'] as AcaoId[]) : []),
+  ];
+  return [...base, doDuque, ...doEmb, ...extras];
 }

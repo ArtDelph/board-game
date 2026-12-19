@@ -89,6 +89,37 @@ const DEMOS: Record<string, { nome: string; vaga: string; texto: string; palco: 
       </>
     ),
   },
+  'religiao-catolico': {
+    nome: 'A Reforma',
+    vaga: 'variante: religiões',
+    texto: 'Cada jogador é Católico ou Protestante. Não dá para dar Golpe, Assassinar, Extorquir nem bloquear Ajuda Externa de quem é da mesma religião (a menos que todos sejam). Conversão: pague 1 para mudar a sua religião ou 2 para mudar a de outro; o dinheiro vai ao Asilo. Corrupção: alegue NÃO ter o Duque e leve todo o Asilo (se contestarem e você tiver o Duque, devolve e perde uma influência).',
+    palco: (
+      <>
+        <Ponto x={15} rot="Você" />
+        <Ponto x={50} rot="Asilo" />
+        <Ponto x={85} rot="Corrupção" />
+        <Moeda de={15} para={50} atraso={0} />
+        <Moeda de={15} para={50} atraso={0.05} />
+        <Moeda de={50} para={85} atraso={0.25} fim={1} />
+        <Moeda de={50} para={85} atraso={0.3} fim={1} />
+      </>
+    ),
+  },
+  inquisidor: {
+    nome: 'A Inquisição',
+    vaga: 'variante: marcador',
+    texto: 'Usa o Inquisidor e o Duque originais. Subverter (1 moeda ao Tesouro) vira o marcador. Com o marcador no Inquisidor, quando alguém usa Taxar, outro jogador pode alegar o Inquisidor: o Duque paga 1 a ele e recebe só 2 do Tesouro.',
+    palco: (
+      <>
+        <Ponto x={15} rot="Tesouro" />
+        <Ponto x={50} rot="Duque" />
+        <Ponto x={85} rot="Inquisidor" />
+        <Moeda de={15} para={50} atraso={0} />
+        <Moeda de={15} para={50} atraso={0.05} />
+        <Moeda de={50} para={85} atraso={0.25} fim={1} />
+      </>
+    ),
+  },
 };
 
 /** Conteudo animado: um cartao por personagem promocional, com mini-demonstracao em loop. */

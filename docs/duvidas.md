@@ -17,7 +17,18 @@
 4. Redistribuicao: considera todos os vivos, inclusive o ator (ele pode ser doador ou receptor). Doador/receptor sao fixados na declaracao; se um deles for eliminado antes de resolver, nada acontece. Todos com moedas iguais: acao invalida.
 5. Dividendos: declaracoes simultaneas (cada outro vivo declara ou passa); depois cada reivindicacao (ator primeiro, depois declarantes em sentido horario = ordem de turno) abre uma janela onde qualquer outro vivo pode contestar (primeiro que contestar vence). Um jogador pode contestar varias reivindicacoes. Contestacao segue §Contestacao (quem provar troca a carta; quem errar perde 1).
 6. Dividendos: ator pego no blefe -> acao falha inteira. Ator eliminado durante as contestacoes (ex.: contestou um declarante e errou) -> ninguem recebe. Declarante eliminado antes de receber -> nao recebe. Ator recebe +4 so ao fim e paga 1 a cada declarante aceito em ordem horaria, ate acabar suas moedas.
-7. Variante "Desordem Ineficaz" (opcional) nao implementada.
+7. Variante "Desordem Ineficaz": implementada (setupData.desordemIneficaz); ver secao abaixo.
+
+### Reforma e Inquisicao (variantes opt-in; regra oficial passada pelo coordenador, ainda nao transcrita em docs/manuais/coup.md)
+Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquear a Ajuda Externa de outro da mesma Religiao, a menos que todos sejam da mesma Religiao." Conversao (1 propria / 2 de outro, ao Asilo); Corrupcao (alega NAO ter o Duque, pega o Asilo); Subverter (1 ao Tesouro, vira o marcador); Inquisidor x Taxar (paga 1 ao alegante, recebe 2).
+1. Religioes iniciais: alternadas pela ordem de turno (playOrder[0] = catolico, seguinte protestante...), sem escolha do primeiro jogador.
+2. "Todos da mesma Religiao" considera so os jogadores vivos. Outras acoes com alvo (Examinar, Desordem, Cooperacao) nao sofrem restricao (a regra so cita Golpe/Assassinar/Extorquir/bloqueio da Ajuda Externa).
+3. Conversao: acao geral, nao contestavel/bloqueavel, termina o turno; proibida com 10+ moedas (Golpe obrigatorio). Alvo deve estar vivo.
+4. Corrupcao: "carta do Duque" = a carta da vaga do Duque (Duque/Burocrata/Burgues). Contestacao com o ator possuindo a carta: ator perde 1 (escolhe), Asilo fica, contestador nada perde (ator nao troca a carta). Sem possuir: mostra TODAS as ocultas, que vao a Corte e sao substituidas ao acaso; contestador perde 1; ator pega o Asilo. Sem bloqueio. Permitida com Asilo 0. Na UI: G.contestacao.negacao = true e `verdade` = "de fato nao tinha".
+5. Inquisicao: liga o Inquisidor e ignora promos das vagas do Embaixador e do Duque. Marcador comeca no Inquisidor. Subverter: acao geral, resolve na hora.
+6. Inquisidor x Taxar (marcador no Inquisidor): modelado como bloqueio especial contestavel. SIMPLIFICACAO: o primeiro alegante processado pelo servidor fica com a alegacao; a preferencia oficial (quem tem menos moedas; empate = o Duque escolhe) NAO e aplicada, e nao ha segunda alegacao se a primeira cair (se o bloqueio cai por contestacao, Taxar paga 3 normal). Alegacao valida: ator recebe 3 e paga 1 ao alegante (= 2 do Tesouro + 1 ao alegante). Ator eliminado ao contestar o alegante: nada recebe.
+7. Taxar pode receber a alegacao do Inquisidor mesmo apos contestacao falha do Duque (mesmo fluxo de bloqueio apos contestacao, item 1 do Coup).
+8. Desordem Ineficaz: bloqueio valido da Desordem encerra o turno sem compra/troca com a Corte (G.desordenou.bloqueada = true, trocou = false). Flag guardada mesmo sem Bufao (sem efeito nesse caso).
 
 ## Dixit (docs/manuais/dixit.md; conferir no livreto oficial)
 1. Fim da partida: implementado como duracao fixa (cada jogador narra 2 vezes). O jogo oficial usa pontuacao-alvo no tabuleiro. Trocar? Confirmar.

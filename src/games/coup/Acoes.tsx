@@ -15,9 +15,15 @@ interface Props {
   /** Jogadores vivos com moedas (para Redistribuicao). */
   placar: Placar[];
   onAcao: (acao: AcaoId, ...args: string[]) => void;
+  /** Reforma: true se a religiao do alvo impede Golpe/Assassinar/Extorquir contra ele. */
+  religiaoImpede?: (id: string) => boolean;
 }
 
-export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
+const EXTRA_SUB: Partial<Record<AcaoId, string>> = { conversao: 'Custa 1 (você) ou 2 (outro)', corrupcao: 'Alega não ter o Duque', subverter: 'Custa 1 moeda' };
+const MIN_MOEDAS: Partial<Record<AcaoId, number>> = { conversao: 1, subverter: 1 };
+const IMPEDIDAS: AcaoId[] = ['golpe', 'assassinar', 'extorquir'];
+
+export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImpede }: Props) {
   const { Icone } = arte;
   const [escolhendo, setEscolhendo] = useState<AcaoId | null>(null);
   const [doador, setDoador] = useState<string | null>(null);
@@ -34,7 +40,8 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
     if (a === 'redistribuicao') {
       if (doadores.length === 1 && receptores.length === 1) onAcao(a);
       else { setEscolhendo(escolhendo === a ? null : a); setDoador(doadores.length === 1 ? doadores[0].id : null); }
-    } else if (ACOES[a].temAlvo) setEscolhendo(escolhendo === a ? null : a);
+    } else if (a === 'conversao') setEscolhendo(escolhendo === a ? null : a);
+    else if (ACOES[a].temAlvo) setEscolhendo(escolhendo === a ? null : a);
     else onAcao(a);
   }
   const fechar = () => { setEscolhendo(null); setDoador(null); };
@@ -48,7 +55,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
       <div className="coup-acoes__lista" role="group">
         {ORDEM.map((a) => {
           const def = ACOES[a];
-          const motivo = obrigatorio && a !== 'golpe' ? 'Golpe obrigatório' : moedas < def.custo ? `Precisa de ${def.custo} moedas` : a === 'redistribuicao' && iguais ? 'Todos têm o mesmo número de moedas' : '';
+          const motivo = obrigatorio && a !== 'golpe' ? 'Golpe obrigatório' : moedas < Math.max(def.custo, MIN_MOEDAS[a] ?? 0) ? `Precisa de ${Math.max(def.custo, MIN_MOEDAS[a] ?? 0)} moedas` : a === 'redistribuicao' && iguais ? 'Todos têm o mesmo número de moedas' : '';
           const carta = personagemDaAcao(a);
           const cor = carta ? arte.tokens.cartas[carta].botao : (COR_NEUTRA[a] ?? '#e0c068');
           const ativa = escolhendo === a;
@@ -70,7 +77,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
               </span>
               <span className="coup-acao__txt">
                 <span className="coup-acao__nome">{tema.acoes[a]}</span>
-                <span className="coup-acao__sub">{motivo || (carta ? tema.cartas[carta].nome : 'Sem risco')}</span>
+                <span className="coup-acao__sub">{motivo || (carta ? tema.cartas[carta].nome : (EXTRA_SUB[a] ?? 'Sem risco'))}</span>
               </span>
               {def.custo > 0 && (
                 <span className="coup-acao__custo" aria-label={`custa ${def.custo} moedas`}>
@@ -97,12 +104,20 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
           <button type="button" className="coup-btn coup-btn--fantasma" onClick={fechar}>Cancelar</button>
         </div>
       )}
-      {escolhendo && escolhendo !== 'redistribuicao' && (
+      {escolhendo === 'conversao' && (
+        <div className="coup-alvos" role="group" aria-label="Conversão">
+          <span className="coup-alvos__rotulo">Converter quem?</span>
+          <button type="button" className="coup-btn coup-btn--alvo" onClick={() => { onAcao('conversao'); fechar(); }}>Eu mesmo (1 moeda)</button>
+          {moedas >= 2 && alvos.map((t) => <button key={t.id} type="button" className="coup-btn coup-btn--alvo" onClick={() => { onAcao('conversao', t.id); fechar(); }}>{t.nome} (2 moedas)</button>)}
+          <button type="button" className="coup-btn coup-btn--fantasma" onClick={fechar}>Cancelar</button>
+        </div>
+      )}
+      {escolhendo && escolhendo !== 'redistribuicao' && escolhendo !== 'conversao' && (
         <div className="coup-alvos" role="group" aria-label={`Alvo de ${tema.acoes[escolhendo]}`}>
           <span className="coup-alvos__rotulo">
             <Icone id="alvo" tamanho={18} /> Escolha o alvo
           </span>
-          {alvos.map((t) => (
+          {alvos.filter((t) => !(IMPEDIDAS.includes(escolhendo) && religiaoImpede?.(t.id))).map((t) => (
             <button
               key={t.id}
               type="button"
