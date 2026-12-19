@@ -34,6 +34,5 @@ Plano geral em `PLANO.md`.
 ## Publicar
 1. **Supabase**: rode `server/schema.sql` no SQL Editor.
 2. **Servidor (Render)**: novo Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.
-3. **Front (Vercel)**: importe o repositório; variáveis `VITE_API_URL` = URL do servidor Render e `VITE_GOOGLE_CLIENT_ID` (opcional).
-4. Google OAuth: adicione a URL do front em "origens JS autorizadas".
-5. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.
+3. **Front (Vercel)**: importe o repositório; variável `VITE_API_URL` = URL do servidor Render.
+4. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.
