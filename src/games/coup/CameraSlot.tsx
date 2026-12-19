@@ -7,6 +7,8 @@ interface Props {
   /** Alternativa ao stream: qualquer elemento (ex.: <VideoTrack/>). */
   children?: ReactNode;
   eu?: boolean;
+  /** id do jogador; o LiveKit (voz.tsx) anexa o video aqui. */
+  id?: string;
 }
 
 const iniciais = (nome: string) =>
@@ -14,13 +16,13 @@ const iniciais = (nome: string) =>
 
 const matiz = (nome: string) => [...nome].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 
-export function CameraSlot({ nome, stream, children, eu }: Props) {
+export function CameraSlot({ nome, stream, children, eu, id }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream ?? null;
   }, [stream]);
   return (
-    <div className="coup-cam" data-video={stream || children ? 'sim' : 'nao'} style={{ ['--h' as string]: matiz(nome) }}>
+    <div className="coup-cam" data-cam={id} data-video={stream || children ? 'sim' : 'nao'} style={{ ['--h' as string]: matiz(nome) }}>
       {children ?? (stream ? (
         <video ref={ref} autoPlay playsInline muted={eu} aria-label={`Câmera de ${nome}`} />
       ) : (

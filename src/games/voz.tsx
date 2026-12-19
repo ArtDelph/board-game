@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Room, RoomEvent, Track } from 'livekit-client';
+import { Room, RoomEvent, Track, type LocalTrack, type RemoteTrack } from 'livekit-client';
 import { API } from '../grupoApi';
 
 /** Botao de voz/camera (LiveKit). Some se o servidor nao tiver LiveKit configurado. */
@@ -17,12 +17,21 @@ export function Voz({ game, match, playerID }: { game: string; match: string; pl
     if (!r.ok) return setEstado('indisponivel');
     const { url, token } = await r.json();
     const room = new Room();
-    room.on(RoomEvent.TrackSubscribed, (t) => {
+    const colocar = (t: RemoteTrack | LocalTrack, identity: string) => {
       const el = t.attach();
-      if (t.kind === Track.Kind.Video) Object.assign(el.style, { width: '120px', borderRadius: '8px' });
-      area.current?.appendChild(el);
-    });
+      if (t.kind === Track.Kind.Video) {
+        // identity = `${game}-${match}-${playerID}`; anexa no assento do jogador se a mesa tiver slot.
+        const slot = document.querySelector(`[data-cam="${identity.split('-').pop()}"]`);
+        if (slot) slot.appendChild(el);
+        else { Object.assign(el.style, { width: '120px', borderRadius: '8px' }); area.current?.appendChild(el); }
+      } else if (el.parentElement == null) area.current?.appendChild(el);
+    };
+    room.on(RoomEvent.TrackSubscribed, (t, _p, part) => colocar(t, part.identity));
     room.on(RoomEvent.TrackUnsubscribed, (t) => t.detach().forEach((e) => e.remove()));
+    room.on(RoomEvent.LocalTrackPublished, (pub, part) => {
+      if (pub.track && pub.kind === Track.Kind.Video) colocar(pub.track, part.identity);
+    });
+    room.on(RoomEvent.LocalTrackUnpublished, (pub) => pub.track?.detach().forEach((e) => e.remove()));
     await room.connect(url, token);
     await room.localParticipant.setMicrophoneEnabled(true);
     sala.current = room;
