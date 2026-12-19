@@ -52,5 +52,11 @@ Negociacao livre mas nunca vinculante. Proibido mostrar cartas voluntariamente, 
 ## Fim
 Vence o ultimo com influencia.
 
-## Variante Inquisidor (Coup: Reformation / 2a ed. - NAO verificado nesta sessao)
-Em algumas versoes o Inquisidor substitui o Embaixador: Trocar compra 1 carta (em vez de 2); e uma acao de Examinar (olhar uma carta de outro, que pode trocar ou devolver). Confirmar em fonte antes de implementar.
+## Personagens e variantes opcionais (regra oficial Funbox/La Mame)
+Fonte: PDFs oficiais do usuário. Detalhes e decisões de interpretação: `docs/expansoes-coup.md` e `docs/duvidas.md`.
+
+**Vaga do Embaixador** (escolha uma): Inquisidor (Trocar compra 1 carta; Examinar olha a carta que o alvo entrega e a devolve ou força a troca; bloqueia Extorquir), Bufão (Desordem: compra 1 carta da Corte e 1 de um adversário, que escolhe qual; pode trocar uma delas por uma sua; devolve uma à Corte e outra ao adversário; bloqueia Extorquir e Desordem) ou Benfeitor (Redistribuição: 3 moedas do mais rico ao mais pobre, empate o ator decide; qualquer jogador bloqueia a Redistribuição).
+**Vaga do Duque** (escolha uma): Burocrata (Cooperação: 3 moedas do Tesouro, dá 1 a um adversário; bloqueia Ajuda Externa) ou Burguês (Dividendos: pega 4; outros podem declarar o Burguês e ganham 1 moeda cada se não forem contestados com sucesso).
+**A Reforma**: Religiões Católico/Protestante; sem Golpe/Assassinar/Extorquir/bloqueio de Ajuda Externa contra a mesma religião (salvo todos iguais); Conversão (1 moeda para si, 2 para outro, vai ao Asilo); Corrupção (alega não ter o Duque e pega o Asilo; contestação acusa que tem).
+**A Inquisição**: Inquisidor + Duque originais; marcador; Subverter (1 moeda ao Tesouro vira o marcador); com marcador no Inquisidor, Taxar pode ser interceptado (Duque paga 1 ao alegante e recebe 2).
+**Desordem Ineficaz**: Desordem bloqueada = o ator não faz nada.

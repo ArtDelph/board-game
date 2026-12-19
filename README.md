@@ -2,7 +2,7 @@
 
 Site privado de jogos de tabuleiro online para um grupo de amigos.
 
-**Jogos:** Coup, Xadrez, Dama e Dixit.
+**Jogos:** Coup (com personagens extras e variantes: Inquisidor, Bufão, Benfeitor, Burocrata, Burguês, A Reforma, A Inquisição, Desordem Ineficaz), Xadrez, Dama e Dixit. Regras das extras em `docs/expansoes-coup.md`.
 
 ## Stack
 React + Vite + TypeScript, boardgame.io (servidor Koa), motion, Supabase (`supabase-js`; contas, histórico e salas).
