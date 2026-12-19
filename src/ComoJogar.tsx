@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { ajuda } from '../games/ajuda';
 
 /** Botão + janela "Como jogar" com o resumo das regras do jogo. */
-export function ComoJogar({ jogo, nome, className = 'hp-btn' }: { jogo: string; nome: string; className?: string }) {
+export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo: string; nome: string; className?: string; children?: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const a = ajuda[jogo];
@@ -16,7 +17,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn' }: { jogo: string; 
   if (!a) return null;
   return (
     <>
-      <button type="button" className={className} onClick={() => setAberto(true)}>Como jogar {nome}</button>
+      <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>
       <dialog ref={ref} onClose={() => setAberto(false)} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
         style={{ maxWidth: 520, width: '92vw', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>

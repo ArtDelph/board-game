@@ -8,6 +8,8 @@ import { Grupo } from './Grupo';
 import { Perfil } from './Perfil';
 import { Redefinir } from './Redefinir';
 import { GrupoBarra } from './GrupoBarra';
+import { ComoJogar } from './ComoJogar';
+import { games } from '../games';
 import './index.css';
 
 const q = new URLSearchParams(location.search);
@@ -20,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
     {match && grupo && <GrupoBarra id={grupo} match={match} />}
     <SairBtn naSala={!!match || !!grupo} grupo={match ? grupo : null} />
     {match && <CopiarLinkBtn />}
+    {match && <ComoJogar jogo={q.get('game') ?? 'coup'} nome={games.find((g) => g.meta.id === (q.get('game') ?? 'coup'))?.meta.nome ?? ''} className="fs-btn ajuda-btn">?</ComoJogar>}
     <FullscreenBtn />
   </>,
 );

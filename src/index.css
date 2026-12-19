@@ -58,3 +58,12 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .cx-link{border:0;background:none;padding:2px;color:var(--azul);text-decoration:underline;font:400 .82rem 'DM Sans',sans-serif;cursor:pointer;text-align:left}
 .cx-google{display:flex;justify-content:center;min-height:44px}
 .copiar-btn{right:calc(max(6px,env(safe-area-inset-right)) + (clamp(36px,5.5vmin,44px) + 8px) * 2)}
+.ajuda-btn{right:calc(max(6px,env(safe-area-inset-right)) + (clamp(36px,5.5vmin,44px) + 8px) * 3);font:800 1.2rem 'DM Sans',sans-serif}
+.ampliar-btn{position:absolute;top:3px;right:3px;z-index:3;width:26px;height:26px;padding:4px;display:grid;place-items:center;border-radius:999px;border:2px solid #1b2250;background:#fff;color:#1b2250;cursor:pointer;opacity:.9}
+.ampliar-btn:hover,.ampliar-btn:focus-visible{background:#f7dc7a;opacity:1}
+.ampliar-dlg{max-width:min(92vw,720px);width:92vw;border:3px solid #1b2250;border-radius:16px;background:#f7f0df;color:#1b2250;padding:20px}
+.ampliar-dlg::backdrop{background:#000a}
+.ampliar-corpo{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.ampliar-arte{display:grid;place-items:center}.ampliar-arte img,.ampliar-arte svg{max-height:70vh;max-width:100%;height:auto}
+.ampliar-txt{flex:1 1 220px;display:grid;gap:10px;justify-items:start;font:400 1rem/1.4 'DM Sans',sans-serif}
+.ampliar-txt h2{margin:0;font-family:'Fraunces',Georgia,serif}.ampliar-txt p{margin:0}

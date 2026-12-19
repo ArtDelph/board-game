@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Jogador } from '../../../games/coup/game';
 import { CameraSlot } from './CameraSlot';
+import { Ampliar } from '../../Ampliar';
+import { descCarta } from './descCartas';
 import { arte, tema, vivo } from './util';
 
 interface Props {
@@ -68,6 +70,11 @@ export function Assento({ id, nome, j, atual, aguardando, eu, tamanho = 64, onCa
                 arteCarta
               )}
               </div>
+              {c.id && (
+                <Ampliar titulo={tema.cartas[c.id].nome} descricao={<><p><strong>Ação:</strong> {descCarta[c.id].acao}</p><p><strong>Bloqueio:</strong> {descCarta[c.id].bloqueia}</p></>}>
+                  <CartaFrente id={c.id} tamanho={300} tema={tema} />
+                </Ampliar>
+              )}
             </div>
           );
         })}

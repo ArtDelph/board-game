@@ -3,6 +3,7 @@ import { playSom, precarregarSons } from '../coup/som';
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import type { DixitState } from '../../../games/dixit/game';
+import { Ampliar } from '../../Ampliar';
 import './dixit.css';
 
 const urls = import.meta.glob('../../../assets/dixit/[0-9]*.jpeg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -111,8 +112,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
             const certa = G.etapa === 'resultado' && m.dono === narrador;
             const votantes = G.etapa === 'resultado' ? Object.entries(G.votos).filter(([, v]) => v === i).map(([p]) => nome(p)) : [];
             return (
+              <div key={i} className="dx-wrap">
               <motion.button
-                key={i}
                 type="button"
                 className="dx-carta dx-carta--mesa"
                 initial={{ opacity: 0, y: 24 }}
@@ -140,6 +141,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
                   </small>
                 )}
               </motion.button>
+              <Ampliar titulo={`Carta ${i + 1}`}><img src={img(m.carta)} alt="" /></Ampliar>
+              </div>
             );
           })}
         </div>
@@ -163,8 +166,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
       {eu && (
         <div className="dx-mao" aria-label="Sua mão">
           {minhaMao.map((c, i) => (
+            <div key={c} className="dx-wrap">
             <motion.button
-              key={c}
               layoutId={`dx-c-${c}`}
               type="button"
               className="dx-carta dx-carta--mao"
@@ -180,6 +183,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
             >
               <img src={img(c)} alt="" draggable={false} />
             </motion.button>
+            <Ampliar titulo={`Carta ${c}`}><img src={img(c)} alt="" /></Ampliar>
+            </div>
           ))}
         </div>
       )}

@@ -16,7 +16,7 @@
 .coup-assento__nome{margin:0 0 6px;font-size:1rem}.coup-selo{font-size:.75rem;color:var(--ouro)}
 .coup-cartas{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .coup-carta[data-estado=revelada]{opacity:.55;filter:grayscale(.6)}
-.coup-carta{animation:coup-dar .5s cubic-bezier(.22,1,.36,1) calc(var(--i,0)*90ms) backwards}
+.coup-carta{position:relative;animation:coup-dar .5s cubic-bezier(.22,1,.36,1) calc(var(--i,0)*90ms) backwards}
 .coup-assento .coup-carta{--dy:70px}.coup-assento--eu .coup-carta{--dy:-70px}
 .coup-carta__face{backface-visibility:hidden}.coup-carta__face--vira{animation:coup-vira .4s cubic-bezier(.22,1,.36,1)}
 .coup-carta__btn{background:none;border:2px solid transparent;border-radius:12px;padding:0;cursor:pointer;transition:transform .18s cubic-bezier(.22,1,.36,1)}
