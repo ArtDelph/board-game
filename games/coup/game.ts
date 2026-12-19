@@ -3,16 +3,19 @@ import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
 import {
   ACOES,
-  CARTAS,
   COPIAS_POR_CARTA,
-  IDS_CARTAS,
+  acoesDisponiveis,
+  bloqueadoresDe,
   cartasDoJogo,
   personagemDaAcao,
   type AcaoId,
   type CartaId,
+  type OpcoesCoup,
 } from './content/cartas';
 
 // Fonte: docs/manuais/coup.md (secoes citadas como "§Secao").
+// Promos (Bufao/Burocrata/Burgues/Benfeitor): docs/expansoes-coup.md ("Promo §Secao").
+// Decisoes de interpretacao: docs/duvidas.md, secao "Promos oficiais".
 
 export interface Carta {
   /** null no playerView quando a carta e oculta de outro jogador. */
@@ -25,8 +28,20 @@ export interface Jogador {
   cartas: Carta[];
 }
 
-export type Etapa = 'acao' | 'responderAcao' | 'responderBloqueio' | 'perderInfluencia' | 'trocar' | 'examinarEntrega' | 'examinarDecisao';
-type Continuacao = 'fimTurno' | 'executar' | 'reabrirAcao';
+export type Etapa =
+  | 'acao'
+  | 'responderAcao'
+  | 'responderBloqueio'
+  | 'perderInfluencia'
+  | 'trocar'
+  | 'examinarEntrega'
+  | 'examinarDecisao'
+  | 'desordemEntrega'
+  | 'desordemTroca'
+  | 'dividendosDeclarar'
+  | 'dividendosContestar';
+/** 'bloqueado': bloqueio valeu (Desordem ainda tem efeito parcial); 'dividendos': segue a fila de reivindicacoes. */
+type Continuacao = 'fimTurno' | 'executar' | 'reabrirAcao' | 'bloqueado' | 'dividendos';
 
 export interface Pendente {
   ator: string;
@@ -42,6 +57,13 @@ export interface Pendente {
   compradas?: (CartaId | null)[];
   /** Examinar (Inquisidor): carta entregue pelo alvo; so o ator ve o id. */
   exame?: { idx: number; carta: CartaId | null };
+  /** Desordem (Bufao): carta entregue pelo alvo (fica na mao dele ate concluir); so o ator ve o id. A carta da Corte fica em `compradas`. */
+  tomada?: { idx: number; carta: CartaId | null };
+  /** Redistribuicao (Benfeitor): definidos na declaracao (publico). */
+  redistribuicao?: { doador: string; receptor: string };
+  /** Dividendos (Burgues), publico: declarantes (ordem horaria a partir do ator), fila de reivindicacoes
+   *  a resolver (fila[0] = em contestacao agora; inclui o ator) e declarantes ja aceitos. */
+  dividendos?: { declarantes: string[]; fila: string[]; aceitos: string[] };
 }
 
 export interface CoupState {
@@ -58,6 +80,16 @@ export interface CoupState {
   inquisidor?: boolean;
   /** Ultimo Examinar resolvido (so p/ a UI animar). */
   examinou?: { n: number; ator: string; alvo: string; trocou: boolean };
+  /** Promo na vaga do Embaixador ('bufao'|'benfeitor'); ausente = Embaixador/Inquisidor. */
+  embaixador?: CartaId;
+  /** Promo na vaga do Duque ('burocrata'|'burgues'); ausente = Duque. */
+  duque?: CartaId;
+  /** Ultima Desordem resolvida (so p/ a UI). `bloqueada`: o alvo nao entregou carta. */
+  desordenou?: { n: number; ator: string; alvo: string; bloqueada: boolean; trocou: boolean };
+  /** Ultima Redistribuicao resolvida (so p/ a UI). */
+  redistribuiu?: { n: number; ator: string; doador: string; receptor: string; qtd: number };
+  /** Ultimos Dividendos pagos (so p/ a UI): declarantes que receberam 1 moeda. */
+  pagouDividendos?: { n: number; ator: string; pagos: string[] };
   contestacao?: { n: number; quem: string; acusado: string; carta: CartaId; verdade: boolean };
 }
 
@@ -79,6 +111,8 @@ interface Ctx2 {
 const ocultas = (j: Jogador) => j.cartas.filter((c) => !c.revelada);
 const vivo = (G: CoupState, p: string) => ocultas(G.jogadores[p]).length > 0;
 const vivos = (G: CoupState, ctx: Ctx) => ctx.playOrder.filter((p) => vivo(G, p));
+/** Opcoes de cartas da partida (campos ausentes em partidas antigas = jogo base). */
+const opcoes = (G: CoupState): OpcoesCoup => ({ inquisidor: !!G.inquisidor, embaixador: G.embaixador, duque: G.duque });
 
 /** §Contestacao: tem a carta -> devolve a Corte, embaralha e compra nova. */
 function provarCarta(G: CoupState, p: string, carta: CartaId, random: Random): boolean {
@@ -120,6 +154,8 @@ function prosseguir(c: Ctx2) {
   const cont = G.aposPerdas;
   G.aposPerdas = null;
   if (cont === 'executar') executar(c);
+  else if (cont === 'bloqueado') bloqueioValeu(c);
+  else if (cont === 'dividendos') janelaDividendos(c);
   else if (cont === 'reabrirAcao') {
     G.etapa = 'responderAcao';
     abrirJanela(c);
@@ -138,19 +174,27 @@ function respondentes(G: CoupState, ctx: Ctx): string[] {
   let base: string[];
   if (G.etapa === 'responderBloqueio') {
     base = vivos(G, ctx).filter((p) => p !== pend.bloqueador);
-  } else if (pend.contestada) {
-    // §Bloqueios: apos contestacao falha so resta bloquear (so o alvo, se houver alvo).
+  } else if (pend.contestada || !personagemDaAcao(pend.acao)) {
+    // §Bloqueios: apos contestacao falha (ou acao geral, nao contestavel) so resta bloquear
+    // (so o alvo, se houver alvo). Sem bloqueador na partida (ex.: Ajuda Externa com Burgues) ninguem responde.
     base = ACOES[pend.acao].temAlvo
       ? vivos(G, ctx).filter((p) => p === pend.alvo)
       : vivos(G, ctx).filter((p) => p !== pend.ator);
-    if (!podeSerBloqueada(pend.acao)) base = [];
+    if (!podeSerBloqueada(G, pend.acao)) base = [];
   } else {
     base = vivos(G, ctx).filter((p) => p !== pend.ator);
   }
   return base.filter((p) => !pend.passaram.includes(p));
 }
 
-const podeSerBloqueada = (acao: AcaoId) => IDS_CARTAS.some((c) => CARTAS[c].bloqueia.includes(acao));
+// Promo §Substituicao: a carta substituida perde seus bloqueios.
+const podeSerBloqueada = (G: CoupState, acao: AcaoId) => bloqueadoresDe(acao, opcoes(G)).length > 0;
+
+/** §Bloqueios: bloqueio valeu -> acao falha. Promo §Acoes contrarias: Desordem bloqueada ainda deixa o ator comprar/trocar com a Corte. */
+function bloqueioValeu(c: Ctx2) {
+  if (c.G.pendente?.acao === 'desordem') return iniciarDesordem(c, false);
+  fimTurno(c);
+}
 
 /** Abre (ou atualiza) a janela de contestacao/bloqueio; se ninguem resta, segue. */
 function abrirJanela(c: Ctx2) {
@@ -158,7 +202,7 @@ function abrirJanela(c: Ctx2) {
   const lista = respondentes(G, ctx);
   if (lista.length === 0) {
     // §Bloqueios: "Se ninguem contesta o bloqueio, ele vale" -> acao falha.
-    if (G.etapa === 'responderBloqueio') return fimTurno(c);
+    if (G.etapa === 'responderBloqueio') return bloqueioValeu(c);
     return executar(c);
   }
   const stage = G.etapa;
@@ -215,17 +259,131 @@ function executar(c: Ctx2) {
       }
       return;
     }
+    case 'desordem':
+      return iniciarDesordem(c, true);
+    case 'cooperacao':
+      // Promo §Acoes de personagem: 3 do Tesouro, 1 delas ao adversario (ator +2 liquido).
+      // Alvo eliminado antes de resolver: a moeda dele fica no Tesouro (duvidas.md Promos).
+      ator.moedas += 2;
+      if (vivo(G, pend.alvo!)) G.jogadores[pend.alvo!].moedas += 1;
+      break;
+    case 'redistribuicao': {
+      // Promo §Acoes de personagem: 3 moedas do mais rico ao mais pobre (ou o que ele tiver).
+      const r = pend.redistribuicao;
+      if (r && vivo(G, r.doador) && vivo(G, r.receptor)) {
+        const qtd = Math.min(3, G.jogadores[r.doador].moedas);
+        G.jogadores[r.doador].moedas -= qtd;
+        G.jogadores[r.receptor].moedas += qtd;
+        G.redistribuiu = { n: (G.redistribuiu?.n ?? 0) + 1, ator: pend.ator, doador: r.doador, receptor: r.receptor, qtd };
+      }
+      break;
+    }
   }
   fimTurno(c);
 }
 
-function declarar(c: Ctx2, acao: AcaoId, alvo?: string) {
+/** Promo §Desordem: ator compra 1 da Corte; com `comAlvo`, o alvo escolhe 1 carta oculta para entregar. */
+function iniciarDesordem(c: Ctx2, comAlvo: boolean) {
+  const { G } = c;
+  const pend = G.pendente!;
+  if (!vivo(G, pend.ator)) return fimTurno(c); // ator eliminado ao contestar o bloqueio
+  pend.compradas = [G.corte.pop()!];
+  const vivas = comAlvo && pend.alvo
+    ? G.jogadores[pend.alvo].cartas.map((k, i) => ({ k, i })).filter((x) => !x.k.revelada)
+    : [];
+  if (vivas.length >= 2) {
+    G.etapa = 'desordemEntrega';
+    c.events.setActivePlayers({ value: { [pend.alvo!]: 'desordemEntrega' } });
+    return;
+  }
+  // 1 carta oculta: entrega sem escolha; 0 (eliminado no meio da jogada): so a carta da Corte.
+  if (vivas.length === 1) pend.tomada = { idx: vivas[0].i, carta: vivas[0].k.id };
+  G.etapa = 'desordemTroca';
+  c.events.setActivePlayers({ value: { [pend.ator]: 'desordemTroca' } });
+}
+
+/** Burgues: quem ainda pode contestar a reivindicacao atual (fila[0]). */
+function contestadoresDiv(G: CoupState, ctx: Ctx): string[] {
+  const pend = G.pendente!;
+  const quem = pend.dividendos!.fila[0];
+  return vivos(G, ctx).filter((p) => p !== quem && !pend.passaram.includes(p));
+}
+
+/** Tira a reivindicacao atual da fila; aceita = declarante recebera 1 moeda. */
+function avancarDiv(pend: Pendente, aceita: boolean) {
+  const d = pend.dividendos!;
+  const p = d.fila.shift()!;
+  if (aceita && p !== pend.ator) d.aceitos.push(p);
+  pend.passaram = [];
+}
+
+/** Promo §Dividendos: resolve as reivindicacoes em sentido horario a partir do ator; ao fim, paga. */
+function janelaDividendos(c: Ctx2) {
+  const { G, ctx } = c;
+  const pend = G.pendente!;
+  const d = pend.dividendos!;
+  for (;;) {
+    if (!vivo(G, pend.ator)) return fimTurno(c); // ator eliminado: ninguem recebe (duvidas.md Promos)
+    if (d.fila.length && !vivo(G, d.fila[0])) {
+      avancarDiv(pend, false); // declarante eliminado no meio: nao recebe
+      continue;
+    }
+    if (!d.fila.length) return pagarDividendos(c);
+    const lista = contestadoresDiv(G, ctx);
+    if (lista.length) {
+      G.etapa = 'dividendosContestar';
+      c.events.setActivePlayers({ value: Object.fromEntries(lista.map((p) => [p, 'dividendosContestar'])) });
+      return;
+    }
+    avancarDiv(pend, true); // ninguem contestou
+  }
+}
+
+/** Promo §Dividendos: ator +4; paga 1 a cada declarante aceito (ordem horaria, ate acabar as moedas). */
+function pagarDividendos(c: Ctx2) {
+  const { G } = c;
+  const pend = G.pendente!;
+  const ator = G.jogadores[pend.ator];
+  ator.moedas += 4;
+  const pagos: string[] = [];
+  for (const p of pend.dividendos!.aceitos) {
+    if (ator.moedas <= 0) break;
+    if (!vivo(G, p)) continue;
+    ator.moedas -= 1;
+    G.jogadores[p].moedas += 1;
+    pagos.push(p);
+  }
+  G.pagouDividendos = { n: (G.pagouDividendos?.n ?? 0) + 1, ator: pend.ator, pagos };
+  fimTurno(c);
+}
+
+/** Burgues: janela de declaracoes (os demais vivos declaram ou passam); depois monta a fila horaria. */
+function abrirDeclaracoes(c: Ctx2) {
+  const { G, ctx } = c;
+  const pend = G.pendente!;
+  const d = pend.dividendos!;
+  const faltam = vivos(G, ctx).filter((p) => p !== pend.ator && !d.declarantes.includes(p) && !pend.passaram.includes(p));
+  if (faltam.length) {
+    c.events.setActivePlayers({ value: Object.fromEntries(faltam.map((p) => [p, 'dividendosDeclarar'])) });
+    return;
+  }
+  const ordem = ctx.playOrder;
+  const i0 = ordem.indexOf(pend.ator);
+  const horario = (p: string) => (ordem.indexOf(p) - i0 + ordem.length) % ordem.length;
+  d.declarantes.sort((a, b) => horario(a) - horario(b));
+  d.fila = [pend.ator, ...d.declarantes];
+  pend.passaram = [];
+  janelaDividendos(c);
+}
+
+function declarar(c: Ctx2, acao: AcaoId, alvo?: string, extra?: Partial<Pendente>) {
   const { G, ctx, playerID } = c;
   if (G.etapa !== 'acao' || playerID !== ctx.currentPlayer) return INVALID_MOVE;
   const eu = G.jogadores[playerID];
   // §Turno: com 10+ moedas no inicio do turno, Golpe e obrigatorio.
   if (eu.moedas >= 10 && acao !== 'golpe') return INVALID_MOVE;
-  if (acao === 'trocar' ? G.inquisidor : (acao === 'trocarInq' || acao === 'examinar') && !G.inquisidor) return INVALID_MOVE;
+  // So acoes dos personagens desta partida (Promo §Substituicao: a carta substituida perde sua acao).
+  if (!acoesDisponiveis(opcoes(G)).includes(acao)) return INVALID_MOVE;
   const def = ACOES[acao];
   if (eu.moedas < def.custo) return INVALID_MOVE;
   if (def.temAlvo) {
@@ -246,10 +404,20 @@ function declarar(c: Ctx2, acao: AcaoId, alvo?: string) {
     G.aposPerdas = 'fimTurno';
     return prosseguir(c);
   }
-  G.pendente = { ator: playerID, acao, alvo, passaram: [], contestada: false };
+  G.pendente = { ator: playerID, acao, alvo, passaram: [], contestada: false, ...extra };
+  if (acao === 'dividendos') {
+    // Promo §Dividendos: primeiro todas as declaracoes, depois as contestacoes (inclusive a do ator).
+    G.pendente.dividendos = { declarantes: [], fila: [], aceitos: [] };
+    G.etapa = 'dividendosDeclarar';
+    return abrirDeclaracoes(c);
+  }
   G.etapa = 'responderAcao';
   abrirJanela(c);
 }
+
+/** Redistribuicao: unico mais rico/pobre e calculado; com empate o ator precisa indicar (Promo §Benfeitor). */
+const escolherEmpate = (lista: string[], p?: string | null): string | null =>
+  lista.length === 1 ? (p == null || p === lista[0] ? lista[0] : null) : p != null && lista.includes(p) ? p : null;
 
 // ---------- moves ----------
 
@@ -265,6 +433,23 @@ const moves: Record<string, Move> = {
   trocar: (c) => declarar(c, 'trocar'),
   trocarInq: (c) => declarar(c, 'trocarInq'),
   examinar: (c, alvo: string) => declarar(c, 'examinar', alvo),
+  desordem: (c, alvo: string) => declarar(c, 'desordem', alvo),
+  cooperacao: (c, alvo: string) => declarar(c, 'cooperacao', alvo),
+  dividendos: (c) => declarar(c, 'dividendos'),
+  redistribuicao: (c, doador?: string | null, receptor?: string | null) => {
+    const { G, ctx } = c;
+    if (G.etapa !== 'acao' || c.playerID !== ctx.currentPlayer) return INVALID_MOVE;
+    // Promo §Benfeitor: entre jogadores vivos (inclui o ator); todos iguais = sem efeito -> invalido.
+    const v = vivos(G, ctx);
+    const m = (p: string) => G.jogadores[p].moedas;
+    const max = Math.max(...v.map(m));
+    const min = Math.min(...v.map(m));
+    if (max === min) return INVALID_MOVE;
+    const d = escolherEmpate(v.filter((p) => m(p) === max), doador);
+    const r = escolherEmpate(v.filter((p) => m(p) === min), receptor);
+    if (!d || !r) return INVALID_MOVE;
+    return declarar(c, 'redistribuicao', undefined, { redistribuicao: { doador: d, receptor: r } });
+  },
 };
 
 function passar(c: Ctx2) {
@@ -307,8 +492,9 @@ const responderAcao: Record<string, Move> = {
     const pend = G.pendente;
     if (G.etapa !== 'responderAcao' || !pend) return INVALID_MOVE;
     if (!respondentes(G, c.ctx).includes(playerID)) return INVALID_MOVE;
-    if (!CARTAS[carta]?.bloqueia.includes(pend.acao)) return INVALID_MOVE;
-    // Com alvo, so o alvo bloqueia; Ajuda Externa, qualquer um.
+    // So cartas desta partida (Promo §Acoes contrarias: Bufao x Extorquir/Desordem; Burocrata x Ajuda Externa; Benfeitor x Redistribuicao).
+    if (!bloqueadoresDe(pend.acao, opcoes(G)).includes(carta)) return INVALID_MOVE;
+    // Com alvo, so o alvo bloqueia; sem alvo (Ajuda Externa, Redistribuicao), qualquer um.
     if (ACOES[pend.acao].temAlvo && playerID !== pend.alvo) return INVALID_MOVE;
     pend.bloqueador = playerID;
     pend.cartaBloqueio = carta;
@@ -330,7 +516,7 @@ const responderBloqueio: Record<string, Move> = {
     G.contestacao = { n: (G.contestacao?.n ?? 0) + 1, quem: playerID, acusado: pend.bloqueador!, carta: pend.cartaBloqueio!, verdade };
     if (verdade) {
       G.perdas = [playerID]; // bloqueio vale
-      G.aposPerdas = 'fimTurno';
+      G.aposPerdas = 'bloqueado';
     } else {
       G.perdas = [pend.bloqueador!]; // bloqueio falha, acao acontece
       G.aposPerdas = 'executar';
@@ -407,6 +593,104 @@ const examinarDecisao: Record<string, Move> = {
   },
 };
 
+const desordemEntrega: Record<string, Move> = {
+  /** Promo §Desordem: o alvo escolhe qual carta oculta entregar ao Bufao. */
+  entregarDesordem: (c, indice: number) => {
+    const { G, playerID } = c;
+    const pend = G.pendente;
+    if (G.etapa !== 'desordemEntrega' || !pend || pend.alvo !== playerID) return INVALID_MOVE;
+    const carta = G.jogadores[playerID].cartas[indice];
+    if (!carta || carta.revelada) return INVALID_MOVE;
+    pend.tomada = { idx: indice, carta: carta.id };
+    G.etapa = 'desordemTroca';
+    c.events.setActivePlayers({ value: { [pend.ator]: 'desordemTroca' } });
+  },
+};
+
+const desordemTroca: Record<string, Move> = {
+  /**
+   * Promo §Desordem. Opcoes = [carta da Corte (0), carta do alvo (1, se entregue)].
+   * `trocaIndiceMao`: indice em G.jogadores[ator].cartas (oculta) a trocar pela opcao `pegar`; null = nao troca.
+   * `paraAlvo`: qual opcao (apos a troca) volta ao alvo, na mesma posicao; a outra vai a Corte (embaralha).
+   * Defaults: pegar=0 (Corte), paraAlvo=1 (o que estiver no lugar da carta do alvo). Sem carta do alvo (bloqueada): so a opcao 0.
+   */
+  concluirDesordem: (c, trocaIndiceMao?: number | null, pegarArg?: number | null, paraAlvoArg?: number | null) => {
+    const { G, playerID, random } = c;
+    const pend = G.pendente;
+    if (G.etapa !== 'desordemTroca' || !pend || pend.ator !== playerID || !pend.compradas?.length) return INVALID_MOVE;
+    const pegar = pegarArg ?? 0;
+    const paraAlvo = paraAlvoArg ?? 1;
+    const opcoesCartas: CartaId[] = [pend.compradas[0] as CartaId];
+    if (pend.tomada) opcoesCartas.push(pend.tomada.carta as CartaId);
+    const valido = (i: number) => Number.isInteger(i) && i >= 0 && i < opcoesCartas.length;
+    if (!valido(pegar) || (pend.tomada && !valido(paraAlvo))) return INVALID_MOVE;
+    const trocou = trocaIndiceMao != null;
+    if (trocaIndiceMao != null) {
+      const minha = G.jogadores[playerID].cartas[trocaIndiceMao];
+      if (!Number.isInteger(trocaIndiceMao) || !minha || minha.revelada) return INVALID_MOVE;
+      const pegou = opcoesCartas[pegar];
+      opcoesCartas[pegar] = minha.id as CartaId;
+      minha.id = pegou;
+    }
+    if (pend.tomada) {
+      G.jogadores[pend.alvo!].cartas[pend.tomada.idx].id = opcoesCartas[paraAlvo];
+      G.corte.push(opcoesCartas[1 - paraAlvo]);
+    } else G.corte.push(opcoesCartas[0]);
+    G.corte = random.Shuffle(G.corte);
+    G.desordenou = { n: (G.desordenou?.n ?? 0) + 1, ator: pend.ator, alvo: pend.alvo!, bloqueada: !pend.tomada, trocou };
+    fimTurno(c);
+  },
+};
+
+/** Burgues: os demais vivos declaram (ou nao) influenciar o Burgues. */
+function responderDeclaracao(c: Ctx2, declara: boolean) {
+  const { G, ctx, playerID } = c;
+  const pend = G.pendente;
+  const d = pend?.dividendos;
+  if (G.etapa !== 'dividendosDeclarar' || !pend || !d) return INVALID_MOVE;
+  if (playerID === pend.ator || !vivo(G, playerID) || !ctx.playOrder.includes(playerID)) return INVALID_MOVE;
+  if (d.declarantes.includes(playerID) || pend.passaram.includes(playerID)) return INVALID_MOVE;
+  if (declara) d.declarantes.push(playerID);
+  else pend.passaram.push(playerID);
+  abrirDeclaracoes(c);
+}
+
+const dividendosDeclarar: Record<string, Move> = {
+  declararDividendos: (c) => responderDeclaracao(c, true),
+  passarDividendos: (c) => responderDeclaracao(c, false),
+};
+
+const dividendosContestar: Record<string, Move> = {
+  passar: (c) => {
+    const { G, ctx, playerID } = c;
+    const pend = G.pendente;
+    if (G.etapa !== 'dividendosContestar' || !pend?.dividendos) return INVALID_MOVE;
+    if (!contestadoresDiv(G, ctx).includes(playerID)) return INVALID_MOVE;
+    pend.passaram.push(playerID);
+    janelaDividendos(c);
+  },
+  // §Contestacao aplicada a reivindicacao atual (fila[0]) de influenciar o Burgues.
+  contestar: (c) => {
+    const { G, ctx, playerID, random } = c;
+    const pend = G.pendente;
+    if (G.etapa !== 'dividendosContestar' || !pend?.dividendos) return INVALID_MOVE;
+    if (!contestadoresDiv(G, ctx).includes(playerID)) return INVALID_MOVE;
+    const acusado = pend.dividendos.fila[0];
+    const verdade = provarCarta(G, acusado, 'burgues', random);
+    G.contestacao = { n: (G.contestacao?.n ?? 0) + 1, quem: playerID, acusado, carta: 'burgues', verdade };
+    avancarDiv(pend, verdade);
+    if (verdade) {
+      G.perdas = [playerID]; // contestador errado perde 1; reivindicacao vale
+      G.aposPerdas = 'dividendos';
+    } else {
+      G.perdas = [acusado];
+      // Promo §Dividendos: ator pego no blefe -> acao inteira falha (ninguem recebe).
+      G.aposPerdas = acusado === pend.ator ? 'fimTurno' : 'dividendos';
+    }
+    prosseguir(c);
+  },
+};
+
 // ---------- jogo ----------
 
 export const CoupGame: Game<CoupState> = {
@@ -415,11 +699,19 @@ export const CoupGame: Game<CoupState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
 
-  setup: ({ ctx, random }, setupData?: { inquisidor?: boolean }) => {
-    const inquisidor = !!setupData?.inquisidor;
+  setup: (
+    { ctx, random },
+    setupData?: { inquisidor?: boolean; embaixador?: 'bufao' | 'benfeitor'; duque?: 'burocrata' | 'burgues' },
+  ) => {
+    // Promo §Substituicao: uma carta por vaga; promo na vaga do Embaixador vence o Inquisidor.
+    const embaixador: CartaId | undefined =
+      setupData?.embaixador === 'bufao' || setupData?.embaixador === 'benfeitor' ? setupData.embaixador : undefined;
+    const duque: CartaId | undefined =
+      setupData?.duque === 'burocrata' || setupData?.duque === 'burgues' ? setupData.duque : undefined;
+    const inquisidor = !embaixador && !!setupData?.inquisidor;
     // §Preparacao 1: 15 cartas embaralhadas, 2 ocultas por jogador, resto e a Corte.
     const baralho: CartaId[] = random.Shuffle(
-      cartasDoJogo(inquisidor).flatMap((id) => Array<CartaId>(COPIAS_POR_CARTA).fill(id)),
+      cartasDoJogo({ inquisidor, embaixador, duque }).flatMap((id) => Array<CartaId>(COPIAS_POR_CARTA).fill(id)),
     );
     const jogadores: Record<string, Jogador> = {};
     for (const p of ctx.playOrder) {
@@ -430,7 +722,11 @@ export const CoupGame: Game<CoupState> = {
     }
     // §Preparacao 4: com 2 jogadores, o primeiro comeca com 1 moeda.
     if (ctx.numPlayers === 2) jogadores[ctx.playOrder[0]].moedas = 1;
-    return { jogadores, corte: baralho, etapa: 'acao', pendente: null, perdas: [], aposPerdas: null, inquisidor };
+    return {
+      jogadores, corte: baralho, etapa: 'acao', pendente: null, perdas: [], aposPerdas: null, inquisidor,
+      ...(embaixador && { embaixador }),
+      ...(duque && { duque }),
+    };
   },
 
   turn: {
@@ -452,6 +748,10 @@ export const CoupGame: Game<CoupState> = {
       trocar: { moves: trocar as any },
       examinarEntrega: { moves: examinarEntrega as any },
       examinarDecisao: { moves: examinarDecisao as any },
+      desordemEntrega: { moves: desordemEntrega as any },
+      desordemTroca: { moves: desordemTroca as any },
+      dividendosDeclarar: { moves: dividendosDeclarar as any },
+      dividendosContestar: { moves: dividendosContestar as any },
     },
   },
 
@@ -478,8 +778,14 @@ export const CoupGame: Game<CoupState> = {
       jogadores,
       corte: G.corte.map(() => null),
       pendente:
-        pend && pend.ator !== playerID && (pend.compradas || pend.exame)
-          ? { ...pend, compradas: pend.compradas?.map(() => null), exame: pend.exame && { ...pend.exame, carta: null } }
+        pend && pend.ator !== playerID && (pend.compradas || pend.exame || pend.tomada)
+          ? {
+              ...pend,
+              compradas: pend.compradas?.map(() => null),
+              exame: pend.exame && { ...pend.exame, carta: null },
+              // Desordem: so o ator ve as duas cartas (o alvo ve a sua na propria mao).
+              tomada: pend.tomada && { ...pend.tomada, carta: null },
+            }
           : pend,
     };
   },

@@ -5,6 +5,8 @@ import { Acoes } from './Acoes';
 import { Assento } from './Assento';
 import { Duvidas } from './Duvidas';
 import { Examinar } from './Examinar';
+import { Desordem } from './Desordem';
+import { acoesDisponiveis, type OpcoesCoup } from '../../../games/coup/content/cartas';
 import { Efeitos } from './Efeitos';
 import { Log } from './Log';
 import { useFx } from './useFx';
@@ -27,11 +29,14 @@ export function CoupBoard(props: Props) {
   const vencedor = (ctx.gameover as { winner?: string } | undefined)?.winner;
   const aguardando = (p: string) => !!ctx.activePlayers?.[p];
   const { Moeda, CartaVerso } = arte;
-  // Cadeiras em elipse: eu embaixo (90deg), demais em ordem de turno no sentido horario.
+  // Eu embaixo; adversarios em arco na parte de cima (nunca colidem comigo), em ordem de turno da esquerda p/ direita.
   const assentos = eu ? [eu, ...outros] : ordem;
   const cadeiras = assentos.map((id, i) => {
-    const ang = ((90 + (i * 360) / assentos.length) * Math.PI) / 180;
-    return { id, x: 50 + 40 * Math.cos(ang), y: 50 + 35 * Math.sin(ang), lado: id === eu ? 'eu' : 'outro' };
+    if (id === eu) return { id, x: 50, y: 100, lado: 'eu' };
+    const k = eu ? i - 1 : i, n = eu ? assentos.length - 1 : assentos.length;
+    const graus = n === 1 ? 270 : 195 + (k * 150) / (n - 1);
+    const ang = (graus * Math.PI) / 180;
+    return { id, x: 50 + 42 * Math.cos(ang), y: 50 + 36 * Math.sin(ang), lado: 'outro' };
   });
   const [inicio] = useState(
     () =>
@@ -43,6 +48,7 @@ export function CoupBoard(props: Props) {
   const emJogo =ordem.reduce((s, p) => s + G.jogadores[p].moedas, 0);
 
   const alvos = ordem.filter((p) => p !== eu && vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id) }));
+  const opts: OpcoesCoup = { inquisidor: G.inquisidor, embaixador: G.embaixador, duque: G.duque };
   const minhaVez = !!eu && !vencedor && ctx.currentPlayer === eu && G.etapa === 'acao';
 
   const status = vencedor
@@ -64,6 +70,7 @@ export function CoupBoard(props: Props) {
 
       <div className="coup-arena" data-jogadores={cadeiras.length} ref={arenaRef}>
         <Efeitos fx={fx} done={done} onPular={pular} />
+        <div className="coup-area">
         <div className="coup-feltro" aria-hidden="true" />
         <div className="coup-centro-mesa">
           <div className="coup-pilha coup-pilha--tesouro" aria-label={`Tesouro: ${emJogo} moedas em jogo`}>
@@ -75,7 +82,22 @@ export function CoupBoard(props: Props) {
             <small>Corte · {G.corte.length}</small>
           </div>
         </div>
-        {cadeiras.map(({ id, x, y, lado }) => (
+        {cadeiras.filter((c) => c.lado !== 'eu').map(({ id, x, y, lado }) => (
+          <div key={id} className="coup-cadeira" data-lado={lado} style={{ left: `${x}%`, top: `${y}%` }}>
+            <Assento
+              id={id}
+              nome={nome(id)}
+              j={G.jogadores[id]}
+              eu={id === eu}
+              tamanho={id === eu ? 96 : 60}
+              atual={ctx.currentPlayer === id && !vencedor}
+              aguardando={aguardando(id)}
+              onCarta={id === eu && stage === 'desordemEntrega' ? (i) => moves.entregarDesordem(i) : id === eu && stage === 'perderInfluencia' ? (i) => moves.revelar(i) : id === eu && stage === 'examinarEntrega' ? (i) => moves.entregar(i) : undefined}
+            />
+          </div>
+        ))}
+        </div>
+        {cadeiras.filter((c) => c.lado === 'eu').map(({ id, x, y, lado }) => (
           <div key={id} className="coup-cadeira" data-lado={lado} style={{ left: `${x}%`, top: `${y}%` }}>
             <Assento
               id={id}
@@ -101,6 +123,25 @@ export function CoupBoard(props: Props) {
           <div className="coup-painel">
             {vencedor ? null : stage === 'perderInfluencia' ? (
               <p className="coup-aviso coup-aviso--alerta" role="alert">Escolha uma das suas cartas para perder.</p>
+            ) : stage === 'desordemEntrega' ? (
+              <p className="coup-aviso coup-aviso--alerta" role="alert">{pend ? nome(pend.ator) : 'O Bufão'} causa Desordem. Escolha qual carta sua entregar.</p>
+            ) : stage === 'desordemTroca' && pend?.compradas?.[0] ? (
+              <Desordem
+                minhas={meu.cartas.map((c, i) => ({ i, id: c.id as CartaId, revelada: c.revelada })).filter((c) => !c.revelada && c.id).map(({ i, id }) => ({ i, id }))}
+                corte={pend.compradas[0] as CartaId}
+                tomada={pend.tomada?.carta ?? null}
+                alvo={pend.alvo ? nome(pend.alvo) : 'o alvo'}
+                onConcluir={(t, pegar, paraAlvo) => moves.concluirDesordem(t, pegar, paraAlvo)}
+              />
+            ) : stage === 'dividendosDeclarar' ? (
+              <section className="coup-resposta" aria-label="Dividendos">
+                <h3 className="coup-titulo coup-titulo--resp">{pend ? nome(pend.ator) : 'Alguém'} declara Dividendos</h3>
+                <p className="coup-aviso">Declare o {tema.cartas[G.duque ?? 'burgues'].nome} para ganhar 1 moeda (você pode ser contestado).</p>
+                <div className="coup-resposta__btns" role="group">
+                  <button type="button" className="coup-resp coup-resp--bloquear" onClick={() => moves.declararDividendos()}><span>Declarar<small>Reivindicar o personagem</small></span></button>
+                  <button type="button" className="coup-resp coup-resp--passar" onClick={() => moves.passarDividendos()}><span>Passar<small>Não declarar</small></span></button>
+                </div>
+              </section>
             ) : stage === 'examinarEntrega' ? (
               <p className="coup-aviso coup-aviso--alerta" role="alert">{pend ? nome(pend.ator) : 'O Inquisidor'} vai examinar uma carta sua. Escolha qual entregar.</p>
             ) : stage === 'examinarDecisao' && pend?.alvo ? (
@@ -111,10 +152,10 @@ export function CoupBoard(props: Props) {
                 compradas={pend.compradas}
                 onConcluir={(m) => moves.concluirTroca(m)}
               />
-            ) : (stage === 'responderAcao' || stage === 'responderBloqueio') && pend ? (
-              <Respostas pend={pend} etapa={stage} eu={eu} inquisidor={G.inquisidor} matchData={matchData} moves={moves} />
+            ) : (stage === 'responderAcao' || stage === 'responderBloqueio' || stage === 'dividendosContestar') && pend ? (
+              <Respostas pend={pend} etapa={stage} eu={eu} opts={opts} matchData={matchData} moves={moves} />
             ) : minhaVez ? (
-              <Acoes moedas={meu.moedas} inquisidor={G.inquisidor} alvos={alvos} onAcao={(a: AcaoId, alvo?: string) => moves[a](...(alvo ? [alvo] : []))} />
+              <Acoes moedas={meu.moedas} ordem={acoesDisponiveis(opts)} alvos={alvos} placar={ordem.filter((p) => vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id), moedas: G.jogadores[id].moedas }))} onAcao={(a: AcaoId, ...args: string[]) => moves[a](...args)} />
             ) : (
               <p className="coup-aviso coup-aviso--espera">
                 {G.etapa === 'acao' ? `${nome(ctx.currentPlayer)} está escolhendo uma ação…` : 'Aguardando os outros jogadores…'}

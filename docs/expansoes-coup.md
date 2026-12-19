@@ -1,20 +1,21 @@
-# Expansões do Coup (pesquisa, dez/2026)
+# Personagens promocionais do Coup (Funbox) — regra OFICIAL
 
-Regras exatas NÃO confirmadas em fonte oficial: conferir o manual de cada pacote antes de implementar.
+Fonte: PDFs oficiais "Regras Bufao e Burocrata" e "Regras Burgues e Benfeitor" (Downloads do usuário). A folha de resumo da imagem `assets/originais/coup-expansao/7.webp` (Ridicularizar/Burocracia/Arrecadar/Doação) é NÃO oficial e foi DESCARTADA.
 
-| Expansão | O que traz | Status das fontes |
-|---|---|---|
-| **Reformation** (La Mame Games, 2ª ed. Asmodee/Funbox) | Alianças (Legalistas x Reformistas, times), Inquisidor (já implementado), até 10 jogadores | Confirmado |
-| **Rebellion G54 + Anarchy** | Versão "distópica" com 7 papéis novos (Anarquistas, Paramilitar, Traficante de armas...) | Confirmado, mas é outro jogo/arte |
-| **Promos (Kickstarter)** | **Bufão (Jester)**, **Burocrata (Bureaucrat)**, Especulador, Socialite: 5 cartas + carta de habilidade cada | Confirmado que existem |
+## Substituição de cartas (3 cópias cada)
+- Vaga do **Embaixador** pode ser ocupada por: Inquisidor (já existe), **Bufão** ou **Benfeitor** (escolha única; nunca dois juntos).
+- Vaga do **Duque** pode ser ocupada por: **Burocrata** ou **Burguês** (escolha única).
+- "Para todos os efeitos que mencionam Embaixador/Duque, considere o substituto": a ação/bloqueio do original some.
+- Cada vaga é escolhida na criação da sala; uma partida pode ter 0, 1 ou 2 trocas (uma por vaga).
 
-## Cartas enviadas pelo usuário
-- **Bufão (Jester)**: substitui o Embaixador. Segundo a BGG Store: causa "Desordem" (pega 1 carta da Corte e 1 do alvo); o alvo pode alegar Bufão para evitar entregar carta, e pode alegar Bufão contra Extorquir. Ícones da carta: ação de olhar/trocar carta, bloqueio de olhar carta e de roubar moedas.
-- **Burocrata (Bureaucrat)**: substitui o Duque. **Fontes divergem**: Wikipedia = "Cooperação: paga 3, dá 1 a outro jogador" e bloqueia Ajuda Externa; fórum BGA = "pega 2 moedas, outro jogador pega 1". Ícone da carta: dar moeda a alguém + bloqueio de pegar moedas.
+## Ações de personagem (contestáveis: mostrar a carta)
+- **Bufão — Desordem**: pegue 1 carta aleatória da Corte e uma carta de um adversário (escolhida PELO adversário). Você pode trocar uma dessas duas por uma de suas cartas viradas para baixo. Devolva uma carta à Corte e a outra ao adversário.
+- **Burocrata — Cooperação**: pegue 3 moedas do Tesouro e entregue 1 moeda a um adversário.
+- **Benfeitor — Redistribuição**: pegue 3 moedas do jogador com MAIS moedas e dê ao jogador com MENOS. Empate: o jogador ativo decide o alvo.
+- **Burguês — Dividendos**: pegue 4 moedas. Outros jogadores também podem declarar influenciar o Burguês. Após todas as declarações, as contestações (se houver) são resolvidas em sentido horário a partir do jogador ativo. O jogador ativo dá 1 moeda a cada declarante que não foi contestado com sucesso.
 
-## Fontes
-- https://boardgamegeekstore.com/products/coup-jester-promo
-- https://en.wikipedia.org/wiki/Coup_(card_game)
-- https://forum.boardgamearena.com/viewtopic.php?t=28493
-- https://boardgamegeek.com/boardgame/148931/coup-reformation
-- https://www.nobleknight.com/P/2147640903/Coup---Rebellion-G54-Anarchy-Expansion
+## Ações contrárias (bloqueios, contestáveis)
+- **Bufão**: bloqueia **Extorsão** (o alvo; o extorsionário não recebe moedas) e bloqueia **Desordem** (o alvo; evita que sua carta seja tomada; o ator ainda pega a carta da Corte e pode trocar). Variante opcional "Desordem Ineficaz": quem tem a Desordem bloqueada não realiza ação alguma.
+- **Burocrata**: bloqueia **Ajuda Externa** (qualquer jogador que reivindique; quem tentava não recebe moedas).
+- **Benfeitor**: bloqueia **Redistribuição** (qualquer jogador que reivindique; ninguém redistribui neste turno).
+- Burguês: sem bloqueio.

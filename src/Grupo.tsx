@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
 import { games } from '../games';
 import { ComoJogar } from './ComoJogar';
+import { CoupOpcoes, setupCoup, type Duq, type Emb } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
 import { API, chamar, lerId, salvarId, useGrupo, type Identidade } from './grupoApi';
 
@@ -15,7 +16,8 @@ export function Grupo({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [jogoId, setJogoId] = useState(games[0].meta.id);
   const [tema, setTema] = useState('funbox');
-  const [inquisidor, setInquisidor] = useState(false);
+  const [emb, setEmb] = useState<Emb>('');
+  const [duq, setDuq] = useState<Duq>('');
   const { g, erro } = useGrupo(id);
   const entrando = useRef(false);
   const [amigos, setAmigos] = useState<Pick<Eu, 'id' | 'nome' | 'avatar'>[]>([]);
@@ -63,7 +65,7 @@ export function Grupo({ id }: { id: string }) {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' && inquisidor ? { inquisidor: true } : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema) : undefined });
       await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: meta.id, match: matchID, tema });
     } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
   }
@@ -148,7 +150,7 @@ export function Grupo({ id }: { id: string }) {
               </label>
             )}
             {jogoId === 'coup' && (
-              <label className="ui-campo"><span><input type="checkbox" checked={inquisidor} onChange={(e) => setInquisidor(e.target.checked)} /> Jogar com Inquisidor (no lugar do Embaixador)</span></label>
+              <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} />
             )}
             {!cabe && <p className="ui-msg ui-msg--erro">{meta.nome} precisa de {meta.minPlayers}–{meta.maxPlayers} jogadores; o grupo tem {n}.</p>}
             <ComoJogar jogo={meta.id} nome={meta.nome} />

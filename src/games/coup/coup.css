@@ -61,13 +61,14 @@
 .coup-mesa :focus-visible{outline:3px solid #7fd1ff;outline-offset:2px}
 .coup-vitoria{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:#000c;z-index:10}
 .coup-aviso{margin:0}
-.coup-arena{position:relative;min-height:0;isolation:isolate}
+.coup-arena{position:relative;min-height:0;isolation:isolate;display:flex;flex-direction:column}
+.coup-area{position:relative;flex:1 1 0;min-height:0}
 .coup-feltro{position:absolute;inset:7% 6% 15%;border-radius:50%;z-index:-1;
 background:radial-gradient(ellipse 70% 60% at 50% 40%,#2a3470 0,#1b2250 70%);
 border:3px solid var(--azul);
 box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b225022,inset 0 0 0 6px #1b2250,inset 0 0 0 8px #f2b63266}
 .coup-feltro::after{content:'';position:absolute;inset:18px;border-radius:50%;border:2px dashed #f7f0df26;pointer-events:none}
-.coup-centro-mesa{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;gap:28px;align-items:center;z-index:0}
+.coup-centro-mesa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:28px;align-items:center;z-index:0}
 .coup-pilha{display:grid;justify-items:center;gap:6px}
 .coup-pilha small{color:var(--ouro-claro);font-size:.8rem;text-shadow:0 1px 2px #000}
 .coup-pilha__moedas{display:flex;filter:drop-shadow(0 4px 4px #0009)}.coup-pilha__moedas>*{margin-left:-10px}.coup-pilha__moedas>:first-child{margin-left:0}
@@ -75,7 +76,7 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-pilha__cartas::before,.coup-pilha__cartas::after{content:'';position:absolute;inset:0;border-radius:8px;background:#1b3a28;border:1px solid #0006;z-index:-1;transform:translate(3px,3px)}
 .coup-pilha__cartas::after{transform:translate(6px,6px)}
 .coup-cadeira{position:absolute;transform:translate(-50%,-50%);scale:var(--z);z-index:1}
-.coup-cadeira[data-lado=eu]{top:auto!important;bottom:0;transform:translateX(-50%);transform-origin:50% 100%}
+.coup-cadeira[data-lado=eu]{position:relative;left:auto!important;top:auto!important;flex:none;align-self:center;transform:none;transform-origin:50% 100%;margin-top:6px}
 .coup-assento__id{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
 .coup-assento__id .coup-assento__nome{margin:0;text-align:left}
 .coup-assento--eu .coup-cam{width:64px;height:64px}
@@ -287,5 +288,5 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-duvidas { margin-left: auto; font: 600 13px 'DM Sans', sans-serif; padding: 6px 12px; border-radius: 999px; border: 2px solid #1b2250; background: #f2b632; color: #1b2250; cursor: pointer; }
 
 /* Mesa redonda de verdade (circulo, nao oval) e espaco para os botoes fixos (topo) e voz/chat (rodape). */
-.coup-feltro{inset:7% auto 15% 50%;aspect-ratio:1;max-width:96%;transform:translateX(-50%)}
+.coup-feltro{inset:3% auto 3% 50%;aspect-ratio:1;max-width:96%;transform:translateX(-50%)}
 .coup-mesa{padding-top:clamp(48px,7vmin,56px);padding-bottom:clamp(52px,8vmin,60px)}

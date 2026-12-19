@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { PromosAnimados } from './ExplicaPromos';
 import { ajuda } from '../games/ajuda';
 import turno from '../assets/coup/resumo-turno.jpg';
 import personagens from '../assets/coup/resumo-personagens.jpg';
@@ -29,6 +30,12 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
             <img src={turno} alt="Resumo de turno do Coup" style={{ width: 'min(100%, 240px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
             <img src={personagens} alt="Resumo dos personagens do Coup" style={{ width: 'min(100%, 300px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
           </div>
+        )}
+        {jogo === 'coup' && (
+          <>
+            <h3 style={{ marginBottom: 0 }}>Personagens extras (opcionais)</h3>
+            <PromosAnimados />
+          </>
         )}
         <ol style={{ paddingLeft: 20, display: 'grid', gap: 6 }}>{a.passos.map((p) => <li key={p}>{p}</li>)}</ol>
         <p style={{ marginBottom: 4 }}><strong>Dicas</strong></p>

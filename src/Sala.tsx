@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
 import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
@@ -33,9 +33,24 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
     if (!cred) lobby.getMatch(game, matchID).then(setMatch).catch((e) => setErro(String(e)));
   }, [cred, game, matchID]);
 
-  async function entrar(playerID: string) {
+  const tentou = useRef(false);
+  const [logado, setLogado] = useState(!!tokenConta());
+  // Logado: entra sozinho no primeiro assento livre com o nome da conta.
+  useEffect(() => {
+    if (cred || !match || tentou.current || !logado) return;
+    tentou.current = true;
+    fetch(`${API}/conta/eu`, { headers: { authorization: `Bearer ${tokenConta()}` } })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((u) => entrar(u.nome))
+      .catch(() => { tentou.current = false; setLogado(false); });
+  }, [match, cred]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function entrar(nomeJogador: string) {
     try {
-      const { playerCredentials } = await lobby.joinMatch(game, matchID, { playerID, playerName: nome || `Jogador ${Number(playerID) + 1}` });
+      const livre = match?.players.find((p) => !p.name);
+      if (!livre) { setErro('Sala cheia.'); return; }
+      const playerID = String(livre.id);
+      const { playerCredentials } = await lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}` });
       const tk = tokenConta();
       if (tk) {
         const q = new URLSearchParams({ matchID, playerID, credentials: playerCredentials });
@@ -52,38 +67,27 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   if (!Cliente) return <main className="ui-pagina"><p className="ui-msg ui-msg--erro" role="alert">Jogo desconhecido: {game}</p></main>;
   if (cred) return <Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} />;
   const livres = match?.players.filter((p) => !p.name) ?? [];
+  const ocupados = match?.players.filter((p) => p.name) ?? [];
   return (
     <main className="ui-pagina">
       <header className="ui-cab">
         <p className="ui-pre">Sala {matchID}</p>
-        <h1>Escolha seu <em>assento</em></h1>
+        <h1>Entrar na <em>mesa</em></h1>
       </header>
       <section className="ui-card">
-        <label className="ui-campo">
-          <span>Seu nome</span>
-          <input value={nome} maxLength={20} autoComplete="nickname" placeholder="Como os amigos te chamam" onChange={(e) => setNome(e.target.value)} />
-        </label>
         {!match && !erro && <p className="ui-mudo" role="status">Carregando sala…</p>}
-        {match && (
-          <ul className="ui-assentos" aria-label="Assentos">
-            {match.players.map((p) => (
-              <li key={p.id}>
-                {p.name ? (
-                  <span className="ui-assento ui-assento--ocupado">
-                    <small>Assento {p.id + 1}</small>
-                    {p.name}
-                  </span>
-                ) : (
-                  <button type="button" className="ui-assento" onClick={() => entrar(String(p.id))}>
-                    <small>Assento {p.id + 1}</small>
-                    Sentar aqui
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        {match && ocupados.length > 0 && <p className="ui-mudo">Na mesa: {ocupados.map((p) => p.name).join(', ')}</p>}
         {match && livres.length === 0 && <p className="ui-mudo">Sala cheia.</p>}
+        {match && livres.length > 0 && logado && <p className="ui-mudo" role="status">Entrando com a sua conta…</p>}
+        {match && livres.length > 0 && !logado && (
+          <form onSubmit={(e) => { e.preventDefault(); entrar(nome.trim()); }}>
+            <label className="ui-campo">
+              <span>Seu nome</span>
+              <input value={nome} maxLength={20} autoComplete="nickname" placeholder="Como os amigos te chamam" onChange={(e) => setNome(e.target.value)} />
+            </label>
+            <button type="submit" className="hp-btn hp-btn--cheio">Entrar</button>
+          </form>
+        )}
         <ComoJogar jogo={game} nome={games.find((g) => g.meta.id === game)?.meta.nome ?? game} />
       </section>
       {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}

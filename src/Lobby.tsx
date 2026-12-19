@@ -3,6 +3,7 @@ import { LobbyClient } from 'boardgame.io/client';
 import { games } from '../games';
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
+import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb } from './CoupOpcoes';
 import { API, chamar, salvarId, type Identidade } from './grupoApi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
@@ -62,7 +63,8 @@ export function Lobby() {
   const { meta } = entry;
   const [n, setN] = useState(meta.recommended[0]);
   const [tema, setTema] = useState('funbox');
-  const [inquisidor, setInquisidor] = useState(false);
+  const [emb, setEmb] = useState<Emb>('');
+  const [duq, setDuq] = useState<Duq>('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -72,7 +74,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' && inquisidor ? { inquisidor: true } : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema) : undefined });
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -193,17 +195,9 @@ export function Lobby() {
                 </div>
               </fieldset>}
 
-              {meta.id === 'coup' && <fieldset>
-                <legend>Cartas extras</legend>
-                <div className="hp-opcoes">
-                  <label className={inquisidor ? 'is-sel' : ''}>
-                    <input type="checkbox" checked={inquisidor} onChange={(e) => setInquisidor(e.target.checked)} />
-                    <strong>Inquisidor</strong><span>Entra no lugar do Embaixador</span>
-                  </label>
-                </div>
-              </fieldset>}
+              {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} />}
 
-              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${inquisidor ? ' · com Inquisidor' : ''}`}</p>
+              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema) ? ` · ${rotuloCoup(emb, duq, tema)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
               <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando…' : 'Criar sala'}</button>
               <p className="hp-msg" role="status" aria-live="polite">{msg}</p>

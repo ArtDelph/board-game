@@ -3,23 +3,42 @@ import type { ReactElement } from 'react';
 // Icones de linha 24x24 (currentColor) para acoes e respostas. Sem texto: o rotulo vem do tema.
 export type IconeId =
   | 'renda' | 'ajudaExterna' | 'golpe' | 'taxar' | 'assassinar' | 'extorquir' | 'trocar' | 'trocarInq' | 'examinar'
+  | 'desordem' | 'cooperacao' | 'redistribuicao' | 'dividendos'
   | 'contestar' | 'bloquear' | 'passar' | 'confirmar' | 'alvo';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 
 const CAMINHOS: Record<IconeId, ReactElement> = {
+  desordem: (
+    <g {...S}><circle cx="12" cy="12" r="9" /><path d="M8.5 10h.01M15.5 10h.01M7.5 14c1.2 2.6 7.8 2.6 9 0" /></g>
+  ),
+  cooperacao: (
+    <g {...S}><circle cx="8" cy="9" r="4" /><path d="M14 14h6M17 11v6M4 20h9" /></g>
+  ),
+  redistribuicao: (
+    <g {...S}><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" /></g>
+  ),
+  dividendos: (
+    <g {...S}><circle cx="12" cy="12" r="4" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></g>
+  ),
   renda: (
     <g {...S}>
-      <circle cx="12" cy="12" r="8" />
-      <path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3" />
+      <circle cx="10" cy="14" r="7" fill="currentColor" fillOpacity=".18" />
+      <circle cx="10" cy="14" r="4.2" />
+      <path d="M10 12v4M8.6 13.3h2.2a.9.9 0 0 1 0 1.8H9.2" />
+      <path d="M19 3v6M16 6h6" />
     </g>
   ),
+
   ajudaExterna: (
     <g {...S}>
-      <circle cx="9" cy="9" r="5" />
-      <path d="M15 11.5a5 5 0 1 1-4 7.5M9 7v4" />
+      <circle cx="7.5" cy="8" r="4.5" fill="currentColor" fillOpacity=".18" />
+      <circle cx="16.5" cy="8" r="4.5" fill="currentColor" fillOpacity=".18" />
+      <path d="M7.5 6.3v3.4M16.5 6.3v3.4" />
+      <path d="M3 16h4.5l3 2.5h4a1.6 1.6 0 0 0 0-3.2H11M14.5 18.5l4.5-1.8 2-.2M3 14v7" />
     </g>
   ),
+
   golpe: (
     <g {...S}>
       <path d="M12 3l2.2 5.3 5.8.6-4.4 3.8 1.3 5.6L12 15.3 7.1 18.3l1.3-5.6L4 8.9l5.8-.6z" />
@@ -33,10 +52,12 @@ const CAMINHOS: Record<IconeId, ReactElement> = {
   ),
   assassinar: (
     <g {...S}>
-      <path d="M14 3l5 5-7 7-5-5z" />
-      <path d="M7 10l-3 3 4 4 3-3M5 19l-2 2" />
+      <path d="M12 2.5l3 5.5v6.5h-6V8z" fill="currentColor" fillOpacity=".18" />
+      <path d="M12 2.5v12M7 14.5h10M12 14.5v4.5M10 21h4" />
+      <path d="M19.5 3.5c1.2 1.6 2 2.7 2 3.7a2 2 0 0 1-4 0c0-1 .8-2.100 2-3.700z" fill="currentColor" />
     </g>
   ),
+
   extorquir: (
     <g {...S}>
       <circle cx="12" cy="5" r="2" />

@@ -16,6 +16,10 @@ export const temaClassico: TemaCoup = {
     embaixador: { nome: 'Embaixador' },
     condessa: { nome: 'Condessa' },
     inquisidor: { nome: 'Inquisidor' },
+    bufao: { nome: 'Bufão' },
+    burocrata: { nome: 'Burocrata' },
+    burgues: { nome: 'Burguês' },
+    benfeitor: { nome: 'Benfeitor' },
   },
   acoes: {
     renda: 'Renda',
@@ -27,5 +31,9 @@ export const temaClassico: TemaCoup = {
     trocar: 'Trocar',
     trocarInq: 'Trocar',
     examinar: 'Examinar',
+    desordem: 'Desordem',
+    cooperacao: 'Cooperação',
+    redistribuicao: 'Redistribuição',
+    dividendos: 'Dividendos',
   },
 };

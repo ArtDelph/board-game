@@ -559,4 +559,8 @@ export const PERSONAGENS: Record<CartaId, Figura> = {
   embaixador: Embaixador,
   condessa: Condessa,
   inquisidor: Inquisidor,
+  bufao: Condessa,
+  burocrata: Embaixador,
+  burgues: Duque,
+  benfeitor: Capitao,
 };

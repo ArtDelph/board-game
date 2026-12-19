@@ -76,4 +76,8 @@ export const EMBLEMAS: Record<CartaId, Emblema> = {
   embaixador: Pergaminho,
   condessa: Rosa,
   inquisidor: Lupa,
+  bufao: Rosa,
+  burocrata: Pergaminho,
+  burgues: Coroa,
+  benfeitor: Ancora,
 };

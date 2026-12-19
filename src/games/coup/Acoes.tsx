@@ -2,27 +2,42 @@ import { useState, type CSSProperties } from 'react';
 import { ACOES, personagemDaAcao, type AcaoId } from '../../../games/coup/content/cartas';
 import { arte, tema } from './util';
 
-const BASE: AcaoId[] = ['renda', 'ajudaExterna', 'golpe', 'taxar', 'assassinar', 'extorquir'];
 // Acoes sem personagem: cor neutra (ouro) ou de ataque (golpe).
 const COR_NEUTRA: Partial<Record<AcaoId, string>> = { renda: '#e0c068', ajudaExterna: '#e0c068', golpe: '#ef4d5e' };
 
+export interface Placar { id: string; nome: string; moedas: number }
+
 interface Props {
   moedas: number;
-  inquisidor?: boolean;
+  /** Acoes disponiveis nesta partida, na ordem de exibicao (acoesDisponiveis). */
+  ordem: AcaoId[];
   alvos: { id: string; nome: string }[];
-  onAcao: (acao: AcaoId, alvo?: string) => void;
+  /** Jogadores vivos com moedas (para Redistribuicao). */
+  placar: Placar[];
+  onAcao: (acao: AcaoId, ...args: string[]) => void;
 }
 
-export function Acoes({ moedas, inquisidor, alvos, onAcao }: Props) {
-  const ORDEM: AcaoId[] = inquisidor ? [...BASE, 'trocarInq', 'examinar'] : [...BASE, 'trocar'];
+export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao }: Props) {
   const { Icone } = arte;
   const [escolhendo, setEscolhendo] = useState<AcaoId | null>(null);
+  const [doador, setDoador] = useState<string | null>(null);
   const obrigatorio = moedas >= 10;
 
+  // Redistribuicao: so pede escolha quando ha empate no mais rico ou no mais pobre.
+  const max = Math.max(...placar.map((p) => p.moedas));
+  const min = Math.min(...placar.map((p) => p.moedas));
+  const doadores = placar.filter((p) => p.moedas === max);
+  const receptores = placar.filter((p) => p.moedas === min);
+  const iguais = max === min;
+
   function clicar(a: AcaoId) {
-    if (ACOES[a].temAlvo) setEscolhendo(escolhendo === a ? null : a);
+    if (a === 'redistribuicao') {
+      if (doadores.length === 1 && receptores.length === 1) onAcao(a);
+      else { setEscolhendo(escolhendo === a ? null : a); setDoador(doadores.length === 1 ? doadores[0].id : null); }
+    } else if (ACOES[a].temAlvo) setEscolhendo(escolhendo === a ? null : a);
     else onAcao(a);
   }
+  const fechar = () => { setEscolhendo(null); setDoador(null); };
 
   return (
     <section className="coup-acoes" aria-label="Suas ações">
@@ -33,7 +48,7 @@ export function Acoes({ moedas, inquisidor, alvos, onAcao }: Props) {
       <div className="coup-acoes__lista" role="group">
         {ORDEM.map((a) => {
           const def = ACOES[a];
-          const motivo = obrigatorio && a !== 'golpe' ? 'Golpe obrigatório' : moedas < def.custo ? `Precisa de ${def.custo} moedas` : '';
+          const motivo = obrigatorio && a !== 'golpe' ? 'Golpe obrigatório' : moedas < def.custo ? `Precisa de ${def.custo} moedas` : a === 'redistribuicao' && iguais ? 'Todos têm o mesmo número de moedas' : '';
           const carta = personagemDaAcao(a);
           const cor = carta ? arte.tokens.cartas[carta].botao : (COR_NEUTRA[a] ?? '#e0c068');
           const ativa = escolhendo === a;
@@ -66,7 +81,23 @@ export function Acoes({ moedas, inquisidor, alvos, onAcao }: Props) {
           );
         })}
       </div>
-      {escolhendo && (
+      {escolhendo === 'redistribuicao' && (
+        <div className="coup-alvos" role="group" aria-label="Redistribuição: desempate">
+          {!doador ? (
+            <>
+              <span className="coup-alvos__rotulo">Empate: tirar 3 moedas de quem?</span>
+              {doadores.map((t) => <button key={t.id} type="button" className="coup-btn coup-btn--alvo" onClick={() => (receptores.length === 1 ? (onAcao('redistribuicao', t.id, receptores[0].id), fechar()) : setDoador(t.id))}>{t.nome} ({t.moedas})</button>)}
+            </>
+          ) : (
+            <>
+              <span className="coup-alvos__rotulo">Empate: dar para quem?</span>
+              {receptores.filter((t) => t.id !== doador).map((t) => <button key={t.id} type="button" className="coup-btn coup-btn--alvo" onClick={() => { onAcao('redistribuicao', doador, t.id); fechar(); }}>{t.nome} ({t.moedas})</button>)}
+            </>
+          )}
+          <button type="button" className="coup-btn coup-btn--fantasma" onClick={fechar}>Cancelar</button>
+        </div>
+      )}
+      {escolhendo && escolhendo !== 'redistribuicao' && (
         <div className="coup-alvos" role="group" aria-label={`Alvo de ${tema.acoes[escolhendo]}`}>
           <span className="coup-alvos__rotulo">
             <Icone id="alvo" tamanho={18} /> Escolha o alvo
@@ -78,13 +109,13 @@ export function Acoes({ moedas, inquisidor, alvos, onAcao }: Props) {
               className="coup-btn coup-btn--alvo"
               onClick={() => {
                 onAcao(escolhendo, t.id);
-                setEscolhendo(null);
+                fechar();
               }}
             >
               {t.nome}
             </button>
           ))}
-          <button type="button" className="coup-btn coup-btn--fantasma" onClick={() => setEscolhendo(null)}>
+          <button type="button" className="coup-btn coup-btn--fantasma" onClick={fechar}>
             Cancelar
           </button>
         </div>

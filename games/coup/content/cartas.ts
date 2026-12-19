@@ -1,7 +1,18 @@
-// Conteudo do Coup base: so ids e regras de cada personagem (nomes/arte em themes/).
+// Conteudo do Coup: so ids e regras de cada personagem (nomes/arte em themes/).
 // Manual: "Componentes" e "Acoes de personagem" / "Bloqueios".
+// Promos oficiais (Bufao, Burocrata, Burgues, Benfeitor): docs/expansoes-coup.md.
 
-export type CartaId = 'duque' | 'assassino' | 'capitao' | 'embaixador' | 'condessa' | 'inquisidor';
+export type CartaId =
+  | 'duque'
+  | 'assassino'
+  | 'capitao'
+  | 'embaixador'
+  | 'condessa'
+  | 'inquisidor'
+  | 'bufao'
+  | 'burocrata'
+  | 'burgues'
+  | 'benfeitor';
 
 export type AcaoId =
   | 'renda'
@@ -12,7 +23,11 @@ export type AcaoId =
   | 'extorquir'
   | 'trocar'
   | 'trocarInq'
-  | 'examinar';
+  | 'examinar'
+  | 'desordem'
+  | 'cooperacao'
+  | 'redistribuicao'
+  | 'dividendos';
 
 export interface DefCarta {
   /** Acao de personagem que a carta permite declarar (null = so bloqueia). */
@@ -30,6 +45,11 @@ export const CARTAS: Record<CartaId, DefCarta> = {
   condessa: { acao: null, bloqueia: ['assassinar'] },
   // Variante: o Inquisidor substitui o Embaixador (Trocar compra 1; Examinar uma carta do alvo).
   inquisidor: { acao: 'examinar', bloqueia: ['extorquir'] },
+  // expansoes-coup.md §Acoes de personagem / §Acoes contrarias.
+  bufao: { acao: 'desordem', bloqueia: ['extorquir', 'desordem'] },
+  burocrata: { acao: 'cooperacao', bloqueia: ['ajudaExterna'] },
+  burgues: { acao: 'dividendos', bloqueia: [] },
+  benfeitor: { acao: 'redistribuicao', bloqueia: ['redistribuicao'] },
 };
 
 // Manual "Componentes": 15 cartas, 3 de cada.
@@ -51,15 +71,45 @@ export const ACOES: Record<AcaoId, DefAcao> = {
   trocar: { custo: 0, temAlvo: false },
   trocarInq: { custo: 0, temAlvo: false },
   examinar: { custo: 0, temAlvo: true },
+  desordem: { custo: 0, temAlvo: true },
+  cooperacao: { custo: 0, temAlvo: true }, // alvo = adversario que recebe 1 moeda
+  redistribuicao: { custo: 0, temAlvo: false }, // doador/receptor ficam em Pendente.redistribuicao
+  dividendos: { custo: 0, temAlvo: false },
 };
 
 export const IDS_CARTAS = Object.keys(CARTAS) as CartaId[];
 
-/** Cartas usadas na partida: base (com Embaixador) ou variante (Inquisidor no lugar dele). */
-export const cartasDoJogo = (inquisidor: boolean): CartaId[] => IDS_CARTAS.filter((c) => c !== (inquisidor ? 'embaixador' : 'inquisidor'));
+/** Opcoes de cartas da partida (setupData). */
+export interface OpcoesCoup {
+  inquisidor?: boolean;
+  embaixador?: CartaId;
+  duque?: CartaId;
+}
+
+// expansoes-coup.md §Substituicao: quem pode ocupar cada vaga.
+export const VAGA_EMBAIXADOR: CartaId[] = ['embaixador', 'inquisidor', 'bufao', 'benfeitor'];
+export const VAGA_DUQUE: CartaId[] = ['duque', 'burocrata', 'burgues'];
+
+const normalizar = (opts: OpcoesCoup | boolean | undefined): OpcoesCoup =>
+  typeof opts === 'boolean' ? { inquisidor: opts } : (opts ?? {});
+
+function vagas(opts: OpcoesCoup | boolean | undefined): { duque: CartaId; embaixador: CartaId } {
+  const o = normalizar(opts);
+  // Promo na vaga do Embaixador vence o Inquisidor.
+  const emb = o.embaixador && VAGA_EMBAIXADOR.includes(o.embaixador) ? o.embaixador : o.inquisidor ? 'inquisidor' : 'embaixador';
+  const duq = o.duque && VAGA_DUQUE.includes(o.duque) ? o.duque : 'duque';
+  return { duque: duq, embaixador: emb };
+}
+
+/** Os 5 personagens da partida (3 copias de cada no baralho). Aceita `boolean` (= inquisidor) por compatibilidade. */
+export function cartasDoJogo(opts: OpcoesCoup | boolean = {}): CartaId[] {
+  const v = vagas(opts);
+  return [v.duque, 'assassino', 'capitao', v.embaixador, 'condessa'];
+}
 
 const PERSONAGEM: Partial<Record<AcaoId, CartaId>> = {
   taxar: 'duque', assassinar: 'assassino', extorquir: 'capitao', trocar: 'embaixador', trocarInq: 'inquisidor', examinar: 'inquisidor',
+  desordem: 'bufao', cooperacao: 'burocrata', redistribuicao: 'benfeitor', dividendos: 'burgues',
 };
 
 /** Personagem declarado pela acao (null = acao geral, nao contestavel). */
@@ -67,6 +117,17 @@ export function personagemDaAcao(acao: AcaoId): CartaId | null {
   return PERSONAGEM[acao] ?? null;
 }
 
-export function bloqueadoresDe(acao: AcaoId, inquisidor = false): CartaId[] {
-  return cartasDoJogo(inquisidor).filter((c) => CARTAS[c].bloqueia.includes(acao));
+/** Cartas da partida que bloqueiam a acao (a carta substituida perde seus bloqueios). */
+export function bloqueadoresDe(acao: AcaoId, opts: OpcoesCoup | boolean = {}): CartaId[] {
+  return cartasDoJogo(opts).filter((c) => CARTAS[c].bloqueia.includes(acao));
+}
+
+/** Acoes que o jogador da vez pode declarar nesta partida. */
+export function acoesDisponiveis(opts: OpcoesCoup | boolean = {}): AcaoId[] {
+  const v = vagas(opts);
+  const base: AcaoId[] = ['renda', 'ajudaExterna', 'golpe', 'assassinar', 'extorquir'];
+  const doDuque = CARTAS[v.duque].acao!; // taxar | cooperacao | dividendos
+  // Inquisidor: Trocar (compra 1) + Examinar.
+  const doEmb: AcaoId[] = v.embaixador === 'inquisidor' ? ['trocarInq', 'examinar'] : [CARTAS[v.embaixador].acao!];
+  return [...base, doDuque, ...doEmb];
 }
