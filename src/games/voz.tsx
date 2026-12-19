@@ -13,7 +13,9 @@ export function Voz({ game, match, playerID }: { game: string; match: string; pl
   useEffect(() => () => { sala.current?.disconnect(); }, []);
 
   async function ligar() {
-    const r = await fetch(`${API}/voz/token?${new URLSearchParams({ game, match, playerID })}`);
+    // Edge Function do Supabase (sem cold start); se nao configurada, cai no servidor do jogo.
+    const base = import.meta.env.VITE_VOZ_URL || `${API}/voz/token`;
+    const r = await fetch(`${base}?${new URLSearchParams({ game, match, playerID })}`);
     if (!r.ok) return setEstado('indisponivel');
     const { url, token } = await r.json();
     const room = new Room();
