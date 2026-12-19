@@ -13,5 +13,6 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Sem screenshot, dev server ou testes sem pedido. Build/lint 1x no fim, só se mudou código.
 - Delegar por custo: busca -> `buscador` (haiku); código -> `implementador` (sonnet); arquitetura/revisão difícil -> `arquiteto` (opus). Só usar agente se o trabalho for grande; tarefa pequena faz direto.
 - **Ao concluir cada tarefa, lembrar o usuário: "use /clear antes da próxima".**
+- **UI: nunca sobrepor itens.** Todo elemento novo (botão, barra, câmera, chat, aviso) precisa ter espaço próprio; conferir por código (posições fixed/absolute, z-index) que não cobre outro. Vale para qualquer tela e tamanho.
 - Manter este arquivo < 40 linhas; atualizar quando stack/comandos mudarem.
 - Agentes animacao/arte/frontend: modelo opus. Se a cota do Claude acabar, rodar via Antigravity: `agy --model <opus 5.5> -p "<tarefa>"` (manual, sem troca automática).

@@ -1,4 +1,5 @@
 import { Voz } from './voz';
+import { FimDeJogo } from '../GrupoBarra';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 
 type ChatMsg = { id: string; sender: string; payload: unknown };
@@ -72,7 +73,8 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
             Conexão perdida. Reconectando…
           </div>
         )}
-        {props.playerID != null && props.matchID && <Voz game={props.gameName ?? new URLSearchParams(location.search).get('game') ?? ''} match={props.matchID} playerID={props.playerID} />}
+        {props.ctx?.gameover && new URLSearchParams(location.search).get('grupo') && <FimDeJogo id={new URLSearchParams(location.search).get('grupo')!} />}
+        {props.playerID != null && props.matchID && !new URLSearchParams(location.search).get('grupo') && <Voz game={props.gameName ?? new URLSearchParams(location.search).get('game') ?? ''} match={props.matchID} playerID={props.playerID} />}
         {props.playerID != null && <Chat chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
       </>
     );

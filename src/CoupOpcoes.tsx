@@ -1,5 +1,3 @@
-import { ExplicaPromos } from './ExplicaPromos';
-
 export type Emb = '' | 'inquisidor' | 'bufao' | 'benfeitor';
 export type Duq = '' | 'burocrata' | 'burgues';
 export interface Vars { reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean }
@@ -90,7 +88,6 @@ export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema, vars = {}, setVars 
         </fieldset>
       )}
       </>}
-      <ExplicaPromos />
     </>
   );
 }

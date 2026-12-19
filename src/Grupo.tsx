@@ -4,6 +4,7 @@ import { games } from '../games';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
+import { navegar } from './nav';
 import { API, chamar, lerId, salvarId, useGrupo, type Identidade } from './grupoApi';
 
 const lobby = new LobbyClient({ server: API });
@@ -38,7 +39,7 @@ export function Grupo({ id }: { id: string }) {
           localStorage.setItem(chave, JSON.stringify({ playerID: String(pos), credentials: playerCredentials }));
         } catch (e) { setMsg(String(e)); entrando.current = false; return; }
       }
-      location.href = `${location.pathname}?game=${game}&match=${match}&tema=${t}&grupo=${id}`;
+      navegar(`?game=${game}&match=${match}&tema=${t}&grupo=${id}`);
     })();
   }, [g, eu, id]);
 

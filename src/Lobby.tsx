@@ -86,9 +86,16 @@ export function Lobby() {
   }
 
   const [nomeGrupo, setNomeGrupo] = useState('');
+  const [nomeConta, setNomeConta] = useState('');
+  // Com conta: o nome vem dela, sem campo para digitar.
+  useEffect(() => {
+    if (!tokenConta()) return;
+    fetch(`${API}/conta/eu`, { headers: { authorization: `Bearer ${tokenConta()}` } })
+      .then((r) => (r.ok ? r.json() : Promise.reject())).then((u) => setNomeConta(u.nome)).catch(() => {});
+  }, []);
   async function criarGrupo() {
     try {
-      const r = await chamar<Identidade & { id: string }>('/grupo/criar', { nome: nomeGrupo });
+      const r = await chamar<Identidade & { id: string }>('/grupo/criar', { nome: nomeConta || nomeGrupo });
       salvarId(r.id, { pid: r.pid, token: r.token });
       location.href = `${location.pathname}?grupo=${r.id}`;
     } catch (e) { setMsg(String(e)); }
@@ -206,7 +213,7 @@ export function Lobby() {
             <form className="hp-painel" onSubmit={(e) => { e.preventDefault(); criarGrupo(); }} aria-label="Jogar em grupo">
               <h3>Jogar em grupo</h3>
               <p className="hp-resumo">Junte todo mundo, escolha um líder e troquem de jogo juntos.</p>
-              <label className="ui-campo"><span>Seu nome</span><input value={nomeGrupo} maxLength={20} placeholder="Como os amigos te chamam" onChange={(e) => setNomeGrupo(e.target.value)} /></label>
+              {!nomeConta && <label className="ui-campo"><span>Seu nome</span><input value={nomeGrupo} maxLength={20} placeholder="Como os amigos te chamam" onChange={(e) => setNomeGrupo(e.target.value)} /></label>}
               <button type="submit" className="hp-btn hp-btn--azul hp-btn--cheio">Criar grupo (serei o líder)</button>
             </form>
           </div>
