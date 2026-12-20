@@ -72,15 +72,14 @@ export function Assento({ id, nome, j, atual, aguardando, eu, tamanho = 64, onCa
                 <button type="button" className="coup-carta__btn" onClick={() => onCarta(i)} aria-label={`Escolher carta: ${c.id ? tema.cartas[c.id].nome : 'carta'}`}>
                   {arteCarta}
                 </button>
+              ) : c.id ? (
+                <Ampliar titulo={tema.cartas[c.id].nome} miniatura={arteCarta} descricao={<><p><strong>Ação:</strong> {descCarta[c.id].acao}</p><p><strong>Bloqueio:</strong> {descCarta[c.id].bloqueia}</p></>}>
+                  <CartaFrente id={c.id} tamanho={300} tema={tema} />
+                </Ampliar>
               ) : (
                 arteCarta
               )}
               </div>
-              {c.id && (
-                <Ampliar titulo={tema.cartas[c.id].nome} descricao={<><p><strong>Ação:</strong> {descCarta[c.id].acao}</p><p><strong>Bloqueio:</strong> {descCarta[c.id].bloqueia}</p></>}>
-                  <CartaFrente id={c.id} tamanho={300} tema={tema} />
-                </Ampliar>
-              )}
             </div>
           );
         })}

@@ -83,3 +83,5 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 
 .fim-grupo{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:55;max-width:min(92vw,420px);padding:10px 16px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 .9rem 'DM Sans',sans-serif;text-align:center;box-shadow:0 3px 0 var(--azul)}
 .ui-pagina{padding-bottom:calc(clamp(12px,3vmin,32px) + 56px)}
+.ampliar-carta{display:block;padding:0;margin:0;border:0;background:none;border-radius:8px;font:inherit}
+.ampliar-carta:focus-visible{outline:3px solid #d8432a;outline-offset:2px}

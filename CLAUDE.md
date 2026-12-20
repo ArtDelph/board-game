@@ -16,3 +16,9 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - **UI: nunca sobrepor itens.** Todo elemento novo (botão, barra, câmera, chat, aviso) precisa ter espaço próprio; conferir por código (posições fixed/absolute, z-index) que não cobre outro. Vale para qualquer tela e tamanho.
 - Manter este arquivo < 40 linhas; atualizar quando stack/comandos mudarem.
 - Agentes animacao/arte/frontend: modelo opus. Se a cota do Claude acabar, rodar via Antigravity: `agy --model <opus 5.5> -p "<tarefa>"` (manual, sem troca automática).
+
+## Base de layout de mesa (modelo: Coup, `src/games/coup/Board.tsx` + `coup.css`)
+- Para todo jogo novo: topo (status centralizado, sem sobrepor botões fixos do canto) > área (adversários em fileira no topo, centro/pilhas logo abaixo, nunca posição absoluta por %) > eu embaixo > base (histórico + ações) + Chat/Voz fixos nos cantos.
+- Zoom por `--z` via media queries (altura/largura); itens de centro usam o mesmo cartão (papel, borda azul, sombra).
+- Ações: botão com ícone + descrição ao passar o mouse/tocar; opções de sala validadas no Lobby e no `setup`.
+- Efeitos (`useFx`) só leem o log/estado; nunca mudam regras.
