@@ -834,7 +834,7 @@ export const CoupGame: Game<CoupState> = {
       !inquisicao && (setupData?.duque === 'burocrata' || setupData?.duque === 'burgues') ? setupData.duque : undefined;
     const inquisidor = inquisicao || (!embaixador && !!setupData?.inquisidor);
     const reforma = !!setupData?.reforma;
-    const desordemIneficaz = !!setupData?.desordemIneficaz;
+    const desordemIneficaz = !!setupData?.desordemIneficaz && embaixador === 'bufao';
     // §Preparacao 1: 15 cartas embaralhadas, 2 ocultas por jogador, resto e a Corte.
     const baralho: CartaId[] = random.Shuffle(
       cartasDoJogo({ inquisidor, embaixador, duque }).flatMap((id) => Array<CartaId>(COPIAS_POR_CARTA).fill(id)),

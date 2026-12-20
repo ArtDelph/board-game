@@ -341,3 +341,17 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-base{grid-template-rows:minmax(0,1fr) auto;max-height:46dvh}
 .coup-centro{max-height:13dvh;overflow:hidden}.coup-logbox{max-height:13dvh}
 }
+/* Mesa mais alta: status e adversarios sobem; botoes fixos ficam ao lado (so em telas largas). */
+.coup-asilo img{width:clamp(96px,14vmin,150px)}
+.coup-area{justify-content:center;gap:clamp(10px,2.5vmin,24px)}
+@media (min-width:761px){
+  .coup-mesa{padding-top:8px}
+  .coup-topo{padding-left:250px;padding-right:250px;justify-content:center}
+  .coup-topo h2{display:none}
+}
+/* Asilo no mesmo padrao visual das pilhas (alinhado, sem ficar torto). */
+.coup-asilo{align-self:center;display:grid;justify-items:center;gap:6px;padding:10px 18px 8px;border-radius:18px;background:color-mix(in srgb,var(--ouro) 18%,#fffaf0);border:2px solid var(--azul);box-shadow:0 4px 0 var(--azul);color:var(--azul)}
+.coup-asilo img{width:auto;height:clamp(76px,12vmin,120px);border-radius:6px}
+.coup-asilo small{font:700 clamp(.85rem,2vmin,1.05rem) 'Fraunces',Georgia,serif;letter-spacing:.02em;color:var(--azul)}
+.coup-asilo__n{font:600 clamp(.75rem,1.8vmin,.95rem) 'DM Sans',system-ui,sans-serif;color:var(--mudo)}
+.coup-centro-mesa{align-items:center;justify-content:center}

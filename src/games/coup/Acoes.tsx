@@ -20,6 +20,24 @@ interface Props {
 }
 
 const EXTRA_SUB: Partial<Record<AcaoId, string>> = { conversao: 'Custa 1 (você) ou 2 (outro)', corrupcao: 'Alega não ter o Duque', subverter: 'Custa 1 moeda' };
+const DESC: Record<AcaoId, string> = {
+  renda: 'Pegue 1 moeda do Tesouro. Não pode ser bloqueada nem contestada.',
+  ajudaExterna: 'Pegue 2 moedas. Duque (ou Burocrata) pode bloquear.',
+  golpe: 'Pague 7 moedas: o alvo perde 1 influência. Não pode ser bloqueado.',
+  taxar: 'Duque: pegue 3 moedas do Tesouro.',
+  assassinar: 'Assassino: pague 3 moedas, o alvo perde 1 influência. A Condessa bloqueia.',
+  extorquir: 'Capitão: roube 2 moedas do alvo. Capitão, Embaixador ou Bufão bloqueiam.',
+  trocar: 'Embaixador: compre 2 cartas da Corte, fique com as que quiser e devolva 2.',
+  trocarInq: 'Inquisidor: compre 1 carta da Corte, troque por uma sua e devolva 1.',
+  examinar: 'Inquisidor: veja 1 carta de um adversário; ele escolhe qual mostrar e você decide se ele troca.',
+  desordem: 'Bufão: pegue 1 carta da Corte e 1 de um adversário (ele escolhe). Troque uma delas por uma sua e devolva as outras.',
+  cooperacao: 'Burocrata: pegue 3 moedas do Tesouro e dê 1 a um adversário.',
+  redistribuicao: 'Benfeitor: tire 3 moedas de quem tem mais e dê a quem tem menos.',
+  dividendos: 'Burguês: pegue 4 moedas. Quem declarar influenciar ganha 1 moeda sua, se não for contestado.',
+  conversao: 'Reforma: pague 1 para mudar sua religião, ou 2 para mudar a de outro. As moedas vão para o Asilo.',
+  corrupcao: 'Reforma: diga que NÃO tem o Duque e pegue as moedas do Asilo. Pode ser contestada.',
+  subverter: 'Inquisição: pague 1 moeda ao Tesouro e vire o marcador (Inquisidor/Duque).',
+};
 const MIN_MOEDAS: Partial<Record<AcaoId, number>> = { conversao: 1, subverter: 1 };
 const IMPEDIDAS: AcaoId[] = ['golpe', 'assassinar', 'extorquir'];
 
@@ -27,6 +45,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
   const { Icone } = arte;
   const [escolhendo, setEscolhendo] = useState<AcaoId | null>(null);
   const [doador, setDoador] = useState<string | null>(null);
+  const [dica, setDica] = useState<AcaoId | null>(null);
   const obrigatorio = moedas >= 10;
 
   // Redistribuicao: so pede escolha quando ha empate no mais rico ou no mais pobre.
@@ -69,8 +88,10 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
               style={{ '--c': cor } as CSSProperties}
               aria-pressed={ativa}
               disabled={!!motivo}
-              title={motivo || undefined}
-              onClick={() => clicar(a)}
+              title={motivo || DESC[a]}
+              onMouseEnter={() => setDica(a)}
+              onFocus={() => setDica(a)}
+              onClick={() => { setDica(a); clicar(a); }}
             >
               <span className="coup-acao__icone">
                 <Icone id={a} />
@@ -88,6 +109,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
           );
         })}
       </div>
+      <p className="coup-acoes__dica" aria-live="polite">{dica && ORDEM.includes(dica) ? DESC[dica] : 'Passe o mouse ou toque numa ação para ver o que ela faz.'}</p>
       {escolhendo === 'redistribuicao' && (
         <div className="coup-alvos" role="group" aria-label="Redistribuição: desempate">
           {!doador ? (

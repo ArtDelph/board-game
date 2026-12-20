@@ -92,6 +92,36 @@ export function useFx(arena: RefObject<HTMLElement | null>, G: CoupState, eu: st
         } else if (e.acao === 'examinar') {
           playSom('virar');
           if (ator && alvo) push({ t: 'lupa', ms: 1800, de: ator, para: alvo });
+        } else if (e.acao === 'desordem') {
+          playSom('virar');
+          if (ator && alvo) push({ t: 'lupa', ms: 1800, de: ator, para: alvo });
+          if (c) push({ t: 'troca', ms: 1400, em: c });
+        } else if (e.acao === 'cooperacao') {
+          playSom('moedasChuva');
+          if (ator) push({ t: 'chuva', ms: 2200, em: ator, valor: 3 });
+          if (ator && alvo) push({ t: 'moedas', ms: 1400, de: ator, para: alvo, brilho: false });
+        } else if (e.acao === 'dividendos') {
+          playSom('moedasChuva');
+          if (ator) push({ t: 'chuva', ms: 2200, em: ator, valor: 4 });
+        } else if (e.acao === 'redistribuicao') {
+          playSom('moeda');
+          const r = Gref.current.pendente?.redistribuicao;
+          const de = r && seat(r.doador);
+          const para = r && seat(r.receptor);
+          if (de && para) push({ t: 'moedas', ms: 1600, de, para, brilho: true });
+        } else if (e.acao === 'conversao' || e.acao === 'corrupcao' || e.acao === 'subverter') {
+          playSom('moeda');
+          const asilo = medir(el.querySelector('.coup-asilo'), a);
+          const t = tesouro();
+          if (e.acao === 'corrupcao') {
+            if (ator && asilo) push({ t: 'moedas', ms: 1600, de: asilo, para: ator, brilho: true });
+          } else if (e.acao === 'conversao') {
+            const dest = asilo ?? t;
+            if (ator && dest) push({ t: 'moedas', ms: 1400, de: ator, para: dest, brilho: false });
+          } else if (ator && t) {
+            push({ t: 'moedas', ms: 1400, de: ator, para: t, brilho: false });
+            if (c) push({ t: 'troca', ms: 1400, em: c });
+          }
         } else if (e.acao === 'trocar' || e.acao === 'trocarInq') {
           playSom('virar');
           if (c) push({ t: 'troca', ms: 1400, em: c });

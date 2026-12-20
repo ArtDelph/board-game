@@ -39,6 +39,8 @@ const DUQS: { id: Duq; nome: string; sub: string }[] = [
 export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema, vars = {}, setVars }: { emb: Emb; setEmb: (e: Emb) => void; duq: Duq; setDuq: (d: Duq) => void; tema: string; vars?: Vars; setVars?: (v: Vars) => void }) {
   const promo = tema !== 'classico';
   const embAtual = promo || emb === 'inquisidor' ? emb : '';
+  // Desordem Ineficaz so faz sentido com o Bufao em jogo (e sem a Inquisicao, que ignora as promos).
+  const ineficazOk = embAtual === 'bufao' && !vars.inquisicao;
   return (
     <>
       {setVars && (
@@ -54,8 +56,8 @@ export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema, vars = {}, setVars 
               <strong>A Inquisição</strong><span>Marcador, Subverter e Inquisidor contra Taxar (usa Duque e Inquisidor originais)</span>
             </label>
             {promo && (
-              <label className={vars.desordemIneficaz ? 'is-sel' : ''}>
-                <input type="checkbox" checked={!!vars.desordemIneficaz} onChange={(e) => setVars({ ...vars, desordemIneficaz: e.target.checked })} />
+              <label className={ineficazOk && vars.desordemIneficaz ? 'is-sel' : ''} style={ineficazOk ? undefined : { opacity: 0.5 }} title={ineficazOk ? undefined : 'Escolha o Bufão na vaga do Embaixador (sem a Inquisição)'}>
+                <input type="checkbox" disabled={!ineficazOk} checked={ineficazOk && !!vars.desordemIneficaz} onChange={(e) => setVars({ ...vars, desordemIneficaz: e.target.checked })} />
                 <strong>Desordem Ineficaz</strong><span>Com Bufão: Desordem bloqueada não faz nada</span>
               </label>
             )}

@@ -83,7 +83,8 @@ export function CoupBoard(props: Props) {
           {G.reforma && (
             <div className="coup-asilo" aria-label={`Asilo: ${G.asilo ?? 0} moedas`}>
               <img src={img('asilo')} alt="" />
-              <small>Asilo · {G.asilo ?? 0}</small>
+              <small>Asilo</small>
+              <span className="coup-asilo__n">{G.asilo ?? 0} {(G.asilo ?? 0) === 1 ? 'moeda' : 'moedas'}</span>
             </div>
           )}
           {G.inquisicao && <span className="coup-marcador">Marcador: {(G.marcador ?? 'inquisidor') === 'inquisidor' ? 'Inquisidor' : 'Duque'}</span>}
