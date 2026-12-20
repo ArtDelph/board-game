@@ -5,3 +5,14 @@ server/data/
 
 .vercel
 .env*
+
+# material de terceiros (pesquisa local, nao publicar)
+assets/originais/unstable/
+assets/unstable/cartas/
+games/unstable/legado/
+docs/manuais/unstable.md
+docs/manuais/unstable-cartas.md
+docs/manuais/unstable-expansoes.md
+docs/manuais/unstable-expansoes-regras.md
+docs/manuais/unstable-solo-cartas.md
+docs/manuais/unstable-solo.md
