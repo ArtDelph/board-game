@@ -37,7 +37,7 @@ export function CoupBoard(props: Props) {
     const k = eu ? i - 1 : i, n = eu ? assentos.length - 1 : assentos.length;
     const graus = n === 1 ? 270 : 195 + (k * 150) / (n - 1);
     const ang = (graus * Math.PI) / 180;
-    return { id, x: 50 + 42 * Math.cos(ang), y: 50 + 36 * Math.sin(ang), lado: 'outro' };
+    return { id, x: 50 + 42 * Math.cos(ang), y: 2 + 40 * (1 + Math.sin(ang)), lado: 'outro' };
   });
   const [inicio] = useState(
     () =>
@@ -88,8 +88,9 @@ export function CoupBoard(props: Props) {
           )}
           {G.inquisicao && <span className="coup-marcador">Marcador: {(G.marcador ?? 'inquisidor') === 'inquisidor' ? 'Inquisidor' : 'Duque'}</span>}
         </div>
-        {cadeiras.filter((c) => c.lado !== 'eu').map(({ id, x, y, lado }) => (
-          <div key={id} className="coup-cadeira" data-lado={lado} style={{ left: `${x}%`, top: `${y}%` }}>
+        <div className="coup-oponentes">
+        {cadeiras.filter((c) => c.lado !== 'eu').map(({ id, lado }) => (
+          <div key={id} className="coup-cadeira" data-lado={lado}>
             <Assento
               id={id}
               nome={nome(id)}
@@ -103,6 +104,7 @@ export function CoupBoard(props: Props) {
             />
           </div>
         ))}
+        </div>
         </div>
         {cadeiras.filter((c) => c.lado === 'eu').map(({ id, x, y, lado }) => (
           <div key={id} className="coup-cadeira" data-lado={lado} style={{ left: `${x}%`, top: `${y}%` }}>

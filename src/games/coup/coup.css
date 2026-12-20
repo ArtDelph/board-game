@@ -76,6 +76,11 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-pilha__cartas::before,.coup-pilha__cartas::after{content:'';position:absolute;inset:0;border-radius:8px;background:#1b3a28;border:1px solid #0006;z-index:-1;transform:translate(3px,3px)}
 .coup-pilha__cartas::after{transform:translate(6px,6px)}
 .coup-cadeira{position:absolute;transform:translate(-50%,-50%);scale:var(--z);z-index:1}
+.coup-acoes__dica{margin:6px 2px 0;font-size:.85rem;color:var(--mudo);min-height:2.4em;line-height:1.2}
+.coup-area{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px}
+.coup-area>.coup-oponentes{order:1;flex-wrap:wrap;justify-content:center;gap:6px 14px;max-width:100%}
+.coup-area>.coup-centro-mesa{order:2;position:relative;left:auto;top:auto;transform:none;flex:none}
+.coup-cadeira[data-lado=outro]{position:relative;transform:none;transform-origin:50% 0}
 .coup-cadeira[data-lado=eu]{position:relative;left:auto!important;top:auto!important;flex:none;align-self:center;transform:none;transform-origin:50% 100%;margin-top:6px}
 .coup-assento__id{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:6px}
 .coup-assento__id .coup-assento__nome{margin:0;text-align:left}
@@ -181,7 +186,7 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-centro{order:2}.coup-logbox{max-height:18dvh}
 .coup-acao{min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px)}
 .coup-resp{flex:1 1 140px}
-.coup-topo h2{display:none}
+.coup-topo h2{display:none}.coup-topo{justify-content:center;padding-left:clamp(40px,7vmin,52px)}
 }
 @media (forced-colors:active){.coup-acao,.coup-resp,.coup-btn,.coup-status{border:1px solid ButtonText}}
 /* === animacao (so transform/opacity; reage ao estado, nunca o origina) === */
@@ -311,3 +316,28 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-relig{height:1.6em;width:auto;margin-left:6px;vertical-align:middle;border-radius:4px;box-shadow:0 1px 4px #0006;background:#fff}
 .coup-asilo{display:grid;justify-items:center;gap:4px;color:var(--ouro-claro)}.coup-asilo img{width:64px;border-radius:6px;box-shadow:0 2px 6px #0008}
 .coup-marcador{padding:2px 10px;border-radius:999px;border:1px solid var(--ouro);background:#0004;color:var(--ouro-claro);font-size:.8rem}
+
+/* Layout em linhas, sem sobreposicao: oponentes (topo) / centro / eu (base). `zoom` encolhe o layout de verdade (scale nao). */
+.coup-arena{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(4px,1vh,10px)}
+.coup-area{display:grid;grid-template-rows:auto minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(4px,1vh,10px);min-height:0}
+.coup-cadeira{scale:none;zoom:var(--z)}
+.coup-cadeira[data-lado=eu]{margin-top:0}
+.coup-centro-mesa{zoom:var(--z);flex-wrap:wrap;justify-content:center}
+.coup-oponentes{align-content:flex-start}
+.coup-assento--eu{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 16px 8px}
+.coup-assento--eu .coup-assento__id{margin-bottom:0;flex-direction:column;gap:4px}
+.coup-assento--eu .coup-moedas{margin-top:0}
+
+.coup-cadeira[data-lado=eu]{justify-self:center;width:fit-content;max-width:100%}
+.coup-centro-mesa{zoom:calc(var(--z) * .72);gap:clamp(8px,2vmin,20px)}
+.coup-centro-mesa .coup-pilha{padding:6px 12px 5px}
+.coup-arena[data-jogadores="5"] .coup-cadeira,.coup-arena[data-jogadores="6"] .coup-cadeira{zoom:calc(var(--z) * .9)}
+.coup-centro-mesa{zoom:calc(var(--z) * .62)}
+.coup-area{gap:clamp(8px,1.6vh,16px);padding-block:4px}
+.coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .85)}
+.coup-cadeira[data-lado=eu]{zoom:calc(var(--z) * .9)}
+.coup-arena[data-jogadores="5"] .coup-cadeira[data-lado=outro],.coup-arena[data-jogadores="6"] .coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .78)}
+@media (max-width:640px){
+.coup-base{grid-template-rows:minmax(0,1fr) auto;max-height:46dvh}
+.coup-centro{max-height:13dvh;overflow:hidden}.coup-logbox{max-height:13dvh}
+}
