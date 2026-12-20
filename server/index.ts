@@ -12,6 +12,9 @@ const storage = new PgStorage();
 try {
   await iniciarDb();
   await storage.carregar();
+  const limpa = () => { const n = storage.limpar(); if (n) console.log(`[limpeza] ${n} sala(s) abandonada(s) removida(s)`); };
+  limpa();
+  setInterval(limpa, 3600_000).unref();
 } catch (e) {
   console.error('\n[ERRO AO INICIAR]', e instanceof Error ? e.message : e);
   setTimeout(() => process.exit(1), 100); // sai depois de imprimir (evita o assert do libuv no Windows)

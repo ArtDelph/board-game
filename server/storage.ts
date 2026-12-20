@@ -12,6 +12,8 @@ export class PgStorage extends Sync {
   private initial = new Map<string, State>();
   private metadata = new Map<string, Server.MatchData>();
   private log = new Map<string, LogEntry[]>();
+  /** Ultima atividade por sala (ms), para limpar salas abandonadas. */
+  private ultimo = new Map<string, number>();
   /** Carrega as salas salvas; chamar (await) antes de subir o servidor. */
   async carregar() {
     for (const r of await lista(sb.from('partida_estado').select('*'))) {
@@ -19,9 +21,11 @@ export class PgStorage extends Sync {
       if (r.initial) this.initial.set(r.match_id, r.initial);
       if (r.metadata) this.metadata.set(r.match_id, r.metadata);
       if (r.log) this.log.set(r.match_id, r.log);
+      this.ultimo.set(r.match_id, Number(r.atualizado) || Date.now());
     }
   }
   private salvar(id: string) {
+    this.ultimo.set(id, Date.now());
     const md = this.metadata.get(id);
     ok(sb.from('partida_estado').upsert({
       match_id: id, jogo: md?.gameName ?? '', state: J(this.state.get(id)), initial: J(this.initial.get(id)),
@@ -46,8 +50,23 @@ export class PgStorage extends Sync {
   }
   wipe(id: string) {
     this.state.delete(id);
+    this.initial.delete(id);
+    this.log.delete(id);
+    this.ultimo.delete(id);
     this.metadata.delete(id);
     ok(sb.from('partida_estado').delete().eq('match_id', id)).catch(logErr);
+  }
+  /** Apaga salas abandonadas: vazia 2h, encerrada 1 dia, parada 3 dias. Retorna quantas. */
+  limpar(agora = Date.now()): number {
+    const H = 3600_000;
+    let n = 0;
+    for (const [id, md] of [...this.metadata.entries()]) {
+      const idle = agora - (this.ultimo.get(id) ?? agora);
+      const vazia = !Object.values((md as any).players ?? {}).some((p: any) => p.name || p.credentials);
+      const fim = (md as any).gameover !== undefined;
+      if ((vazia && idle > 2 * H) || (fim && idle > 24 * H) || idle > 72 * H) { this.wipe(id); n++; }
+    }
+    return n;
   }
   fetch(id: string, opts: any): any {
     const r: any = {};
