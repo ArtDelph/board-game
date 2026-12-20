@@ -41,4 +41,6 @@ Plano geral em `PLANO.md`.
 1. **Supabase**: rode `server/schema.sql` no SQL Editor.
 2. **Servidor (Render)**: novo Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.
 3. **Front (Vercel)**: importe o repositório; variável `VITE_API_URL` = URL do servidor Render.
+5. **Auto-deploy**: o repositório é `ArtDelph/board-game` (público). A Vercel está conectada a ele (`vercel git connect`, app da Vercel instalado na conta `ArtDelph`) e o Render aponta para ele (branch `main`, auto-deploy ligado). Todo push na `main` publica nos dois. Se o auto-deploy do Render falhar, dispare à mão: `render deploys create <srv-id> --clear-cache` (CLI: github.com/render-oss/cli; `render login` e `render workspace set`).
+   - A Vercel recusa deploy de commit cujo autor não tenha acesso ao time (conectar o GitHub do autor à conta resolve).
 4. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.
