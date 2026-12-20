@@ -21,6 +21,8 @@ export interface ItoState {
   pronto: Record<string, boolean>;
   reveladas: number;
   resultado: 'vitoria' | 'derrota' | null;
+  /** Modo Extremo: todos ja tem 2 cartas; as cartas na linha nao mostram o dono nem a dica. */
+  extremo: boolean;
 }
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
@@ -35,12 +37,15 @@ function distribuir(G: ItoState, ctx: Ctx, random: Random) {
   G.resultado = null;
   G.fase = 'tema';
   G.pronto = Object.fromEntries(ctx.playOrder.map((p) => [p, false]));
-  const extras = Math.min(G.sequencia, ctx.playOrder.length);
-  G.cartas = [];
-  ctx.playOrder.forEach((p, i) => {
-    const qtd = i < extras ? 2 : 1;
-    for (let k = 0; k < qtd; k++) G.cartas.push({ id: G.cartas.length, dono: p, n: baralho.pop()!, dica: '', rev: false });
-  });
+  const N = ctx.playOrder.length;
+  G.extremo = G.sequencia >= N;
+  // Cada vitoria soma uma carta (um jogador por vez); o total nunca passa de 99 (o topo fica fora).
+  const extras = Math.min(G.sequencia, 99 - N);
+  const base = 1 + Math.floor(extras / N);
+  const resto = extras % N;
+  const donos = ctx.playOrder.flatMap((p, i) => Array(base + (i < resto ? 1 : 0)).fill(p) as string[]);
+  // Ids embaralhados: o id nao pode denunciar o dono.
+  G.cartas = random.Shuffle(donos).map((dono, id) => ({ id, dono, n: baralho.pop()!, dica: '', rev: false }));
 }
 
 const minha = (G: ItoState, id: number, p: string) => G.cartas.find((c) => c.id === id && c.dono === p);
@@ -51,14 +56,17 @@ export const ItoGame: Game<ItoState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
   setup: ({ ctx, random }) => {
-    const G = { fase: 'tema', rodada: 1, sequencia: 0, recorde: 0, topo: 1, tema: null, cartas: [], linha: [], pronto: {}, reveladas: 0, resultado: null } as ItoState;
+    const G = { fase: 'tema', rodada: 1, sequencia: 0, recorde: 0, topo: 1, tema: null, cartas: [], linha: [], pronto: {}, reveladas: 0, resultado: null, extremo: false } as ItoState;
     distribuir(G, ctx, random);
     return G;
   },
   turn: { activePlayers: ActivePlayers.ALL },
   playerView: ({ G, playerID }) => ({
     ...G,
-    cartas: G.cartas.map((c) => ({ ...c, n: c.rev || c.dono === playerID ? c.n : null })),
+    cartas: G.cartas.map((c) => {
+      const vejo = c.rev || c.dono === playerID;
+      return { ...c, n: vejo ? c.n : null, dono: vejo || !G.extremo ? c.dono : '', dica: vejo || !G.extremo ? c.dica : '' };
+    }),
   }),
   moves: {
     /** Escolhe, em conjunto, um dos 5 temas da area do topo. Pode trocar enquanto ninguem estiver pronto. */

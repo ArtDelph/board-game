@@ -34,4 +34,5 @@
 .ito-base{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
 .ito-btn{font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;box-shadow:0 3px 0 #1b2250}
 .ito-btn:disabled{opacity:.5;cursor:default}.ito-btn--sec{background:#fff}
+.ito-extremo{margin:4px 0 0;padding:4px 10px;border-radius:8px;background:#d8432a;color:#fff;font-size:.8rem;font-weight:600;max-width:560px}
 .ito-dica-uso{margin:0;font-size:.85rem;font-weight:600}

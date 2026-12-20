@@ -106,7 +106,7 @@ export const ajuda: Record<string, Ajuda> = {
       'O tema tem uma escala (1 = pouco, 100 = muito). Dê uma dica relacionada ao tema que represente o seu número. Não vale falar números, valores ou quantidades.',
       'Posicionem as cartas na linha, do menor para o maior, conversando entre vocês. Cada um só move as próprias cartas. Quando todos marcarem Pronto, as cartas são reveladas.',
       'Virem uma a uma, da menor posição para a maior. Se todas estiverem em ordem crescente, vitória; se alguma for menor que a anterior, derrota.',
-      'Modo desafiador: a cada vitória seguida, mais um jogador recebe duas cartas (precisa de duas dicas). A derrota zera a sequência.',
+      'Modo desafiador: a cada vitória seguida, mais um jogador recebe duas cartas (precisa de duas dicas). A derrota zera a sequência. Quando todos têm 2 cartas, começa o Modo Extremo: entra uma carta nova por vitória e ninguém vê de quem é cada carta na linha (nem as dicas escritas), então digam as dicas em voz alta e lembrem quem jogou o quê.',
     ],
     dicas: ['Combinem a escala do tema antes: o que seria 1, 50 e 100.', 'A dica vale pela comparação, não pelo exato.'],
   },

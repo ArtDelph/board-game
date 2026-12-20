@@ -64,10 +64,10 @@ export function ItoBoard({ G, moves, playerID, matchData }: BoardProps<ItoState>
     const visivel = c.n !== null;
     return (
       <motion.li layout transition={mola} key={id} className="ito-item" data-sel={sel === id || undefined} data-eu={minha || undefined}>
-        <button type="button" className="ito-cbtn" disabled={!minha || !ordenando} onClick={() => setSel(sel === id ? null : id)} aria-label={minha ? 'Selecionar minha carta para mover' : `Carta de ${nome(c.dono)}`}>
+        <button type="button" className="ito-cbtn" disabled={!minha || !ordenando} onClick={() => setSel(sel === id ? null : id)} aria-label={minha ? 'Selecionar minha carta para mover' : 'Carta de outro jogador'}>
           {visivel ? <Numero n={c.n!} /> : <Verso />}
         </button>
-        <small>{nome(c.dono)}</small>
+        <small>{c.dono ? nome(c.dono) : '?'}</small>
         {c.dica && <em>{c.dica}</em>}
       </motion.li>
     );
@@ -83,7 +83,8 @@ export function ItoBoard({ G, moves, playerID, matchData }: BoardProps<ItoState>
               <motion.span key={status} style={{ display: 'inline-block' }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ ...mola, duration: 0.3 }}>{status}</motion.span>
             </AnimatePresence>
           </p>
-          <p className="ito-rodada">Rodada {G.rodada} · Sequência {G.sequencia} · Recorde {G.recorde}</p>
+          <p className="ito-rodada">Rodada {G.rodada} · Sequência {G.sequencia} · Recorde {G.recorde}{G.extremo ? ' · MODO EXTREMO' : ''}</p>
+          {G.extremo && <p className="ito-extremo">Modo Extremo: ninguém vê de quem é cada carta nem as dicas escritas. Falem as dicas em voz alta e lembrem quem jogou o quê.</p>}
         </header>
 
         <ul className="ito-jogadores" aria-label="Jogadores">
@@ -120,7 +121,7 @@ export function ItoBoard({ G, moves, playerID, matchData }: BoardProps<ItoState>
 
         {G.fase === 'fim' && (
           <section className={`ito-resultado ito-resultado--${G.resultado}`}>
-            <p>{G.resultado === 'vitoria' ? `Vitória! Sequência: ${G.sequencia}. Na próxima rodada, mais um jogador terá 2 cartas.` : 'A ordem estava errada. Sequência zerada.'}</p>
+            <p>{G.resultado === 'vitoria' ? `Vitória! Sequência: ${G.sequencia}. Na próxima rodada, mais uma carta entra em jogo.` : 'A ordem estava errada. Sequência zerada.'}</p>
             <button type="button" className="ito-btn" disabled={!eu} onClick={() => moves.novaRodada()}>Próxima rodada</button>
           </section>
         )}
