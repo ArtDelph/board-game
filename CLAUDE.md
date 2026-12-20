@@ -1,6 +1,6 @@
 ﻿# Board Game
 
-Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Dama, Dixit, Skull, Saboteur, Unstable Unicorns (+ solo) e Exploding Kittens prontos; regras das extras em docs/expansoes-coup.md). React+Vite+TS, boardgame.io (servidor Koa), motion. Plano em PLANO.md.
+Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Dama, Dixit, Skull, Saboteur, Unstable Unicorns (+ solo) e Exploding Kittens e Ito prontos; regras das extras em docs/expansoes-coup.md). React+Vite+TS, boardgame.io (servidor Koa), motion. Plano em PLANO.md.
 - Comandos: `npm run dev` (front), `npm run server` (porta 8000), `npm test` (vitest), `npm run build`.
 - Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas).
 - Design: estilo papelaria (creme #f7f0df, azul #1b2250, vermelho #d8432a, ouro #f2b632; Fraunces + DM Sans). Fonte: `src/home.css`; mesa em `src/games/coup/coup.css`.

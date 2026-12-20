@@ -1,0 +1,37 @@
+.ito-mesa{--z:1;min-height:100dvh;padding:56px 14px 72px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+@media (max-height:760px),(max-width:700px){.ito-mesa{--z:.82}}
+.ito-topo{text-align:center}.ito-topo h2{margin:0;font-family:'Fraunces',serif;font-size:1.6rem}
+.ito-status{margin:4px 0;font-weight:600}.ito-rodada{margin:0;opacity:.7;font-size:.85rem}
+.ito-jogadores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ito-jogadores li{padding:4px 12px;border-radius:999px;border:2px solid #1b2250;background:#fff;font-size:.85rem}
+.ito-jogadores li[data-eu]{outline:2px dashed #d8432a;outline-offset:2px}.ito-jogadores li[data-pronto]{background:#f2b632}
+.ito-tema{width:min(760px,100%);padding:12px 14px;border:3px solid #1b2250;border-radius:12px;background:#fff;box-shadow:0 4px 0 #1b2250;text-align:center}
+.ito-topo-num{margin:0 0 8px;font-size:.85rem;opacity:.75}
+.ito-temas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ito-tbtn{font:600 .9rem 'DM Sans',sans-serif;padding:6px 12px;border-radius:10px;border:2px solid #1b2250;background:#f7f0df;color:#1b2250;cursor:pointer;max-width:260px}
+.ito-tbtn[data-ativo]{background:#f2b632;box-shadow:0 3px 0 #1b2250}.ito-tbtn:disabled{cursor:default;opacity:.6}.ito-tbtn[data-ativo]:disabled{opacity:1}
+.ito-escala{display:flex;justify-content:space-between;gap:12px;margin:10px 0 0;font-weight:700;font-size:.9rem}.ito-escala span:first-child{color:#d8432a}
+.ito-linha-area{width:min(1100px,100%)}
+.ito-linha-rot{display:flex;align-items:center;gap:8px;font:700 .85rem 'DM Sans',sans-serif;margin-bottom:4px}.ito-linha-rot i{flex:1;height:2px;background:#1b2250}
+.ito-linha{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:center}
+.ito-item{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:calc(110px*var(--z))}
+.ito-item small{font-size:.72rem;opacity:.7}.ito-item em{font-size:.72rem;font-style:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.ito-carta{display:block;width:calc(84px*var(--z));aspect-ratio:512/768;border:3px solid #1b2250;border-radius:8px;box-sizing:border-box;object-fit:cover;background:#fffaf0}
+.ito-num{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:512/768}
+.ito-num b{font:700 calc(1.9rem*var(--z)) 'Fraunces',serif}.ito-num svg{width:70%}
+.ito-cbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:10px}.ito-cbtn:disabled{cursor:default}
+.ito-item[data-sel] .ito-carta,.ito-minhas li[data-sel] .ito-carta{border-color:#d8432a;box-shadow:0 5px 0 #d8432a}
+.ito-item[data-eu] .ito-carta{outline:2px dashed #d8432a;outline-offset:2px}
+.ito-slot-li{align-self:center}.ito-slot{width:calc(26px*var(--z));height:calc(70px*var(--z));border:2px dashed #1b2250;border-radius:8px;background:transparent;color:#1b2250;font-weight:700;cursor:pointer;opacity:.35}
+.ito-slot:not(:disabled){opacity:1;background:#f2b632}
+.ito-minhas{width:min(760px,100%);text-align:center}.ito-minhas h3{margin:0 0 6px;font-family:'Fraunces',serif}
+.ito-minhas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.ito-minhas li{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:200px}
+.ito-minhas input{width:100%;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:2px solid #1b2250;font:inherit}
+.ito-estado{font-size:.75rem;opacity:.7}.ito-link{border:0;background:none;color:#d8432a;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
+.ito-resultado{width:min(760px,100%);padding:12px 16px;border-radius:12px;border:3px solid #1b2250;text-align:center;background:#fff}
+.ito-resultado--vitoria{background:#dff3e3}.ito-resultado--derrota{background:#fbe0da}.ito-resultado p{margin:0 0 8px;font-weight:600}
+.ito-base{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.ito-btn{font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;box-shadow:0 3px 0 #1b2250}
+.ito-btn:disabled{opacity:.5;cursor:default}.ito-btn--sec{background:#fff}
+.ito-dica-uso{margin:0;font-size:.85rem;font-weight:600}

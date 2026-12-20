@@ -8,6 +8,7 @@ import { SaboteurClient } from './saboteur/Cliente';
 import { UnstableClient } from './unstable/Cliente';
 import { UnstableSoloClient } from './unstable-solo/Cliente';
 import { ExplodingKittensClient } from './exploding-kittens/Cliente';
+import { ItoClient } from './ito/Cliente';
 
 type ClienteProps = { matchID?: string; playerID?: string | null; credentials?: string };
 /** Cliente React por id de jogo (separado de games/index.ts, que o servidor tambem importa). */
@@ -21,4 +22,5 @@ export const clientes: Record<string, ComponentType<ClienteProps>> = {
   unstable: UnstableClient as ComponentType<ClienteProps>,
   'unstable-solo': UnstableSoloClient as ComponentType<ClienteProps>,
   'exploding-kittens': ExplodingKittensClient as ComponentType<ClienteProps>,
+  ito: ItoClient as ComponentType<ClienteProps>,
 };

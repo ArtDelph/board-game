@@ -18,6 +18,8 @@ import { meta as unstableSoloMeta } from './unstable-solo/meta';
 import { UnstableSoloGame } from './unstable-solo/game';
 import { meta as ekMeta } from './exploding-kittens/meta';
 import { ExplodingKittensGame } from './exploding-kittens/game';
+import { meta as itoMeta } from './ito/meta';
+import { ItoGame } from './ito/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -32,4 +34,5 @@ export const games: GameEntry[] = [
   { meta: unstableMeta, game: UnstableGame },
   { meta: unstableSoloMeta, game: UnstableSoloGame },
   { meta: ekMeta, game: ExplodingKittensGame },
+  { meta: itoMeta, game: ItoGame },
 ];

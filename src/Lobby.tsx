@@ -13,6 +13,7 @@ import { Ajuda, salasSalvas, type SalaSalva } from './salaUi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
+import capaIto from '../assets/ito/capa.png';
 import capaSaboteur from '../assets/saboteur/capa.jpg';
 import capaUnstable from '../assets/unstable/capa.png';
 import capaEk from '../assets/exploding-kittens/capa.png';
@@ -29,7 +30,7 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'exploding-kittens': capaEk };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'exploding-kittens': capaEk, ito: capaIto };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });

@@ -99,6 +99,17 @@ export const ajuda: Record<string, Ajuda> = {
     ],
     dicas: ['Guarde o Defuse e o Nope para o fim.', 'Sinta o baralho: See the Future diz quando é seguro comprar.'],
   },
+  ito: {
+    objetivo: 'Cooperativo: todos juntos colocam as cartas numéricas (1 a 100) em ordem crescente, sem dizer os números.',
+    passos: [
+      'Cada jogador recebe em segredo um número de 1 a 100. Vira-se a carta do topo: o número dela indica a área da folha de temas, e o grupo escolhe 1 dos 5 temas.',
+      'O tema tem uma escala (1 = pouco, 100 = muito). Dê uma dica relacionada ao tema que represente o seu número. Não vale falar números, valores ou quantidades.',
+      'Posicionem as cartas na linha, do menor para o maior, conversando entre vocês. Cada um só move as próprias cartas. Quando todos marcarem Pronto, as cartas são reveladas.',
+      'Virem uma a uma, da menor posição para a maior. Se todas estiverem em ordem crescente, vitória; se alguma for menor que a anterior, derrota.',
+      'Modo desafiador: a cada vitória seguida, mais um jogador recebe duas cartas (precisa de duas dicas). A derrota zera a sequência.',
+    ],
+    dicas: ['Combinem a escala do tema antes: o que seria 1, 50 e 100.', 'A dica vale pela comparação, não pelo exato.'],
+  },
   'unstable-solo': {
     objetivo: 'Modo solo: DESTRUA os Unicórnios Básicos do Campo de Caça e evite destruir os 8 Nitridos escondidos. Vence com 24+ pontos.',
     passos: [
