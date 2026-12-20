@@ -85,3 +85,10 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .ui-pagina{padding-bottom:calc(clamp(12px,3vmin,32px) + 56px)}
 .ampliar-carta{display:block;padding:0;margin:0;border:0;background:none;border-radius:8px;font:inherit}
 .ampliar-carta:focus-visible{outline:3px solid #d8432a;outline-offset:2px}
+.ps-palco{height:92px;perspective:400px}
+.ps-item{position:absolute;top:0;margin-left:-22px;margin-top:16px;display:block;width:44px;height:44px}
+.ps-face{position:absolute;inset:0;backface-visibility:hidden}
+.ps-verso{transform:rotateY(180deg)}
+.ps-d,.ps-d svg{display:block;width:44px;height:44px}
+.ps-balao{display:inline-block;margin-top:4px;padding:4px 9px;border-radius:12px;background:#f7f0df;color:#1b2250;font:600 .75rem 'DM Sans',sans-serif;white-space:nowrap;transform:translateX(-30%)}
+.ps-ruim{background:#d8432a;color:#fff}
