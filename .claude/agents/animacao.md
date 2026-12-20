@@ -1,4 +1,4 @@
-﻿---
+---
 name: animacao
 description: Animações de jogo: distribuir/virar cartas, mover peças, dados, transições de turno e feedback. Só movimento; não altera regras. Usa a skill apple-design (springs, gestos, interrompível).
 model: opus

@@ -1,4 +1,4 @@
-﻿---
+---
 name: implementador
 description: Implementa código, correções e refactors já bem especificados (regras, UI, lógica do jogo). Padrão para escrever código.
 model: sonnet

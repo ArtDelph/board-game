@@ -1,4 +1,4 @@
-﻿---
+---
 name: inovacao
 description: Personalização e extensão dos jogos: skins/temas, cartas novas, DLCs/expansões como pacotes de conteúdo, variantes de regras e ideias de novos modos/jogos. Só atua quando o usuário pedir (Fase 5, futuro).
 model: sonnet

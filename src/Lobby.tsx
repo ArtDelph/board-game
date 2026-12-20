@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
 import { games } from '../games';
+import { PACOTES, validarPacotes } from '../games/unstable/cartas';
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
@@ -9,6 +10,7 @@ import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
 import capaSaboteur from '../assets/saboteur/capa.svg';
+import capaUnstable from '../assets/unstable/capa.svg';
 import pecaXadrez from '../assets/xadrez/wN.svg';
 import './home.css';
 
@@ -22,7 +24,7 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });
@@ -69,6 +71,7 @@ export function Lobby() {
   const [duq, setDuq] = useState<Duq>('');
   const [vars, setVars] = useState<Vars>({});
   const [s2, setS2] = useState(false);
+  const [exps, setExps] = useState<string[]>([]);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -80,7 +83,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && exps.length ? { pacotes: validarPacotes(exps) } : undefined });
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -161,7 +164,7 @@ export function Lobby() {
               >
                 {CAPAS[g.meta.id] && <img className={`hp-jogo__img${g.meta.id === 'xadrez' ? ' is-peca' : ''}`} src={CAPAS[g.meta.id]} alt="" loading="lazy" />}
                 <strong>{g.meta.nome}</strong>
-                <span>{g.meta.minPlayers}–{g.meta.maxPlayers} jogadores</span>
+                <span>{g.meta.maxPlayers === 1 ? '1 jogador (solo)' : `${g.meta.minPlayers}–${g.meta.maxPlayers} jogadores`}</span>
               </button>
             ))}
             {EM_BREVE.map((e, i) => (
@@ -219,12 +222,12 @@ export function Lobby() {
               </fieldset>}
 
               {meta.id === 'unstable' && <fieldset>
-                <legend>Expansões (opcional)</legend>
+                <legend>Pacotes (opcional)</legend>
                 <div className="hp-opcoes">
                   {PACOTES.map((p) => (
                     <label key={p.id} className={exps.includes(p.id) ? 'is-sel' : ''}>
                       <input type="checkbox" checked={exps.includes(p.id)} onChange={(e) => setExps((v) => (e.target.checked ? [...v, p.id] : v.filter((x) => x !== p.id)))} />
-                      <strong>{p.nome}</strong><span>{p.descricao}</span>
+                      <strong>{p.nome}</strong><span>{p.sub}</span>
                     </label>
                   ))}
                 </div>
@@ -232,7 +235,7 @@ export function Lobby() {
 
               {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 
-              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
+              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'unstable' && exps.length > 0 && ` · ${PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
               <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando…' : 'Criar sala'}</button>
               <p className="hp-msg" role="status" aria-live="polite">{msg}</p>

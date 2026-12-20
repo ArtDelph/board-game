@@ -1,4 +1,4 @@
-﻿---
+---
 name: regras
 description: Traduz o manual oficial de um jogo em motor de regras puro e testável (boardgame.io): estado, jogadas, fases, fim de jogo. Único dono da lógica; nunca mexe em UI.
 model: opus

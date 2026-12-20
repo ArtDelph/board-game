@@ -1,4 +1,4 @@
-﻿---
+---
 name: arquiteto
 description: Decisões difíceis: arquitetura, modelagem das regras do jogo, bugs intratáveis, revisão crítica. Usar raramente, só quando sonnet travar ou a decisão for cara de desfazer.
 model: opus

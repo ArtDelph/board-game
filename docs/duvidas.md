@@ -39,3 +39,24 @@ Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquea
 6. Baralho de 36 cartas (oficial tem mais). Com 6 jogadores o descarte e reciclado ja na 2a rodada; cartas repetem com frequencia. Adicionar mais cartas?
 7. Quem avanca para a proxima rodada: qualquer jogador pode clicar "Proxima rodada" (sem confirmar leitura do resultado). Restringir ao narrador?
 8. Desconexao no meio da rodada: sem timeout; a rodada trava ate o jogador voltar (depende da reconexao da Fase 1).
+
+## Unstable Unicornio (docs/manuais/unstable.md e unstable-cartas.md)
+1. Textos das cartas sao da 1a ed./2a impressao, nao conferidos com a 2a edicao. Cartas novas da 2a ed. (Mother Goose, Unicorn Oracle, Necromancer, Dark Angel, Kiss of Life, Claw Machine, Stable Artillery, Caffeine Overload, Rainbow Lasso) usam parafrase (`verificada:false`); confirmar texto.
+2. Composicao: baralho = cartas nao retiradas + 9 novas = 107; a caixa tem 114. Faltam cartas (Pandamonium/Tiny Stable?) e quantidades da 2a ed.
+3. Rhinocorn "immediately skip your End of Turn phase": implementado como encerrar o turno na hora (sem compra/acao/fim). Confirmar.
+4. Baralho acabou: implementado quando alguem precisa comprar e o baralho esta vazio (nao quando chega a 0).
+5. Desempate por letras: contado no nome EN da carta (so letras A-Z). Confirmar qual nome vale na edicao PT.
+6. Declaracao de alvo (§6.10): implementada so a opcao 2 (nitrido antes de escolher alvo).
+7. Blinding Light: bloqueia efeitos disparados e as substituicoes (Flying volta a mao, Phoenix, Black Knight); nao bloqueia Ginormous contar 2.
+8. Magical Kittencorn "cannot be destroyed or otherwise affected by Magic": implementado como indestrutivel por qualquer fonte + imune a Magias.
+9. Janela de Nitrido: quem tem 0 cartas na mao ou Ginormous/Slowdown passa automaticamente; os demais precisam passar (nao revela quem tem Nitrido).
+10. Ordem de efeitos simultaneos (ex.: varios efeitos obrigatorios de inicio): na ordem das cartas no estabulo.
+
+## Caça ao Unicórnio / unstable-solo (docs/manuais/unstable-solo.md)
+1. ADJACENT em "DESTRUA 2/3 ADJACENTES": implementado como grupo conectado (cada nova carta adjacente a uma já destruída no efeito), não exige linha reta.
+2. Embaralhar o Campo: cartas trocadas só entre as posições ocupadas (espaços vazios continuam vazios); fileira do Narval fica fora.
+3. Fim do jogo: após resolver a carta que esvaziou o baralho (inclui DESCARTE do topo); não há Fim/Início extra.
+4. Instantânea vai ao Descarte só depois de resolver (Fênix/Sedutor não podem escolher a própria carta).
+5. Memória: o app guarda o que o jogador já REVELOU/DEVOLVEU (conhecidas) até o Campo ser embaralhado.
+6. Regra opcional: exige 4 Básicos no Cemitério e Câmara ocupada; só no turno (Ação/Compra), sem efeito pendente.
+7. Moeda: Die(2) (1 = cara). Cavaleiro Negro e 2ª revelação do Ganancioso são opcionais (move pular).

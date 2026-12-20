@@ -1,4 +1,4 @@
-﻿---
+---
 name: buscador
 description: Busca barata e somente-leitura: localizar arquivos, símbolos, usos, responder "onde fica X". Use antes de editar quando não souber onde algo está.
 model: haiku

@@ -73,4 +73,27 @@ export const ajuda: Record<string, Ajuda> = {
     ],
     dicas: ['Não revele seu papel: blefe e acuse.', 'Um saboteiro pode ajudar de vez em quando para ganhar confiança.'],
   },
+  unstable: {
+    objetivo: 'Estábulo Selvagem: ter 7 Criaturas no seu estábulo (6 com 6 a 8 jogadores). Se o baralho acabar, vence quem tiver mais.',
+    passos: [
+      'Cada um escolhe um Filhote do Berçário para o estábulo e recebe 5 cartas.',
+      'Turno: efeitos de início (cartas do estábulo), compre 1 carta e faça UMA ação: jogar uma carta ou comprar mais 1.',
+      'Criaturas (Comuns e Mágicas) entram no seu estábulo; Magias têm efeito único; Melhorias e Maldições vão para qualquer estábulo.',
+      'Quando alguém joga uma carta, os outros podem responder com Contravento para cancelá-la (e um Contravento pode ser respondido por outro). A Tempestade não pode ser respondida.',
+      'No fim do turno, descarte até ficar com 7 cartas na mão.',
+      'Opcional: pacotes Eclipse (catástrofes), Dragões (Criaturas Dragão e filhotes extras), Ofícios (profissões) e Festa Proibida (humor adulto de bar) se misturam ao baralho.',
+    ],
+    dicas: ['Guarde Contraventos para a Criatura que daria a vitória a alguém.', 'Filhotes destruídos voltam ao Berçário.'],
+  },
+  'unstable-solo': {
+    objetivo: 'Modo solo: DESTRUA os Unicórnios Básicos do Campo de Caça e evite destruir os 8 Nitridos escondidos. Vence com 24+ pontos.',
+    passos: [
+      'O Campo de Caça tem 30 cartas viradas para baixo (22 Básicos e 8 Nitridos) em 5 fileiras de 6.',
+      'Turno: efeitos de início da Câmara, depois REVELE (olhe uma carta) ou DESTRUA uma carta, depois compre 1 Unicórnio Mágico.',
+      'Instantâneas valem na hora e vão ao Descarte; Câmaras ficam na Câmara de Efeito (só uma por vez).',
+      'O jogo acaba quando o baralho acaba. Cemitério: +1 por Básico, -2 por Nitrido. Campo: -1 por Básico, +2 por Nitrido.',
+      'Regra opcional: devolva 4 Básicos do Cemitério ao Campo para descartar a Câmara atual.',
+    ],
+    dicas: ['Destrua cedo: no começo a chance de acertar um Nitrido é menor.', 'Não jogue conservador demais; o baralho acaba em 30 compras.'],
+  },
 };

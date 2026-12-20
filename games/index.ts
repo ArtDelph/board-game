@@ -12,6 +12,10 @@ import { meta as skullMeta } from './skull/meta';
 import { SkullGame } from './skull/game';
 import { meta as saboteurMeta } from './saboteur/meta';
 import { SaboteurGame } from './saboteur/game';
+import { meta as unstableMeta } from './unstable/meta';
+import { UnstableGame } from './unstable/game';
+import { meta as unstableSoloMeta } from './unstable-solo/meta';
+import { UnstableSoloGame } from './unstable-solo/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -23,4 +27,6 @@ export const games: GameEntry[] = [
   { meta: dixitMeta, game: DixitGame },
   { meta: skullMeta, game: SkullGame },
   { meta: saboteurMeta, game: SaboteurGame },
+  { meta: unstableMeta, game: UnstableGame },
+  { meta: unstableSoloMeta, game: UnstableSoloGame },
 ];

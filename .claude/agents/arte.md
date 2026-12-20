@@ -1,4 +1,4 @@
-﻿---
+---
 name: arte
 description: Desenhos: cartas, tabuleiros, peças, ícones em SVG/CSS. Usa assets originais se existirem em assets/originais/, senão recria a partir do manual com as skills de design (impeccable, design-taste-frontend, svg-logo-designer).
 model: opus
