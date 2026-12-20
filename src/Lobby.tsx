@@ -13,7 +13,7 @@ import { Ajuda, salasSalvas, type SalaSalva } from './salaUi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
-import capaIto from '../assets/ito/capa.png';
+import capaIto from '../assets/ito/capa.jpg';
 import capaSaboteur from '../assets/saboteur/capa.jpg';
 import capaUnstable from '../assets/unstable/capa.png';
 import capaEk from '../assets/exploding-kittens/capa.png';
