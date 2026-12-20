@@ -92,3 +92,11 @@ img.sb-caminho[data-girada]{transform:rotate(180deg)}
 .sb-cel--livre{opacity:.7}
 .sb-meta{border-radius:4px;overflow:hidden}
 .sb-ouro-img{width:52px;height:82px;border-radius:5px;object-fit:cover;border:2px solid #1b2250}
+
+/* Expansao Saboteur 2 */
+.sb-assento[data-preso]{background:#e3dcc8;filter:saturate(.6)}
+.sb-selos{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.sb-selo{padding:1px 8px;border-radius:999px;border:1.5px solid #1b2250;font-size:.7rem;font-weight:700;background:#f2b632}
+.sb-selo--preso{background:#d8432a;color:#fffaf0}
+.sb-selo--visto{background:#fffaf0}
+.sb-btn--alvo{padding:3px 10px;font-size:.8rem}

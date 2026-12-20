@@ -58,3 +58,50 @@ export const camImg: Record<string, string> = { cruz: cam_cruz, tNES: cam_tNES, 
 export const imgInicio = inicio_img;
 export const imgMeta = { ouro: meta_ouro_img, carvao: meta_carvao_img };
 export const imgOuro: Record<number, string> = { 1: ouro_1_img, 2: ouro_2_img, 3: ouro_3_img };
+
+// Saboteur 2 (expansao): papeis e acoes (scans nao oficiais).
+import s2Aprov_img from './s2-aproveitador.jpg';
+import s2Geo_img from './s2-geologo.jpg';
+import s2Chefe_img from './s2-chefe.jpg';
+import s2Verde_img from './s2-verde.jpg';
+import s2Azul_img from './s2-azul.jpg';
+import a2Livre_img from './a2-livre.jpg';
+import a2Roubo_img from './a2-roubo.jpg';
+import a2Preso_img from './a2-preso.jpg';
+import a2Insp_img from './a2-inspecao.jpg';
+import a2Chap_img from './a2-chapeus.jpg';
+import a2Trocar_img from './a2-trocar.jpg';
+import a2Maos_img from './a2-maosfora.jpg';
+export const papelS2: Record<string, string> = { aprov: s2Aprov_img, geo: s2Geo_img, chefe: s2Chefe_img, vd: s2Verde_img, az: s2Azul_img };
+Object.assign(imgAcao, { livre: a2Livre_img, roubo: a2Roubo_img, preso: a2Preso_img, inspecao: a2Insp_img, chapeus: a2Chap_img, trocar: a2Trocar_img, maosfora: a2Maos_img });
+
+// Caminhos novos do Saboteur 2.
+import s2c_dAz1 from './s2-cam-dAz1.jpg';
+import s2c_dAz2 from './s2-cam-dAz2.jpg';
+import s2c_dAz3 from './s2-cam-dAz3.jpg';
+import s2c_dVd1 from './s2-cam-dVd1.jpg';
+import s2c_dVd2 from './s2-cam-dVd2.jpg';
+import s2c_dVd3 from './s2-cam-dVd3.jpg';
+import s2c_esc1 from './s2-cam-esc1.jpg';
+import s2c_esc2 from './s2-cam-esc2.jpg';
+import s2c_esc3 from './s2-cam-esc3.jpg';
+import s2c_esc4 from './s2-cam-esc4.jpg';
+import s2c_ponte from './s2-cam-ponte.jpg';
+import s2c_dcA from './s2-cam-dcA.jpg';
+import s2c_dcB from './s2-cam-dcB.jpg';
+import s2c_o1 from './s2-cam-o1.jpg';
+import s2c_o2 from './s2-cam-o2.jpg';
+import s2c_o3 from './s2-cam-o3.jpg';
+import s2c_o4 from './s2-cam-o4.jpg';
+import s2c_o5 from './s2-cam-o5.jpg';
+import s2c_o6 from './s2-cam-o6.jpg';
+import s2c_o7 from './s2-cam-o7.jpg';
+import s2c_o8 from './s2-cam-o8.jpg';
+import s2c_o9 from './s2-cam-o9.jpg';
+import s2c_o10 from './s2-cam-o10.jpg';
+import s2c_o11 from './s2-cam-o11.jpg';
+import s2c_o12 from './s2-cam-o12.jpg';
+import s2c_o13 from './s2-cam-o13.jpg';
+import s2c_o14 from './s2-cam-o14.jpg';
+import s2c_o15 from './s2-cam-o15.jpg';
+Object.assign(camImg, { dAz1: s2c_dAz1, dAz2: s2c_dAz2, dAz3: s2c_dAz3, dVd1: s2c_dVd1, dVd2: s2c_dVd2, dVd3: s2c_dVd3, esc1: s2c_esc1, esc2: s2c_esc2, esc3: s2c_esc3, esc4: s2c_esc4, ponte: s2c_ponte, dcA: s2c_dcA, dcB: s2c_dcB, o1: s2c_o1, o2: s2c_o2, o3: s2c_o3, o4: s2c_o4, o5: s2c_o5, o6: s2c_o6, o7: s2c_o7, o8: s2c_o8, o9: s2c_o9, o10: s2c_o10, o11: s2c_o11, o12: s2c_o12, o13: s2c_o13, o14: s2c_o14, o15: s2c_o15 });

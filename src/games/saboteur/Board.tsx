@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { motion, MotionConfig } from 'motion/react';
-import { FERRAMENTAS, LIMX, LIMY, RODADAS, bordas, chave, podeColocar, type Ferramenta, type SaboteurState } from '../../../games/saboteur/game';
-import { camImg, imgAcao, imgInicio, imgMeta, imgOuro, IconeFerr, papelMinerador, papelSaboteiro, versoCaminho, versoPapel } from '../../../assets/saboteur';
+import { FERRAMENTAS, TIPOS, LIMX, LIMY, RODADAS, bordas, chave, podeColocar, type Ferramenta, type SaboteurState } from '../../../games/saboteur/game';
+import { camImg, imgAcao, imgInicio, imgMeta, imgOuro, IconeFerr, papelS2, papelMinerador, papelSaboteiro, versoCaminho, versoPapel } from '../../../assets/saboteur';
 import './saboteur.css';
 
 const FERR: Record<Ferramenta, { ico: string; nome: string }> = {
@@ -16,7 +16,37 @@ function Caminho({ tipo, girada }: { tipo: string; girada: boolean }) {
   return <img src={camImg[tipo]} alt="" draggable={false} className="sb-caminho" data-girada={girada || undefined} />;
 }
 
+const PAPEIS: Record<string, { nome: string; img: string }> = {
+  o: { nome: 'Minerador', img: papelMinerador },
+  s: { nome: 'Saboteiro', img: papelSaboteiro },
+  az: { nome: 'Minerador azul', img: papelS2.az },
+  vd: { nome: 'Minerador verde', img: papelS2.vd },
+  chefe: { nome: 'Chefe', img: papelS2.chefe },
+  aprov: { nome: 'Especulador', img: papelS2.aprov },
+  geo: { nome: 'Geólogo', img: papelS2.geo },
+  x: { nome: '', img: versoPapel },
+};
+const EXTRA: Record<string, { t: string; dica: string }> = {
+  preso: { t: 'Preso!', dica: 'Prende um jogador: ele não pode colocar caminhos nem recebe ouro' },
+  livre: { t: 'Livre!', dica: 'Solta um jogador preso' },
+  roubo: { t: 'Roubo', dica: 'Joga na sua frente: no fim da rodada você rouba 1 pepita' },
+  maosfora: { t: 'Mãos fora', dica: 'Remove o Roubo de um jogador' },
+  trocar: { t: 'Trocar mão', dica: 'Troca sua mão com a de outro jogador (ele compra 1 carta)' },
+  inspecao: { t: 'Inspeção', dica: 'Veja o papel de outro jogador' },
+  chapeus: { t: 'Trocar chapéus', dica: 'Um jogador troca de papel sem mostrar' },
+};
+/** Cartas jogadas sobre um jogador: quem pode ser alvo. */
+const ALVO: Record<string, (p: string, eu: string, G: SaboteurState) => boolean> = {
+  preso: (p, eu, G) => p !== eu && !G.preso[p],
+  livre: (p, _e, G) => !!G.preso[p],
+  maosfora: (p, _e, G) => !!G.roubo[p],
+  trocar: (p, eu) => p !== eu,
+  inspecao: (p, eu) => p !== eu,
+  chapeus: (_p, _e, G) => G.sobra.length > 0,
+};
+
 function rotuloCarta(k: string): { ico: string; t: string; dica: string } {
+  if (EXTRA[k]) return { ico: '', ...EXTRA[k] };
   if (k.startsWith('q:')) { const f = FERR[k.slice(2) as Ferramenta]; return { ico: f.ico, t: 'Quebrar', dica: `Quebra a ${f.nome.toLowerCase()} de um jogador` }; }
   if (k.startsWith('c2:')) { const [a, b] = k.slice(3).split('+') as Ferramenta[]; return { ico: FERR[a].ico + FERR[b].ico, t: 'Consertar', dica: `Conserta ${FERR[a].nome.toLowerCase()} ou ${FERR[b].nome.toLowerCase()}` }; }
   if (k.startsWith('c:')) { const f = FERR[k.slice(2) as Ferramenta]; return { ico: f.ico, t: 'Consertar', dica: `Conserta a ${f.nome.toLowerCase()} de um jogador` }; }
@@ -30,12 +60,13 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   const minhaVez = !!eu && ctx.currentPlayer === eu && G.etapa === 'jogo';
   const [sel, setSel] = useState<number | null>(null);
   const [girada, setGirada] = useState(false);
+  const [multi, setMulti] = useState<number[] | null>(null);
   const mao = eu ? G.mao[eu] : [];
   const k = minhaVez && sel !== null ? mao[sel] ?? null : null;
   const quebrado = !!eu && FERRAMENTAS.some((f) => G.quebradas[eu][f]);
   const fim = ctx.gameover as { vencedores?: string[] } | undefined;
 
-  const limpar = () => setSel(null);
+  const limpar = () => { setSel(null); setMulti(null); };
   const agir = (fn: () => void) => { fn(); limpar(); };
 
   const caminho = k?.startsWith('p:') ? k.slice(2) : null;
@@ -97,16 +128,28 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
       </button>
     );
   });
+  const alvoOk: ((p: string) => boolean) | null = eu && k && ALVO[k] ? (p: string) => ALVO[k](p, eu, G) : null;
   const seat = (p: string, ehEu = false) => (
-    <div key={p} className="sb-assento" data-vez={(ctx.currentPlayer === p && G.etapa === 'jogo') || undefined} data-eu={ehEu || undefined}>
+    <div key={p} className="sb-assento" data-vez={(ctx.currentPlayer === p && G.etapa === 'jogo') || undefined} data-eu={ehEu || undefined} data-preso={G.preso[p] || undefined}>
       <div className="sb-assento__cab"><strong>{nome(p)}</strong><em>{G.ouro[p]} pepitas</em></div>
       <div className="sb-ferrs">{ferrQuebradas(p)}</div>
+      {(G.preso[p] || G.roubo[p] || (eu && G.visto[eu]?.[p])) && (
+        <div className="sb-selos">
+          {G.preso[p] && <span className="sb-selo sb-selo--preso">Preso</span>}
+          {G.roubo[p] && <span className="sb-selo">Roubo</span>}
+          {eu && G.visto[eu]?.[p] && <span className="sb-selo sb-selo--visto">{PAPEIS[G.visto[eu][p]].nome}</span>}
+        </div>
+      )}
+      {alvoOk && alvoOk(p) && <button type="button" className="sb-btn sb-btn--alvo" onClick={() => agir(() => (moves as Record<string, (...a: unknown[]) => void>)[k === 'livre' ? 'livre' : k === 'maosfora' ? 'maosFora' : k === 'trocar' ? 'trocarMao' : k!](sel, p))}>Escolher</button>}
       {ehEu ? <small>você</small> : <div className="sb-pilhinha" aria-label={`${G.mao[p].length} cartas`}>{G.mao[p].map((_, i) => <img key={i} src={versoCaminho} alt="" />)}</div>}
     </div>
   );
 
-  const papelTxt = eu ? (G.papel[eu] === 's' ? 'Saboteiro' : G.papel[eu] === 'o' ? 'Minerador' : '') : '';
+  const papelTxt = eu ? PAPEIS[G.papel[eu]].nome : '';
   const status = G.etapa === 'fimRodada' ? 'Fim da rodada'
+    : G.etapa === 'roubo' ? `${nome(G.fila[0])} vai roubar uma pepita…`
+    : minhaVez && multi ? 'Escolha de 1 a 3 cartas para descartar'
+    : minhaVez && k && ALVO[k] ? 'Escolha o jogador alvo'
     : minhaVez ? (quebrado ? 'Sua vez: conserte suas ferramentas ou use outra carta' : k ? 'Escolha o destino da carta' : 'Sua vez: jogue ou descarte uma carta')
     : `${nome(ctx.currentPlayer)} está jogando…`;
   const rot = (l: { p: string; t: string; alvo?: string; ferr?: string }) => {
@@ -118,6 +161,15 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
       case 'desaba': return `${a} provocou um desabamento`;
       case 'mapa': return `${a} espiou um destino`;
       case 'ouro': return `${a} chegou ao ouro!`;
+      case 'preso': return `${a} prendeu ${nome(l.alvo!)}`;
+      case 'livre': return `${a} soltou ${nome(l.alvo!)}`;
+      case 'roubo': return `${a} jogou um Roubo`;
+      case 'maosfora': return `${a} tirou o Roubo de ${nome(l.alvo!)}`;
+      case 'trocar': return `${a} trocou de mão com ${nome(l.alvo!)}`;
+      case 'inspecao': return `${a} inspecionou ${nome(l.alvo!)}`;
+      case 'chapeus': return `${a} trocou o chapéu de ${nome(l.alvo!)}`;
+      case 'remove2': return `${a} descartou 2 cartas para se livrar de um efeito`;
+      case 'roubou': return `${a} roubou 1 pepita de ${nome(l.alvo!)}`;
       case 'carvao': return `${a} abriu uma carta de carvão`;
       default: return `${a} descartou uma carta`;
     }
@@ -130,7 +182,7 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         <header className="sb-topo">
           <h2>Saboteur</h2>
           <p className="sb-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
-          <small className="sb-info">Rodada {G.rodada}/{RODADAS} · <img src={versoCaminho} alt="" className="sb-baralho" /> {G.baralho.length}</small>
+          <small className="sb-info">Rodada {G.rodada}/{RODADAS}{G.exp && ` · cristais: ${Object.values(G.tab).filter((c) => TIPOS[c.tipo].cr).length}`} · <img src={versoCaminho} alt="" className="sb-baralho" /> {G.baralho.length}</small>
         </header>
 
         <section className="sb-adv" aria-label="Jogadores">{ctx.playOrder.filter((p) => p !== eu).map((p) => seat(p))}</section>
@@ -143,14 +195,14 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           <section className="sb-eu" aria-label="Você">
             {seat(eu, true)}
             <div className="sb-mao-box">
-              <span className="sb-papel" data-papel={G.papel[eu]}>{G.papel[eu] === 'x' ? <img src={versoPapel} alt="" /> : <img src={G.papel[eu] === 's' ? papelSaboteiro : papelMinerador} alt="" />}{papelTxt}</span>
+              <span className="sb-papel" data-papel={G.papel[eu]}><img src={PAPEIS[G.papel[eu]].img} alt="" />{papelTxt}</span>
               <div className="sb-mao" aria-label="Sua mão">
                 {mao.map((c, i) => {
                   const ehCam = c.startsWith('p:');
                   const info = ehCam ? null : rotuloCarta(c);
                   return (
-                    <motion.button key={`${c}-${i}`} layout type="button" className="sb-carta" data-sel={sel === i || undefined} disabled={!minhaVez}
-                      data-dica={info?.dica ?? 'Caminho: escolha onde colocar'} onClick={() => setSel(sel === i ? null : i)} whileHover={minhaVez ? { y: -6 } : undefined}>
+                    <motion.button key={`${c}-${i}`} layout type="button" className="sb-carta" data-sel={sel === i || multi?.includes(i) || undefined} disabled={!minhaVez}
+                      data-dica={info?.dica ?? 'Caminho: escolha onde colocar'} onClick={() => (multi ? setMulti(multi.includes(i) ? multi.filter((x) => x !== i) : multi.length < 3 ? [...multi, i] : multi) : setSel(sel === i ? null : i))} whileHover={minhaVez ? { y: -6 } : undefined}>
                       {ehCam ? <Caminho tipo={c.slice(2)} girada={sel === i && girada} /> : <img src={imgAcao[c]} alt={info!.t} draggable={false} />}
                     </motion.button>
                   );
@@ -159,8 +211,14 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
               {minhaVez && (
                 <div className="sb-acoes">
                   {caminho && <button type="button" className="sb-btn sb-btn--sec" onClick={() => setGirada(!girada)}>↻ Girar</button>}
-                  {sel !== null && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.descartar(sel))}>🗑 Descartar</button>}
-                  {sel !== null && <button type="button" className="sb-btn sb-btn--sec" onClick={limpar}>Cancelar</button>}
+                  {k === 'roubo' && <button type="button" className="sb-btn" onClick={() => agir(() => moves.roubo(sel))}>Jogar Roubo</button>}
+                  {sel !== null && !multi && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.descartar(sel))}>🗑 Descartar</button>}
+                  {G.exp && !multi && sel === null && <button type="button" className="sb-btn sb-btn--sec" onClick={() => setMulti([])}>Descartar várias</button>}
+                  {multi && multi.length > 0 && <button type="button" className="sb-btn" onClick={() => agir(() => moves.descartarVarias(multi))}>Descartar {multi.length}</button>}
+                  {multi && multi.length === 2 && eu && G.preso[eu] && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.removerComDois(multi[0], multi[1], 'preso'))}>2 cartas: sair da prisão</button>}
+                  {multi && multi.length === 2 && eu && G.roubo[eu] && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.removerComDois(multi[0], multi[1], 'roubo'))}>2 cartas: tirar meu Roubo</button>}
+                  {multi && multi.length === 2 && eu && FERRAMENTAS.filter((f) => G.quebradas[eu][f]).map((f) => <button key={f} type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.removerComDois(multi[0], multi[1], `ferr:${f}`))}>2 cartas: consertar {FERR[f].nome.toLowerCase()}</button>)}
+                  {(sel !== null || multi) && <button type="button" className="sb-btn sb-btn--sec" onClick={limpar}>Cancelar</button>}
                 </div>
               )}
             </div>
@@ -169,17 +227,23 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
         <section className="sb-hist" aria-label="Histórico">{G.log.slice(-4).map((l) => <span key={l.n}>{rot(l)}</span>)}</section>
 
-        {r && (
+        {r && G.etapa !== 'jogo' && (
           <div className="sb-fim" role="alertdialog" aria-modal="true">
             <div className="sb-fim__cartao">
-              <h2>{fim ? `${nome(fim.vencedores![0])} venceu!` : r.venceu === 'o' ? 'Os mineradores acharam o ouro!' : 'Os saboteiros venceram a rodada!'}</h2>
-              {r.venceu === 'o' && <div className="sb-ouros">{r.cartas.map((n, i) => <img key={i} src={imgOuro[n]} alt={`${n} pepita${n > 1 ? 's' : ''}`} className="sb-ouro-img" />)}</div>}
+              <h2>{fim ? `${nome(fim.vencedores![0])} venceu!` : { o: 'Os mineradores acharam o ouro!', s: 'Os saboteiros venceram a rodada!', az: 'A equipe azul chegou ao ouro!', vd: 'A equipe verde chegou ao ouro!', ambas: 'Ouro alcançado: as duas equipes vencem!', chefe: 'Caminho bloqueado por portas das duas cores: só o Chefe vence!' }[r.venceu]}</h2>
+              {r.cartas.length > 0 && <div className="sb-ouros">{r.cartas.map((n, i) => <img key={i} src={imgOuro[n]} alt={`${n} pepita${n > 1 ? 's' : ''}`} className="sb-ouro-img" />)}</div>}
               <ul>
                 {ctx.playOrder.map((p) => (
-                  <li key={p} data-papel={G.papel[p]}><span className="sb-fim__nome"><img src={G.papel[p] === 's' ? papelSaboteiro : papelMinerador} alt="" />{nome(p)} — {G.papel[p] === 's' ? 'saboteiro' : 'minerador'}</span><strong>{r.ganhos[p] ? `+${r.ganhos[p]} ` : ''}({G.ouro[p]} pepitas)</strong></li>
+                  <li key={p} data-papel={G.papel[p]}><span className="sb-fim__nome"><img src={PAPEIS[G.papel[p]].img} alt="" />{nome(p)} — {PAPEIS[G.papel[p]].nome.toLowerCase()}{G.preso[p] ? ' (preso)' : ''}</span><strong>{r.ganhos[p] ? `+${r.ganhos[p]} ` : ''}({G.ouro[p]} pepitas)</strong></li>
                 ))}
               </ul>
-              {fim ? <a className="sb-btn" href={location.pathname}>Voltar ao lobby</a>
+              {G.etapa === 'roubo' ? (G.fila[0] === eu ? (
+                <div className="sb-acoes">
+                  {ctx.playOrder.filter((p) => p !== eu && (G.ouro[p] ?? 0) > 0).map((p) => <button key={p} type="button" className="sb-btn" onClick={() => moves.roubar(p)}>Roubar de {nome(p)}</button>)}
+                  <button type="button" className="sb-btn sb-btn--sec" onClick={() => moves.roubar(null)}>Desistir</button>
+                </div>
+              ) : <p>Aguardando {nome(G.fila[0])} roubar…</p>)
+                : fim ? <a className="sb-btn" href={location.pathname}>Voltar ao lobby</a>
                 : eu === ctx.currentPlayer ? <button type="button" className="sb-btn" onClick={() => moves.proxima()}>Próxima rodada</button>
                 : <p>Aguardando {nome(ctx.currentPlayer)}…</p>}
             </div>

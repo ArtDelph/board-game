@@ -68,16 +68,19 @@ export function Lobby() {
   const [emb, setEmb] = useState<Emb>('');
   const [duq, setDuq] = useState<Duq>('');
   const [vars, setVars] = useState<Vars>({});
+  const [s2, setS2] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const ajustar = (d: number) => setN((v) => Math.min(meta.maxPlayers, Math.max(meta.minPlayers, v + d)));
+  // Saboteur: ate 10 jogadores no jogo base; a expansao Saboteur 2 vai ate 12.
+  const maxJog = meta.id === 'saboteur' && !s2 ? 10 : meta.maxPlayers;
+  const ajustar = (d: number) => setN((v) => Math.min(maxJog, Math.max(meta.minPlayers, v + d)));
 
   async function criar() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : undefined });
+      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : undefined });
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -189,7 +192,7 @@ export function Lobby() {
                 <div className="hp-passo" role="group" aria-label="Número de jogadores">
                   <button type="button" aria-label="Menos jogadores" disabled={n <= meta.minPlayers} onClick={() => ajustar(-1)}>−</button>
                   <output aria-live="polite">{n}</output>
-                  <button type="button" aria-label="Mais jogadores" disabled={n >= meta.maxPlayers} onClick={() => ajustar(1)}>+</button>
+                  <button type="button" aria-label="Mais jogadores" disabled={n >= maxJog} onClick={() => ajustar(1)}>+</button>
                 </div>
               </fieldset>
 
@@ -205,9 +208,31 @@ export function Lobby() {
                 </div>
               </fieldset>}
 
+              {meta.id === 'saboteur' && <fieldset>
+                <legend>Expansão</legend>
+                <div className="hp-opcoes">
+                  <label className={s2 ? 'is-sel' : ''}>
+                    <input type="checkbox" checked={s2} onChange={(e) => { setS2(e.target.checked); if (!e.target.checked) setN((v) => Math.min(v, 10)); }} />
+                    <strong>Saboteur 2</strong><span>Equipes azul e verde, Chefe, Especulador, Geólogo, portas, escadas, cristais, Preso! e Roubo (2 a 12 jogadores)</span>
+                  </label>
+                </div>
+              </fieldset>}
+
+              {meta.id === 'unstable' && <fieldset>
+                <legend>Expansões (opcional)</legend>
+                <div className="hp-opcoes">
+                  {PACOTES.map((p) => (
+                    <label key={p.id} className={exps.includes(p.id) ? 'is-sel' : ''}>
+                      <input type="checkbox" checked={exps.includes(p.id)} onChange={(e) => setExps((v) => (e.target.checked ? [...v, p.id] : v.filter((x) => x !== p.id)))} />
+                      <strong>{p.nome}</strong><span>{p.descricao}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>}
+
               {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 
-              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
+              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
               <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando…' : 'Criar sala'}</button>
               <p className="hp-msg" role="status" aria-live="polite">{msg}</p>

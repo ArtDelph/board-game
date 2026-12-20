@@ -68,6 +68,8 @@ export const ajuda: Record<string, Ajuda> = {
       'Ferramenta quebrada (picareta, lanterna, carrinho) em alguém: essa pessoa não pode colocar caminho até consertar.',
       'Desabamento remove um caminho (menos o início). Mapa mostra uma das 3 cartas de destino em segredo.',
       'Se o ouro for alcançado, os mineradores dividem as pepitas. Se acabarem as cartas, os saboteiros ganham.',
+      'Opcional: Saboteur 2 (até 12 jogadores). Papéis: mineradores azul e verde (cada equipe quer o ouro por um caminho sem porta da outra cor), Chefe (vence com qualquer equipe, 1 pepita a menos), Especulador (vence com as equipes ou com os saboteiros, 2 a menos), Geólogo (1 pepita por cristal no mapa) e saboteiros.',
+      'Caminhos novos: portas azul/verde, escadas (sempre ligadas ao início), ponte e curva dupla (dois caminhos separados na mesma carta) e túneis com cristais. Cartas novas: Preso!, Livre!, Roubo, Mãos fora, Trocar mão, Inspeção e Trocar chapéus. Pode passar descartando 1 a 3 cartas, ou descartar 2 para remover um efeito sobre você.',
     ],
     dicas: ['Não revele seu papel: blefe e acuse.', 'Um saboteiro pode ajudar de vez em quando para ganhar confiança.'],
   },
