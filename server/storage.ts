@@ -3,6 +3,9 @@ import type { State, Server, LogEntry } from 'boardgame.io';
 import { sb, ok, lista } from './db';
 import { registrarFim } from './historico';
 
+/** Tempo sem atividade ate apagar a sala, e limite maximo de uma sala pausada. */
+export const OCIOSA_MAX = 30 * 60_000;
+export const PAUSA_MAX = 3 * 3600_000;
 const J = (v: unknown) => (v === undefined ? null : v);
 const logErr = (e: unknown) => console.error('[storage]', e);
 
@@ -44,6 +47,8 @@ export class PgStorage extends Sync {
   setState(id: string, state: State, deltalog?: LogEntry[]) {
     if (deltalog && deltalog.length > 0) this.log.set(id, [...(this.log.get(id) ?? []), ...deltalog]);
     this.state.set(id, state);
+    const md: any = this.metadata.get(id);
+    if (md?.pausadaEm !== undefined) delete md.pausadaEm; // jogada = retomou
     this.salvar(id);
     const go = (state.ctx as any).gameover;
     if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go).catch(logErr);
@@ -56,15 +61,21 @@ export class PgStorage extends Sync {
     this.metadata.delete(id);
     ok(sb.from('partida_estado').delete().eq('match_id', id)).catch(logErr);
   }
-  /** Apaga salas abandonadas: vazia 2h, encerrada 1 dia, parada 3 dias. Retorna quantas. */
+  /** Pausa: a sala fica guardada ate PAUSA_MAX; qualquer jogada despausa. */
+  pausar(id: string, pausar: boolean): number | null {
+    const md: any = this.metadata.get(id);
+    if (!md) return null;
+    if (pausar) md.pausadaEm = Date.now(); else delete md.pausadaEm;
+    this.salvar(id);
+    return pausar ? md.pausadaEm : null;
+  }
+  /** Apaga salas abandonadas: vazia/encerrada/parada 30 min; pausada ate 3 h. Retorna quantas. */
   limpar(agora = Date.now()): number {
-    const H = 3600_000;
     let n = 0;
     for (const [id, md] of [...this.metadata.entries()]) {
-      const idle = agora - (this.ultimo.get(id) ?? agora);
-      const vazia = !Object.values((md as any).players ?? {}).some((p: any) => p.name || p.credentials);
-      const fim = (md as any).gameover !== undefined;
-      if ((vazia && idle > 2 * H) || (fim && idle > 24 * H) || idle > 72 * H) { this.wipe(id); n++; }
+      const pausa = (md as any).pausadaEm as number | undefined;
+      const vencida = pausa !== undefined ? agora - pausa > PAUSA_MAX : agora - (this.ultimo.get(id) ?? agora) > OCIOSA_MAX;
+      if (vencida) { this.wipe(id); n++; }
     }
     return n;
   }
