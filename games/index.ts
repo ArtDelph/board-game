@@ -8,6 +8,8 @@ import { meta as damaMeta } from './dama/meta';
 import { DamaGame } from './dama/game';
 import { meta as dixitMeta } from './dixit/meta';
 import { DixitGame } from './dixit/game';
+import { meta as skullMeta } from './skull/meta';
+import { SkullGame } from './skull/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -17,4 +19,5 @@ export const games: GameEntry[] = [
   { meta: xadrezMeta, game: XadrezGame },
   { meta: damaMeta, game: DamaGame },
   { meta: dixitMeta, game: DixitGame },
+  { meta: skullMeta, game: SkullGame },
 ];

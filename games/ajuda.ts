@@ -48,4 +48,15 @@ export const ajuda: Record<string, Ajuda> = {
     ],
     dicas: ['Pistas nem óbvias demais, nem obscuras demais.', 'Dá para jogar com 3 a 6 pessoas.'],
   },
+  skull: {
+    objetivo: 'Ser o primeiro a vencer 2 desafios, ou o último jogador com discos.',
+    passos: [
+      'Cada um tem 4 discos: 3 rosas e 1 caveira. Todos começam colocando 1 disco virado para baixo.',
+      'Na sua vez, coloque mais um disco na sua pilha ou faça uma aposta: quantas rosas você consegue revelar (no total das pilhas).',
+      'Os outros podem aumentar a aposta ou passar. Quem fica por último é o desafiante.',
+      'O desafiante revela primeiro todos os seus próprios discos, depois os do topo das pilhas que escolher.',
+      'Achou só rosas até a aposta: ganha 1 ponto. Achou uma caveira: perde um disco (aleatório se for de outro; à escolha se for a sua).',
+    ],
+    dicas: ['Blefe: ponha a caveira por baixo ou por cima conforme o adversário.', 'Quem fica sem discos é eliminado.'],
+  },
 };

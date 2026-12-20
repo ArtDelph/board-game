@@ -5,6 +5,7 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas).
 - Design: estilo papelaria (creme #f7f0df, azul #1b2250, vermelho #d8432a, ouro #f2b632; Fraunces + DM Sans). Fonte: `src/home.css`; mesa em `src/games/coup/coup.css`.
 - Sala por link: `?game=&match=&tema=` (tema funbox|classico).
+- Jogo novo: seguir a skill `novo-jogo` (`.claude/skills/novo-jogo/SKILL.md`). Prontos também: Skull.
 - Próximo: Fase 1 (LiveKit, chat, reconexão), jogo 2, dúvidas de Coup.
 
 ## Regras de economia (obrigatórias)

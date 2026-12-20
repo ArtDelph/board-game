@@ -7,6 +7,7 @@ import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from
 import { API, chamar, salvarId, type Identidade } from './grupoApi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
+import capaSkull from '../assets/skull/capa.svg';
 import pecaXadrez from '../assets/xadrez/wN.svg';
 import './home.css';
 
@@ -20,7 +21,7 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });

@@ -44,7 +44,8 @@ React + Vite + TypeScript · boardgame.io (regras + sync, Node) · SQLite · Liv
 
 ## Status dos jogos
 - Coup, Xadrez, Dama: prontos. Coup tem extras opcionais (promos Bufão/Burocrata/Burguês/Benfeitor, Inquisidor, Reforma, Inquisição, Desordem Ineficaz) com explicação animada: ver `docs/expansoes-coup.md`. Publicado: front na Vercel (board-game-amigos), servidor no Render.
-- **Dixit** (3–6, ideal 4–5): pronto. Motor `games/dixit/game.ts` (fases pista→escolher→votar→resultado, 36 cartas em `assets/dixit/`, 6 na mão, fim após cada um narrar 2×, informação oculta via `playerView`), testes em `dixit.test.ts` (12), mesa `src/games/dixit/` com animações (motion). Manual em `docs/manuais/dixit.md`. Dúvidas em `docs/duvidas.md`. Pendente: som.
+- **Dixit** (3–6, ideal 4–5): pronto. Motor `games/dixit/game.ts` (fases pista→escolher→votar→resultado, 36 cartas em `assets/dixit/`, 6 na mão, fim após cada um narrar 2×, informação oculta via `playerView`), testes em `dixit.test.ts` (12), mesa `src/games/dixit/` com animações (motion). Manual em `docs/manuais/dixit.md`. Dúvidas em `docs/duvidas.md`. Som: feito (reusa `coup/som.ts`).
+- Fase 1 (LiveKit/voz, chat, reconexão) e histórico de partidas (`server/historico.ts`): já implementados. Faltam: modo livre (sandbox) e jogo novo (definir qual).
 
 ## Em aberto (preciso de você)
 - Quais jogos primeiro? (define o pesquisador)

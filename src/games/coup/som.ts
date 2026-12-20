@@ -27,6 +27,17 @@ const DEFS = {
   perder: { arq: 'perder-impacto', vol: 0.7 },
   queimar: { arq: 'perder-fogo', vol: 0.6 },
   amassar: { arq: 'perder-amassar', vol: 0.5 },
+  // Skull (reusa arquivos acima; tom ajustado no useSomSkull)
+  skColocar: { arq: 'carta-colocar', vol: 0.4, varia: 0.15 },
+  skAposta: { arq: 'moeda-unica', vol: 0.4, varia: 0.08 },
+  skPassar: { arq: 'perder-amassar', vol: 0.25, varia: 0.12 },
+  skRosa: { arq: 'carta-virar', vol: 0.5, varia: 0.1 },
+  skCaveira: { arq: 'contestar-mentira', vol: 0.6 },
+  skBaque: { arq: 'perder-impacto', vol: 0.55, varia: 0.05 },
+  skSucesso: { arq: 'contestar-verdade', vol: 0.55 },
+  skPerda: { arq: 'perder-fogo', vol: 0.45, varia: 0.08 },
+  skVitoria: { arq: 'moedas-premio', vol: 0.55 },
+  skVez: { arq: 'carta-colocar', vol: 0.2, varia: 0.05 },
 } satisfies Record<string, Def>;
 export type NomeSom = keyof typeof DEFS;
 
