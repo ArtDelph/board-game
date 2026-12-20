@@ -95,3 +95,21 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 
 .aviso-servidor{margin:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 4px) auto 0;width:fit-content;max-width:92vw;padding:6px 14px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 .85rem 'DM Sans',sans-serif;text-align:center}
 .aviso-servidor button{margin-left:6px;border:0;background:none;color:var(--verm);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+/* Paginas de sala/grupo: conteudo comeca abaixo da fileira de botoes fixos do topo */
+.ui-pagina{padding-top:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 14px)}
+.ui-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.ui-btn:focus-visible{outline:3px solid var(--verm);outline-offset:2px}
+.ui-form{display:grid;gap:12px;width:100%;justify-items:center}
+.ui-assentos li .ui-assento--livre{background:#fff;border-style:dashed;color:var(--mudo);box-shadow:none;cursor:default}
+.ui-assentos .ui-assento{cursor:default}
+.ui-convite{display:grid;gap:10px;width:100%}
+.ui-convite input{font:600 1.05rem 'DM Sans',sans-serif;text-overflow:ellipsis}
+.ui-ajuda{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:50%;border:2px solid var(--azul);background:#fff;color:var(--azul);font:800 .72rem/1 'DM Sans',sans-serif;cursor:help;vertical-align:middle}
+.ui-ajuda:focus-visible{outline:3px solid var(--verm);outline-offset:2px}
+.ui-ajuda:hover::after,.ui-ajuda:focus::after{content:attr(data-dica);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:20;width:max-content;max-width:min(240px,70vw);padding:8px 10px;border-radius:10px;border:2px solid var(--azul);background:#fffdf7;color:var(--azul);font:500 .8rem/1.3 'DM Sans',sans-serif;text-transform:none;letter-spacing:0;text-align:left;box-shadow:3px 4px 0 #1b225022;pointer-events:none}
+/* Pausar sala: 5o slot da fileira fixa do topo; pausada vira pilula que cresce para a esquerda */
+.pausa-btn{right:calc(max(6px,env(safe-area-inset-right)) + (clamp(36px,5.5vmin,44px) + 8px) * 4)}
+.pausa-btn.is-pausada{width:auto;display:flex;gap:6px;padding:7px 10px;background:#f7dc7a}
+.pausa-txt{font:700 .8rem 'DM Sans',sans-serif;white-space:nowrap}
+.pausa-btn:disabled{opacity:.6}
+@media (max-width:420px){.pausa-txt{display:none}}

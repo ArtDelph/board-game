@@ -8,7 +8,8 @@ import { BARALHOS, EXPANSOES, validarSetup as validarEk } from '../games/explodi
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
-import { API, chamar, salvarId, type Identidade } from './grupoApi';
+import { API, chamar, salvarId, textoErro, type Identidade } from './grupoApi';
+import { Ajuda, salasSalvas, type SalaSalva } from './salaUi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
@@ -65,8 +66,45 @@ function ConvitesGrupo() {
   );
 }
 
+const FILTROS = [
+  { id: 'todos', nome: 'Qualquer nº', ok: () => true },
+  { id: 'solo', nome: 'Solo', ok: (a: number) => a <= 1 },
+  { id: '2', nome: '2 jogadores', ok: (a: number, b: number) => a <= 2 && b >= 2 },
+  { id: '3-4', nome: '3–4 jogadores', ok: (a: number, b: number) => a <= 4 && b >= 3 },
+  { id: '5+', nome: '5 ou mais', ok: (_: number, b: number) => b >= 5 },
+];
+const ORDENS = [
+  { id: 'nome', nome: 'Nome (A–Z)' },
+  { id: 'mais', nome: 'Mais jogadores' },
+  { id: 'menos', nome: 'Menos jogadores' },
+];
+const nomeDe = (gid: string) => games.find((g) => g.meta.id === gid)?.meta.nome ?? gid;
+
+/** "Continuar partida": salas salvas neste aparelho. */
+function Continuar() {
+  const [lista, setLista] = useState<SalaSalva[]>(() => salasSalvas().filter((s) => games.some((g) => g.meta.id === s.game)).slice(0, 6));
+  if (!lista.length) return null;
+  return (
+    <section className="hp-sec hp-continuar" aria-labelledby="cont-tit">
+      <div className="hp-sec__cab"><span className="hp-pre">Neste aparelho</span><h2 id="cont-tit">Continuar <em>partida.</em></h2><p className="hp-msg">Salas sem atividade expiram em 30 min. Use "Pausar sala" na mesa para guardar por até 3 h.</p></div>
+      <ul>
+        {lista.map((s) => (
+          <li key={s.chave}>
+            <div><strong>{nomeDe(s.game)}</strong><span>Sala {s.match.slice(0, 8)} · assento {Number(s.playerID) + 1}{s.t ? ` · ${new Date(s.t).toLocaleDateString('pt-BR')}` : ''}</span></div>
+            <a className="hp-btn hp-btn--azul" href={`?game=${s.game}&match=${s.match}`}>Continuar</a>
+            <button type="button" className="hp-btn" aria-label={`Esquecer sala de ${nomeDe(s.game)}`} onClick={() => { localStorage.removeItem(s.chave); setLista((l) => l.filter((x) => x.chave !== s.chave)); }}>Esquecer</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Lobby() {
   const [id, setId] = useState(games[0].meta.id);
+  const [busca, setBusca] = useState('');
+  const [filtro, setFiltro] = useState('todos');
+  const [ordem, setOrdem] = useState('nome');
   const entry = games.find((g) => g.meta.id === id)!;
   const { meta } = entry;
   const [n, setN] = useState(meta.recommended[0]);
@@ -87,8 +125,17 @@ export function Lobby() {
   const maxJog = meta.id === 'saboteur' && !s2 ? 10 : meta.id === 'exploding-kittens' ? ekInfo.jog[1] : meta.maxPlayers;
   const minJog = meta.id === 'exploding-kittens' ? ekInfo.jog[0] : meta.minPlayers;
   const ajustar = (d: number) => setN((v) => Math.min(maxJog, Math.max(minJog, v + d)));
+  // Mantem o numero de jogadores dentro do limite quando jogo/baralho/expansao mudam.
+  useEffect(() => { setN((v) => Math.min(maxJog, Math.max(minJog, v))); }, [minJog, maxJog]);
+
+  const fx = FILTROS.find((f) => f.id === filtro)!;
+  const lista = games
+    .filter((g) => fx.ok(g.meta.minPlayers, g.meta.maxPlayers) && g.meta.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(busca.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')))
+    .sort((a, b) => ordem === 'mais' ? b.meta.maxPlayers - a.meta.maxPlayers : ordem === 'menos' ? a.meta.minPlayers - b.meta.minPlayers : a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
 
   async function criar() {
+    if (busy) return;
+    if (n < minJog || n > maxJog) { setMsg(`${meta.nome} aceita de ${minJog} a ${maxJog} jogadores com estas opções.`); return; }
     setBusy(true);
     setMsg('');
     try {
@@ -110,12 +157,17 @@ export function Lobby() {
     fetch(`${API}/conta/eu`, { headers: { authorization: `Bearer ${tokenConta()}` } })
       .then((r) => (r.ok ? r.json() : Promise.reject())).then((u) => setNomeConta(u.nome)).catch(() => {});
   }, []);
+  const [msgGrupo, setMsgGrupo] = useState('');
+  const [busyGrupo, setBusyGrupo] = useState(false);
   async function criarGrupo() {
+    const nm = (nomeConta || nomeGrupo).trim();
+    if (!nm) { setMsgGrupo('Digite seu nome para criar o grupo.'); return; }
+    setBusyGrupo(true); setMsgGrupo('');
     try {
-      const r = await chamar<Identidade & { id: string }>('/grupo/criar', { nome: nomeConta || nomeGrupo });
+      const r = await comRetry(() => chamar<Identidade & { id: string }>('/grupo/criar', { nome: nm }));
       salvarId(r.id, { pid: r.pid, token: r.token });
       location.href = `${location.pathname}?grupo=${r.id}`;
-    } catch (e) { setMsg(String(e)); }
+    } catch (e) { setMsgGrupo(msgErro(e) || textoErro(e)); setBusyGrupo(false); }
   }
 
   return (
@@ -154,13 +206,21 @@ export function Lobby() {
           <li>Regras automáticas</li><li>Salas por link</li><li>Vídeo e voz</li><li>Reconexão</li><li>2–6 jogadores</li>
         </ul>
 
+        <Continuar />
+
         <section id="jogos" className="hp-sec">
           <div className="hp-sec__cab">
-            <span className="hp-pre">Catálogo</span>
+            <span className="hp-pre">Passo 1 · Catálogo</span>
             <h2>Escolha o <em>jogo.</em></h2>
           </div>
+          <div className="hp-filtros" role="search">
+            <label><span>Buscar</span><input type="search" value={busca} placeholder="Nome do jogo" onChange={(e) => setBusca(e.target.value)} /></label>
+            <label><span>Jogadores</span><select value={filtro} onChange={(e) => setFiltro(e.target.value)}>{FILTROS.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}</select></label>
+            <label><span>Ordenar</span><select value={ordem} onChange={(e) => setOrdem(e.target.value)}>{ORDENS.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}</select></label>
+          </div>
+          {lista.length === 0 && <p className="hp-msg" role="status">Nenhum jogo com esse filtro. <button type="button" className="hp-limpar" onClick={() => { setBusca(''); setFiltro('todos'); }}>Limpar filtros</button></p>}
           <div className="hp-jogos">
-            {games.map((g) => (
+            {lista.map((g) => (
               <button
                 key={g.meta.id}
                 type="button"
@@ -168,6 +228,7 @@ export function Lobby() {
                 aria-pressed={g.meta.id === id}
                 onClick={() => {
                   setId(g.meta.id); setN(g.meta.recommended[0]); setMsg('');
+                  if (g.meta.id === 'exploding-kittens') setN(Math.min(BARALHOS.find((b) => b.id === ekBar)!.jog[1], g.meta.recommended[0]));
                   document.getElementById('mesa')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
                 }}
               >
@@ -176,7 +237,7 @@ export function Lobby() {
                 <span>{g.meta.maxPlayers === 1 ? '1 jogador (solo)' : `${g.meta.minPlayers}–${g.meta.maxPlayers} jogadores`}</span>
               </button>
             ))}
-            {EM_BREVE.map((e, i) => (
+            {!busca && filtro === 'todos' && EM_BREVE.map((e, i) => (
               <div key={i} className={`hp-jogo ${e.cor} is-off`} aria-disabled>
                 <strong>{e.nome}</strong><span>{e.sub}</span>
               </div>
@@ -187,29 +248,29 @@ export function Lobby() {
         <section id="mesa" className="hp-mesa">
           <div className="hp-mesa__in">
             <div className="hp-mesa__txt">
-              <span className="hp-pre">Antes de entrar</span>
+              <span className="hp-pre">Passos 2 e 3</span>
               <h2>Ajuste a <em>sua mesa.</em></h2>
               <ol>
-                <li><b>1</b><div><strong>Escolha o jogo e o número de jogadores</strong><span>Dentro do intervalo permitido pelo jogo.</span></div></li>
-                <li><b>2</b><div><strong>Defina o visual das cartas</strong><span>Troque de tema sem mudar as regras.</span></div></li>
-                <li><b>3</b><div><strong>Crie a sala e envie o link</strong><span>Cada amigo escolhe seu assento ao entrar.</span></div></li>
+                <li><b>1</b><div><strong>Escolha o jogo</strong><span>No catálogo acima; filtre por nº de jogadores.</span></div></li>
+                <li><b>2</b><div><strong>Ajuste jogadores e opções</strong><span>O resumo mostra tudo antes de criar.</span></div></li>
+                <li><b>3</b><div><strong>Crie a sala e envie o link</strong><span>Copie ou compartilhe; cada amigo senta num assento livre.</span></div></li>
               </ol>
             </div>
 
             <form className="hp-painel" onSubmit={(e) => { e.preventDefault(); criar(); }} aria-label={`Configuração de ${meta.nome}`}>
-              <h3>{meta.nome}</h3>
+              <h3>{meta.nome} <a className="hp-trocar" href="#jogos">trocar jogo</a></h3>
 
               <fieldset>
-                <legend>Jogadores <small>ideal {meta.recommended[0]}–{meta.recommended[1]}</small></legend>
+                <legend>Jogadores <small>{minJog === maxJog ? `exatamente ${minJog}` : `${minJog} a ${maxJog} · ideal ${meta.recommended[0]}–${meta.recommended[1]}`}</small> <Ajuda dica="Quantos assentos a sala terá. A partida começa quando todos entrarem pelo link." /></legend>
                 <div className="hp-passo" role="group" aria-label="Número de jogadores">
-                  <button type="button" aria-label="Menos jogadores" disabled={n <= meta.minPlayers} onClick={() => ajustar(-1)}>−</button>
+                  <button type="button" aria-label="Menos jogadores" disabled={n <= minJog} onClick={() => ajustar(-1)}>−</button>
                   <output aria-live="polite">{n}</output>
                   <button type="button" aria-label="Mais jogadores" disabled={n >= maxJog} onClick={() => ajustar(1)}>+</button>
                 </div>
               </fieldset>
 
               {meta.id === 'coup' && <fieldset>
-                <legend>Tema das cartas</legend>
+                <legend>Tema das cartas <Ajuda dica="Só muda o visual das cartas; as regras são as mesmas." /></legend>
                 <div className="hp-opcoes">
                   {TEMAS.map((t) => (
                     <label key={t.id} className={tema === t.id ? 'is-sel' : ''}>
@@ -221,7 +282,7 @@ export function Lobby() {
               </fieldset>}
 
               {meta.id === 'saboteur' && <fieldset>
-                <legend>Expansão</legend>
+                <legend>Expansão <Ajuda dica="Sem a expansão o limite é 10 jogadores." /></legend>
                 <div className="hp-opcoes">
                   <label className={s2 ? 'is-sel' : ''}>
                     <input type="checkbox" checked={s2} onChange={(e) => { setS2(e.target.checked); if (!e.target.checked) setN((v) => Math.min(v, 10)); }} />
@@ -231,7 +292,7 @@ export function Lobby() {
               </fieldset>}
 
               {meta.id === 'unstable' && <fieldset>
-                <legend>Modo</legend>
+                <legend>Modo <Ajuda dica="Muda a condição de vitória e o ritmo da partida." /></legend>
                 <div className="hp-opcoes">
                   {MODOS.map((m) => (
                     <label key={m.id} className={unModo === m.id ? 'is-sel' : ''}>
@@ -240,7 +301,7 @@ export function Lobby() {
                     </label>
                   ))}
                 </div>
-                <legend>Pacotes (opcional)</legend>
+                <legend>Pacotes (opcional) <Ajuda dica="Cartas extras embaralhadas junto com o jogo base." /></legend>
                 <div className="hp-opcoes">
                   {PACOTES.map((p) => (
                     <label key={p.id} className={exps.includes(p.id) ? 'is-sel' : ''}>
@@ -252,7 +313,7 @@ export function Lobby() {
               </fieldset>}
 
               {meta.id === 'exploding-kittens' && <fieldset>
-                <legend>Baralho</legend>
+                <legend>Baralho <Ajuda dica="Cada baralho tem um limite próprio de jogadores." /></legend>
                 <div className="hp-opcoes">
                   {BARALHOS.map((b) => (
                     <label key={b.id} className={ekBar === b.id ? 'is-sel' : ''}>
@@ -261,7 +322,7 @@ export function Lobby() {
                     </label>
                   ))}
                 </div>
-                <legend>Expansões (opcional)</legend>
+                <legend>Expansões (opcional) <Ajuda dica="Somam cartas ao baralho escolhido." /></legend>
                 <div className="hp-opcoes">
                   {EXPANSOES.map((p) => (
                     <label key={p.id} className={ekExp.includes(p.id) ? 'is-sel' : ''}>
@@ -274,16 +335,17 @@ export function Lobby() {
 
               {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 
-              <p className="hp-resumo">{meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'unstable' && unModo !== 'classico' && ` · modo ${MODOS.find((m) => m.id === unModo)!.nome}`}{meta.id === 'unstable' && exps.length > 0 && ` · ${PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'exploding-kittens' && ` · ${ekInfo.nome}${ekExp.length ? ` + ${EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome).join(', ')}` : ''}`}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
+              <p className="hp-resumo"><strong>Resumo:</strong> {meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'unstable' && unModo !== 'classico' && ` · modo ${MODOS.find((m) => m.id === unModo)!.nome}`}{meta.id === 'unstable' && exps.length > 0 && ` · ${PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'exploding-kittens' && ` · ${ekInfo.nome}${ekExp.length ? ` + ${EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome).join(', ')}` : ''}`}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
-              <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando…' : 'Criar sala'}</button>
-              <p className="hp-msg" role="status" aria-live="polite">{msg}</p>
+              <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando sala…' : 'Criar sala e pegar o link'}</button>
+              <p className={`hp-msg${msg ? ' is-erro' : ''}`} role="status" aria-live="polite">{msg || 'Salas sem atividade expiram em 30 min (pausadas: até 3 h).'}</p>
             </form>
             <form className="hp-painel" onSubmit={(e) => { e.preventDefault(); criarGrupo(); }} aria-label="Jogar em grupo">
               <h3>Jogar em grupo</h3>
               <p className="hp-resumo">Junte todo mundo, escolha um líder e troquem de jogo juntos.</p>
-              {!nomeConta && <label className="ui-campo"><span>Seu nome</span><input value={nomeGrupo} maxLength={20} placeholder="Como os amigos te chamam" onChange={(e) => setNomeGrupo(e.target.value)} /></label>}
-              <button type="submit" className="hp-btn hp-btn--azul hp-btn--cheio">Criar grupo (serei o líder)</button>
+              {!nomeConta && <label className="ui-campo"><span>Seu nome</span><input value={nomeGrupo} maxLength={20} required placeholder="Como os amigos te chamam" onChange={(e) => setNomeGrupo(e.target.value)} /></label>}
+              <button type="submit" className="hp-btn hp-btn--azul hp-btn--cheio" disabled={busyGrupo}>{busyGrupo ? 'Criando grupo…' : 'Criar grupo (serei o líder)'}</button>
+              <p className={`hp-msg${msgGrupo ? ' is-erro' : ''}`} role="status" aria-live="polite">{msgGrupo}</p>
             </form>
           </div>
         </section>
