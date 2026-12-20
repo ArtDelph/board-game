@@ -59,4 +59,16 @@ export const ajuda: Record<string, Ajuda> = {
     ],
     dicas: ['Blefe: ponha a caveira por baixo ou por cima conforme o adversário.', 'Quem fica sem discos é eliminado.'],
   },
+  saboteur: {
+    objetivo: 'Mineradores: abrir um caminho até o ouro. Saboteiros: impedir. 3 rodadas; vence quem juntar mais ouro.',
+    passos: [
+      'No início da rodada você recebe em segredo um papel: minerador ou saboteiro.',
+      'Na sua vez, jogue UMA carta (ou descarte uma) e compre outra.',
+      'Caminho: coloque no mapa ligado ao início, com as passagens combinando com as vizinhas. Pode girar 180°.',
+      'Ferramenta quebrada (picareta, lanterna, carrinho) em alguém: essa pessoa não pode colocar caminho até consertar.',
+      'Desabamento remove um caminho (menos o início). Mapa mostra uma das 3 cartas de destino em segredo.',
+      'Se o ouro for alcançado, os mineradores dividem as pepitas. Se acabarem as cartas, os saboteiros ganham.',
+    ],
+    dicas: ['Não revele seu papel: blefe e acuse.', 'Um saboteiro pode ajudar de vez em quando para ganhar confiança.'],
+  },
 };
