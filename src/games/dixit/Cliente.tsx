@@ -4,5 +4,6 @@ import { SocketIO } from 'boardgame.io/multiplayer';
 import { DixitGame } from '../../../games/dixit/game';
 import { DixitBoard } from './Board';
 import { SERVER } from '../coup/Cliente';
+import { SOCKET_OPTS } from '../../conexao';
 
-export const DixitClient = Client({ game: DixitGame, board: comChat(DixitBoard), multiplayer: SocketIO({ server: SERVER }), debug: false });
+export const DixitClient = Client({ game: DixitGame, board: comChat(DixitBoard), multiplayer: SocketIO({ server: SERVER, socketOpts: SOCKET_OPTS }), debug: false });

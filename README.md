@@ -31,6 +31,12 @@ Dados no Supabase (`SUPABASE_URL` e `SUPABASE_SECRET_KEY`, veja `.env.example`; 
 
 Plano geral em `PLANO.md`.
 
+## Conectividade
+- `GET /health` (leve, sem banco): healthCheck do Render e wake-up pelo front (aviso "Acordando o servidor..." com retry/backoff).
+- Cliente socket.io reconecta sozinho e ressincroniza o estado (salvo no Supabase); credenciais ficam em `localStorage` (`bg:<jogo>:<match>`).
+- Evitar o sono do Render free (opcional): crie um monitor HTTP gratuito no UptimeRobot (ou cron-job.org) em `https://<servidor>.onrender.com/health` a cada 5 min. Gasta horas do plano free (~750h/mês cobrem 1 serviço 24h).
+- "Game not found" ao criar sala = servidor desatualizado (deploy ainda não terminou).
+
 ## Publicar
 1. **Supabase**: rode `server/schema.sql` no SQL Editor.
 2. **Servidor (Render)**: novo Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.

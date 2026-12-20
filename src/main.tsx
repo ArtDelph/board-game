@@ -8,6 +8,7 @@ import { CopiarLinkBtn } from './CopiarLinkBtn';
 import { Grupo } from './Grupo';
 import { Perfil } from './Perfil';
 import { Redefinir } from './Redefinir';
+import { AvisoServidor } from './conexao';
 import { GrupoBarra } from './GrupoBarra';
 import { ComoJogar } from './ComoJogar';
 import { VozGrupo } from './games/voz';
@@ -27,6 +28,7 @@ function App() {
   const grupo = q.get('grupo');
   return (
     <>
+      {!match && <AvisoServidor />}
       {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : match ? <Sala key={match} game={q.get('game') ?? 'coup'} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
       {grupo && <VozGrupo id={grupo} />}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}

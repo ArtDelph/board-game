@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
+import { comRetry, msgErro } from './conexao';
 import { games } from '../games';
 import { PACOTES, validarPacotes } from '../games/unstable/cartas';
 import { MODOS, validarModo, type Modo } from '../games/unstable/modos';
@@ -91,11 +92,11 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined });
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
-      setMsg(String(e));
+      setMsg(msgErro(e));
     } finally {
       setBusy(false);
     }

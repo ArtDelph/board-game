@@ -69,8 +69,8 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
       <>
         <Board {...props} />
         {props.isConnected === false && (
-          <div role="status" style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, background: '#d8432a', color: '#f7f0df', textAlign: 'center', padding: 6, font: '14px "DM Sans", sans-serif' }}>
-            Conexão perdida. Reconectando…
+          <div role="status" aria-live="polite" style={{ position: 'fixed', top: 'calc(max(6px, env(safe-area-inset-top)) + clamp(36px, 5.5vmin, 44px) + 6px)', left: '50%', transform: 'translateX(-50%)', zIndex: 60, maxWidth: '92vw', borderRadius: 999, background: '#d8432a', color: '#f7f0df', textAlign: 'center', padding: '5px 14px', font: '600 13px "DM Sans", sans-serif', boxShadow: '0 2px 0 #1b2250' }}>
+            Reconectando… sua partida está salva
           </div>
         )}
         {props.ctx?.gameover && new URLSearchParams(location.search).get('grupo') && <FimDeJogo id={new URLSearchParams(location.search).get('grupo')!} />}

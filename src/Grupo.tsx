@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LobbyClient } from 'boardgame.io/client';
+import { comRetry, msgErro } from './conexao';
 import { games } from '../games';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
@@ -35,9 +36,9 @@ export function Grupo({ id }: { id: string }) {
       const chave = `bg:${game}:${match}`;
       if (!localStorage.getItem(chave) && pos >= 0 && pos < g.jogo!.n) {
         try {
-          const { playerCredentials } = await lobby.joinMatch(game, match, { playerID: String(pos), playerName: g.membros[pos].nome });
+          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, match, { playerID: String(pos), playerName: g.membros[pos].nome }));
           localStorage.setItem(chave, JSON.stringify({ playerID: String(pos), credentials: playerCredentials }));
-        } catch (e) { setMsg(String(e)); entrando.current = false; return; }
+        } catch (e) { setMsg(msgErro(e)); entrando.current = false; return; }
       }
       navegar(`?game=${game}&match=${match}&tema=${t}&grupo=${id}`);
     })();
@@ -67,9 +68,9 @@ export function Grupo({ id }: { id: string }) {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : undefined });
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: g.membros.length, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : undefined }));
       await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: meta.id, match: matchID, tema });
-    } catch (e) { setMsg(String(e)); } finally { setBusy(false); }
+    } catch (e) { setMsg(msgErro(e)); } finally { setBusy(false); }
   }
 
   async function sair() {

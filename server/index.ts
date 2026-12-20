@@ -1,4 +1,4 @@
-import { Server, Origins } from 'boardgame.io/server';
+import { Server, Origins, SocketIO } from 'boardgame.io/server';
 import { games } from '../games/index';
 import { rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
@@ -18,11 +18,18 @@ try {
   await new Promise(() => {});
 }
 
+const origins = [Origins.LOCALHOST, ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];
+
 const server = Server({
   games: games.map((g) => g.game),
-  origins: [Origins.LOCALHOST, ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)],
+  origins,
   db: storage,
+  // Proxy do Render: ping frequente mantem o websocket vivo; timeout folgado tolera aba em segundo plano/rede ruim.
+  transport: new SocketIO({ socketOpts: { pingInterval: 20000, pingTimeout: 40000, cors: { origin: origins, credentials: true }, transports: ['websocket', 'polling'] } as any }),
 });
+
+// Leve (sem banco): usado pelo healthCheck do Render, pelo front (acordar) e por ping externo.
+server.router.get('/health', (ctx) => { ctx.set('Cache-Control', 'no-store'); ctx.body = { ok: true }; });
 
 // O lobby valida min/max de jogadores via meta no cliente; aqui o servidor também rejeita.
 server.router.use(async (ctx, next) => {

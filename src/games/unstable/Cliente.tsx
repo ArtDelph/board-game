@@ -4,5 +4,6 @@ import { SocketIO } from 'boardgame.io/multiplayer';
 import { UnstableGame } from '../../../games/unstable/game';
 import { UnstableBoard } from './Board';
 import { SERVER } from '../coup/Cliente';
+import { SOCKET_OPTS } from '../../conexao';
 
-export const UnstableClient = Client({ game: UnstableGame, board: comChat(UnstableBoard), multiplayer: SocketIO({ server: SERVER }), debug: false });
+export const UnstableClient = Client({ game: UnstableGame, board: comChat(UnstableBoard), multiplayer: SocketIO({ server: SERVER, socketOpts: SOCKET_OPTS }), debug: false });

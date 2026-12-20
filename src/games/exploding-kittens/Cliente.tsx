@@ -4,5 +4,6 @@ import { SocketIO } from 'boardgame.io/multiplayer';
 import { ExplodingKittensGame } from '../../../games/exploding-kittens/game';
 import { ExplodingKittensBoard } from './Board';
 import { SERVER } from '../coup/Cliente';
+import { SOCKET_OPTS } from '../../conexao';
 
-export const ExplodingKittensClient = Client({ game: ExplodingKittensGame, board: comChat(ExplodingKittensBoard), multiplayer: SocketIO({ server: SERVER }), debug: false });
+export const ExplodingKittensClient = Client({ game: ExplodingKittensGame, board: comChat(ExplodingKittensBoard), multiplayer: SocketIO({ server: SERVER, socketOpts: SOCKET_OPTS }), debug: false });

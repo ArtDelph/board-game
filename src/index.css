@@ -92,3 +92,6 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .ps-d,.ps-d svg{display:block;width:44px;height:44px}
 .ps-balao{display:inline-block;margin-top:4px;padding:4px 9px;border-radius:12px;background:#f7f0df;color:#1b2250;font:600 .75rem 'DM Sans',sans-serif;white-space:nowrap;transform:translateX(-30%)}
 .ps-ruim{background:#d8432a;color:#fff}
+
+.aviso-servidor{margin:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 4px) auto 0;width:fit-content;max-width:92vw;padding:6px 14px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 .85rem 'DM Sans',sans-serif;text-align:center}
+.aviso-servidor button{margin-left:6px;border:0;background:none;color:var(--verm);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}

@@ -4,6 +4,7 @@ import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
 import { tokenConta } from './Conta';
 import { API } from './grupoApi';
+import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { games } from '../games';
 
@@ -22,7 +23,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   // Reconexao: credencial salva so vale se a partida ainda existe e o assento continua ocupado.
   useEffect(() => {
     if (!cred) return;
-    lobby.getMatch(game, matchID).then((m) => {
+    comRetry(() => lobby.getMatch(game, matchID)).then((m) => {
       if (!m.players.find((p) => String(p.id) === cred.playerID)?.name) { localStorage.removeItem(chave); setCred(null); }
     }).catch((e) => {
       if (/404|not found/i.test(String(e))) { localStorage.removeItem(chave); setCred(null); }
@@ -30,7 +31,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!cred) lobby.getMatch(game, matchID).then(setMatch).catch((e) => setErro(String(e)));
+    if (!cred) comRetry(() => lobby.getMatch(game, matchID)).then((m) => { setErro(''); setMatch(m); }).catch((e) => setErro(msgErro(e)));
   }, [cred, game, matchID]);
 
   const tentou = useRef(false);
@@ -50,7 +51,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
       const livre = match?.players.find((p) => !p.name);
       if (!livre) { setErro('Sala cheia.'); return; }
       const playerID = String(livre.id);
-      const { playerCredentials } = await lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}` });
+      const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}` }));
       const tk = tokenConta();
       if (tk) {
         const q = new URLSearchParams({ matchID, playerID, credentials: playerCredentials });
@@ -60,7 +61,8 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
       localStorage.setItem(chave, JSON.stringify(c));
       setCred(c);
     } catch (e) {
-      setErro(String(e));
+      setErro(msgErro(e));
+      tentou.current = false;
     }
   }
 
