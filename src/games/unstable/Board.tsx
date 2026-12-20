@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
-import { contaCriaturas, type UnstableState } from '../../../games/unstable/game';
+import { contaCriaturas, eventoBloqueia, type UnstableState } from '../../../games/unstable/game';
+import { MODOS, evento } from '../../../games/unstable/modos';
 import { def } from '../../../games/unstable/cartas';
 import { varsCss } from '../../../assets/unstable';
 import { Carta, Verso } from './Carta';
@@ -23,7 +24,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   const fim = ctx.gameover as { vencedores?: string[]; draw?: boolean } | undefined;
 
   const podeAcao = minhaVez && livre && G.fase === 'acao' && G.acoes > 0 && !fim;
-  const jogavel = (id: string) => podeAcao && id !== '?' && !['instant', 'bebe'].includes(def(id)?.tipo);
+  const jogavel = (id: string) => podeAcao && id !== '?' && !['instant', 'bebe'].includes(def(id)?.tipo) && !eventoBloqueia(G, id);
   const precisaDestino = (id: string | null) => !!id && ['upgrade', 'downgrade'].includes(def(id)?.tipo);
   const selAtual = sel && eu && G.maos[eu].includes(sel) && jogavel(sel) ? sel : null;
   const cartaAtiva = arrastando ?? selAtual;
@@ -71,6 +72,9 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         <div className="un-topo__meio">
           <h2>{meta.nome}</h2>
           <p className="un-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
+          {G.modo && G.modo !== 'classico' && (
+            <p className="un-modo">Modo {MODOS.find((m) => m.id === G.modo)?.nome}{G.evento ? <> · Evento: <strong>{evento(G.evento).nome}</strong> ({evento(G.evento).texto})</> : ''}</p>
+          )}
         </div>
       </header>
 

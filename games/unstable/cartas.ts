@@ -1,4 +1,4 @@
-// Catalogo do Estabulo Selvagem (jogo original). Regras: docs/manuais/estabulo-selvagem.md (§n).
+// Catalogo do Unstable Unicorns (jogo original). Regras: docs/manuais/estabulo-selvagem.md (§n).
 // Lista de cartas e textos: §8 (base) e §9 (pacotes). Efeitos sao primitivas declarativas executadas por game.ts.
 
 /** Tipos internos (§5): bebe=Filhote, basico=Criatura Comum, magico=Criatura Magica, magia=Magia,

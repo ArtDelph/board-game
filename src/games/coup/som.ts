@@ -38,6 +38,21 @@ const DEFS = {
   skPerda: { arq: 'perder-fogo', vol: 0.45, varia: 0.08 },
   skVitoria: { arq: 'moedas-premio', vol: 0.55 },
   skVez: { arq: 'carta-colocar', vol: 0.2, varia: 0.05 },
+  ekCompra: { arq: 'carta-virar', vol: 0.35, varia: 0.1 },
+  ekJogar: { arq: 'carta-colocar', vol: 0.4, varia: 0.12 },
+  ekNope: { arq: 'contestar-martelo', vol: 0.55, varia: 0.06 },
+  ekCancela: { arq: 'perder-amassar', vol: 0.4, varia: 0.08 },
+  ekExplode: { arq: 'perder-fogo', vol: 0.65, varia: 0.05 },
+  ekDefuse: { arq: 'contestar-verdade', vol: 0.5, varia: 0.05 },
+  ekImplo: { arq: 'contestar-tambor', vol: 0.55 },
+  ekAtaque: { arq: 'perder-impacto', vol: 0.45, varia: 0.08 },
+  ekPular: { arq: 'carta-virar', vol: 0.4, varia: 0.1 },
+  ekInverter: { arq: 'carta-embaralhar', vol: 0.3, varia: 0.1 },
+  ekEmbaralhar: { arq: 'carta-embaralhar', vol: 0.45, varia: 0.06 },
+  ekElimina: { arq: 'perder-impacto', vol: 0.6, varia: 0.04 },
+  ekRevive: { arq: 'moedas-premio', vol: 0.4, varia: 0.05 },
+  ekVitoria: { arq: 'moedas-premio', vol: 0.55 },
+  ekVez: { arq: 'carta-colocar', vol: 0.2, varia: 0.05 },
 } satisfies Record<string, Def>;
 export type NomeSom = keyof typeof DEFS;
 

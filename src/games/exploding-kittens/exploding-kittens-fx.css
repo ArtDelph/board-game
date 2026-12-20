@@ -1,0 +1,78 @@
+/* Exploding Kittens: efeitos (so transform/opacity). Disparados por data-fx (useEkFx) ou ao montar. */
+.ek-mesa{--ek-mola:cubic-bezier(.34,1.45,.64,1);--ek-suave:cubic-bezier(.22,1,.36,1)}
+.ek-mesa :is(.ek-assento,.ek-eu,.ek-pilha,[aria-label="Janela de Nope"])[data-fx]{position:relative}
+.ek-mesa [data-fx]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+
+/* Explosao do Kitten: tremor + clarao vermelho/ouro */
+.ek-mesa [data-fx=explode]{animation:ek-tremor .55s var(--ek-suave)}
+.ek-mesa [data-fx=explode]::before{background:radial-gradient(circle,#f2b632cc 0,#d8432acc 45%,#d8432a00 75%);animation:ek-clarao 1s ease-out}
+/* Imploding: encolhe para dentro e volta */
+.ek-mesa [data-fx=implode]{animation:ek-implode 1s var(--ek-suave)}
+.ek-mesa [data-fx=implode]::before{background:radial-gradient(circle,#1b2250cc 0,#1b225000 70%);animation:ek-clarao 1s ease-out}
+/* Eliminacao: cai e assenta */
+.ek-mesa [data-fx=elim]{animation:ek-elim .8s var(--ek-suave)}
+/* Defuse: alivio verde, leve respiro */
+.ek-mesa [data-fx=defuse]{animation:ek-respiro .6s var(--ek-mola)}
+.ek-mesa [data-fx=defuse]::before{background:radial-gradient(circle,#3fa46acc 0,#3fa46a00 72%);animation:ek-clarao .95s ease-out}
+/* Revive: pop de volta */
+.ek-mesa [data-fx=revive]{animation:ek-pop .6s var(--ek-mola)}
+.ek-mesa [data-fx=revive]::before{background:radial-gradient(circle,#f2b632cc 0,#f2b63200 72%);animation:ek-clarao .85s ease-out}
+/* Nope: carimbo */
+.ek-mesa [data-fx=nope]{animation:ek-carimbo .45s var(--ek-mola)}
+.ek-mesa [data-fx=nope]::before{background:#d8432a33;animation:ek-clarao .6s ease-out}
+.ek-mesa [data-fx=cancel]{animation:ek-tremor .5s var(--ek-suave)}
+/* Carta jogada pousa no descarte; compra levanta o baralho */
+.ek-mesa [data-fx=land]>.ek-carta,.ek-mesa [data-fx=land]>.ek-face{animation:ek-pousa .45s var(--ek-mola)}
+.ek-mesa [data-fx=draw]>:first-child{animation:ek-levanta .4s var(--ek-suave)}
+.ek-mesa [data-fx=puxa]{animation:ek-chega .45s var(--ek-mola)}
+.ek-mesa [data-fx=ganha]{display:inline-block;animation:ek-pop .4s var(--ek-mola)}
+/* Embaralhar */
+.ek-mesa [data-fx=shuffle]>:first-child{animation:ek-embaralha .75s var(--ek-suave)}
+/* Skip / Attack / Reverse */
+.ek-mesa [data-fx=skip]{animation:ek-pula .55s var(--ek-suave)}
+.ek-mesa [data-fx=attack]{animation:ek-golpe .6s var(--ek-suave)}
+.ek-mesa [data-fx=attack]::before{background:#d8432a40;animation:ek-clarao .6s ease-out}
+.ek-mesa [data-fx=reverse] .ek-cartao__rot{animation:ek-gira .65s var(--ek-mola)}
+
+/* Ao montar: See the Future, janela de Nope, vitoria */
+.ek-futuro{animation:ek-entra .35s var(--ek-suave) both}
+.ek-futuro .ek-carta{animation:ek-vira .45s var(--ek-mola) both}
+.ek-futuro .ek-carta:nth-child(2){animation-delay:.07s}
+.ek-futuro .ek-carta:nth-child(3){animation-delay:.14s}
+.ek-futuro .ek-carta:nth-child(4){animation-delay:.21s}
+.ek-futuro .ek-carta:nth-child(5){animation-delay:.28s}
+.ek-mesa [aria-label="Janela de Nope"]{animation:ek-entra .3s var(--ek-suave) both}
+.ek-fim{animation:ek-fade .3s ease-out both}
+.ek-fim__cartao{animation:ek-pop-in .5s var(--ek-mola) .08s both}
+.ek-fim li{animation:ek-entra .35s var(--ek-suave) both}
+.ek-fim li:nth-child(2){animation-delay:.25s}.ek-fim li:nth-child(3){animation-delay:.3s}.ek-fim li:nth-child(4){animation-delay:.35s}.ek-fim li:nth-child(n+5){animation-delay:.4s}
+.ek-fim li:first-child{animation-delay:.2s}
+.ek-fim li[data-vencedor]{animation:ek-entra .35s var(--ek-suave) .2s both,ek-pop .5s var(--ek-mola) .55s}
+
+@keyframes ek-tremor{0%,100%{transform:none}15%{transform:translateX(-7px) rotate(-1deg)}30%{transform:translateX(7px) rotate(1deg)}45%{transform:translateX(-5px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
+@keyframes ek-clarao{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes ek-implode{0%{transform:none}35%{transform:scale(.88)}100%{transform:none}}
+@keyframes ek-elim{0%{transform:none}40%{transform:translateY(6px) rotate(-2deg)}100%{transform:none}}
+@keyframes ek-respiro{0%{transform:none}40%{transform:scale(1.04)}100%{transform:none}}
+@keyframes ek-pop{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:none}}
+@keyframes ek-carimbo{0%{transform:scale(1.06) rotate(-1.5deg)}100%{transform:none}}
+@keyframes ek-pousa{0%{transform:translateY(-14px) scale(1.06);opacity:.4}100%{transform:none;opacity:1}}
+@keyframes ek-levanta{0%{transform:none}40%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes ek-chega{0%{transform:translateY(-18px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ek-embaralha{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-6deg)}45%{transform:translateX(10px) rotate(6deg)}70%{transform:translateX(-5px) rotate(-3deg)}}
+@keyframes ek-pula{0%{transform:none}40%{transform:translateX(12px)}100%{transform:none}}
+@keyframes ek-golpe{0%{transform:none}25%{transform:translateY(-6px) scale(1.03)}55%{transform:translateY(3px)}100%{transform:none}}
+@keyframes ek-gira{0%{transform:translateX(-50%) rotate(0)}100%{transform:translateX(-50%) rotate(360deg)}}
+@keyframes ek-entra{0%{transform:translateY(8px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ek-vira{0%{transform:rotateY(90deg) scale(.95);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ek-fade{0%{opacity:0}100%{opacity:1}}
+@keyframes ek-pop-in{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
+@keyframes ek-flash{0%,100%{opacity:1}35%{opacity:.55}}
+
+/* Movimento reduzido: sem deslocamento, so um piscar de opacidade curto (vence o reset do exploding-kittens.css) */
+@media (prefers-reduced-motion:reduce){
+  .ek-mesa [data-fx],.ek-mesa [data-fx]>*,.ek-mesa [data-fx] .ek-cartao__rot{animation:none!important}
+  .ek-mesa [data-fx]:is([data-fx=explode],[data-fx=implode],[data-fx=defuse],[data-fx=revive],[data-fx=nope],[data-fx=attack]){animation:ek-flash .4s ease-out!important}
+  .ek-mesa [data-fx]::before{animation:none!important}
+  .ek-mesa .ek-futuro,.ek-mesa .ek-futuro .ek-carta,.ek-mesa [aria-label="Janela de Nope"],.ek-mesa .ek-fim,.ek-mesa .ek-fim__cartao,.ek-mesa .ek-fim li{animation:ek-fade .2s ease-out both!important;animation-delay:0s!important}
+}

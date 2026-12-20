@@ -1,4 +1,4 @@
-/* Mesa do Estabulo Selvagem. Cores/fontes de assets/unstable/tokens.ts (--un-*, inline em .un-mesa).
+/* Mesa do Unstable Unicorns. Cores/fontes de assets/unstable/tokens.ts (--un-*, inline em .un-mesa).
    Linhas: topo > adversarios > centro (pilhas + fase) > eu (estabulo + mao) > base (historico + acoes).
    Espacos reservados: topo = botoes fixos do canto; base = Chat (dir.) e Voz (esq.) via --base-fixa. */
 .un-mesa{--z:1;--carta:64px;--carta-mao:92px;--topo-fixo:calc(clamp(36px,5.5vmin,44px) + 14px);--base-fixa:76px;
@@ -10,6 +10,7 @@
 
 /* Topo: titulo + status centralizado (nao invade os botoes fixos do canto) */
 .un-topo{width:100%;display:flex;justify-content:center}
+.un-modo{margin:4px 0 0;max-width:min(720px,92vw);text-align:center;font-size:calc(.85rem*var(--z));line-height:1.3}
 .un-topo__meio{text-align:center;max-width:min(680px,70vw)}
 .un-topo h2{margin:0;font:800 clamp(1.2rem,3.2vmin,1.8rem)/1 var(--un-fonte-titulo)}
 .un-status{margin:6px 0 0;padding:6px 14px;border-radius:999px;border:2px solid var(--un-azul);background:var(--un-papel);font-weight:600;min-height:1.4em;box-shadow:0 2px 0 var(--un-azul)}

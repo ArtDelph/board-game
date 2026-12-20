@@ -1,4 +1,4 @@
-// Tokens de cor/tipografia do Estabulo Selvagem (estilo papelaria + pastel de arco-iris). Fonte unica:
+// Tokens de cor/tipografia do Unstable Unicorns (estilo papelaria + pastel de arco-iris). Fonte unica:
 // usados pelos SVGs (Verso, Face, Icones) e expostos ao CSS como --un-* via varsCss().
 import type { Tipo } from '../../games/unstable/cartas';
 

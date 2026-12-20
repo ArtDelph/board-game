@@ -1,4 +1,4 @@
-# Estábulo Selvagem — manual
+# Unstable Unicorns — manual
 
 Jogo original de cartas para 2 a 8 jogadores (ideal 3 a 5). Cada jogador cuida de um estábulo de criaturas do bosque
 e tenta ser o primeiro a reunir criaturas suficientes. Este manual é a fonte da verdade do motor (`games/unstable/`);
@@ -380,3 +380,28 @@ vão para o Berçário. Face da carta = bloco de texto (sem arte por enquanto).
 - **Segurança da Balada** — Jogue quando outro jogador tentar jogar uma carta: ela é cancelada e vai ao descarte. Esta carta não pode ser respondida.
 
 (Os textos completos das cartas, com as piadas, estão em `games/unstable/cartas.ts`.)
+
+## §10 Modos
+
+Escolhido ao criar a sala (campo `modo`: `classico`, `controle` ou `caos`; padrão `classico`, que segue §2 a §7 sem
+mudança). Modo desconhecido é recusado. Combina com qualquer lista de `pacotes` (§9).
+
+- §10.1 **Controle**: cada jogador recebe 7 cartas (§2.2); o limite de mão no fim do turno é 6 (§4.4); 6 Contraventos
+  extras são embaralhados no baralho; a meta sobe 1 (8 Criaturas; 7 com 6 a 8 jogadores).
+- §10.2 **Caos**: compre 2 cartas na fase de compra (§4.2); faça 2 ações por turno (cada uma: jogar 1 carta ou comprar 1;
+  pode encerrar após a primeira); a meta cai 1 (6 Criaturas; 5 com 6 a 8 jogadores).
+- §10.3 **Eventos do Bosque** (só no Caos): no início do turno do primeiro jogador (início de rodada; turno extra não
+  conta) o Evento anterior termina e vira o próximo da pilha (acabou a pilha: embaralhe os usados). O Evento vale até o
+  início da rodada seguinte. Efeitos "ao virar" acontecem antes dos efeitos de início do turno.
+  - **Neblina**: ninguém pode jogar Instantâneas nesta rodada.
+  - **Estação Farta**: sempre que uma Criatura entrar num estábulo, o dono compra 1 carta.
+  - **Debandada**: ao virar, quem tem mais Criaturas sacrifica 1 Criatura (empate: todos os empatados).
+  - **Chuva de Sementes**: ao virar, cada jogador compra 1 carta.
+  - **Geada**: o limite de mão de todos é no máximo 4 nesta rodada.
+  - **Lua Cheia**: cada turno desta rodada tem 1 ação a mais.
+  - **Trilha Estreita**: cada turno desta rodada tem só 1 ação.
+  - **Ninho Aberto**: ao virar, quem tem menos Criaturas pega 1 Filhote do Berçário (empate: todos os empatados).
+  - **Folhas Secas**: ninguém pode jogar Magias nesta rodada.
+  - **Espinheiro**: nenhuma carta pode ser destruída nesta rodada.
+  - **Redemoinho**: ao virar, cada jogador passa a mão inteira para o próximo jogador da ordem.
+  - **Ventania**: ao virar, cada jogador descarta 1 carta.

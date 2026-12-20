@@ -1,9 +1,10 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE, ActivePlayers } from 'boardgame.io/core';
 import { meta } from './meta';
+import { CONTRAVENTOS_EXTRA, EVENTOS, evento, validarModo, type EventoId, type Modo } from './modos';
 import { CARTAS, INSTANT_2J, REMOVIDAS_2J, def, ehCriatura, ehDragao, validarPacotes, type Acao, type Filtro, type Gatilho, type Passivo } from './cartas';
 
-// Estabulo Selvagem (jogo original). Regras: docs/manuais/estabulo-selvagem.md (§n citado nos comentarios); cartas: cartas.ts.
+// Unstable Unicorns (jogo original). Regras: docs/manuais/estabulo-selvagem.md (§n citado nos comentarios); cartas: cartas.ts.
 // Todos os jogadores ficam ativos (respostas com Instantaneas e escolhas fora da vez); quem pode agir e validado pelo G.
 
 export type Fase = 'preparo' | 'inicio' | 'acao' | 'fim';
@@ -68,6 +69,11 @@ export interface UnstableState {
   baralhoAcabou: boolean;
   grupo: number;
   log: string[];
+  modo: Modo; // §10
+  evento: EventoId | null; // §10.3 Evento do Bosque da rodada (so no Caos)
+  eventos: string[]; // §10.3 pilha de Eventos (topo = fim)
+  eventosUsados: string[];
+  ultimoTurno: string | null; // quem jogou o turno anterior (detecta inicio de rodada / turno extra)
 }
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
@@ -94,7 +100,13 @@ export const temPassivo = (G: UnstableState, p: string, pas: Passivo) =>
 export function limiteDe(G: UnstableState, p: string): number {
   if (Object.keys(G.estabulos).some((q) => temPassivo(G, q, 'limite2'))) return 2;
   if (temPassivo(G, p, 'limite3')) return 3;
-  return G.limiteMao + (temPassivo(G, p, 'limiteMais3') ? 3 : 0) + (temPassivo(G, p, 'limiteMais2') ? 2 : 0);
+  const l = G.limiteMao + (temPassivo(G, p, 'limiteMais3') ? 3 : 0) + (temPassivo(G, p, 'limiteMais2') ? 2 : 0);
+  return G.evento === 'geada' ? Math.min(l, 4) : l; // §10.3 Geada
+}
+
+/** §10.3 Folhas Secas: Magias nao podem ser jogadas. */
+export function eventoBloqueia(G: UnstableState, id: string): boolean {
+  return G.evento === 'folhas-secas' && D(id).tipo === 'magia';
 }
 
 /** §3: cada Criatura conta 1 (passivo valeDois conta 2). */
@@ -118,6 +130,7 @@ const afetavel = (id: string, magia: boolean) => !(magia && D(id).passivos?.incl
 function podeDestruir(G: UnstableState, id: string) {
   const p = donoDe(G, id)!;
   if (intocavel(id) || D(id).passivos?.includes('indestrutivel')) return false;
+  if (G.evento === 'espinheiro') return false; // §10.3 Espinheiro
   return !(uni(id) && temPassivo(G, p, 'aura'));
 }
 /** Restricoes de entrada: passivos semBasico, rainha, precisaBasico. */
@@ -161,6 +174,7 @@ function dispararEfeitos(G: UnstableState, id: string, p: string, quando: Gatilh
 /** §6.2: entrar no estabulo dispara "When this card enters". */
 function entrar(G: UnstableState, p: string, id: string, gatilhos = true) {
   G.estabulos[p].push(id);
+  if (uni(id) && G.evento === 'estacao-farta') comprar1(G, p); // §10.3 Estacao Farta
   if (uni(id) && temPassivo(G, p, 'arame')) enfileirar(G, p, '', [{ f: 'descartar', n: 1 }]);
   if (gatilhos) dispararEfeitos(G, id, p, 'entrar');
 }
@@ -438,9 +452,34 @@ function cancelarGrupo(G: UnstableState, t: Tarefa) {
 
 // ---------- fluxo do turno (§4) ----------
 
+/** §10.3: no inicio da rodada o Evento anterior expira e vira o proximo. */
+function virarEvento(G: UnstableState, E: Env) {
+  if (G.evento) { log(G, `Evento ${evento(G.evento).nome} terminou.`); G.eventosUsados.push(G.evento); G.evento = null; }
+  if (!G.eventos.length) { G.eventos = E.random.Shuffle(G.eventosUsados); G.eventosUsados = []; }
+  const id = G.eventos.pop() as EventoId | undefined;
+  if (!id) return;
+  G.evento = id;
+  log(G, `Evento do Bosque: ${evento(id).nome}. ${evento(id).texto}`);
+  const ps = E.ctx.playOrder;
+  const regra = (dono: string, acao: Acao) => G.fila.push({ dono, origem: '', acao, grupo: novoGrupo(G), entao: false, magia: false });
+  const qtd = ps.map((q) => contaCriaturas(G, q));
+  switch (id) {
+    case 'chuva-de-sementes': for (const q of ps) comprar1(G, q); break;
+    case 'debandada': { const m = Math.max(...qtd); if (m > 0) ps.forEach((q, i) => { if (qtd[i] === m) regra(q, { f: 'sacrificar', filtro: 'criatura' }); }); break; }
+    case 'ninho-aberto': { const m = Math.min(...qtd); ps.forEach((q, i) => { if (qtd[i] === m) regra(q, { f: 'bebe' }); }); break; }
+    case 'redemoinho': { const antes = ps.map((q) => G.maos[q]); ps.forEach((_, i) => { G.maos[ps[(i + 1) % ps.length]] = antes[i]; }); break; }
+    case 'ventania': regra(ps[0], { f: 'descartar', n: 1, quem: 'cada' }); break;
+    default: break;
+  }
+}
+
 function iniciarTurno(G: UnstableState, E: Env, p: string) {
   G.fase = 'inicio';
-  G.acoes = temPassivo(G, p, 'duasAcoes') ? 2 : 1; // passivo duasAcoes
+  // §10.3 Caos: inicio de rodada = turno do primeiro jogador (nao conta turno extra).
+  if (G.modo === 'caos' && p === E.ctx.playOrder[0] && G.ultimoTurno !== p) virarEvento(G, E);
+  // §4.3 1 acao; §10.2 Caos 2; passivo duasAcoes +1; §10.3 Lua Cheia +1 / Trilha Estreita = 1.
+  G.acoes = G.evento === 'trilha-estreita' ? 1
+    : (G.modo === 'caos' ? 2 : 1) + (temPassivo(G, p, 'duasAcoes') ? 1 : 0) + (G.evento === 'lua-cheia' ? 1 : 0);
   G.acoesFeitas = 0;
   G.turnoExtra = false;
   G.encerrar = false;
@@ -475,6 +514,7 @@ function passarVez(G: UnstableState, E: Env) {
   G.fase = 'fim';
   G.turnoExtra = false;
   G.encerrar = false;
+  G.ultimoTurno = cur;
   E.events?.endTurn({ next });
 }
 
@@ -510,6 +550,7 @@ function processar(G: UnstableState, E: Env) {
 function aguardando(G: UnstableState, j: JanelaResposta): string[] {
   const topo = j.cadeia[j.cadeia.length - 1];
   if (topo && D(topo.carta).passivos?.includes('irrevogavel')) return []; // §7.4
+  if (G.evento === 'neblina') return []; // §10.3 Neblina
   const ultimo = topo ? topo.jogador : j.jogador; // §7.6 ninguem responde a propria carta
   return Object.keys(G.maos).filter((p) => p !== ultimo && !j.passaram.includes(p) && G.maos[p].length > 0 && !temPassivo(G, p, 'semInstant'));
 }
@@ -567,7 +608,7 @@ const comprar = (c: Ctxt) => {
   const { G } = c;
   if (G.fase !== 'inicio' || !daVez(c) || !livre(G)) return INVALID_MOVE;
   G.inicioDisponiveis = [];
-  comprar1(G, c.playerID);
+  for (let i = 0; i < (G.modo === 'caos' ? 2 : 1); i++) comprar1(G, c.playerID); // §4.2; §10.2 Caos compra 2
   G.fase = 'acao';
   processar(G, env(c));
 };
@@ -589,6 +630,7 @@ const jogar = (c: Ctxt, id: string, destino?: string) => {
   const t = D(id).tipo;
   let dest = playerID;
   if (t === 'instant' || t === 'bebe') return INVALID_MOVE; // §5.7: Instant so em resposta
+  if (eventoBloqueia(G, id)) return INVALID_MOVE; // §10.3 Folhas Secas
   if (t === 'upgrade' || t === 'downgrade') {
     dest = destino ?? playerID;
     if (!G.estabulos[dest]) return INVALID_MOVE;
@@ -677,13 +719,16 @@ export const UnstableGame: Game<UnstableState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
 
-  setup: ({ ctx, random }, setupData?: { pacotes?: string[] }) => {
+  setup: ({ ctx, random }, setupData?: { pacotes?: string[]; modo?: string }) => {
     const n = ctx.numPlayers;
     const pacotes = validarPacotes(setupData?.pacotes); // §9: lanca erro se vier pacote desconhecido
+    const modo = validarModo(setupData?.modo); // §10: lanca erro se vier modo desconhecido
+    const meta = (n <= 5 ? 7 : 6) + (modo === 'controle' ? 1 : modo === 'caos' ? -1 : 0); // §3; §10.1 +1; §10.2 -1
     const G: UnstableState = {
       maos: {}, estabulos: {}, baralho: [], descarte: [], bercario: [], fase: 'preparo', acoes: 0, acoesFeitas: 0,
-      inicioDisponiveis: [], fila: [], pendente: null, resposta: null, vinculos: [], meta: n <= 5 ? 7 : 6, limiteMao: 7,
+      inicioDisponiveis: [], fila: [], pendente: null, resposta: null, vinculos: [], meta, limiteMao: modo === 'controle' ? 6 : 7, // §4.4; §10.1
       turnoExtra: false, encerrar: false, baralhoAcabou: false, grupo: 0, log: [],
+      modo, evento: null, eventos: modo === 'caos' ? random.Shuffle(EVENTOS.map((e) => e.id)) : [], eventosUsados: [], ultimoTurno: null, // §10.3
     };
     let baralho: string[] = [];
     for (const d of CARTAS) {
@@ -691,11 +736,12 @@ export const UnstableGame: Game<UnstableState> = {
       if (d.tipo === 'bebe') { G.bercario.push(`${d.id}#0`); continue; } // §2.1 (Filhotes dos pacotes tambem, §9.2)
       if (n === 2 && (d.tipo === 'basico' || REMOVIDAS_2J.includes(d.id))) continue; // §2.5
       for (let i = 0; i < d.qtd; i++) baralho.push(`${d.id}#${i}`);
+      if (modo === 'controle' && d.id === INSTANT_2J) for (let i = 0; i < CONTRAVENTOS_EXTRA; i++) baralho.push(`${d.id}#${d.qtd + i}`); // §10.1
     }
     for (const p of ctx.playOrder) { G.maos[p] = []; G.estabulos[p] = []; }
     if (n === 2) for (const p of ctx.playOrder) { const i = baralho.findIndex((x) => x.startsWith(`${INSTANT_2J}#`)); G.maos[p].push(baralho.splice(i, 1)[0]); } // §2.5
     baralho = random.Shuffle(baralho);
-    for (const p of ctx.playOrder) G.maos[p].push(...baralho.splice(-5)); // §2.2
+    for (const p of ctx.playOrder) G.maos[p].push(...baralho.splice(modo === 'controle' ? -7 : -5)); // §2.2; §10.1 mao de 7
     G.baralho = baralho;
     return G;
   },
@@ -728,6 +774,6 @@ export const UnstableGame: Game<UnstableState> = {
     if (pendente && pendente.jogador !== playerID && (pendente.tipo === 'mao' || pendente.tipo === 'lista')) {
       pendente = { ...pendente, opcoes: pendente.opcoes.map(() => '?') };
     }
-    return { ...G, maos, baralho: G.baralho.map(() => '?'), pendente };
+    return { ...G, maos, baralho: G.baralho.map(() => '?'), eventos: G.eventos.map(() => '?'), pendente };
   },
 };

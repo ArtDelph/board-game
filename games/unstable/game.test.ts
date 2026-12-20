@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Client } from 'boardgame.io/client';
 import { UnstableGame, contaCriaturas, type UnstableState } from './game';
 import { CARTAS, PACOTES, def, ehDragao, slug, validarPacotes } from './cartas';
+import { validarModo } from './modos';
 
 // Fonte: docs/manuais/estabulo-selvagem.md. Setup embrulhado para fixar maos/baralho.
 function novo(n: number, ajuste?: (G: UnstableState) => void, setupData?: any): any {
@@ -20,7 +21,7 @@ function preparar(c: any, n: number) {
 }
 const total = (filtro: (d: (typeof CARTAS)[number]) => boolean) => CARTAS.filter(filtro).reduce((s, d) => s + d.qtd, 0);
 
-describe('Estábulo Selvagem: catálogo (§8, §9)', () => {
+describe('Unstable Unicorns: catálogo (§8, §9)', () => {
   it('ids = slug do nome, únicos; contagens por pacote', () => {
     expect(new Set(CARTAS.map((d) => d.id)).size).toBe(CARTAS.length);
     for (const d of CARTAS) expect(d.id).toBe(slug(d.nome));
@@ -49,7 +50,7 @@ describe('Estábulo Selvagem: catálogo (§8, §9)', () => {
   });
 });
 
-describe('Estábulo Selvagem: setup e turno', () => {
+describe('Unstable Unicorns: setup e turno', () => {
   it('5 cartas, filhote escolhido, meta 7 e compra', () => {
     const c = novo(3);
     expect(Object.values(G(c).maos).every((m) => m.length === 5)).toBe(true);
@@ -93,7 +94,7 @@ describe('Estábulo Selvagem: setup e turno', () => {
   });
 });
 
-describe('Estábulo Selvagem: jogar e resposta (§7)', () => {
+describe('Unstable Unicorns: jogar e resposta (§7)', () => {
   const fixo = (G: UnstableState) => {
     G.maos['0'] = ['sapo-sino#0', 'sapo-sino#1'];
     G.maos['1'] = ['contravento#0', 'tempestade#0'];
@@ -139,7 +140,7 @@ describe('Estábulo Selvagem: jogar e resposta (§7)', () => {
   });
 });
 
-describe('Estábulo Selvagem: efeitos e vitória', () => {
+describe('Unstable Unicorns: efeitos e vitória', () => {
   it('Armadilha de Caçador destrói; Filhote volta ao Berçário', () => {
     const c = novo(2, (G) => { G.maos['0'] = ['armadilha-de-cacador#0']; G.maos['1'] = []; });
     preparar(c, 2);
@@ -173,5 +174,81 @@ describe('Estábulo Selvagem: efeitos e vitória', () => {
     jogar(c, '0', 'comprar');
     jogar(c, '0', 'jogar', cs[6]);
     expect(st(c).ctx.gameover?.winner).toBe('0');
+  });
+});
+
+describe('Unstable Unicorns: modos (§10)', () => {
+  const ctx3 = { ctx: { numPlayers: 3, playOrder: ['0', '1', '2'] }, random: { Shuffle: (a: any) => a } };
+
+  it('setup valida modo; padrão clássico sem eventos', () => {
+    expect(validarModo(undefined)).toBe('classico');
+    expect(() => validarModo('turbo')).toThrow();
+    expect(() => (UnstableGame.setup as any)(ctx3, { modo: 'turbo' })).toThrow();
+    const c = novo(3);
+    expect(G(c).modo).toBe('classico');
+    expect(G(c).limiteMao).toBe(7);
+    preparar(c, 3);
+    expect(G(c).evento).toBeNull();
+    jogar(c, '0', 'comprar');
+    expect(G(c).maos['0']).toHaveLength(6);
+    expect(G(c).acoes).toBe(1);
+  });
+
+  it('Controle: mão 7, limite 6, +6 Contraventos, meta +1, combina com pacotes', () => {
+    const c = novo(3, undefined, { modo: 'controle' });
+    expect(Object.values(G(c).maos).every((m) => m.length === 7)).toBe(true);
+    expect(G(c).meta).toBe(8);
+    expect(G(c).limiteMao).toBe(6);
+    const todas = [...G(c).baralho, ...Object.values(G(c).maos).flat()];
+    expect(todas).toHaveLength(106);
+    expect(todas.filter((x) => x.startsWith('contravento#'))).toHaveLength(20);
+    expect(G(novo(6, undefined, { modo: 'controle' })).meta).toBe(7);
+    const p = novo(3, undefined, { modo: 'controle', pacotes: ['eclipse'] });
+    expect([...G(p).baralho, ...Object.values(G(p).maos).flat()]).toHaveLength(100 + 22 + 6);
+    preparar(c, 3);
+    jogar(c, '0', 'comprar');
+    expect(G(c).acoes).toBe(1);
+    jogar(c, '0', 'comprarAcao'); // 9 cartas no fim: descarta 3
+    expect(G(c).pendente!.tarefa.acao).toEqual({ f: 'descartar', n: 3 });
+  });
+
+  it('Caos: compra 2, 2 ações, meta -1; evento vira no início da rodada e expira na seguinte', () => {
+    const c = novo(2, (G) => { G.maos['0'] = ['sapo-sino#0']; G.maos['1'] = ['contravento#0']; G.eventos = ['chuva-de-sementes', 'neblina']; }, { modo: 'caos' });
+    expect(G(c).meta).toBe(6);
+    expect(G(novo(6, undefined, { modo: 'caos' })).meta).toBe(5);
+    preparar(c, 2);
+    expect(G(c).evento).toBe('neblina');
+    expect(G(c).log.some((l) => l.includes('Neblina'))).toBe(true);
+    jogar(c, '0', 'comprar');
+    expect(G(c).maos['0']).toHaveLength(3);
+    expect(G(c).acoes).toBe(2);
+    expect(jogar(c, '0', 'jogar', 'sapo-sino#0')).toBe(true);
+    expect(G(c).resposta).toBeNull(); // Neblina: ninguém responde
+    expect(G(c).estabulos['0']).toContain('sapo-sino#0');
+    expect(G(c).acoes).toBe(1);
+    jogar(c, '0', 'comprarAcao');
+    expect(st(c).ctx.currentPlayer).toBe('1');
+    expect(G(c).evento).toBe('neblina'); // mesma rodada
+    jogar(c, '1', 'comprar');
+    jogar(c, '1', 'comprarAcao');
+    jogar(c, '1', 'comprarAcao');
+    expect(st(c).ctx.currentPlayer).toBe('0');
+    expect(G(c).evento).toBe('chuva-de-sementes');
+    expect(G(c).log.some((l) => l.includes('Neblina terminou'))).toBe(true);
+    expect(G(c).eventosUsados).toEqual(['neblina']);
+    expect(G(c).maos['1']).toHaveLength(6); // 5 + Chuva de Sementes
+    expect(G(c).maos['0']).toHaveLength(4);
+  });
+
+  it('Caos: Lua Cheia dá 3 ações; Debandada faz o líder sacrificar', () => {
+    const l = novo(2, (G) => { G.eventos = ['lua-cheia']; }, { modo: 'caos' });
+    preparar(l, 2);
+    jogar(l, '0', 'comprar');
+    expect(G(l).acoes).toBe(3);
+    const d = novo(2, (G) => { G.estabulos['1'] = ['sapo-sino#0', 'sapo-sino#1']; G.eventos = ['debandada']; }, { modo: 'caos' });
+    jogar(d, '0', 'escolherBebe', G(d).bercario[0]);
+    expect(G(d).pendente).toMatchObject({ jogador: '1', tipo: 'carta' });
+    expect(jogar(d, '1', 'escolher', 'sapo-sino#1')).toBe(true);
+    expect(G(d).estabulos['1']).toEqual(['sapo-sino#0']);
   });
 });

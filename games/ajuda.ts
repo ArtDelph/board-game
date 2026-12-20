@@ -74,7 +74,7 @@ export const ajuda: Record<string, Ajuda> = {
     dicas: ['Não revele seu papel: blefe e acuse.', 'Um saboteiro pode ajudar de vez em quando para ganhar confiança.'],
   },
   unstable: {
-    objetivo: 'Estábulo Selvagem: ter 7 Criaturas no seu estábulo (6 com 6 a 8 jogadores). Se o baralho acabar, vence quem tiver mais.',
+    objetivo: 'Unstable Unicorns: ter 7 Criaturas no seu estábulo (6 com 6 a 8 jogadores). Se o baralho acabar, vence quem tiver mais.',
     passos: [
       'Cada um escolhe um Filhote do Berçário para o estábulo e recebe 5 cartas.',
       'Turno: efeitos de início (cartas do estábulo), compre 1 carta e faça UMA ação: jogar uma carta ou comprar mais 1.',
@@ -82,8 +82,22 @@ export const ajuda: Record<string, Ajuda> = {
       'Quando alguém joga uma carta, os outros podem responder com Contravento para cancelá-la (e um Contravento pode ser respondido por outro). A Tempestade não pode ser respondida.',
       'No fim do turno, descarte até ficar com 7 cartas na mão.',
       'Opcional: pacotes Eclipse (catástrofes), Dragões (Criaturas Dragão e filhotes extras), Ofícios (profissões) e Festa Proibida (humor adulto de bar) se misturam ao baralho.',
+      'Modos: Clássico (normal); Controle (mão de 7, limite 6, 6 Contraventos a mais, meta +1); Caos (compra 2, 2 ações por turno, meta -1 e um Evento do Bosque novo a cada rodada, mostrado no topo da mesa).',
     ],
     dicas: ['Guarde Contraventos para a Criatura que daria a vitória a alguém.', 'Filhotes destruídos voltam ao Berçário.'],
+  },
+  'exploding-kittens': {
+    objetivo: 'Ser o último jogador vivo: quem compra um Exploding Kitten sem Defuse explode.',
+    passos: [
+      'Cada um começa com 1 Defuse e 7 cartas. O baralho leva (jogadores - 1) Exploding Kittens.',
+      'Na sua vez, jogue quantas cartas quiser e termine comprando 1 carta do baralho.',
+      'Exploding Kitten: com Defuse você descarta e recoloca o Kitten, em segredo, onde quiser no baralho. Sem Defuse, está fora.',
+      'Attack: termine sem comprar e o próximo faz 2 turnos (acumula). Skip: termina o turno sem comprar. See the Future: veja as 3 do topo.',
+      'Nope cancela a ação de outro jogador a qualquer momento (e pode ser anulado por outro Nope).',
+      'Par de gatos iguais rouba uma carta aleatória; trinca nomeia uma carta. Feral Cat vale como qualquer gato.',
+      'Na criação da sala escolha o baralho (Original, NSFW, Cat Burglar, Party Pack, Recipes, Good vs Evil, Zombie, 2-Player) e as expansões (Imploding, Streaking, Barking). Tower of Power, Armageddon, Godcat e Devilcat ficam de fora.',
+    ],
+    dicas: ['Guarde o Defuse e o Nope para o fim.', 'Sinta o baralho: See the Future diz quando é seguro comprar.'],
   },
   'unstable-solo': {
     objetivo: 'Modo solo: DESTRUA os Unicórnios Básicos do Campo de Caça e evite destruir os 8 Nitridos escondidos. Vence com 24+ pontos.',
