@@ -102,6 +102,8 @@ export interface SaboteurState {
   visto: Record<string, Record<string, Papel>>;
   log: LogItem[];
   seq: number;
+  /** Quem encerrou a rodada. */
+  ultimo?: string;
 }
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
@@ -159,6 +161,7 @@ export function podeColocar(tab: Record<string, Celula>, x: number, y: number, t
     if (!v) continue;
     const meu = b.includes(d);
     if (meu !== bordas(v.tipo, v.girada).includes(OPOS[d])) return false;
+    if (esc) liga = true; // escada pode ficar ao lado de qualquer carta (as bordas ainda tem que casar)
     if (meu) {
       const gj = grupoDe(v, OPOS[d]);
       if (esc || alc.has(`${nk}#${gj}`)) liga = true;
@@ -244,6 +247,9 @@ const contarCristais = (tab: Record<string, Celula>) => Object.values(tab).filte
  * Pagamento da expansao: equipes azul/verde (portas bloqueiam a outra equipe), Chefe (-1), Especulador (-2),
  * Geologo (1 por cristal visivel, dividido entre geologos); presos nao ganham.
  */
+/** Pepitas de cada saboteiro: 1 saboteiro 4, 2-3 saboteiros 3, 4 saboteiros 2. */
+const pagaSab = (k: number) => (k === 1 ? 4 : k <= 3 ? 3 : 2);
+
 function encerrarExp(G: SaboteurState, ctx: Ctx, caminho: boolean, por: string) {
   const ps = ctx.playOrder;
   const ok = (p: string) => !G.preso[p];
@@ -259,12 +265,13 @@ function encerrarExp(G: SaboteurState, ctx: Ctx, caminho: boolean, por: string) 
   } else venceu = 's';
   if (venceu === 's') {
     const sabs = ps.filter((p) => G.papel[p] === 's');
-    const v = sabs.length === 1 ? 4 : 3;
+    const v = pagaSab(sabs.length);
     for (const p of sabs.filter(ok)) ganhos[p] = v;
-    for (const p of ps.filter((q) => G.papel[q] === 'aprov' && ok(q))) ganhos[p] = Math.max(v - 2, 0);
+    // Especulador: 2 a menos que os saboteiros; sozinho (sem saboteiros) leva 3.
+    for (const p of ps.filter((q) => G.papel[q] === 'aprov' && ok(q))) ganhos[p] = sabs.length ? Math.max(v - 2, 0) : 3;
   } else {
-    const ganha = ps.filter((p) => ok(p) && (times.includes(G.papel[p] as 'az' | 'vd') || G.papel[p] === 'chefe' || (times.length > 0 && G.papel[p] === 'aprov')));
-    const parte = ganha.length <= 3 ? 4 : ganha.length <= 7 ? 3 : 2;
+    const ganha = ps.filter((p) => ok(p) && (times.includes(G.papel[p] as 'az' | 'vd') || G.papel[p] === 'chefe' || G.papel[p] === 'aprov'));
+    const parte = Math.max(6 - ganha.length, 1);
     for (const p of ganha) ganhos[p] = G.papel[p] === 'chefe' ? Math.max(parte - 1, 0) : G.papel[p] === 'aprov' ? Math.max(parte - 2, 0) : parte;
   }
   const geos = ps.filter((p) => G.papel[p] === 'geo');
@@ -274,25 +281,30 @@ function encerrarExp(G: SaboteurState, ctx: Ctx, caminho: boolean, por: string) 
   }
   for (const p of Object.keys(ganhos)) G.ouro[p] = (G.ouro[p] ?? 0) + ganhos[p];
   G.resultado = { venceu, por, ganhos, cartas: [] };
-  // Roubo: o ultimo a jogar rouba primeiro; quem esta preso nao rouba.
-  G.fila = [...G.ordemRoubo].reverse().filter((p, i, a) => G.roubo[p] && ok(p) && a.indexOf(p) === i);
+  // Roubo: quem jogou a carta por ultimo rouba primeiro, depois no sentido horario; quem esta preso nao rouba.
+  const u = G.ordemRoubo[G.ordemRoubo.length - 1];
+  const i0 = u ? ps.indexOf(u) : 0;
+  G.fila = ps.map((_, i) => ps[(i0 + i) % ps.length]).filter((p) => G.roubo[p] && ok(p));
   G.etapa = G.fila.length ? 'roubo' : 'fimRodada';
 }
 
 function encerrar(G: SaboteurState, ctx: Ctx, random: Random, venceu: 'o' | 's', por: string) {
+  G.ultimo = por; // quem jogou a ultima carta: a esquerda dele comeca a proxima rodada
   if (G.exp) { encerrarExp(G, ctx, venceu === 'o', por); return; }
   const n = ctx.playOrder.length;
   const ganhos: Record<string, number> = {};
   let cartas: number[] = [];
   if (venceu === 'o') {
-    const valores = random.Shuffle([...Array(16).fill(1), ...Array(8).fill(2), ...Array(4).fill(3)]).slice(0, n).sort((a, b) => b - a);
+    // Quem achou o ouro (ou o 1o minerador a sua direita, se foi um saboteiro) escolhe primeiro; o resto segue no sentido anti-horario.
+    const ip = ctx.playOrder.indexOf(por);
+    const ordem = Array.from({ length: n }, (_, i) => ctx.playOrder[(ip - i + n) % n]).filter((p) => G.papel[p] === 'o');
+    // Tantas cartas de ouro quantos mineradores na rodada.
+    const valores = random.Shuffle([...Array(16).fill(1), ...Array(8).fill(2), ...Array(4).fill(3)]).slice(0, ordem.length).sort((a, b) => b - a);
     cartas = valores;
-    const ordem = [...ctx.playOrder.slice(ctx.playOrder.indexOf(por)), ...ctx.playOrder.slice(0, ctx.playOrder.indexOf(por))].filter((p) => G.papel[p] === 'o');
     valores.forEach((v, i) => { const p = ordem[i % ordem.length]; ganhos[p] = (ganhos[p] ?? 0) + v; });
   } else {
     const sabs = ctx.playOrder.filter((p) => G.papel[p] === 's');
-    const v = sabs.length === 1 ? 4 : 3;
-    for (const p of sabs) ganhos[p] = v;
+    for (const p of sabs) ganhos[p] = pagaSab(sabs.length);
   }
   for (const p of Object.keys(ganhos)) G.ouro[p] = (G.ouro[p] ?? 0) + ganhos[p];
   G.resultado = { venceu, por, ganhos, cartas };
@@ -499,7 +511,7 @@ const proxima = ({ G, ctx, playerID, random, events }: Ctxt) => {
   if (G.etapa !== 'fimRodada' || playerID !== ctx.currentPlayer) return INVALID_MOVE;
   G.rodada += 1;
   novaRodada(G, ctx, random);
-  events.endTurn({ next: ctx.playOrder[(G.rodada - 1) % ctx.playOrder.length] });
+  events.endTurn({ next: ctx.playOrder[(ctx.playOrder.indexOf(G.ultimo ?? ctx.currentPlayer) + 1) % ctx.playOrder.length] });
 };
 
 export const SaboteurGame: Game<SaboteurState> = {

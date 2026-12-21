@@ -122,3 +122,7 @@ Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquea
 ### Conferido na wiki (UnstableGames Wiki)
 - Kiss of Life e Unicorn Oracle: texto sem "may" = efeito obrigatorio (Kiss so joga se houver Unicorn no descarte). Necromancer: descartar 2 e opcional; a carta descartada pode ser a escolhida. Rainbow Lasso: rouba de forma permanente (sem devolver). Legends 2a ed.: 50 pretas + 4 Babies = 54.
 - 2 jogadores: lista da 2a ed. confere com o livreto. Na 1a ed. (lista comunitaria da wiki) sai Extremely Fertile em vez de Rainbow Unicorn/Mother Goose/Necromancer (REMOVIDAS_2J_1A). Listas de 2 jogadores das expansoes da wiki sao comunitarias (nao oficiais) e NAO estao implementadas.
+
+## Saboteur (docs/saboteur.md; regras conferidas com o manual oficial Amigo 02402)
+- [ ] **Conferir com as cartas físicas os caminhos o1-o15 do Saboteur 2** (`TIPOS` em `games/saboteur/game.ts`; imagens em `assets/saboteur/s2-cam-o*.jpg`). Aberturas/grupos foram lidos de scans não oficiais. Mais suspeitas: o1-o5 (caminhos separados dentro da carta), o8/o9/o13/o14/o15 (assumidos todos T ESW com cristal) e a quantidade de 10 cartas com cristal. Conferir também portas, escadas, ponte e curvas duplas.
+- Decisão de interpretação (manual não diz): geólogo preso não ganha cristais; os cristais são divididos por todos os geólogos da rodada (arredonda para baixo).
