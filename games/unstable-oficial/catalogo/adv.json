@@ -1,0 +1,306 @@
+[
+ {
+  "arquivo": "UU-Adv-001.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Adventures",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-002.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Adventures",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-003.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Adventures",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-004.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Adventures",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-005.jpg",
+  "nome": "Eager Adventurer Unicorn",
+  "tipo": "basic",
+  "expansao": "Adventures",
+  "texto": "\"OOOH! What's that??\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-006.jpg",
+  "nome": "Glamping Unicorn",
+  "tipo": "basic",
+  "expansao": "Adventures",
+  "texto": "\"What do you mean I'm not roughing it? My phone has, like, zero bars!\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-007.jpg",
+  "nome": "Indoor Rockclimber Unicorn",
+  "tipo": "basic",
+  "expansao": "Adventures",
+  "texto": "\"Always reach for new heights. Just don't bump your head on the ceiling.\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-008.jpg",
+  "nome": "Landlubber Unicorn",
+  "tipo": "basic",
+  "expansao": "Adventures",
+  "texto": "\"A little help? I'm still learning the ropes.\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-009.jpg",
+  "nome": "Bungee Jumping Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "If this card is sacrificed or destroyed, you may: SACRIFICE a Downgrade card. OR Return this card to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-010.jpg",
+  "nome": "Cutthroat Captain Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may: STEAL a Baby Unicorn card. OR Bring a Basic Unicorn card from the discard pile into your Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-011.jpg",
+  "nome": "Extreme Adventurer Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "Basic Unicorn cards cannot enter your Stable. If this card is in your Stable at the beginning of your turn, you may DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-012.jpg",
+  "nome": "Fearless Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "If this card is sacrificed or destroyed, you may add an Instant card from the discard pile to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-013.jpg",
+  "nome": "First Mer-Mate Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "If this card is sacrificed or destroyed, you may: DRAW 2 cards. OR Bring a Basic Unicorn card from your hand into your Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-014.jpg",
+  "nome": "Fisherman Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may look at another player's hand. Choose a card and add it to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-015.jpg",
+  "nome": "Hornswoggler Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may: DISCARD your hand, then DRAW 3 cards. OR Trade hands with any other player.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-016.jpg",
+  "nome": "Pillaging Pirate Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may: STEAL an Upgrade card. OR Move a Downgrade card in your Stable to another player's Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-017.jpg",
+  "nome": "Salty Seadogicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may: Force each other player to DISCARD a card. OR DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-018.jpg",
+  "nome": "Stowaway Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "When this card enters your Stable, you may DRAW a card and reveal it. If it is a Unicorn, Upgrade, or Downgrade card, bring it into your Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-019.jpg",
+  "nome": "Vagabond Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD a card, then pull a card at random from another player's hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-020.jpg",
+  "nome": "Survivalist Unicorn",
+  "tipo": "magical",
+  "expansao": "Adventures",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD a card, then SACRIFICE a Downgrade card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Adv-021.jpg",
+  "nome": "Glowing Horn",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "SACRIFICE a card, then DESTROY a card. OR Bring a card from the discard pile into your Stable.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-022.jpg",
+  "nome": "Metal Detector",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "DRAW 3 cards and DISCARD a card. OR Add a card from the discard pile to your hand.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-023.jpg",
+  "nome": "Mysterious Compass",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "DISCARD 3 cards, then take another turn. OR Move a Unicorn card in your Stable to another player's Stable, then STEAL a Unicorn card from that player's Stable.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-024.jpg",
+  "nome": "Silver Tongue",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "Force each other player to reveal their hand to you. OR Force each other player to give you a card from their hand.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-025.jpg",
+  "nome": "The Great Baby Heist",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "DISCARD 2 cards, then bring 2 Baby Unicorn cards from the Nursery into your Stable.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-026.jpg",
+  "nome": "Unicorn Shovel",
+  "tipo": "magic",
+  "expansao": "Adventures",
+  "texto": "Bring a Unicorn card from the discard pile into your Stable. OR Add 2 Unicorn cards from the discard pile to your hand.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Adv-027.jpg",
+  "nome": "Ancient Ritual",
+  "tipo": "upgrade",
+  "expansao": "Adventures",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE a Unicorn card, then DRAW 3 cards.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-028.jpg",
+  "nome": "Pit Covered in Leaves",
+  "tipo": "upgrade",
+  "expansao": "Adventures",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE this card, then STEAL a Unicorn card.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-029.jpg",
+  "nome": "Royal Hooves",
+  "tipo": "upgrade",
+  "expansao": "Adventures",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may pull a card at random from another player's hand instead of drawing a card for your Draw phase.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-030.jpg",
+  "nome": "Unicorn Survival Kit",
+  "tipo": "upgrade",
+  "expansao": "Adventures",
+  "texto": "Each time one of your Unicorn cards would be sacrificed or destroyed, you may DISCARD 2 cards instead.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-031.jpg",
+  "nome": "Broken Sundial",
+  "tipo": "downgrade",
+  "expansao": "Adventures",
+  "texto": "Skip your Beginning of Turn phase.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-032.jpg",
+  "nome": "Extremely Small Backpack",
+  "tipo": "downgrade",
+  "expansao": "Adventures",
+  "texto": "Each time you DRAW any number of cards, DISCARD a card. If at any time you have no cards in your hand, move this card to another player's Stable.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-033.jpg",
+  "nome": "The Black Spot",
+  "tipo": "downgrade",
+  "expansao": "Adventures",
+  "texto": "You cannot win the game if you have a Basic Unicorn card in your Stable.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-034.jpg",
+  "nome": "Unicorn Overboard",
+  "tipo": "downgrade",
+  "expansao": "Adventures",
+  "texto": "Each time one of your Unicorn cards is sacrificed or destroyed, DISCARD a card.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Adv-035.jpg",
+  "nome": "Fishing Rod",
+  "tipo": "instant",
+  "expansao": "Adventures",
+  "texto": "Play this card when another player tries to STEAL a card. Move the card that would be stolen into your Stable instead.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-Adv-036.jpg",
+  "nome": "Flare Gun",
+  "tipo": "instant",
+  "expansao": "Adventures",
+  "texto": "Play this card at the beginning of another player's turn. That player must skip their Beginning of Turn phase and their Draw phase.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-Adv-037.jpg",
+  "nome": "Neigh, Mate!",
+  "tipo": "neigh",
+  "expansao": "Adventures",
+  "texto": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-Adv-038.jpg",
+  "nome": "Unicorn Net",
+  "tipo": "instant",
+  "expansao": "Adventures",
+  "texto": "Play this card when any player tries to SACRIFICE or DESTROY a card. Add that card to your hand instead.",
+  "subtipo": "Instant card"
+ }
+]

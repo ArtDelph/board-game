@@ -1,0 +1,250 @@
+[
+ {
+  "arquivo": "UU-Drag-001-03.jpg",
+  "nome": "Unicorn with a Dragon Tattoo",
+  "tipo": "basic",
+  "expansao": "Dragons",
+  "texto": "At least it's not a lower back tattoo...",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-002-03.jpg",
+  "nome": "Dragon Cosplay Unicorn",
+  "tipo": "basic",
+  "expansao": "Dragons",
+  "texto": "It's not a costume. It's a way of life.",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-003-03.jpg",
+  "nome": "Dragon Slayer Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "Unicorn cards in your Stable cannot be destroyed or otherwise affected by any card with \"Dragon\" in its name.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-004-03.jpg",
+  "nome": "Dragon Tamer Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, you may search the deck for a card with \"Dragon\" in its name and add it to your hand. Shuffle the deck.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-005-03.jpg",
+  "nome": "Dragon Rider Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, you may move an Upgrade or Downgrade card from any player's Stable to any other player's Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-006-03.jpg",
+  "nome": "Dragon Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "If this card leaves your Stable, you may DESTROY a Unicorn card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-007-02.jpg",
+  "nome": "Dragon's Breath",
+  "tipo": "magic",
+  "expansao": "Dragons",
+  "texto": "DESTROY a Unicorn card.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Drag-008-03.jpg",
+  "nome": "Dragon's Fire",
+  "tipo": "magic",
+  "expansao": "Dragons",
+  "texto": "SACRIFICE or DESTROY an Upgrade or Downgrade card.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Drag-009-02.jpg",
+  "nome": "Dragon-Scorched Stables",
+  "tipo": "magic",
+  "expansao": "Dragons",
+  "texto": "Each player must SACRIFICE all Upgrade and Downgrade cards.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Drag-010-03.jpg",
+  "nome": "Dragon Kiss",
+  "tipo": "magic",
+  "expansao": "Dragons",
+  "texto": "Search the deck for a Magic card and immediately play it. Shuffle the deck.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Drag-011-03.jpg",
+  "nome": "Dragon's Blessing",
+  "tipo": "upgrade",
+  "expansao": "Dragons",
+  "texto": "Downgrade cards in your Stable have no effect.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-012-02.jpg",
+  "nome": "Dragon's Curse",
+  "tipo": "downgrade",
+  "expansao": "Dragons",
+  "texto": "If this card is in your Stable at the beginning of your turn, you must DISCARD a card.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-013-03.jpg",
+  "nome": "Dragon Skies",
+  "tipo": "downgrade",
+  "expansao": "Dragons",
+  "texto": "If this card is in your Stable at the beginning of your turn, shuffle a Unicorn card from your Stable into the deck, then DRAW a card.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-014-03.jpg",
+  "nome": "Neigh, Foul Beast",
+  "tipo": "neigh",
+  "expansao": "Dragons",
+  "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-Drag-015-03.jpg",
+  "nome": "Angry Dragoncorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, each player must DISCARD a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-016-03.jpg",
+  "nome": "Apprentice Unicorn",
+  "tipo": "basic",
+  "expansao": "Dragons",
+  "texto": "Every Unicorn starts somewhere.",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-017-03.jpg",
+  "nome": "Dragon Protection",
+  "tipo": "upgrade",
+  "expansao": "Dragons",
+  "texto": "Your Unicorn cards cannot be destroyed or otherwise affected by triggered effects from any other player's cards.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-018-03.jpg",
+  "nome": "Dragon Summoner Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, you may search the discard pile for a card with \"Dragon\" in its name and add it to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-019-03.jpg",
+  "nome": "Dragon Turtle Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-020-03.jpg",
+  "nome": "Dragon's Fortune",
+  "tipo": "upgrade",
+  "expansao": "Dragons",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE this card, then take another turn.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-021.jpg",
+  "nome": "Dragon's Misfortune",
+  "tipo": "downgrade",
+  "expansao": "Dragons",
+  "texto": "If this card is in your Stable at the beginning of your turn, shuffle a card from your hand into the deck.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Drag-022-03.jpg",
+  "nome": "Friendly Dragoncorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, each player may DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-023-03.jpg",
+  "nome": "High Roller Unicorn",
+  "tipo": "basic",
+  "expansao": "Dragons",
+  "texto": "Critical hit!",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-024-03.jpg",
+  "nome": "Mage Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, you may search the deck for a Magic card and add it to your hand. Shuffle the deck.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-025-03.jpg",
+  "nome": "Scaled Flying Unicorn",
+  "tipo": "magical",
+  "expansao": "Dragons",
+  "texto": "When this card enters your Stable, each player must SACRIFICE a card. If this card would be sacrificed or destroyed, return it to your hand instead.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-026-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-027-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-028-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-029-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-030-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Drag-031-03.jpg",
+  "nome": "Baby Dragoncorn",
+  "tipo": "baby",
+  "expansao": "Dragons",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ }
+]

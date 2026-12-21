@@ -1,0 +1,226 @@
+[
+ {
+  "arquivo": "UU-Xmas-001.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Xmas",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-002.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Xmas",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-003.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Xmas",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-004.jpg",
+  "nome": "Fa La Llamacorn",
+  "tipo": "basic",
+  "expansao": "Xmas",
+  "texto": "\"Happy Holidays and Fleece Navidad!\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-005.jpg",
+  "nome": "Mariah Karaokecorn",
+  "tipo": "basic",
+  "expansao": "Xmas",
+  "texto": "\"All I want for Christmas is Uuuuunicorn!\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-006.jpg",
+  "nome": "Silly Chilly Unicorn",
+  "tipo": "basic",
+  "expansao": "Xmas",
+  "texto": "\"Every time I think I caught one, it disappears...\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-007.jpg",
+  "nome": "Sugar Crash Unicorn",
+  "tipo": "basic",
+  "expansao": "Xmas",
+  "texto": "\"Steal my candy cane and taste my candy pain.\"",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-008.jpg",
+  "nome": "Festive Flying Unicorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "When this card enters your Stable, you may pull a card at random from another player's hand. If this card is sacrificed or destroyed, return it to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-009.jpg",
+  "nome": "Flying Krampuscorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "When this card enters your Stable, you may STEAL a Baby Unicorn card. If this card is sacrificed or destroyed, return it to your hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-010.jpg",
+  "nome": "Friendly Snowmancorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may DRAW a card. If you STEAL or DESTROY another card, SACRIFICE Friendly Snowmancorn.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-011.jpg",
+  "nome": "Helper Elficorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "If this card is in your Stable at the beginning of your turn and you have 4 or fewer Unicorn cards in your Stable, you may DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-012.jpg",
+  "nome": "Not-So-Secret Santacorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "When this card enters your Stable, you may look at the top 2 cards of the deck. Add one of them to your hand and give the other card to another player.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-013.jpg",
+  "nome": "Nutcrackercorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "Baby Unicorn cards in your Stable cannot be sacrificed, destroyed, or stolen.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-014.jpg",
+  "nome": "Procrastinating Shoppercorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "When this card enters your Stable, you may DISCARD a card and look at the top 3 cards of the deck. Add one of them to your hand and DISCARD the other two cards.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-015.jpg",
+  "nome": "Unicorn Caroler",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "Each time another player plays a Neigh card when you try to play a card, that player must give you a card from their hand.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-016.jpg",
+  "nome": "White Elephantcorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "When this card enters your Stable, you may move a Downgrade card from your Stable to another player's Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-017.jpg",
+  "nome": "Winter Wondercorn",
+  "tipo": "magical",
+  "expansao": "Xmas",
+  "texto": "Each time an Upgrade card enters your Stable, DRAW a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-Xmas-018.jpg",
+  "nome": "Gift Receipt",
+  "tipo": "magic",
+  "expansao": "Xmas",
+  "texto": "Move a card in your Stable to another player's Stable, then pull a card from that player's hand.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Xmas-019.jpg",
+  "nome": "Nog Wild",
+  "tipo": "magic",
+  "expansao": "Xmas",
+  "texto": "DISCARD any number of cards from your hand, then DRAW the same number of cards. Take another turn.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Xmas-020.jpg",
+  "nome": "Silver Lining",
+  "tipo": "magic",
+  "expansao": "Xmas",
+  "texto": "SACRIFICE a card, then bring an Upgrade card from the discard pile into your Stable.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-Xmas-021.jpg",
+  "nome": "Jingle All the Neigh",
+  "tipo": "instant",
+  "expansao": "Xmas",
+  "texto": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile. You may DRAW a card.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-Xmas-022.jpg",
+  "nome": "Gift Inspector",
+  "tipo": "upgrade",
+  "expansao": "Xmas",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may look at the top 2 cards of the deck, then return them in any order.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-023.jpg",
+  "nome": "Gingerbread Stable",
+  "tipo": "upgrade",
+  "expansao": "Xmas",
+  "texto": "Each time a Unicorn card enters your Stable, you may DRAW a card.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-024.jpg",
+  "nome": "Ugly Holiday Sweater",
+  "tipo": "upgrade",
+  "expansao": "Xmas",
+  "texto": "Your Unicorn cards cannot be stolen.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-025.jpg",
+  "nome": "Humbug",
+  "tipo": "downgrade",
+  "expansao": "Xmas",
+  "texto": "Magical Unicorn cards cannot enter your Stable.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-026.jpg",
+  "nome": "Naughty List",
+  "tipo": "downgrade",
+  "expansao": "Xmas",
+  "texto": "Each time you STEAL or DESTROY a card, DISCARD a card.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-027.jpg",
+  "nome": "Oh, Deer",
+  "tipo": "downgrade",
+  "expansao": "Xmas",
+  "texto": "All of your Unicorns are considered Reindeer. Cards that affect Unicorn cards do not affect your Reindeer.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-Xmas-028.jpg",
+  "nome": "Uneaten Fruitcake",
+  "tipo": "downgrade",
+  "expansao": "Xmas",
+  "texto": "You cannot win the game if Uneaten Fruitcake is in your Stable.",
+  "subtipo": "Downgrade card"
+ }
+]

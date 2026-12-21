@@ -110,6 +110,19 @@ export const ajuda: Record<string, Ajuda> = {
     ],
     dicas: ['Combinem a escala do tema antes: o que seria 1, 50 e 100.', 'A dica vale pela comparação, não pelo exato.'],
   },
+  'unstable-oficial': {
+    objetivo: 'Unstable Unicorns (cartas oficiais, em inglês): ter 7 Unicórnios no seu estábulo (6 com 6 a 8 jogadores). Se o baralho acabar, vence quem tiver mais.',
+    passos: [
+      'Cada um escolhe um Baby Unicorn do Berçário (Nursery) e recebe 5 cartas.',
+      'Início do turno: use os efeitos de início das cartas do seu estábulo.',
+      'Compra: compre 1 carta. Ação: jogue UMA carta ou compre mais 1.',
+      'Unicórnios entram no seu estábulo; Magic tem efeito único; Upgrade e Downgrade vão para qualquer estábulo.',
+      'Quando alguém joga uma carta, os outros podem responder com Neigh para cancelá-la; Super Neigh não pode ser respondido.',
+      'Fim do turno: descarte até ficar com 7 cartas na mão.',
+      'Na criação da sala escolha os pacotes de expansão (o Base sempre entra).',
+    ],
+    dicas: ['Passe o mouse ou toque numa carta para ver o texto grande.', 'Guarde um Neigh para o Unicórnio que daria a vitória a alguém.'],
+  },
   'unstable-solo': {
     objetivo: 'Modo solo: DESTRUA os Unicórnios Básicos do Campo de Caça e evite destruir os 8 Nitridos escondidos. Vence com 24+ pontos.',
     passos: [

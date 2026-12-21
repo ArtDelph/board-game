@@ -1,0 +1,242 @@
+[
+ {
+  "arquivo": "alluring.jpg",
+  "nome": "Alluring Narwhal",
+  "tipo": "magical",
+  "expansao": "Base",
+  "texto": "When this card enters your Stable, you may move an Upgrade card from any player's Stable to your Stable.",
+  "subtipo": "Unicorn (Magical)"
+ },
+ {
+  "arquivo": "americorn.jpg",
+  "nome": "Americorn",
+  "tipo": "magical",
+  "expansao": "Base",
+  "texto": "When this card enters your Stable, you may take a card at random from any player's hand and add it to your hand.",
+  "subtipo": "Unicorn (Magical)"
+ },
+ {
+  "arquivo": "annoying.jpg",
+  "nome": "Annoying Flying Unicorn",
+  "tipo": "magical",
+  "expansao": "Base",
+  "texto": "When this card enters your Stable, you may choose any player. That player must DISCARD a card. If this card is sacrificed or destroyed, return it to your hand.",
+  "subtipo": "Unicorn (Magical)"
+ },
+ {
+  "arquivo": "babyblack.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyblue.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babybrown.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babycannibal.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babydeath.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babygarbage.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babygreen.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babygrenade.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babynarwhal.jpg",
+  "nome": "Baby Narwhal",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyorange.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babypink.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babypurple.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyrainbow.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyshotgun.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babysnake.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyupsidedown.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babywhite.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "babyyellow.jpg",
+  "nome": "Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "Base",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Unicorn (Baby)"
+ },
+ {
+  "arquivo": "backkick.jpg",
+  "nome": "Back Kick",
+  "tipo": "magic",
+  "expansao": "Base",
+  "texto": "Return a card in any player's Stable to that player's hand. That player must then DISCARD a card.",
+  "subtipo": "Magic"
+ },
+ {
+  "arquivo": "barbedwire.jpg",
+  "nome": "Barbed Wire",
+  "tipo": "downgrade",
+  "expansao": "Base",
+  "texto": "As long as this card is in your Stable, you must DISCARD a card each time a Unicorn enters or leaves your Stable.",
+  "subtipo": "Downgrade"
+ },
+ {
+  "arquivo": "basicblue.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "Popped collars are for date nights only.",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicgreen.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "Vinyl records and mixtapes only.",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicindigo.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "❤️🙌💅🙌❤️🤦‍♀️🤦‍♀️😂😂😂",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicnarwhal.jpg",
+  "nome": "Narwhal",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "This card has no special powers, but it sure is cute!",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicorange.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "Pumpkin spice is the pumpkin spice of life.",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicpurple.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "#nomakeup #nofilter #sunnies #shameless #selfie #basic #TGIF #unicornhairdontcare",
+  "subtipo": "Unicorn (Basic)"
+ },
+ {
+  "arquivo": "basicred.jpg",
+  "nome": "Basic Unicorn",
+  "tipo": "basic",
+  "expansao": "Base",
+  "texto": "Beards are like, so hot.",
+  "subtipo": "Unicorn (Basic)"
+ }
+]

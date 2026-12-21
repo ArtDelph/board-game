@@ -7,6 +7,7 @@ import { SkullClient } from './skull/Cliente';
 import { SaboteurClient } from './saboteur/Cliente';
 import { UnstableClient } from './unstable/Cliente';
 import { UnstableSoloClient } from './unstable-solo/Cliente';
+import { UnstableOficialClient } from './unstable-oficial/Cliente';
 import { ExplodingKittensClient } from './exploding-kittens/Cliente';
 import { ItoClient } from './ito/Cliente';
 
@@ -21,6 +22,7 @@ export const clientes: Record<string, ComponentType<ClienteProps>> = {
   saboteur: SaboteurClient as ComponentType<ClienteProps>,
   unstable: UnstableClient as ComponentType<ClienteProps>,
   'unstable-solo': UnstableSoloClient as ComponentType<ClienteProps>,
+  'unstable-oficial': UnstableOficialClient as ComponentType<ClienteProps>,
   'exploding-kittens': ExplodingKittensClient as ComponentType<ClienteProps>,
   ito: ItoClient as ComponentType<ClienteProps>,
 };

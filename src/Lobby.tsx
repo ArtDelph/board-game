@@ -4,6 +4,7 @@ import { comRetry, msgErro } from './conexao';
 import { games } from '../games';
 import { PACOTES, validarPacotes } from '../games/unstable/cartas';
 import { MODOS, validarModo, type Modo } from '../games/unstable/modos';
+import { PACOTES as PACOTES_UO, validarPacotes as validarPacotesUo, pacotesPadrao as pacotesPadraoUo } from '../games/unstable-oficial/cartas';
 import { BARALHOS, EXPANSOES, validarSetup as validarEk } from '../games/exploding-kittens/cartas';
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
@@ -30,7 +31,7 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'exploding-kittens': capaEk, ito: capaIto };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });
@@ -115,6 +116,7 @@ export function Lobby() {
   const [vars, setVars] = useState<Vars>({});
   const [s2, setS2] = useState(false);
   const [exps, setExps] = useState<string[]>([]);
+  const [exps2, setExps2] = useState<string[]>(() => pacotesPadraoUo());
   const [unModo, setUnModo] = useState<Modo>('classico');
   const [ekBar, setEkBar] = useState('original');
   const [ekExp, setEkExp] = useState<string[]>([]);
@@ -140,7 +142,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -313,6 +315,23 @@ export function Lobby() {
                 </div>
               </fieldset>}
 
+              {meta.id === 'unstable-oficial' && <fieldset>
+                <legend>Expansões <Ajuda dica="Pacotes oficiais embaralhados com o jogo base. O Base sempre entra." /></legend>
+                <div className="hp-opcoes">
+                  {PACOTES_UO.map((p) => {
+                    const fixo = p.id === 'base';
+                    const marcado = fixo || exps2.includes(p.id);
+                    return (
+                      <label key={p.id} className={marcado ? 'is-sel' : ''} aria-disabled={fixo || !p.pronto || undefined}>
+                        <input type="checkbox" checked={marcado} disabled={fixo || !p.pronto}
+                          onChange={(e) => setExps2((v) => (e.target.checked ? [...v, p.id] : v.filter((x) => x !== p.id)))} />
+                        <strong>{p.nome}{!p.pronto && ' (em breve)'}</strong><span>{p.sub}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>}
+
               {meta.id === 'exploding-kittens' && <fieldset>
                 <legend>Baralho <Ajuda dica="Cada baralho tem um limite próprio de jogadores." /></legend>
                 <div className="hp-opcoes">
@@ -336,7 +355,7 @@ export function Lobby() {
 
               {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 
-              <p className="hp-resumo"><strong>Resumo:</strong> {meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'unstable' && unModo !== 'classico' && ` · modo ${MODOS.find((m) => m.id === unModo)!.nome}`}{meta.id === 'unstable' && exps.length > 0 && ` · ${PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'exploding-kittens' && ` · ${ekInfo.nome}${ekExp.length ? ` + ${EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome).join(', ')}` : ''}`}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
+              <p className="hp-resumo"><strong>Resumo:</strong> {meta.nome} · {n} jogadores{meta.id === 'saboteur' && s2 && ' · Saboteur 2'}{meta.id === 'unstable' && unModo !== 'classico' && ` · modo ${MODOS.find((m) => m.id === unModo)!.nome}`}{meta.id === 'unstable' && exps.length > 0 && ` · ${PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'unstable-oficial' && ` · pacotes: ${PACOTES_UO.filter((p) => exps2.includes(p.id)).map((p) => p.nome).join(', ')}`}{meta.id === 'exploding-kittens' &&` · ${ekInfo.nome}${ekExp.length ? ` + ${EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome).join(', ')}` : ''}`}{meta.id === 'coup' && ` · tema ${TEMAS.find((t) => t.id === tema)!.nome}${rotuloCoup(emb, duq, tema, vars) ? ` · ${rotuloCoup(emb, duq, tema, vars)}` : ''}`}</p>
               <ComoJogar jogo={meta.id} nome={meta.nome} className="hp-btn hp-btn--cheio" />
               <button type="submit" className="hp-btn hp-btn--vermelho hp-btn--cheio" disabled={busy}>{busy ? 'Criando sala…' : 'Criar sala e pegar o link'}</button>
               <p className={`hp-msg${msg ? ' is-erro' : ''}`} role="status" aria-live="polite">{msg || 'Salas sem atividade expiram em 30 min (pausadas: até 3 h).'}</p>

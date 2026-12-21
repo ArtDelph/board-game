@@ -1,0 +1,462 @@
+// Catalogo OFICIAL do Unstable Unicorns (nomes e textos em ingles, fieis as cartas).
+// Dados: catalogo/catalogo.json (id, nome, tipo, pacote, texto, qtd). Efeitos: tabela EFEITOS abaixo (chave = id do catalogo).
+// Regras gerais: docs/manuais/estabulo-selvagem.md (§n), que espelha o oficial. Ambiguidades: docs/duvidas.md (Unstable Oficial).
+import catalogo from './catalogo/catalogo.json';
+
+/** Tipos internos: bebe=Baby, basico=Basic, magico=Magical, magia=Magic, upgrade, downgrade, instant (Neigh/Super Neigh/Instant). */
+export type Tipo = 'bebe' | 'basico' | 'magico' | 'magia' | 'upgrade' | 'downgrade' | 'instant';
+/** Que cartas uma acao aceita. 'criatura' = Unicorn (Baby/Basic/Magical); 'upgdown' = Upgrade ou Downgrade. */
+export type Filtro = 'carta' | 'criatura' | 'basico' | 'bebe' | 'magia' | 'instant' | 'upgrade' | 'downgrade' | 'upgdown'
+  | 'permanente'; // carta que pode ficar num estabulo (Unicorn/Upgrade/Downgrade)
+
+/** Ramo de "A. OR B." (Adventures): rotulo = texto do botao. */
+export interface Ramo { rotulo: string; acoes: Acao[]; entao?: boolean }
+
+export type Acao =
+  | { f: 'confirmar' } // "may" (§6.6): pergunta antes do resto do efeito
+  | { f: 'ou'; ramos: Ramo[]; pode?: boolean } // "A. OR B."; pode = "you may" (pode pular)
+  | { f: 'comprar'; n: number; cada?: boolean } // cada = "each player may DRAW" (cada um confirma)
+  | { f: 'descartar'; n: number; quem?: 'eu' | 'alvo' | 'cada' | 'outros'; filtro?: Filtro }
+  | { f: 'descartarMao' } // "DISCARD your hand"
+  | { f: 'recuperarEsta' } // "Return this card to your hand" (do descarte, apos sair)
+  | { f: 'clandestino' } // Stowaway: compra, revela; Unicorn/Upgrade/Downgrade entra no estabulo
+  | { f: 'verMaos' } // Silver Tongue: outros revelam a mao para voce
+  | { f: 'darCarta' } // Silver Tongue: cada outro jogador te da 1 carta (quem da escolhe)
+  | { f: 'semCompra' } // Royal Hooves: no lugar da fase de compra
+  | { f: 'mochila' } // interno: Extremely Small Backpack vai para outro estabulo
+  | { f: 'escolherJogador'; outro?: boolean } // §6.9
+  | { f: 'destruir'; filtro: Filtro; de?: 'alvo'; cada?: boolean } // §6.3
+  | { f: 'sacrificar'; filtro: Filtro; quem?: 'eu' | 'cada'; todos?: boolean } // §6.3
+  | { f: 'sacrificarOuDestruir'; filtro: Filtro }
+  | { f: 'sacrificarEsta' }
+  | { f: 'roubar'; filtro: Filtro; vinculo?: 'sair' | 'fim'; de?: 'alvo' } // §6.4; vinculo = devolve depois (Seductive, Lasso); de alvo = so do jogador escolhido
+  | { f: 'moverEsta' } // Charming Bardicorn: move esta carta para outro estabulo (define o alvo)
+  | { f: 'olharTopo'; n: number; mao?: number } // olha n do topo; mao = quantas pegar (resto descartado); sem mao = devolve na ordem escolhida
+  | { f: 'feitico' } // Warlock Unicorn: SACRIFICE any number, then DESTROY the same number
+  | { f: 'bray' } // Prismatic Bray: DISCARD up to 2, escolhe esse numero de jogadores, cada um SACRIFICA um Unicorn
+  | { f: 'raio' } // Chain Lightning: o jogador atingido pode repetir em outro jogador
+  | { f: 'critico'; carta: string } // Critical Hit: a Magic volta para a mao e e jogada de novo
+  | { f: 'devolver'; filtro: Filtro; de: 'qualquer' | 'cada' | 'alvo' } // §6.5
+  | { f: 'buscar'; de: 'baralho' | 'descarte'; filtro: Filtro; para: 'mao' | 'estabulo' | 'jogar'; topo?: number; nome?: string; exato?: boolean } // §6.11/§6.12; jogar = Dragon Kiss; exato = nome igual (Apocalypse)
+  // ---------- Rainbow Apocalypse ----------
+  | { f: 'cadaJogador'; acoes: Acao[]; entao?: boolean } // "each player must X(, then Y)": um grupo por jogador, na ordem
+  | { f: 'exigir'; filtro: Filtro; n: number } // falha se o dono nao tem n cartas sacrificaveis (Unicorns of the Apocalypse)
+  | { f: 'passarCarta' } // The Magical Pugicorn: cada um escolhe 1 da mao e passa para a esquerda (simultaneo)
+  | { f: 'jogadores'; outro?: boolean; efeito: 'princesa' | 'guerra' } // "choose any number of players" (Princess / War)
+  | { f: 'fofo' } // A Cute Attack: ate 3 Unicorns do alvo ao descarte sem efeitos; o mesmo numero de Babies entra
+  | { f: 'soneca' } // Unicorn Nap: o alvo pula o proximo turno
+  | { f: 'semAcao' } // Special Delivery: pula a fase de Acao
+  | { f: 'embaralhar'; de: 'estabulo' | 'mao'; filtro: Filtro } // "shuffle a card from your ... into the deck" (Dragon Skies/Misfortune)
+  | { f: 'baixarDaMao'; filtro: Filtro }
+  | { f: 'trocarMaos' }
+  | { f: 'puxar'; ver?: boolean } // carta da mao do alvo (ver = escolhe olhando)
+  | { f: 'bebe' } // Baby do Bercario para o proprio estabulo
+  | { f: 'embaralharDescarte' }
+  | { f: 'sacudir' } // mao + descarte no baralho, compra 5
+  | { f: 'turnoExtra' }
+  | { f: 'acaoExtra' }
+  | { f: 'encerrarTurno' }
+  | { f: 'irParaFim' } // Zombie Unicorn: pula direto para a fase de Fim do turno
+  | { f: 'passarEsquerda' } // Puppicorn: vai para o estabulo do jogador a esquerda
+  | { f: 'compartilhar' } // Sharing is Caring: 1 Unicorn de cada estabulo, embaralha e redistribui
+  | { f: 'mover'; filtro: Filtro; meu?: boolean } // meu = so do proprio estabulo (Pillaging Pirate)
+  | { f: 'trocarCriatura' } // Unicorn Swap
+  | { f: 'encolher' } // Unicorn Shrinkray
+  | { f: 'cavaleiro'; vitima: string; bk: string; por?: string } // interno: Black Knight (§6.10); por = quem destroi (Wall of Horns)
+  | { f: 'fenix'; vitima: string; motivo: 'sacrificar' | 'destruir'; n?: number } // interno: Phoenix (n=1) / Survival Kit (n=2)
+  | { f: 'pequeno' } // interno: Tiny Stable (sacrifica ate ficar com 5 Unicorns)
+  | { f: 'interromper'; tipo: 'roubar' | 'morte'; vitima: string; de: string; motivo: 'roubar' | 'sacrificar' | 'destruir'; destino?: string; por?: string }; // interno: janela de Fishing Rod/Unicorn Net
+
+/** entrar/inicio/fim/sair: cartas no estabulo (§5.3, §4); jogar: Magic (§5.4). sair = sacrificada/destruida. */
+/** deixar = sai do estabulo por qualquer motivo ("If this card leaves your Stable", Dragon Unicorn). */
+/** destruida = "If this card is destroyed" (Berserkercorn); neigh = Neigh que resolveu, executado pelo jogador cuja carta parou. */
+/** neighEu = Neigh que resolveu, executado por quem jogou o Neigh (Neigh, Thank You). */
+export type Gatilho = 'entrar' | 'inicio' | 'fim' | 'sair' | 'jogar' | 'deixar' | 'destruida' | 'neigh' | 'neighEu';
+/** entao: "if you do"/"then" (§6.7) -- se um passo falhar, o resto do efeito nao acontece. */
+export interface Efeito { quando: Gatilho; opcional?: boolean; entao?: boolean; acoes: Acao[] }
+
+/** Efeitos continuos (lidos por game.ts, §6.10). */
+export type Passivo =
+  | 'valeDois' // conta como 2 Unicorns
+  | 'semInstant' // dono nao joga Instant
+  | 'protegido' // cartas que o dono joga nao podem ser Neigh'd (§7.5)
+  | 'aura' // Unicorns do dono nao podem ser destruidos
+  | 'indestrutivel' | 'antiMagia'
+  | 'semDestruirMagia' // nao pode ser destruida por Magic (Magical Kittencorn)
+  | 'intocavel' | 'errante'
+  | 'maoAberta'
+  | 'semUpgrade' // dono nao joga Upgrade
+  | 'cego' // efeitos dos Unicorns do dono nao ativam (§6.1)
+  | 'rainha' // Basic Unicorns nao entram nos outros estabulos
+  | 'rainhaJogar' // outros jogadores nao podem JOGAR Basic Unicorns (Queen Bee)
+  | 'arame' // Unicorn entra/sai do estabulo: dono descarta 1
+  | 'voltaMao' // se sacrificada/destruida, volta a mao
+  | 'fenix' // se sacrificada/destruida e o dono tiver carta na mao, fica no estabulo
+  | 'fenixDescarta' // se fosse sacrificada/destruida, o dono pode DESCARTAR 1 no lugar (Unicorn Phoenix)
+  | 'cavaleiro' // pode ser sacrificada no lugar de outro Unicorn destruido
+  | 'precisaBasico' // so entra em estabulo com Basic Unicorn
+  | 'duasAcoes'
+  | 'irrevogavel' // Instant que nao pode ser respondida (Super Neigh, §7.4)
+  | 'limite2' | 'limite3' | 'limiteMais2' | 'limiteMais3' // limite de mao (§4.4)
+  | 'semBasico'
+  | 'panda' // Pandamonium: Unicorns do dono viram Pandas (nao contam e nao sao afetados por cartas de Unicorn)
+  | 'estabuloPequeno' // Tiny Stable: no maximo 5 Unicorns no estabulo do dono
+  | 'bencao' // Dragon's Blessing: Downgrades no estabulo do dono nao tem efeito
+  | 'antiDragao' // Dragon Slayer: Unicorns do dono imunes a cartas com "Dragon" no nome
+  | 'protecaoDragao' // Dragon Protection: Unicorns do dono imunes a efeitos disparados de cartas de outros jogadores
+  | 'kit' // Unicorn Survival Kit: Unicorn do dono sacrificado/destruido -> pode DESCARTAR 2 no lugar
+  | 'semInicio' // Broken Sundial: dono pula a fase de Inicio de Turno
+  | 'mochila' // Extremely Small Backpack: a cada compra, descarta 1; mao vazia -> vai a outro estabulo
+  | 'manchaNegra' // The Black Spot: nao vence com Basic Unicorn no estabulo
+  | 'aoMar' // Unicorn Overboard: Unicorn do dono sacrificado/destruido -> DESCARTA 1
+  | 'semRoubo' // Paladin Unicorn: dono nao ROUBA cartas de outros estabulos
+  | 'sanidade' // Medieval Sanitation: efeitos disparados dos Unicorns do dono nao ativam
+  | 'paz' // Divine Peace: efeitos das cartas do dono nao DESTROEM
+  | 'hex' // Hex: dono pula a compra; mao vazia -> vai a outro estabulo
+  | 'critico' // Critical Hit: ao jogar Magic, pode sacrificar e jogar a Magic de novo
+  | 'muralha' // Wall of Horns: quem destruir um Unicorn do dono -> dono pode puxar 1 da mao dele
+  | 'interRoubo' // Fishing Rod: Instant jogada quando outro jogador tenta ROUBAR (janela de evento)
+  | 'interMorte' // Unicorn Net: Instant jogada quando alguem tenta SACRIFICAR/DESTRUIR (janela de evento)
+  | 'interInicio' // Flare Gun: Instant jogada no inicio do turno de outro jogador (janela de evento)
+  | 'semDestruirGatilho' // The Tiniest Unicorn: nao pode ser destruida por efeitos disparados (nao-Magic)
+  | 'cupcakes'; // Cupcakes for Everyone: Upgrades do dono afetam o estabulo de cada jogador
+
+export type Pacote = 'base' | 'dragons' | 'adventures' | 'xmas' | 'legends' | 'rainbow' | 'apocalypse' | 'chaos' | 'control'
+  | 'chaos-control' | 'nsfw' | 'extras';
+export interface PacoteInfo { id: Pacote; nome: string; sub: string; pronto: boolean; padrao?: boolean }
+/** Pacotes da sala (setupData.pacotes). base sempre ligado. So pacotes com pronto:true podem ser escolhidos. */
+export const PACOTES: PacoteInfo[] = [
+  { id: 'base', nome: 'Base', sub: 'Jogo base (sempre incluído)', pronto: true },
+  { id: 'dragons', nome: 'Dragons', sub: 'Dragões e filhotes de dragão', pronto: true },
+  { id: 'adventures', nome: 'Adventures', sub: 'Aventuras e masmorras', pronto: true },
+  { id: 'xmas', nome: 'Christmas', sub: 'Unicórnios natalinos', pronto: false },
+  { id: 'legends', nome: 'Legends', sub: 'Lendas e mitos', pronto: true },
+  { id: 'rainbow', nome: 'Rainbow Apocalypse', sub: 'Arco-íris do fim do mundo', pronto: true },
+  { id: 'apocalypse', nome: 'Unicorns of the Apocalypse', sub: 'Cavaleiros do apocalipse', pronto: true },
+  { id: 'chaos', nome: 'Chaos', sub: 'Mais caos na mesa', pronto: false },
+  { id: 'control', nome: 'Control', sub: 'Mais controle na mesa', pronto: false },
+  { id: 'chaos-control', nome: 'Chaos & Control', sub: 'Cartas mistas de caos e controle', pronto: false },
+  // Decisao do usuario: NSFW ligado por padrao quando ficar pronto (pacotesPadrao le `padrao`).
+  { id: 'nsfw', nome: 'NSFW', sub: 'Conteúdo adulto', pronto: false, padrao: true },
+  { id: 'extras', nome: 'Extras', sub: 'Promos e cartas avulsas', pronto: false },
+];
+
+/** Valida setupData.pacotes (Lobby e setup). base sempre incluido; desconhecido ou nao pronto lanca erro. */
+export function validarPacotes(x: unknown): Pacote[] {
+  if (x === undefined || x === null) return ['base'];
+  if (!Array.isArray(x)) throw new Error('pacotes deve ser uma lista');
+  for (const p of x) {
+    const info = PACOTES.find((d) => d.id === p);
+    if (typeof p !== 'string' || !info) throw new Error(`Pacote desconhecido: ${String(p)}`);
+    if (!info.pronto) throw new Error(`Pacote ainda não disponível: ${info.nome}`);
+  }
+  return PACOTES.map((p) => p.id).filter((id) => id === 'base' || x.includes(id));
+}
+/** Pacotes ligados por padrao numa sala nova (base + os marcados `padrao` que ja estejam prontos). */
+export const pacotesPadrao = (): Pacote[] => PACOTES.filter((p) => p.pronto && (p.id === 'base' || p.padrao)).map((p) => p.id);
+
+export interface CartaDef {
+  /** id do catalogo (unico) */
+  id: string;
+  nome: string;
+  tipo: Tipo;
+  qtd: number;
+  /** texto oficial (ingles) */
+  texto: string;
+  pacote: Pacote;
+  arquivo?: string;
+  efeitos?: Efeito[];
+  passivos?: Passivo[];
+  /** false = carta sem efeito implementado (fica fora do baralho no setup) */
+  implementada: boolean;
+}
+
+type Extra = { efeitos?: Efeito[]; passivos?: Passivo[] };
+const ent = (acoes: Acao[], opcional = false, entao = false): Efeito => ({ quando: 'entrar', acoes, opcional, entao });
+const ini = (acoes: Acao[], opcional = true, entao = false): Efeito => ({ quando: 'inicio', acoes, opcional, entao });
+const jog = (acoes: Acao[], entao = false): Efeito => ({ quando: 'jogar', acoes, entao });
+const VOLTA: Passivo[] = ['voltaMao']; // "If this card is sacrificed or destroyed, return it to your hand."
+
+/** Pacote Dragons (textos oficiais por id em catalogo.json). Basic e Baby Dragoncorn nao precisam de entrada: Babies ja
+ *  voltam ao Bercario ao sair (§5.1), que e o texto do Baby Dragoncorn. "Dragon" no nome = substring (docs/duvidas.md). */
+const DRAGONS: Record<string, Extra> = {
+  dragonsblessing: { passivos: ['bencao'] }, // Downgrades in your Stable have no effect
+  'UU-Drag-011-03': { passivos: ['bencao'] }, // Dragon's Blessing
+  dragonsbreath: { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] }, // DESTROY a Unicorn
+  'UU-Drag-007-02': { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] }, // Dragon's Breath
+  dragonscurse: { efeitos: [ini([{ f: 'descartar', n: 1 }], false)] }, // beginning of turn: must DISCARD a card
+  'UU-Drag-012-02': { efeitos: [ini([{ f: 'descartar', n: 1 }], false)] }, // Dragon's Curse
+  dragonsfire: { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] }, // SACRIFICE or DESTROY an Upgrade/Downgrade
+  'UU-Drag-008-03': { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] }, // Dragon's Fire
+  'UU-Drag-003-03': { passivos: ['antiDragao'] }, // Dragon Slayer Unicorn
+  'UU-Drag-004-03': { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'carta', para: 'mao', nome: 'Dragon' }], true)] }, // Dragon Tamer
+  'UU-Drag-005-03': { efeitos: [ent([{ f: 'mover', filtro: 'upgdown' }], true)] }, // Dragon Rider
+  'UU-Drag-006-03': { efeitos: [{ quando: 'deixar', opcional: true, acoes: [{ f: 'destruir', filtro: 'criatura' }] }] }, // Dragon Unicorn
+  'UU-Drag-009-02': { efeitos: [jog([{ f: 'sacrificar', filtro: 'upgdown', quem: 'cada', todos: true }])] }, // Dragon-Scorched Stables
+  'UU-Drag-010-03': { efeitos: [jog([{ f: 'buscar', de: 'baralho', filtro: 'magia', para: 'jogar' }])] }, // Dragon Kiss
+  'UU-Drag-013-03': { efeitos: [ini([{ f: 'embaralhar', de: 'estabulo', filtro: 'criatura' }, { f: 'comprar', n: 1 }], false, true)] }, // Dragon Skies
+  'UU-Drag-014-03': {}, // Neigh, Foul Beast = Neigh (§7.2)
+  'UU-Drag-015-03': { efeitos: [ent([{ f: 'descartar', n: 1, quem: 'cada' }])] }, // Angry Dragoncorn
+  'UU-Drag-017-03': { passivos: ['protecaoDragao'] }, // Dragon Protection
+  'UU-Drag-018-03': { efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'carta', para: 'mao', nome: 'Dragon' }], true)] }, // Dragon Summoner
+  'UU-Drag-019-03': { efeitos: [ent([{ f: 'comprar', n: 1 }])] }, // Dragon Turtle
+  'UU-Drag-020-03': { efeitos: [ini([{ f: 'sacrificarEsta' }, { f: 'turnoExtra' }], true, true)] }, // Dragon's Fortune
+  'UU-Drag-021': { efeitos: [ini([{ f: 'embaralhar', de: 'mao', filtro: 'carta' }], false)] }, // Dragon's Misfortune
+  'UU-Drag-022-03': { efeitos: [ent([{ f: 'comprar', n: 1, cada: true }])] }, // Friendly Dragoncorn: each player MAY draw
+  'UU-Drag-024-03': { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'magia', para: 'mao' }], true)] }, // Mage Unicorn
+  'UU-Drag-025-03': { passivos: VOLTA, efeitos: [ent([{ f: 'sacrificar', filtro: 'carta', quem: 'cada' }])] }, // Scaled Flying Unicorn
+};
+
+const sai = (acoes: Acao[], opcional = false): Efeito => ({ quando: 'sair', acoes, opcional });
+const ou = (pode: boolean, ...ramos: Ramo[]): Acao => ({ f: 'ou', pode, ramos });
+
+/** Pacote Adventures (textos oficiais por id em catalogo.json; interpretacoes em docs/duvidas.md 18+). Baby e Basic nao
+ *  precisam de entrada (Baby ja volta ao Bercario ao sair/voltar a mao, §5.1). Fishing Rod, Flare Gun e Unicorn Net
+ *  interrompem eventos (roubo/sacrificio/destruicao/inicio de turno): janela de evento em game.ts (docs/duvidas.md 20, 37+). */
+const ADVENTURES: Record<string, Extra> = {
+  'UU-Adv-035': { passivos: ['interRoubo'] }, // Fishing Rod: "when another player tries to STEAL a card ... into your Stable instead"
+  'UU-Adv-036': { passivos: ['interInicio'] }, // Flare Gun: "beginning of another player's turn ... skip Beginning of Turn and Draw"
+  'UU-Adv-038': { passivos: ['interMorte'] }, // Unicorn Net: "any player tries to SACRIFICE or DESTROY a card. Add that card to your hand"
+  'UU-Adv-009': { efeitos: [sai([ou(true, // Bungee Jumping: sacrificed/destroyed -> may SACRIFICE a Downgrade OR return to hand
+    { rotulo: 'SACRIFICAR um Downgrade', acoes: [{ f: 'sacrificar', filtro: 'downgrade' }] },
+    { rotulo: 'Voltar esta carta para a mão', acoes: [{ f: 'recuperarEsta' }] })])] },
+  'UU-Adv-010': { efeitos: [ent([ou(true, // Cutthroat Captain: STEAL a Baby OR Basic do descarte para o estabulo
+    { rotulo: 'ROUBAR um Baby Unicorn', acoes: [{ f: 'roubar', filtro: 'bebe' }] },
+    { rotulo: 'Basic Unicorn do descarte para o estábulo', acoes: [{ f: 'buscar', de: 'descarte', filtro: 'basico', para: 'estabulo' }] })])] },
+  'UU-Adv-011': { passivos: ['semBasico'], efeitos: [ini([{ f: 'comprar', n: 1 }])] }, // Extreme Adventurer
+  'UU-Adv-012': { efeitos: [sai([{ f: 'buscar', de: 'descarte', filtro: 'instant', para: 'mao' }], true)] }, // Fearless
+  'UU-Adv-013': { efeitos: [sai([ou(true, // First Mer-Mate
+    { rotulo: 'COMPRAR 2 cartas', acoes: [{ f: 'comprar', n: 2 }] },
+    { rotulo: 'Basic Unicorn da mão para o estábulo', acoes: [{ f: 'baixarDaMao', filtro: 'basico' }] })])] },
+  'UU-Adv-014': { efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'puxar', ver: true }], true)] }, // Fisherman
+  'UU-Adv-015': { efeitos: [ent([ou(true, // Hornswoggler
+    { rotulo: 'DESCARTAR a mão e COMPRAR 3', acoes: [{ f: 'descartarMao' }, { f: 'comprar', n: 3 }], entao: true },
+    { rotulo: 'Trocar de mão com outro jogador', acoes: [{ f: 'escolherJogador', outro: true }, { f: 'trocarMaos' }] })])] },
+  'UU-Adv-016': { efeitos: [ent([ou(true, // Pillaging Pirate
+    { rotulo: 'ROUBAR um Upgrade', acoes: [{ f: 'roubar', filtro: 'upgrade' }] },
+    { rotulo: 'Mover um Downgrade seu para outro estábulo', acoes: [{ f: 'mover', filtro: 'downgrade', meu: true }] })])] },
+  'UU-Adv-017': { efeitos: [ent([ou(true, // Salty Seadogicorn
+    { rotulo: 'Cada outro jogador DESCARTA 1', acoes: [{ f: 'descartar', n: 1, quem: 'outros' }] },
+    { rotulo: 'COMPRAR 1 carta', acoes: [{ f: 'comprar', n: 1 }] })])] },
+  'UU-Adv-018': { efeitos: [ent([{ f: 'clandestino' }], true)] }, // Stowaway
+  'UU-Adv-019': { efeitos: [ini([{ f: 'descartar', n: 1 }, { f: 'escolherJogador', outro: true }, { f: 'puxar' }], true, true)] }, // Vagabond
+  'UU-Adv-020': { efeitos: [ini([{ f: 'descartar', n: 1 }, { f: 'sacrificar', filtro: 'downgrade' }], true, true)] }, // Survivalist
+  'UU-Adv-021': { efeitos: [jog([ou(false, // Glowing Horn
+    { rotulo: 'SACRIFICAR e depois DESTRUIR uma carta', acoes: [{ f: 'sacrificar', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }], entao: true },
+    { rotulo: 'Carta do descarte para o estábulo', acoes: [{ f: 'buscar', de: 'descarte', filtro: 'permanente', para: 'estabulo' }] })])] },
+  'UU-Adv-022': { efeitos: [jog([ou(false, // Metal Detector
+    { rotulo: 'COMPRAR 3 e DESCARTAR 1', acoes: [{ f: 'comprar', n: 3 }, { f: 'descartar', n: 1 }] },
+    { rotulo: 'Carta do descarte para a mão', acoes: [{ f: 'buscar', de: 'descarte', filtro: 'carta', para: 'mao' }] })])] },
+  'UU-Adv-023': { efeitos: [jog([ou(false, // Mysterious Compass
+    { rotulo: 'DESCARTAR 3 e jogar outro turno', acoes: [{ f: 'descartar', n: 3 }, { f: 'turnoExtra' }], entao: true },
+    { rotulo: 'Dar um Unicorn e ROUBAR um do mesmo jogador', acoes: [{ f: 'trocarCriatura' }] })])] },
+  'UU-Adv-024': { efeitos: [jog([ou(false, // Silver Tongue
+    { rotulo: 'Ver as mãos dos outros jogadores', acoes: [{ f: 'verMaos' }] },
+    { rotulo: 'Cada outro jogador te dá 1 carta', acoes: [{ f: 'darCarta' }] })])] },
+  'UU-Adv-025': { efeitos: [jog([{ f: 'descartar', n: 2 }, { f: 'bebe' }, { f: 'bebe' }], true)] }, // The Great Baby Heist
+  'UU-Adv-026': { efeitos: [jog([ou(false, // Unicorn Shovel
+    { rotulo: 'Unicorn do descarte para o estábulo', acoes: [{ f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }] },
+    { rotulo: '2 Unicorns do descarte para a mão', acoes: [{ f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'mao' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'mao' }] })])] },
+  'UU-Adv-027': { efeitos: [ini([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'comprar', n: 3 }], true, true)] }, // Ancient Ritual
+  'UU-Adv-028': { efeitos: [ini([{ f: 'sacrificarEsta' }, { f: 'roubar', filtro: 'criatura' }], true, true)] }, // Pit Covered in Leaves
+  'UU-Adv-029': { efeitos: [ini([{ f: 'escolherJogador', outro: true }, { f: 'puxar' }, { f: 'semCompra' }], true, true)] }, // Royal Hooves
+  'UU-Adv-030': { passivos: ['kit'] }, // Unicorn Survival Kit
+  'UU-Adv-031': { passivos: ['semInicio'] }, // Broken Sundial
+  'UU-Adv-032': { passivos: ['mochila'] }, // Extremely Small Backpack
+  'UU-Adv-033': { passivos: ['manchaNegra'] }, // The Black Spot
+  'UU-Adv-034': { passivos: ['aoMar'] }, // Unicorn Overboard
+  'UU-Adv-037': {}, // Neigh, Mate! = Neigh (§7.2)
+};
+
+/** Pacote Legends (textos oficiais por id em catalogo.json; interpretacoes em docs/duvidas.md 26+). Babies (001/002/004):
+ *  "return it to the Nursery instead" ja e a regra de todo Baby (§5.1); Basics sem efeito. */
+const LEGENDS: Record<string, Extra> = {
+  'UU-Lgnd-009': { efeitos: [ent([{ f: 'destruir', filtro: 'criatura' }]), // Berserkercorn: enters -> DESTROY a Unicorn
+    { quando: 'destruida', acoes: [{ f: 'sacrificar', filtro: 'criatura' }] }] }, // destroyed -> SACRIFICE a Unicorn
+  'UU-Lgnd-010': { efeitos: [ini([{ f: 'moverEsta' }, { f: 'roubar', filtro: 'criatura', de: 'alvo' }, { f: 'comprar', n: 1 }], true, true)] }, // Charming Bardicorn
+  'UU-Lgnd-011': { efeitos: [ini([{ f: 'sacrificarEsta' }, { f: 'olharTopo', n: 4, mao: 2 }], true, true)] }, // Divine Unicorn
+  'UU-Lgnd-012': { efeitos: [ent([{ f: 'descartar', n: 1 }, { f: 'buscar', de: 'baralho', filtro: 'upgrade', para: 'estabulo' }], true, true)] }, // Dwarficorn Artificer
+  'UU-Lgnd-013': { efeitos: [ent([{ f: 'feitico' }])] }, // Warlock Unicorn ("may": escolher 0)
+  'UU-Lgnd-014': { efeitos: [ent([{ f: 'olharTopo', n: 3 }], true)] }, // Elficorn Scout
+  'UU-Lgnd-015': { efeitos: [ent([{ f: 'descartar', n: 2 }, { f: 'roubar', filtro: 'carta' }], true, true)] }, // Rogue Unicorn
+  'UU-Lgnd-016': { passivos: ['semRoubo'], efeitos: [ent([{ f: 'destruir', filtro: 'carta' }], true)] }, // Paladin Unicorn
+  'UU-Lgnd-017': { efeitos: [ent([{ f: 'descartar', n: 1 }, { f: 'buscar', de: 'baralho', filtro: 'magia', para: 'jogar' }], true, true)] }, // Wizard Unicorn
+  'UU-Lgnd-018': { efeitos: [ent([{ f: 'mover', filtro: 'upgdown', meu: true }, { f: 'roubar', filtro: 'upgdown', de: 'alvo' }], true, true)] }, // Orcicorn Raider
+  'UU-Lgnd-019': { efeitos: [ini([{ f: 'semCompra' }, { f: 'bebe' }], true, true)] }, // Beast Master Unicorn
+  'UU-Lgnd-020': { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] }, // Raze the Stables
+  'UU-Lgnd-021': { efeitos: [jog([{ f: 'descartar', n: 2 }, { f: 'roubar', filtro: 'criatura' }], true)] }, // Alignment Change
+  'UU-Lgnd-022': { efeitos: [jog([{ f: 'bray' }])] }, // Prismatic Bray
+  'UU-Lgnd-023': { efeitos: [jog([{ f: 'sacrificar', filtro: 'criatura', quem: 'cada' }])] }, // Fireball
+  'UU-Lgnd-024': { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'destruir', filtro: 'criatura', de: 'alvo' }, { f: 'raio' }])] }, // Chain Lightning
+  'UU-Lgnd-025': { efeitos: [jog([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }], true)] }, // Necromancy
+  'UU-Lgnd-026': { passivos: ['sanidade'] }, // Medieval Sanitation
+  'UU-Lgnd-027': { passivos: ['paz'] }, // Divine Peace
+  'UU-Lgnd-028': { passivos: ['hex'] }, // Hex
+  'UU-Lgnd-029': { passivos: ['critico'] }, // Critical Hit
+  'UU-Lgnd-030': { passivos: ['limiteMais3'] }, // Extradimensional Saddlebag
+  'UU-Lgnd-031': { passivos: ['muralha'] }, // Wall of Horns
+  'UU-Lgnd-032': { efeitos: [{ quando: 'neigh', opcional: true, acoes: [{ f: 'comprar', n: 1 }] }] }, // Neigh, M'Lord: that player may DRAW
+  'UU-Lgnd-033': { efeitos: [{ quando: 'neigh', acoes: [{ f: 'descartar', n: 1 }] }] }, // Neigh, Peasant: that player must DISCARD
+  'UU-Lgnd-034': {}, // Neigh, Scoundrel = Neigh (§7.2)
+};
+
+/** Pacote Rainbow Apocalypse (textos oficiais por id em catalogo.json; interpretacoes em docs/duvidas.md 42+). Babies
+ *  (001/002) = regra de todo Baby (§5.1); Basics (003/004) sem efeito. */
+const RAINBOW: Record<string, Extra> = {
+  'UU-Rain-005-02': { efeitos: [ent([{ f: 'passarCarta' }])] }, // The Magical Pugicorn: each player passes a card to the left
+  'UU-Rain-006-02': { passivos: ['semDestruirGatilho'] }, // The Tiniest Unicorn: cannot be destroyed by triggered card effects
+  'UU-Rain-007-02': { efeitos: [ent([{ f: 'cadaJogador', entao: true, // Cotton Candy Llamacorn: each player SACRIFICE a Unicorn, then DRAW
+    acoes: [{ f: 'sacrificar', filtro: 'criatura' }, { f: 'comprar', n: 1 }] }])] },
+  'UU-Rain-008-02': { efeitos: [ent([{ f: 'jogadores', efeito: 'princesa' }])] }, // Unicorn Rainbow Princess
+  'UU-Rain-009-02': { efeitos: [ent([{ f: 'baixarDaMao', filtro: 'upgrade' }], true)] }, // Glitter Unicorn: may bring an Upgrade from hand
+  'UU-Rain-010-02': { passivos: VOLTA, efeitos: [ent([{ f: 'sacrificar', filtro: 'carta', quem: 'cada' }])] }, // Adorable Flying Unicorn
+  'UU-Rain-011-02': { efeitos: [jog([{ f: 'escolherJogador' }, { f: 'fofo' }])] }, // A Cute Attack
+  'UU-Rain-013-02': { efeitos: [jog([{ f: 'escolherJogador' }, { f: 'soneca' }])] }, // Unicorn Nap: that player skips their next turn
+  'UU-Rain-014-02': { efeitos: [ini([{ f: 'bebe' }, { f: 'semAcao' }], true, true)] }, // Special Delivery: Baby; if you do, skip Action
+  'UU-Rain-015-02': { efeitos: [ini([{ f: 'comprar', n: 3 }, { f: 'irParaFim' }], true, true)] }, // Rainbow Sprinkles: DRAW 3, skip to End
+  'UU-Rain-016-02': { passivos: ['cupcakes'] }, // Cupcakes for Everyone
+  'UU-Rain-017-02': { passivos: ['limite3'] }, // Tiny Hooves: your hand limit is 3
+  'UU-Rain-018-02': { efeitos: [ // Neigh, Thank You: "Both you and that player may draw a card."
+    { quando: 'neighEu', opcional: true, acoes: [{ f: 'comprar', n: 1 }] }, { quando: 'neigh', opcional: true, acoes: [{ f: 'comprar', n: 1 }] }] },
+};
+
+/** Apocalypse: "SACRIFICE all of your Unicorn cards, then DESTROY a Unicorn card in each other player's Stable. Search the deck
+ *  for a "<nome>" card and bring it directly into your Stable." (nome exato; docs/duvidas.md 46) */
+const fimDoMundo = (nome: string): Extra => ({ efeitos: [jog([{ f: 'sacrificar', filtro: 'criatura', todos: true },
+  { f: 'destruir', filtro: 'criatura', cada: true }, { f: 'buscar', de: 'baralho', filtro: 'criatura', para: 'estabulo', nome, exato: true }], true)] });
+/** Unicorns of the Apocalypse: SACRIFICE 4 Unicorns, then search the deck for 4 Unicorns into your Stable (docs/duvidas.md 47). */
+const QUATRO: Extra = { efeitos: [jog([{ f: 'exigir', filtro: 'criatura', n: 4 },
+  ...Array(4).fill({ f: 'sacrificar', filtro: 'criatura' }), ...Array(4).fill({ f: 'buscar', de: 'baralho', filtro: 'criatura', para: 'estabulo' })], true)] };
+
+/** Pacote Apocalypse (textos oficiais por id em catalogo.json). */
+const APOCALYPSE: Record<string, Extra> = {
+  'UU-Apoc-008-02': { efeitos: [ini([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'destruir', filtro: 'criatura' }], true, true)] }, // Unicorn of Death
+  'UU-Apoc-009-02': { efeitos: [ent([{ f: 'cadaJogador', acoes: [{ f: 'descartarMao' }] }])] }, // Unicorn of Pestilence: each player DISCARDS their hand
+  'UU-Apoc-010-02': { efeitos: [ent([{ f: 'jogadores', outro: true, efeito: 'guerra' }])] }, // Unicorn of War
+  'UU-Apoc-011-02': { passivos: ['limite2'] }, // Unicorn of Famine: each player has a hand limit of 2
+  'UU-Apoc-012-02': QUATRO, // Unicorns of the Apocalypse
+  fourunicornsoftheapocalypse: QUATRO, // Unicorns of the Apocalypse (outra edicao, mesmo texto)
+  'UU-Apoc-013-02': fimDoMundo('Angel Unicorn'), // Heavenly Smite
+  'UU-Apoc-014-02': fimDoMundo('Extremely Fertile Unicorn'), // Overpopulation
+  'UU-Apoc-015-02': { efeitos: [jog([{ f: 'feitico' }])] }, // Plague of Death: SACRIFICE any number, then DESTROY the same number
+  'UU-Apoc-016-02': fimDoMundo('Magical Kittencorn'), // Storm of Cuteness ("Kittencorn" = Magical Kittencorn, docs/duvidas.md 46)
+  'UU-Apoc-017-02': fimDoMundo('Unicorn Phoenix'), // Fire and Brimstone
+  'UU-Apoc-018-02': fimDoMundo('Zombie Unicorn'), // Zombie Apocalypse
+  'UU-Apoc-019-02': fimDoMundo('Llamacorn'), // Llamapocalypse
+  'UU-Apoc-020-02': fimDoMundo('Extremely Destructive Unicorn'), // Ultimate Destruction
+};
+
+/** Efeitos das cartas do pacote base, seguindo o texto oficial de cada id (catalogo.json). */
+export const EFEITOS: Record<string, Extra> = {
+  // --- Magical Unicorns ---
+  'UU-Base-023-V': { passivos: ['semDestruirMagia'] }, // Magical Kittencorn: cannot be destroyed by Magic cards
+  'UU-Base-027-02': { efeitos: [ini([ // Zombie Unicorn
+    { f: 'descartar', n: 1, filtro: 'criatura' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }, { f: 'irParaFim' }], true, true)] },
+  'UU-Base-028-SE': { efeitos: [ent([{ f: 'sacrificar', filtro: 'criatura', quem: 'cada' }])] }, // Extremely Destructive Unicorn
+  'UU-Base-030-SE': { efeitos: [ent([{ f: 'descartar', n: 1, quem: 'cada' }])] }, // Llamacorn
+  'UU-Base-034-02': { efeitos: [ini([{ f: 'sacrificarEsta' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }], true, true)] }, // Angel Unicorn
+  'UU-Base-041-SE': { passivos: ['fenixDescarta'] }, // Unicorn Phoenix
+  'UU-Base-084-02': { efeitos: [ini([{ f: 'descartar', n: 1 }, { f: 'bebe' }], true, true)] }, // Extremely Fertile Unicorn
+  alluring: { efeitos: [ent([{ f: 'roubar', filtro: 'upgrade' }], true)] }, // move an Upgrade from any Stable to yours
+  americorn: { efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'puxar' }], true)] },
+  annoying: { passivos: VOLTA, efeitos: [ent([{ f: 'escolherJogador' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] },
+  blackknight: { passivos: ['cavaleiro'] },
+  chainsaw: { efeitos: [ent([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }], true)] },
+  classynarwhal: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'upgrade', para: 'mao' }], true)] },
+  ginormous: { passivos: ['valeDois', 'semInstant'] },
+  greedyflying: { passivos: VOLTA, efeitos: [ent([{ f: 'comprar', n: 1 }])] },
+  magicalflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'magia', para: 'mao' }], true)] },
+  majesticflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'mao' }], true)] },
+  mermaid: { efeitos: [ent([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }], true)] },
+  narwhaltorpedo: { efeitos: [ent([{ f: 'sacrificar', filtro: 'downgrade', todos: true }])] },
+  puppicorn: { passivos: ['intocavel'], efeitos: [{ quando: 'fim', acoes: [{ f: 'passarEsquerda' }] }] },
+  queenbee: { passivos: ['rainhaJogar'] },
+  rainbow: { efeitos: [ent([{ f: 'baixarDaMao', filtro: 'basico' }], true)] },
+  rhinocorn: { efeitos: [ini([{ f: 'destruir', filtro: 'criatura' }, { f: 'encerrarTurno' }], true, true)] },
+  seductive: { efeitos: [ent([{ f: 'roubar', filtro: 'criatura', vinculo: 'sair' }], true)] },
+  shabby: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'downgrade', para: 'mao' }], true)] },
+  sharkwithahorn: { efeitos: [ent([{ f: 'destruir', filtro: 'criatura' }, { f: 'sacrificarEsta' }], true, true)] },
+  stabby: { efeitos: [{ quando: 'sair', opcional: true, acoes: [{ f: 'destruir', filtro: 'criatura' }] }] },
+  swiftflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'instant', para: 'mao' }], true)] },
+  thegreatnarwhal: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'carta', para: 'mao', nome: 'Narwhal' }], true)] },
+  unicornonthecob: { efeitos: [ent([{ f: 'comprar', n: 2 }, { f: 'descartar', n: 1 }])] },
+  // --- Magic ---
+  backkick: { efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] },
+  blatantthievery: { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'puxar', ver: true }])] },
+  changeofluck: { efeitos: [jog([{ f: 'comprar', n: 2 }, { f: 'descartar', n: 3 }, { f: 'turnoExtra' }])] },
+  glittertornado: { efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'cada' }])] },
+  gooddeal: { efeitos: [jog([{ f: 'comprar', n: 3 }, { f: 'descartar', n: 1 }])] },
+  mysticalvortex: { efeitos: [jog([{ f: 'descartar', n: 1, quem: 'cada' }, { f: 'embaralharDescarte' }])] },
+  resetbutton: { efeitos: [jog([{ f: 'sacrificar', filtro: 'upgdown', quem: 'cada', todos: true }, { f: 'embaralharDescarte' }])] },
+  retarget: { efeitos: [jog([{ f: 'mover', filtro: 'upgdown' }])] },
+  shakeup: { efeitos: [jog([{ f: 'sacudir' }])] },
+  sharingiscaring: { efeitos: [jog([{ f: 'compartilhar' }])] },
+  targeteddestruction: { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] },
+  twoforone: { efeitos: [jog([{ f: 'sacrificar', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }], true)] },
+  unfairbargain: { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'trocarMaos' }])] },
+  unicornpoison: { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] },
+  unicornshrinkray: { efeitos: [jog([{ f: 'escolherJogador' }, { f: 'encolher' }])] },
+  unicornswap: { efeitos: [jog([{ f: 'trocarCriatura' }])] },
+  // --- Upgrades ---
+  doubledutch: { passivos: ['duasAcoes'] },
+  extratail: { passivos: ['precisaBasico'], efeitos: [ini([{ f: 'comprar', n: 1 }])] },
+  glitterbomb: { efeitos: [ini([{ f: 'sacrificar', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }], true, true)] },
+  rainbowaura: { passivos: ['aura'] },
+  rainbowmane: { passivos: ['precisaBasico'], efeitos: [ini([{ f: 'baixarDaMao', filtro: 'basico' }])] },
+  summoningritual: { efeitos: [ini([{ f: 'descartar', n: 2, filtro: 'criatura' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }], true, true)] },
+  unicornlasso: { efeitos: [ini([{ f: 'roubar', filtro: 'criatura', vinculo: 'fim' }])] },
+  yay: { passivos: ['protegido'] },
+  // --- Downgrades ---
+  barbedwire: { passivos: ['arame'] },
+  blindinglight: { passivos: ['cego'] },
+  brokenstable: { passivos: ['semUpgrade'] },
+  nannycam: { passivos: ['maoAberta'] },
+  pandamonium: { passivos: ['panda'] },
+  sadisticritual: { efeitos: [ini([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'comprar', n: 1 }], false, true)] },
+  slowdown: { passivos: ['semInstant'] },
+  tinystable: { passivos: ['estabuloPequeno'] },
+  // --- Instant: Neigh (cancelamento embutido em game.ts, §7.2) ---
+  neigh: {},
+  ...DRAGONS,
+  ...ADVENTURES,
+  ...LEGENDS,
+  ...RAINBOW,
+  ...APOCALYPSE,
+};
+
+const TIPOS: Record<string, Tipo | undefined> = {
+  baby: 'bebe', basic: 'basico', magical: 'magico', magic: 'magia', upgrade: 'upgrade', downgrade: 'downgrade',
+  instant: 'instant', neigh: 'instant', 'super-neigh': 'instant', // tipo 'outro' (Ultimate, Apocalypse) fica de fora por ora
+};
+
+interface Bruta { id: string; nome: string; tipo: string; pacote: string; texto: string; qtd: number; arquivo?: string }
+function carregar(): CartaDef[] {
+  const out: CartaDef[] = [];
+  for (const c of catalogo as Bruta[]) {
+    const tipo = TIPOS[c.tipo];
+    if (!tipo) continue;
+    const x = EFEITOS[c.id];
+    const passivos: Passivo[] = [...(x?.passivos ?? []), ...(c.tipo === 'super-neigh' ? ['irrevogavel' as const] : [])];
+    const puro = tipo === 'bebe' || tipo === 'basico';
+    out.push({
+      id: c.id, nome: c.nome, tipo, qtd: c.qtd || 1, texto: c.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo,
+      ...(x?.efeitos ? { efeitos: x.efeitos } : {}), ...(passivos.length ? { passivos } : {}),
+      implementada: puro || !!x,
+    });
+  }
+  return out;
+}
+
+export const CARTAS: CartaDef[] = carregar();
+
+export const POR_ID: Record<string, CartaDef> = Object.fromEntries(CARTAS.map((d) => [d.id, d]));
+/** Instancias no estado sao "id#n". */
+export const idDe = (inst: string) => inst.split('#')[0];
+export const def = (inst: string): CartaDef => POR_ID[idDe(inst)];
+export const ehCriatura = (t: Tipo) => t === 'bebe' || t === 'basico' || t === 'magico';
+
+/** §2.5 (adaptado): removidas com 2 jogadores (alem de todos os Basic Unicorns). Equivalentes oficiais das cartas do multi;
+ *  Pata Cuidadora/Corvo Sombrio nao tem equivalente no base. Ver docs/duvidas.md. */
+export const REMOVIDAS_2J = ['queenbee', 'seductive', 'rainbow', 'nannycam', 'sadisticritual', 'slowdown', 'yay'];
+/** §2.5: Instant dada a cada jogador na partida de 2. */
+export const INSTANT_2J = 'neigh';

@@ -1,0 +1,266 @@
+[
+ {
+  "arquivo": "UU-NSFW-001-04.jpg",
+  "nome": "Fuck, Marry, Kill.",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "Choose any player. That player must DISCARD a card. Give any player a card from your hand, then DESTROY a Unicorn card.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-002-03.jpg",
+  "nome": "Dirty Mind",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "Search the deck for an NSFW card and add it to your hand. Shuffle the deck.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-003-04.jpg",
+  "nome": "Unicorn Hangover",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "Choose any player. That player must skip their next turn.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-004-04.jpg",
+  "nome": "Unicorgy",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "If you have more than 3 Unicorns in your Stable, DRAW cards equal to the number of Unicorns in your Stable minus 3.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-005-04.jpg",
+  "nome": "Safe Sex",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "Each player must return a Baby Unicorn card from their Stable to the Nursery.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-006-04.jpg",
+  "nome": "Rainbow Shitstorm",
+  "tipo": "magic",
+  "expansao": "NSFW",
+  "texto": "Each player must SACRIFICE a card and DISCARD their hand. Shuffle the discard pile into the deck. Deal 5 cards to each player.",
+  "subtipo": "Magic card"
+ },
+ {
+  "arquivo": "UU-NSFW-007-04.jpg",
+  "nome": "Hell Neigh",
+  "tipo": "neigh",
+  "expansao": "NSFW",
+  "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-NSFW-008-04.jpg",
+  "nome": "Neigh, Bitch",
+  "tipo": "neigh",
+  "expansao": "NSFW",
+  "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-NSFW-009-04.jpg",
+  "nome": "Neigh, Motherfucker",
+  "tipo": "neigh",
+  "expansao": "NSFW",
+  "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile. That player must DISCARD a card.",
+  "subtipo": "Instant card"
+ },
+ {
+  "arquivo": "UU-NSFW-010-04.jpg",
+  "nome": "Naked Narwhal",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, STEAL a Basic Unicorn card. If this card leaves your Stable, return that Basic Unicorn card to the Stable from which you stole it.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-011-04.jpg",
+  "nome": "Horny Flying Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, STEAL a Unicorn card. At the end of your turn, return that Unicorn card to the Stable from which you stole it. If this card would be sacrificed or destroyed, return it to your hand instead.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-012-04.jpg",
+  "nome": "Straight But Curious Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, you may look at the top 3 cards of the deck, then return them in the same order.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-013-04.jpg",
+  "nome": "Bear Daddy Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, you may search the deck for a \"Twinkicorn\" card. Add it to your hand, then shuffle the deck.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-014-04.jpg",
+  "nome": "Twinkicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, you may search the deck for a \"Bear Daddy Unicorn\" card. Add it to your hand, then shuffle the deck.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-015-04.jpg",
+  "nome": "Free Candy Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, STEAL a Baby Unicorn card. If this card leaves your Stable, return that Baby Unicorn card to the Stable from which you stole it.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-016-04.jpg",
+  "nome": "The Bitchiest Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "This card can only enter a Stable if there is a Basic Unicorn card in that Stable. If this card is in your Stable at the beginning of your turn, you may choose any player. That player must DISCARD a card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-017-04.jpg",
+  "nome": "Cult Leader Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "When this card enters your Stable, each player must SACRIFICE a Unicorn card.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-018-04.jpg",
+  "nome": "Polyamorous Unicorn",
+  "tipo": "magical",
+  "expansao": "NSFW",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may move this card to any other player's Stable. If you do, STEAL a Unicorn card from that player's Stable.",
+  "subtipo": "Magical Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-019-04.jpg",
+  "nome": "Blow Up Unicorn",
+  "tipo": "upgrade",
+  "expansao": "NSFW",
+  "texto": "If 1 of your Unicorns would be sacrificed or destroyed, you may SACRIFICE this card instead.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-NSFW-020-04.jpg",
+  "nome": "Pony Play",
+  "tipo": "upgrade",
+  "expansao": "NSFW",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may choose any other player. Pull a card from that player's hand and add it to your hand. If you do, skip your Draw phase.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-NSFW-021-04.jpg",
+  "nome": "Dominatrix Whip",
+  "tipo": "upgrade",
+  "expansao": "NSFW",
+  "texto": "If this card is in your Stable at the beginning of your turn, you may move a Unicorn card from any player's Stable to any other player's Stable. You cannot move that card into your own Stable.",
+  "subtipo": "Upgrade card"
+ },
+ {
+  "arquivo": "UU-NSFW-022-04.jpg",
+  "nome": "Unicorn Butt Plug",
+  "tipo": "downgrade",
+  "expansao": "NSFW",
+  "texto": "Your hand limit is 3 cards.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-NSFW-023-04.jpg",
+  "nome": "Autoerotic Asphyxiation",
+  "tipo": "downgrade",
+  "expansao": "NSFW",
+  "texto": "If this card is in your Stable at the beginning of your turn, DISCARD a card.",
+  "subtipo": "Downgrade card"
+ },
+ {
+  "arquivo": "UU-NSFW-024-04.jpg",
+  "nome": "Shotgun Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-025-04.jpg",
+  "nome": "Bye Bye Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-026-04.jpg",
+  "nome": "Wasted White Unicorn",
+  "tipo": "basic",
+  "expansao": "NSFW",
+  "texto": "#livingfortheweekend",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-027-04.jpg",
+  "nome": "Horse With a Dildo",
+  "tipo": "basic",
+  "expansao": "NSFW",
+  "texto": "Sometimes a horse just needs to feel a little special.",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-028-04.jpg",
+  "nome": "Stoner Unicorn",
+  "tipo": "basic",
+  "expansao": "NSFW",
+  "texto": "It's 4:20 somewhere.",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-029-04.jpg",
+  "nome": "Single Unicorn",
+  "tipo": "basic",
+  "expansao": "NSFW",
+  "texto": "The single life.",
+  "subtipo": "Basic Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-030-04.jpg",
+  "nome": "Upside Down Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-031-04.jpg",
+  "nome": "Dumpster Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-032-04.jpg",
+  "nome": "Tasty Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ },
+ {
+  "arquivo": "UU-NSFW-033-04.jpg",
+  "nome": "Cannibal Baby Unicorn",
+  "tipo": "baby",
+  "expansao": "NSFW",
+  "texto": "If this card would be sacrificed, destroyed, or returned to your hand, return it to the Nursery instead.",
+  "subtipo": "Baby Unicorn card"
+ }
+]

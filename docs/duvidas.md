@@ -60,3 +60,54 @@ Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquea
 5. Memória: o app guarda o que o jogador já REVELOU/DEVOLVEU (conhecidas) até o Campo ser embaralhado.
 6. Regra opcional: exige 4 Básicos no Cemitério e Câmara ocupada; só no turno (Ação/Compra), sem efeito pendente.
 7. Moeda: Die(2) (1 = cara). Cavaleiro Negro e 2ª revelação do Ganancioso são opcionais (move pular).
+
+## Unstable Unicorns Oficial / unstable-oficial (catalogo/catalogo.json; regras gerais de docs/manuais/estabulo-selvagem.md)
+1. Nao ha manual oficial em docs/manuais; meta 7 (6 com 6-8), mao 5/limite 7 e janela de Neigh seguem o multi. Conferir no livreto oficial.
+2. 2 jogadores: mantida a regra do multi (§2.5: sem Basic Unicorns, 1 Neigh extra na mao) com as removidas mapeadas para Queen Bee, Seductive, Rainbow Unicorn, Nanny Cam, Sadistic Ritual, Slowdown e Yay. Confirmar se existe regra oficial de 2 jogadores.
+3. Quantidades: usado `qtd` do catalogo (ex.: 8 Basic Unicorns com qtd 1 cada; 95 cartas no baralho base). Conferir com a caixa.
+4. Baby Gnomicorn (id 310-cb...) esta marcado como pacote base no catalogo; entrou no Bercario (13 Babies).
+5. Sharing is Caring: os Unicorns escolhidos sao redistribuidos so entre os jogadores que cederam um (1 para cada, aleatorio).
+6. Puppicorn: move no fim do turno do dono; se o turno acabar por Rhinocorn (encerra na hora), nao move.
+7. Pandamonium: Pandas nao contam para a vitoria, nao disparam Barbed Wire/Tiny Stable e nao sao alvo de efeitos que citam Unicorn; Rainbow Aura nao os protege.
+8. Tiny Stable: ao passar de 5 Unicorns o dono sacrifica ate 5 (Ginormous conta 2); para vitoria conta no maximo 5.
+9. Queen Bee: bloqueia so JOGAR Basic Unicorns; trazer direto (Rainbow Unicorn/Rainbow Mane) e permitido.
+10. Unicorn Phoenix: o dono escolhe na hora (sim/nao) descartar 1 carta no lugar de sair.
+11. Dragons: o catalogo traz 2 impressoes de Dragon's Blessing/Breath/Curse/Fire (ids `dragons*` e UU-Drag-007/008/011/012); as duas entram (qtd 1 cada, 35 cartas). Conferir se sao duplicatas de versao.
+12. "Dragon" no nome = substring (inclui Dragoncorn e Dragon-Scorched). Dragon Slayer bloqueia so efeitos que alcancam os Unicorns do dono (destruir, sacrificar, devolver, roubar, embaralhar); nao funciona sob Blinding Light.
+13. Dragon Protection: "triggered effects" = efeitos de Unicorn/Upgrade/Downgrade (nao Magic); "other player's cards" = cartas no estabulo de outro jogador quando o efeito disparou. Ex.: Extremely Destructive de outro jogador nao obriga a sacrificar seus Unicorns.
+14. Dragon's Blessing: Downgrades no estabulo do dono ficam sem passivos e sem efeitos de inicio (Blinding Light, Pandamonium, Curse, Skies etc.).
+15. Dragon Unicorn ("leaves your Stable"): dispara em qualquer saida (destruida, sacrificada, devolvida, roubada, movida), resolvido depois do resto do efeito que a tirou; quem escolhe e o dono anterior; alvo so em estabulos alheios (como Stabby). Shrinkray nao dispara (troca sem efeitos).
+16. Dragon Kiss: a Magic buscada e jogada sem gastar acao e abre janela de Neigh normal. Dragon Skies: Baby embaralhado vai ao Bercario (§5.1); sem Unicorn, nao compra ("then"). Friendly Dragoncorn: cada jogador, na ordem a partir do dono, confirma se compra.
+17. Baby Dragoncorn: sem regra extra (todo Baby ja volta ao Bercario ao sair, §5.1). Neigh, Foul Beast = Neigh.
+18. Adventures "A. OR B.": quem dispara escolhe o ramo (botoes); so aparecem ramos cujo 1o passo e possivel; "you may" permite pular. Magic com OR e obrigatoria se algum ramo for possivel.
+19. Glowing Horn "Bring a card from the discard pile into your Stable": so Unicorn/Upgrade/Downgrade (Magic/Instant nao ficam em estabulo). Cartas Magic que buscam no descarte nao podem pegar a propria carta.
+20. Fishing Rod, Flare Gun e Unicorn Net (decisao do usuario): janela de EVENTO para todos com carta na mao (passar/responder, como a de Neigh), para nao revelar quem as tem. So abre com o pacote Adventures e se alguma copia ainda estiver no baralho ou numa mao (zonas nao publicas); base/dragons/legends sem Adventures nao mudam. Nessas janelas a cadeia comeca com a Instant do evento e depois aceita so Neighs; nas janelas de carta jogada (§7) as 3 nao valem como Neigh.
+21. Unicorn Survival Kit: oferecido so se o dono tiver 2+ cartas; se o Unicorn tambem for Phoenix, vale so a escolha da Phoenix (recusar = sai). Unicorn Overboard: descarta tambem quando o Unicorn salvo por "volta a mao" (Flying) sai.
+22. Extremely Small Backpack: 1 descarte por compra de qualquer tamanho (fase de compra, acao, efeitos, Shake Up, Stowaway); "puxar" da mao alheia nao e compra. Mao vazia: o dono escolhe o estabulo; se o novo dono tambem estiver sem mao, ela segue andando.
+23. Royal Hooves: usado como efeito opcional de Inicio de Turno; se o alvo nao tiver cartas, compra normal. Broken Sundial: pula todos os efeitos de inicio (inclusive Royal Hooves e Downgrades obrigatorios).
+24. The Black Spot: com Basic Unicorn (Panda nao conta) o dono nao vence nem no fim do baralho; se ninguem puder vencer, empate (todos perdem).
+25. Silver Tongue (revelar): a mao dos outros aparece so para quem jogou, numa lista que se fecha com Pular. Dar carta: cada outro jogador escolhe a carta que da. Survivalist/Vagabond: o descarte e o custo; sem Downgrade/alvo com mao, o resto falha.
+26. Legends: Babies (Elficorn/Dwarficorn/Orcicorn) sem regra extra (todo Baby ja volta ao Bercario, §5.1). Neigh, Scoundrel = Neigh. Neigh, M'Lord/Peasant: o texto extra vale so se o Neigh resolver (nao for anulado), aplicado a quem teve a carta parada.
+27. Critical Hit: oferecido depois que a Magic resolve (nao se ela foi anulada por Neigh); a Magic jogada de novo abre nova janela de Neigh e nao gasta acao. Vale tambem para Magic jogada por Wizard Unicorn/Dragon Kiss.
+28. Medieval Sanitation: bloqueia gatilhos (entrar/inicio/fim/sair/destruida) e substituicoes (volta a mao, Phoenix, Black Knight) dos Unicorns do dono; continuos (Ginormous conta 2, Paladin nao rouba, Dragon Slayer) seguem valendo. Paladin "nao rouba" tambem nao e desligado por Blinding Light.
+29. Divine Peace: "your card effects" = efeitos de cartas do dono (inclui a 2a parte do Chain Lightning se a Chain Lightning for dele). Raze/Chainsaw: o dono ainda pode SACRIFICAR.
+30. Hex: aplicado na fase de compra (pula a compra; Broken Sundial anula). Mao vazia: o dono escolhe o estabulo, como a Extremely Small Backpack.
+31. Warlock Unicorn: escolhe um numero (0 = nao usar) ate o total de cartas sacrificaveis; depois DESTROI o mesmo numero (destruicoes sem alvo sao perdidas). Pode sacrificar a propria Warlock.
+32. Prismatic Bray: escolhe 0-2 descartes; "players" inclui voce (o texto nao diz "other"). Jogadores sao distintos.
+33. Chain Lightning: o 1o alvo escolhe (opcional) qualquer outro jogador, inclusive quem jogou; a 2a destruicao nao exige que a 1a tenha acontecido.
+34. Charming Bardicorn: pode roubar de volta a propria Bardicorn (o texto nao proibe). Orcicorn Raider: pode roubar de volta o Upgrade/Downgrade que acabou de mover.
+35. Beast Master: pula a compra mesmo se o Bercario estiver vazio (o jogador decide). Elficorn Scout: devolve as cartas uma a uma (a ultima escolhida fica no topo).
+36. Wall of Horns: "pull" = carta aleatoria da mao de quem destruiu; nao dispara se o Unicorn foi salvo (Phoenix/Survival Kit/Black Knight) e, por limitacao, nem quando o dono recusa a Phoenix/Survival Kit (destruicao adiada).
+37. Unicorn Net/Fishing Rod: a janela vem ANTES das substituicoes (Phoenix, Survival Kit, voltaMao); Black Knight e escolhido antes (a janela cobre o sacrificio do Knight ou a destruicao). "Tries to" = a tentativa conta: se a Instant valer, o resto do efeito (inclusive "then") segue. Varios sacrificios de uma vez (Dragon-Scorched) = uma janela por carta.
+38. Unicorn Net: "any player" = qualquer um, inclusive quem sacrifica/destroi e o dono. A carta sai sem ser sacrificada/destruida (sem gatilhos de morte; "deixar" dispara); Baby vai ao Bercario (§5.1).
+39. Fishing Rod: "another player" exclui so o ladrao (o dono pode usar e manter a carta). A carta entra no estabulo de quem jogou com gatilhos de entrada; se nao puder entrar, fica onde esta. Vinculos (Seductive/Lasso) da carta sao desfeitos.
+40. Flare Gun: janela no inicio de cada turno, antes dos efeitos de Inicio (passivo errante ja moveu); exclui o jogador da vez. Valendo: pula efeitos de Inicio (obrigatorios e opcionais) e a compra, indo direto para a acao.
+41. Cadeia de evento: Neigh sobre a Instant de evento a anula (paridade como §7.3); Yay do dono da Instant impede o Neigh. Super Neigh encerra a janela.
+42. Rainbow (Pugicorn / A Cute Attack): Pugicorn = todos escolhem a carta antes e as cartas passam juntas para a esquerda (proximo na ordem, como Puppicorn). A Cute Attack = escolhe 0-3 Unicorns do alvo (qualquer jogador, inclusive voce); Baby movido vai ao Bercario (§5.1, como Shrinkray); os Babies que entram sao os primeiros do Bercario (sem escolha).
+43. "Choose any number of players": Unicorn Rainbow Princess inclui voce (como 32); Unicorn of War so outros jogadores (o texto fala em destruir "in your Stable" depois). War: suas destruicoes primeiro, depois cada escolhido pode destruir 1 Unicorn seu (efeito ainda e da sua carta: Divine Peace sua bloqueia). Cotton Candy Llamacorn: "then DRAW" por jogador; quem nao pode SACRIFICAR nao compra (§6.7).
+44. The Tiniest Unicorn: "triggered card effects" = efeitos de cartas em estabulo (nao-Magic), como Dragon Protection; Magic (ex.: Unicorn Poison) ainda destroi.
+45. Cupcakes for Everyone: Upgrades do estabulo com Cupcakes passam a valer para cada outro jogador (passivos como Rainbow Aura/Yay/Double Dutch/Saddlebag e efeitos de Inicio de Turno, usados pelo jogador da vez). Efeitos com "SACRIFICE this card" de Upgrade alheio nao podem ser pagos (a carta nao e sua) e falham.
+46. Apocalypse "Search the deck for a \"X\" card": nome exato. "Kittencorn" nao existe no catalogo: usado Magical Kittencorn. "SACRIFICE all of your Unicorn cards, then ..." com 0 Unicorns = passo impossivel, nada mais acontece (§6.7). Busca falha (carta fora do baralho) so perde a busca.
+47. Unicorns of the Apocalypse: exige 4 Unicorns sacrificaveis; com menos, nada acontece (§6.7). UU-Apoc-012-02 e fourunicornsoftheapocalypse sao duas entradas do catalogo com o mesmo texto: ambas entram no baralho (como as duplicatas de Dragons). Nenhuma carta destes pacotes tem tipo 'outro'.
+48. Unicorn Nap: "any player" inclui voce. Turno pulado = nada acontece nele (nem Inicio, nem compra, nem Fim). Special Delivery: "skip your Action phase" = zera as acoes (a compra continua). Rainbow Sprinkles: pula compra e acao (como Zombie Unicorn).
+49. Neigh, Thank You: so quando o Neigh resolve (para a carta); primeiro quem jogou o Neigh decide se compra, depois o jogador parado.
