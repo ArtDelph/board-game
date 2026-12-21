@@ -4,7 +4,11 @@ import { meta } from './meta';
 
 // Fonte: dixit_pnp_rules_en.pdf. Cartas = numeros 1..TOTAL_CARTAS (assets/dixit/NN.jpeg).
 export const TOTAL_CARTAS = 36;
-const MAO = 6;
+/** Oficial: 3 jogadores usam 7 cartas na mao e cada nao narrador joga 2 cartas. */
+const tamMao = (n: number) => (n === 3 ? 7 : 6);
+export const META_PONTOS = 30;
+/** Limite de seguranca (rodadas por jogador) caso ninguem chegue na meta. */
+const MAX_NARRACOES = 6;
 
 export type Etapa = 'pista' | 'escolher' | 'votar' | 'resultado';
 export interface Mesa { carta: number; dono: string | null }
@@ -18,12 +22,14 @@ export interface DixitState {
   /** Carta jogada por jogador na rodada (null no playerView para os outros). */
   jogadas: Record<string, number | null>;
   mesa: Mesa[];
+  /** 3 jogadores: 2a carta jogada por nao narrador. */
+  extras: Record<string, number | null>;
   /** votante -> indice na mesa. */
   votos: Record<string, number>;
   pontos: Record<string, number>;
   /** Pontos ganhos na ultima rodada (para o resultado). */
   ganhos: Record<string, number>;
-  /** Rodadas jogadas; fim quando todos foram narrador 2 vezes. */
+  /** Rodadas jogadas; fim ao chegar em META_PONTOS (ou limite de seguranca). */
   rodada: number;
   terminou: boolean;
 }
@@ -74,12 +80,15 @@ const dizerPista = ({ G, ctx, playerID, events }: Ctxt, carta: number, pista: st
   events.setActivePlayers({ value: stages(outros(ctx, G.narrador), 'escolher') });
 };
 
-const escolherCarta = ({ G, ctx, playerID, random, events }: Ctxt, carta: number) => {
+const escolherCarta = ({ G, ctx, playerID, random, events }: Ctxt, carta: number, carta2?: number) => {
   if (G.etapa !== 'escolher' || playerID === G.narrador || G.jogadas[playerID] != null || !G.maos[playerID].includes(carta)) return INVALID_MOVE;
-  G.maos[playerID] = G.maos[playerID].filter((c) => c !== carta);
+  const duas = ctx.numPlayers === 3;
+  if (duas && (carta2 === carta || !G.maos[playerID].includes(carta2 as number))) return INVALID_MOVE;
+  G.maos[playerID] = G.maos[playerID].filter((c) => c !== carta && (!duas || c !== carta2));
   G.jogadas[playerID] = carta;
+  if (duas) G.extras[playerID] = carta2 as number;
   if (ctx.playOrder.every((p) => G.jogadas[p] != null)) {
-    G.mesa = random.Shuffle(ctx.playOrder.map((p) => ({ carta: G.jogadas[p]!, dono: p })));
+    G.mesa = random.Shuffle(ctx.playOrder.flatMap((p) => [{ carta: G.jogadas[p]!, dono: p }, ...(G.extras[p] != null ? [{ carta: G.extras[p]!, dono: p }] : [])]));
     G.etapa = 'votar';
     events.setActivePlayers({ value: stages(outros(ctx, G.narrador), 'votar') });
   }
@@ -96,12 +105,12 @@ const votar = ({ G, ctx, playerID, events }: Ctxt, idx: number) => {
   }
 };
 
-const proxima = ({ G, ctx, random, events }: Ctxt) => {
-  if (G.etapa !== 'resultado') return INVALID_MOVE;
+const proxima = ({ G, ctx, playerID, random, events }: Ctxt) => {
+  if (G.etapa !== 'resultado' || playerID !== G.narrador) return INVALID_MOVE; // so o narrador avanca
   G.descarte.push(...G.mesa.map((m) => m.carta));
   G.rodada += 1;
-  if (G.rodada >= ctx.numPlayers * 2) { G.terminou = true; return; }
-  for (const p of ctx.playOrder) G.maos[p].push(...comprar(G, MAO - G.maos[p].length, random));
+  if (Math.max(...Object.values(G.pontos)) >= META_PONTOS || G.rodada >= ctx.numPlayers * MAX_NARRACOES) { G.terminou = true; return; }
+  for (const p of ctx.playOrder) G.maos[p].push(...comprar(G, tamMao(ctx.numPlayers) - G.maos[p].length, random));
   events.endTurn();
 };
 
@@ -114,10 +123,10 @@ export const DixitGame: Game<DixitState> = {
     const baralho = random.Shuffle(Array.from({ length: TOTAL_CARTAS }, (_, i) => i + 1));
     const maos: Record<string, number[]> = {};
     const pontos: Record<string, number> = {};
-    for (const p of ctx.playOrder) { maos[p] = baralho.splice(0, MAO); pontos[p] = 0; }
+    for (const p of ctx.playOrder) { maos[p] = baralho.splice(0, tamMao(ctx.numPlayers)); pontos[p] = 0; }
     return {
       maos, baralho, descarte: [], etapa: 'pista', narrador: ctx.playOrder[0], pista: '',
-      jogadas: {}, mesa: [], votos: {}, pontos, ganhos: {}, rodada: 0, terminou: false,
+      jogadas: {}, extras: {}, mesa: [], votos: {}, pontos, ganhos: {}, rodada: 0, terminou: false,
     };
   },
 
@@ -127,6 +136,7 @@ export const DixitGame: Game<DixitState> = {
       G.etapa = 'pista';
       G.pista = '';
       G.jogadas = {};
+      G.extras = {};
       G.mesa = [];
       G.votos = {};
       G.ganhos = {};
@@ -154,10 +164,13 @@ export const DixitGame: Game<DixitState> = {
     const jogadas: Record<string, number | null> = {};
     for (const [p, c] of Object.entries(G.jogadas)) jogadas[p] = p === playerID || G.etapa === 'resultado' ? c : null;
     const revela = G.etapa === 'resultado';
+    const extras: Record<string, number | null> = {};
+    for (const [p, c] of Object.entries(G.extras)) extras[p] = p === playerID || G.etapa === 'resultado' ? c : null;
     return {
       ...G,
       maos,
       jogadas,
+      extras,
       baralho: G.baralho.map(() => 0),
       descarte: [],
       mesa: G.mesa.map((m) => (revela ? m : { carta: m.carta, dono: m.dono === playerID ? m.dono : null })),

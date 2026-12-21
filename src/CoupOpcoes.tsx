@@ -1,6 +1,6 @@
 export type Emb = '' | 'inquisidor' | 'bufao' | 'benfeitor';
 export type Duq = '' | 'burocrata' | 'burgues';
-export interface Vars { reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean }
+export interface Vars { reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean; setup2p?: boolean }
 
 /** setupData do Coup. Cartas promocionais so existem no tema funbox (arte por foto). */
 export function setupCoup(emb: Emb, duq: Duq, tema: string, vars: Vars = {}) {
@@ -8,7 +8,7 @@ export function setupCoup(emb: Emb, duq: Duq, tema: string, vars: Vars = {}) {
   const inq = !!vars.inquisicao; // Inquisicao usa Duque e Inquisidor originais
   const e = inq ? 'inquisidor' : promo ? emb : emb === 'inquisidor' ? emb : '';
   const d = inq ? '' : promo ? duq : '';
-  const v = { ...(vars.reforma ? { reforma: true } : {}), ...(inq ? { inquisicao: true } : {}), ...(vars.desordemIneficaz && e === 'bufao' ? { desordemIneficaz: true } : {}) };
+  const v = { ...(vars.setup2p ? { setup2p: true } : {}), ...(vars.reforma ? { reforma: true } : {}), ...(inq ? { inquisicao: true } : {}), ...(vars.desordemIneficaz && e === 'bufao' ? { desordemIneficaz: true } : {}) };
   if (!e && !d && !Object.keys(v).length) return undefined;
   return {
     ...v,
@@ -47,6 +47,10 @@ export function CoupOpcoes({ emb, setEmb, duq, setDuq, tema, vars = {}, setVars 
         <fieldset>
           <legend>Variantes</legend>
           <div className="hp-opcoes">
+            <label className={vars.setup2p ? 'is-sel' : ''}>
+              <input type="checkbox" checked={!!vars.setup2p} onChange={(e) => setVars({ ...vars, setup2p: e.target.checked })} />
+              <strong>Setup de 2 jogadores</strong><span>Só com 2 jogadores: 3 conjuntos de 5, cada um escolhe 1 carta e recebe 1 sorteada</span>
+            </label>
             <label className={vars.reforma ? 'is-sel' : ''}>
               <input type="checkbox" checked={!!vars.reforma} onChange={(e) => setVars({ ...vars, reforma: e.target.checked })} />
               <strong>A Reforma</strong><span>Católicos x Protestantes, Asilo, Conversão e Corrupção</span>

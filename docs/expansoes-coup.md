@@ -33,7 +33,7 @@ Opções de sala (`setupData`): `reforma`, `inquisicao`, `desordemIneficaz` (al�
 ## A Inquisição (`inquisicao`)
 - Usa o Inquisidor no lugar do Embaixador e o Duque original (ignora as promos). Marcador começa no lado do Inquisidor (`G.marcador`).
 - **Subverter** (ação geral): pague 1 moeda ao Tesouro e vire o marcador.
-- Com o marcador no Inquisidor e alguém usando **Taxar**: outro jogador pode alegar o Inquisidor; o Duque paga 1 moeda a ele e recebe só 2 do Tesouro (contestável). Vários alegantes: preferência a quem tem menos moedas (empate: o Duque escolhe). Nesta mesa: vale o primeiro a alegar (simplificação registrada em `docs/duvidas.md`).
+- Com o marcador no Inquisidor e alguém usando **Taxar**: outro jogador pode alegar o Inquisidor; o Duque paga 1 moeda a ele e recebe só 2 do Tesouro (contestável). Vários alegantes: preferência a quem tem menos moedas (empate: o Duque escolhe). Nesta mesa: aplicada a preferência oficial; sem segunda alegação se a primeira cair (ver `docs/duvidas.md`).
 
 ## Desordem Ineficaz (`desordemIneficaz`)
 - Variante do Bufão: se a Desordem é bloqueada com sucesso, o jogador que a fez não realiza ação alguma.

@@ -7,7 +7,7 @@ import { Examinar } from './Examinar';
 import { Desordem } from './Desordem';
 import { img } from '../../../assets/coup/CartaFoto';
 import { religiaoImpede } from '../../../games/coup/game';
-import { acoesDisponiveis, type OpcoesCoup } from '../../../games/coup/content/cartas';
+import { acoesDisponiveis, cartasDoJogo, type OpcoesCoup } from '../../../games/coup/content/cartas';
 import { Efeitos } from './Efeitos';
 import { Log } from './Log';
 import { useFx } from './useFx';
@@ -163,9 +163,32 @@ export function CoupBoard(props: Props) {
                 compradas={pend.compradas}
                 onConcluir={(m) => moves.concluirTroca(m)}
               />
+            ) : stage === 'escolhaInicial' ? (
+              <section className="coup-resposta" aria-label="Carta inicial">
+                <h3 className="coup-titulo coup-titulo--resp">Escolha sua carta inicial</h3>
+                <p className="coup-aviso">Setup de 2 jogadores: guarde 1 personagem (o resto sai do jogo). Você também recebe 1 sorteada.</p>
+                <div className="coup-resposta__btns" role="group">
+                  {cartasDoJogo(opts).map((id) => (
+                    <button key={id} type="button" className="coup-resp coup-resp--bloquear" onClick={() => moves.escolher(id)}>
+                      <arte.CartaFrente id={id} tamanho={56} tema={tema} />
+                      <span>{tema.cartas[id].nome}<small>Guardar</small></span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : stage === 'escolherAlegante' && pend?.empate ? (
+              <section className="coup-resposta" aria-label="Escolher alegante">
+                <h3 className="coup-titulo coup-titulo--resp">Empate entre alegantes</h3>
+                <p className="coup-aviso">Mais de um jogador alegou o Inquisidor com o mesmo número de moedas. Escolha quem vale.</p>
+                <div className="coup-resposta__btns" role="group">
+                  {pend.empate.map((p) => (
+                    <button key={p} type="button" className="coup-resp coup-resp--bloquear" onClick={() => moves.escolher(p)}><span>{nome(p)}<small>Vale a alegação deste</small></span></button>
+                  ))}
+                </div>
+              </section>
             ) : (stage === 'responderAcao' || stage === 'responderBloqueio' || stage === 'dividendosContestar') && pend ? (
               <Respostas pend={pend} etapa={stage} eu={eu} opts={opts} matchData={matchData} moves={moves} />
-            ) : minhaVez ? (
+            ) : minhaVez && G.etapa !== 'escolhaInicial' ? (
               <Acoes moedas={meu.moedas} ordem={acoesDisponiveis(opts)} alvos={alvos} placar={ordem.filter((p) => vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id), moedas: G.jogadores[id].moedas }))} onAcao={(a: AcaoId, ...args: string[]) => moves[a](...args)} religiaoImpede={(id: string) => !!G.reforma && eu !== null && religiaoImpede(G, eu, id)} />
             ) : (
               <p className="coup-aviso coup-aviso--espera">

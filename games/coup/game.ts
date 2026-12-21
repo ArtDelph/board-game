@@ -41,6 +41,8 @@ export type Etapa =
   | 'examinarDecisao'
   | 'desordemEntrega'
   | 'desordemTroca'
+  | 'escolherAlegante'
+  | 'escolhaInicial'
   | 'dividendosDeclarar'
   | 'dividendosContestar';
 /** 'bloqueado': bloqueio valeu (Desordem ainda tem efeito parcial); 'dividendos': segue a fila de reivindicacoes. */
@@ -56,6 +58,10 @@ export interface Pendente {
   contestada: boolean;
   bloqueador?: string;
   cartaBloqueio?: CartaId;
+  /** Inquisicao x Taxar: jogadores que alegaram o Inquisidor nesta janela (resolve quando todos responderam). */
+  alegantes?: string[];
+  /** Empate entre alegantes (menos moedas): o Duque (ator) escolhe um destes. */
+  empate?: string[];
   /** Cartas compradas no Trocar (ocultas dos outros no playerView). */
   compradas?: (CartaId | null)[];
   /** Examinar (Inquisidor): carta entregue pelo alvo; so o ator ve o id. */
@@ -109,6 +115,8 @@ export interface CoupState {
   marcador?: 'duque' | 'inquisidor';
   /** Variante Desordem Ineficaz (Bufao). */
   desordemIneficaz?: boolean;
+  /** Setup oficial de 2 jogadores: quem ainda deve escolher sua carta inicial (etapa 'escolhaInicial'). */
+  escolhaInicial?: string[];
   /** Ultimo Taxar reduzido pela Inquisicao (so p/ a UI). */
   inquisicaoTaxou?: { n: number; ator: string; alegante: string };
 }
@@ -118,6 +126,7 @@ export type Religiao = 'catolico' | 'protestante';
 type Random = { Shuffle: <T>(a: T[]) => T[] };
 type Events = {
   endTurn: () => void;
+  endStage: () => void;
   setActivePlayers: (arg: { value: Record<string, string> }) => void;
 };
 interface Ctx2 {
@@ -226,7 +235,7 @@ function respondentes(G: CoupState, ctx: Ctx): string[] {
   } else {
     base = vivos(G, ctx).filter((p) => p !== pend.ator);
   }
-  return base.filter((p) => !pend.passaram.includes(p));
+  return base.filter((p) => !pend.passaram.includes(p) && !pend.alegantes?.includes(p));
 }
 
 // Promo §Substituicao: a carta substituida perde seus bloqueios.
@@ -255,6 +264,33 @@ function bloqueioValeu(c: Ctx2) {
   fimTurno(c);
 }
 
+/** Inquisicao §Taxar: vale a alegacao de quem tem menos moedas; empate = o Duque (ator) escolhe. */
+function resolverAlegantes(c: Ctx2) {
+  const { G } = c;
+  const pend = G.pendente!;
+  const vivosAleg = pend.alegantes!.filter((p) => vivo(G, p));
+  if (!vivosAleg.length) return executar(c);
+  const min = Math.min(...vivosAleg.map((p) => G.jogadores[p].moedas));
+  const cands = vivosAleg.filter((p) => G.jogadores[p].moedas === min);
+  if (cands.length > 1 && vivo(G, pend.ator)) {
+    pend.empate = cands;
+    G.etapa = 'escolherAlegante';
+    c.events.setActivePlayers({ value: { [pend.ator]: 'escolherAlegante' } });
+    return;
+  }
+  aceitarAlegante(c, cands[0]);
+}
+
+function aceitarAlegante(c: Ctx2, quem: string) {
+  const { G } = c;
+  const pend = G.pendente!;
+  pend.bloqueador = quem;
+  pend.empate = undefined;
+  pend.passaram = [];
+  G.etapa = 'responderBloqueio';
+  abrirJanela(c);
+}
+
 /** Abre (ou atualiza) a janela de contestacao/bloqueio; se ninguem resta, segue. */
 function abrirJanela(c: Ctx2) {
   const { G, ctx } = c;
@@ -262,6 +298,7 @@ function abrirJanela(c: Ctx2) {
   if (lista.length === 0) {
     // §Bloqueios: "Se ninguem contesta o bloqueio, ele vale" -> acao falha.
     if (G.etapa === 'responderBloqueio') return bloqueioValeu(c);
+    if (G.pendente?.alegantes?.length) return resolverAlegantes(c);
     return executar(c);
   }
   const stage = G.etapa;
@@ -615,11 +652,40 @@ const responderAcao: Record<string, Move> = {
     if (ACOES[pend.acao].temAlvo && playerID !== pend.alvo) return INVALID_MOVE;
     // Reforma §Religiao: nao bloqueia a Ajuda Externa de quem e da mesma religiao.
     if (pend.acao === 'ajudaExterna' && religiaoImpede(G, playerID, pend.ator)) return INVALID_MOVE;
-    pend.bloqueador = playerID;
     pend.cartaBloqueio = carta;
+    if (pend.acao === 'taxar') {
+      // Inquisicao §Taxar: varios podem alegar; a janela fecha quando todos responderam e vale o de menos moedas.
+      (pend.alegantes ??= []).push(playerID);
+      return abrirJanela(c);
+    }
+    pend.bloqueador = playerID;
     pend.passaram = [];
     G.etapa = 'responderBloqueio';
     abrirJanela(c);
+  },
+};
+
+/** Setup oficial de 2 jogadores: cada um guarda 1 carta do seu conjunto (o resto sai do jogo). */
+const escolhaInicial: Record<string, Move> = {
+  escolher: (c, id: CartaId) => {
+    const { G, playerID } = c;
+    if (G.etapa !== 'escolhaInicial' || !G.escolhaInicial?.includes(playerID)) return INVALID_MOVE;
+    if (!cartasDoJogo(opcoes(G)).includes(id)) return INVALID_MOVE;
+    G.jogadores[playerID].cartas.push({ id, revelada: false });
+    G.escolhaInicial = G.escolhaInicial.filter((p) => p !== playerID);
+    c.events.endStage();
+    if (!G.escolhaInicial.length) {
+      G.escolhaInicial = undefined;
+      G.etapa = 'acao';
+    }
+  },
+};
+
+const escolherAlegante: Record<string, Move> = {
+  escolher: (c, quem: string) => {
+    const pend = c.G.pendente;
+    if (c.G.etapa !== 'escolherAlegante' || !pend?.empate?.includes(quem) || c.playerID !== pend.ator) return INVALID_MOVE;
+    aceitarAlegante(c, quem);
   },
 };
 
@@ -822,7 +888,7 @@ export const CoupGame: Game<CoupState> = {
     { ctx, random },
     setupData?: {
       inquisidor?: boolean; embaixador?: 'bufao' | 'benfeitor'; duque?: 'burocrata' | 'burgues';
-      reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean;
+      reforma?: boolean; inquisicao?: boolean; desordemIneficaz?: boolean; setup2p?: boolean;
     },
   ) => {
     // Inquisicao: exige Inquisidor e o Duque original -> ignora promos das duas vagas.
@@ -840,16 +906,27 @@ export const CoupGame: Game<CoupState> = {
       cartasDoJogo({ inquisidor, embaixador, duque }).flatMap((id) => Array<CartaId>(COPIAS_POR_CARTA).fill(id)),
     );
     const jogadores: Record<string, Jogador> = {};
-    for (const p of ctx.playOrder) {
-      jogadores[p] = {
-        moedas: 2, // §Preparacao 2
-        cartas: [baralho.pop()!, baralho.pop()!].map((id) => ({ id, revelada: false })),
-      };
+    // Setup oficial de 2 jogadores (opt-in): 3 conjuntos de 5; cada um guarda 1 do seu (escolha apos o setup)
+    // e recebe 1 do terceiro conjunto embaralhado; as 3 restantes formam a Corte.
+    const setup2p = !!setupData?.setup2p && ctx.numPlayers === 2;
+    if (setup2p) {
+      const terceiro = random.Shuffle(cartasDoJogo({ inquisidor, embaixador, duque }));
+      for (const p of ctx.playOrder) jogadores[p] = { moedas: 2, cartas: [{ id: terceiro.pop()!, revelada: false }] };
+      baralho.length = 0;
+      baralho.push(...terceiro);
+    } else {
+      for (const p of ctx.playOrder) {
+        jogadores[p] = {
+          moedas: 2, // §Preparacao 2
+          cartas: [baralho.pop()!, baralho.pop()!].map((id) => ({ id, revelada: false })),
+        };
+      }
     }
     // §Preparacao 4: com 2 jogadores, o primeiro comeca com 1 moeda.
     if (ctx.numPlayers === 2) jogadores[ctx.playOrder[0]].moedas = 1;
     return {
-      jogadores, corte: baralho, etapa: 'acao', pendente: null, perdas: [], aposPerdas: null, inquisidor,
+      jogadores, corte: baralho, etapa: setup2p ? 'escolhaInicial' : 'acao', pendente: null,
+      ...(setup2p && { escolhaInicial: [...ctx.playOrder] }), perdas: [], aposPerdas: null, inquisidor,
       ...(embaixador && { embaixador }),
       ...(duque && { duque }),
       // Reforma §Preparacao: religioes alternadas a partir de playOrder[0] = catolico (duvidas.md); Asilo vazio.
@@ -867,6 +944,12 @@ export const CoupGame: Game<CoupState> = {
   },
 
   turn: {
+    // Setup de 2 jogadores: os dois escolhem a carta inicial ao mesmo tempo antes do 1o turno.
+    onBegin: ({ G, events }) => {
+      if (G.etapa === 'escolhaInicial' && G.escolhaInicial) {
+        events.setActivePlayers({ value: Object.fromEntries(G.escolhaInicial.map((p) => [p, 'escolhaInicial'])) });
+      }
+    },
     order: {
       first: () => 0,
       // Pula eliminados.
@@ -881,6 +964,8 @@ export const CoupGame: Game<CoupState> = {
     stages: {
       responderAcao: { moves: responderAcao as any },
       responderBloqueio: { moves: responderBloqueio as any },
+      escolherAlegante: { moves: escolherAlegante as any },
+      escolhaInicial: { moves: escolhaInicial as any },
       perderInfluencia: { moves: perderInfluencia as any },
       trocar: { moves: trocar as any },
       examinarEntrega: { moves: examinarEntrega as any },

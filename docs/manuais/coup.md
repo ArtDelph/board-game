@@ -12,7 +12,7 @@ Ser o ultimo jogador com influencia (cartas viradas para baixo). Nao ha segundo 
 1. Embaralhe as 15 cartas, distribua 2 viradas para baixo a cada jogador (pode olhar as proprias). O resto forma o baralho da Corte (Court deck).
 2. Cada jogador recebe 2 moedas visiveis. O resto das moedas e o Tesouro (Treasury).
 3. Quem venceu a ultima partida comeca (ou aleatorio).
-4. 2 jogadores: o primeiro jogador comeca com apenas 1 moeda. Setup alternativo 2p: separe as cartas em 3 conjuntos de 5; cada jogador escolhe 1 carta do seu conjunto e descarta o resto, depois recebe 1 carta do terceiro conjunto; as 3 restantes formam a Corte.
+4. 2 jogadores: o primeiro jogador comeca com apenas 1 moeda. Setup alternativo 2p: separe as cartas em 3 conjuntos de 5; cada jogador escolhe 1 carta do seu conjunto e descarta o resto, depois recebe 1 carta do terceiro conjunto; as 3 restantes formam a Corte. (Mesa: opção de sala `setup2p`, só com 2 jogadores; os dois escolhem ao mesmo tempo.)
 
 ## Perda de influencia
 Ao perder influencia, o jogador escolhe uma carta sua e a revela (fica virada para cima, nao conta mais). Sem cartas ocultas = eliminado; devolve moedas ao Tesouro.
@@ -60,3 +60,12 @@ Fonte: PDFs oficiais do usuário. Detalhes e decisões de interpretação: `docs
 **A Reforma**: Religiões Católico/Protestante; sem Golpe/Assassinar/Extorquir/bloqueio de Ajuda Externa contra a mesma religião (salvo todos iguais); Conversão (1 moeda para si, 2 para outro, vai ao Asilo); Corrupção (alega não ter o Duque e pega o Asilo; contestação acusa que tem).
 **A Inquisição**: Inquisidor + Duque originais; marcador; Subverter (1 moeda ao Tesouro vira o marcador); com marcador no Inquisidor, Taxar pode ser interceptado (Duque paga 1 ao alegante e recebe 2).
 **Desordem Ineficaz**: Desordem bloqueada = o ator não faz nada.
+
+## A Reforma e A Inquisição — regra transcrita (fonte: regra oficial passada pelo coordenador)
+**Regra base**: um jogador não pode aplicar Golpe, Assassinar, Extorquir nem bloquear a Ajuda Externa de outro da mesma Religião, a menos que todos sejam da mesma Religião.
+- **Religiões**: Católico e Protestante; cada jogador tem uma. (Mesa: alternadas pela ordem de turno.)
+- **Conversão** (ação geral): paga 1 moeda (a si mesmo) ou 2 (a outro jogador), que vão ao Asilo; o alvo troca de Religião. Não contestável nem bloqueável.
+- **Corrupção** (alega NÃO ter o Duque): pega todas as moedas do Asilo. Contestação: se o ator tem a carta do Duque, perde 1 influência; se não tem, o contestador perde 1.
+- **Subverter** (Inquisição): paga 1 moeda ao Tesouro e vira o marcador (Inquisidor ↔ Duque).
+- **Inquisidor x Taxar**: com o marcador no Inquisidor, ao Taxar outro jogador pode alegar o Inquisidor; o Duque paga 1 moeda a ele e recebe só 2 do Tesouro (contestável). Vários alegantes: preferência a quem tem menos moedas (empate: o Duque escolhe).
+- Decisões de interpretação da mesa: `docs/duvidas.md`.

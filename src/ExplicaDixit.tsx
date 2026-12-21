@@ -8,7 +8,7 @@ const CICLO = 5;
 const LOOP = { duration: CICLO, repeat: Infinity, ease: 'easeInOut' as const };
 
 /** Item que aparece/some em pontos do ciclo (times 0..1). */
-function Aparece({ de, ate = 0.92, x, children }: { de: number; ate?: number; x: number; children: ReactNode }) {
+export function Aparece({ de, ate = 0.92, x, children }: { de: number; ate?: number; x: number; children: ReactNode }) {
   const red = useReducedMotion();
   return (
     <motion.span className="dx-item" style={{ left: `${x}%` }}

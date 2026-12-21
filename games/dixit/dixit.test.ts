@@ -20,7 +20,7 @@ const idxDe = (c: any, dono: string) => G(c).mesa.findIndex((m) => m.dono === do
 function ateVotar(c: any, n: number) {
   const narr = G(c).narrador;
   expect(jogar(c, narr, 'dizerPista', G(c).maos[narr][0], 'mar')).toBe(true);
-  for (const p of ids(n).filter((p) => p !== narr)) expect(jogar(c, p, 'escolherCarta', G(c).maos[p][0])).toBe(true);
+  for (const p of ids(n).filter((p) => p !== narr)) expect(jogar(c, p, 'escolherCarta', G(c).maos[p][0], n === 3 ? G(c).maos[p][1] : undefined)).toBe(true);
   expect(G(c).etapa).toBe('votar');
 }
 
@@ -48,15 +48,32 @@ describe('Dixit: fases e validacao', () => {
   });
 
   it('narrador nao joga carta extra; ninguem joga duas vezes; fase muda quando todos jogaram', () => {
-    const c = novo(3);
+    const c = novo(4);
     jogar(c, '0', 'dizerPista', G(c).maos['0'][0], 'sol');
     expect(jogar(c, '0', 'escolherCarta', G(c).maos['0'][0])).toBe(false);
     expect(jogar(c, '1', 'escolherCarta', G(c).maos['1'][0])).toBe(true);
     expect(jogar(c, '1', 'escolherCarta', G(c).maos['1'][0])).toBe(false);
     expect(G(c).etapa).toBe('escolher');
     jogar(c, '2', 'escolherCarta', G(c).maos['2'][0]);
+    jogar(c, '3', 'escolherCarta', G(c).maos['3'][0]);
     expect(G(c).etapa).toBe('votar');
-    expect(G(c).mesa).toHaveLength(3);
+    expect(G(c).mesa).toHaveLength(4);
+  });
+
+  it('3 jogadores (oficial): 7 cartas, nao narradores jogam 2 cartas distintas, mesa com 5', () => {
+    const c = novo(3);
+    expect(Object.values(G(c).maos).every((m) => m.length === 7)).toBe(true);
+    jogar(c, '0', 'dizerPista', G(c).maos['0'][0], 'sol');
+    const m1 = G(c).maos['1'];
+    expect(jogar(c, '1', 'escolherCarta', m1[0])).toBe(false);
+    expect(jogar(c, '1', 'escolherCarta', m1[0], m1[0])).toBe(false);
+    expect(jogar(c, '1', 'escolherCarta', m1[0], m1[1])).toBe(true);
+    const m2 = G(c).maos['2'];
+    jogar(c, '2', 'escolherCarta', m2[0], m2[1]);
+    expect(G(c).etapa).toBe('votar');
+    expect(G(c).mesa).toHaveLength(5);
+    expect(jogar(c, '1', 'votar', G(c).mesa.findIndex((m) => m.dono === '1'))).toBe(false);
+    expect(jogar(c, '1', 'votar', idxDe(c, '0'))).toBe(true);
   });
 
   it('votacao: narrador e dono da carta nao votam, voto unico, indice valido', () => {
@@ -108,7 +125,7 @@ describe('Dixit: informacao oculta', () => {
     expect(v.maos['1']).toEqual(G(c).maos['1']);
     expect(v.maos['2'].every((x) => x === 0)).toBe(true);
     expect(v.baralho.every((x) => x === 0)).toBe(true);
-    expect(v.mesa.filter((m) => m.dono !== null).map((m) => m.dono)).toEqual(['1']);
+    expect(v.mesa.filter((m) => m.dono !== null).map((m) => m.dono)).toEqual(['1', '1']);
     expect(v.votos).toEqual({ '1': G(c).votos['1'] });
     expect(v.jogadas['2']).toBeNull();
   });
@@ -129,20 +146,22 @@ describe('Dixit: rodadas e fim de jogo', () => {
     expect(jogar(c, '0', 'proxima')).toBe(false);
     ateVotar(c, 3);
     for (const p of ['1', '2']) jogar(c, p, 'votar', idxDe(c, '0'));
+    expect(jogar(c, '1', 'proxima')).toBe(false);
     expect(jogar(c, '0', 'proxima')).toBe(true);
     expect(G(c).narrador).toBe('1');
     expect(G(c).etapa).toBe('pista');
     expect(G(c).rodada).toBe(1);
-    expect(Object.values(G(c).maos).every((m) => m.length === 6)).toBe(true);
+    expect(Object.values(G(c).maos).every((m) => m.length === 7)).toBe(true);
   });
 
-  it('termina apos cada jogador narrar 2 vezes; vencedor = maior pontuacao', () => {
+  it('termina ao chegar em 30 pontos; vencedor = maior pontuacao', () => {
     const n = 3;
     const c = novo(n);
-    for (let r = 0; r < n * 2; r++) {
+    for (let r = 0; r < n * 6; r++) {
       ateVotar(c, n);
       for (const p of ids(n).filter((p) => p !== G(c).narrador)) jogar(c, p, 'votar', idxDe(c, G(c).narrador));
-      jogar(c, '0', 'proxima');
+      jogar(c, G(c).narrador, 'proxima');
+      if (st(c).ctx.gameover) break;
     }
     const fim = st(c).ctx.gameover;
     expect(fim).toBeDefined();
@@ -156,7 +175,7 @@ describe('Dixit: rodadas e fim de jogo', () => {
     for (let r = 0; r < 3; r++) {
       ateVotar(c, n);
       for (const p of ids(n).filter((p) => p !== G(c).narrador)) jogar(c, p, 'votar', idxDe(c, G(c).narrador));
-      jogar(c, '0', 'proxima');
+      jogar(c, G(c).narrador, 'proxima');
       expect(Object.values(G(c).maos).every((m) => m.length === 6)).toBe(true);
     }
     const todas = [...Object.values(G(c).maos).flat(), ...G(c).baralho, ...G(c).descarte];

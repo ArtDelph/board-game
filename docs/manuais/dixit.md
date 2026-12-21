@@ -16,7 +16,7 @@ Ter mais pontos ao fim da partida. Empate gera varios vencedores.
 1. **Pista (narrador):** escolhe uma carta da mao e diz uma pista (palavra, frase, som; ate 80 caracteres). A carta vai virada para a mesa.
 2. **Escolher (demais):** cada um escolhe da propria mao a carta que melhor combina com a pista, virada para baixo.
 3. **Votar (demais):** as cartas jogadas (incluindo a do narrador) sao embaralhadas e reveladas, sem dono. Cada jogador exceto o narrador vota na que acha ser a do narrador. Nao se pode votar na propria carta.
-4. **Resultado:** donos e votos sao revelados, os pontos sao dados e qualquer jogador avanca para a proxima rodada.
+4. **Resultado:** donos e votos sao revelados, os pontos sao dados e o narrador avanca para a proxima rodada.
 
 Depois do resultado, as cartas da mesa vao ao descarte e cada jogador compra ate ter 6. Se o baralho acabar, o descarte e embaralhado e vira o novo baralho. O narrador passa ao jogador seguinte.
 
@@ -28,12 +28,12 @@ Depois do resultado, as cartas da mesa vao ao descarte e cada jogador compra ate
 Exemplo (narrador J0; J1 vota em J0; J2 vota em J3; J3 vota em J1): acerto parcial. J0 = 3, J1 = 3 + 1 (voto de J3) = 4, J2 = 0, J3 = 0 + 1 (voto de J2) = 1.
 
 ## Fim da partida
-Termina quando todos tenham sido narrador 2 vezes (rodadas = jogadores x 2). Vence quem tiver mais pontos.
+Termina quando alguem chega a 30 pontos (ao fim da rodada); limite de seguranca de 6 narracoes por jogador. Vence quem tiver mais pontos.
 
 ## Informacao oculta (implementada)
 Cada jogador ve so a propria mao. Durante a votacao ninguem ve o dono das cartas (exceto as proprias) nem os votos alheios; tudo e revelado no resultado.
 
 ## Decisoes de implementacao
-- A partida tem duracao fixa (2 narracoes por jogador) em vez de uma pontuacao-alvo.
+- Meta de 30 pontos, sem tabuleiro; 3 jogadores seguem a regra oficial: 7 cartas na mao e cada nao narrador joga 2 cartas (mesa de 5).
 - Com 36 cartas e 6 jogadores todas ficam em maos na 1a rodada; o descarte e reciclado a partir da 2a.
 - Pista vazia e rejeitada; a carta jogada e a pista nao podem ser trocadas depois de confirmadas.

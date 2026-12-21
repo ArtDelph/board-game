@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { playSom, precarregarSons } from '../coup/som';
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
-import type { DixitState } from '../../../games/dixit/game';
+import { META_PONTOS, type DixitState } from '../../../games/dixit/game';
 import { Ampliar } from '../../Ampliar';
 import './dixit.css';
 
@@ -29,6 +29,8 @@ function Contador({ valor }: { valor: number }) {
 export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<DixitState>) {
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
   const [sel, setSel] = useState<number | null>(null);
+  const [sel2, setSel2] = useState<number | null>(null);
+  const tres = ctx.numPlayers === 3;
   const [pista, setPista] = useState('');
   useEffect(() => { precarregarSons(); }, []);
   const eu = playerID;
@@ -60,13 +62,19 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
 
   const status =
     G.etapa === 'pista' ? (souNarr ? 'Você é o narrador: escolha uma carta e diga uma pista' : `${nome(narrador)} está escolhendo a carta e a pista…`)
-    : G.etapa === 'escolher' ? (souNarr ? 'Aguardando os outros escolherem cartas…' : jaJoguei ? 'Carta enviada. Aguardando os outros…' : 'Escolha a carta da sua mão que melhor combina com a pista')
+    : G.etapa === 'escolher' ? (souNarr ? 'Aguardando os outros escolherem cartas…' : jaJoguei ? 'Carta enviada. Aguardando os outros…' : (tres ? 'Escolha 2 cartas da sua mão que combinem com a pista' : 'Escolha a carta da sua mão que melhor combina com a pista'))
     : G.etapa === 'votar' ? (souNarr ? 'Aguardando os votos…' : meuVoto != null ? 'Voto enviado. Aguardando os outros…' : 'Vote na carta do narrador (não vale a sua)')
     : 'Resultado da rodada';
 
   function acaoMao(c: number) {
     if (G.etapa === 'pista' && souNarr) setSel(c);
-    else if (G.etapa === 'escolher' && !souNarr && !jaJoguei) setSel(c);
+    else if (G.etapa === 'escolher' && !souNarr && !jaJoguei) {
+      if (!tres) setSel(c);
+      else if (c === sel) { setSel(sel2); setSel2(null); }
+      else if (c === sel2) setSel2(null);
+      else if (sel == null) setSel(c);
+      else setSel2(c);
+    }
   }
   const podeAgir = (G.etapa === 'pista' && souNarr) || (G.etapa === 'escolher' && !souNarr && !jaJoguei);
 
@@ -80,7 +88,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
             <motion.span key={status} style={{ display: 'inline-block' }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ ...mola, duration: 0.3 }}>{status}</motion.span>
           </AnimatePresence>
         </p>
-        <p className="dx-rodada">Rodada {Math.min(G.rodada + 1, ctx.numPlayers * 2)} de {ctx.numPlayers * 2}</p>
+        <p className="dx-rodada">Rodada {G.rodada + 1} · meta {META_PONTOS} pontos</p>
       </header>
 
       <ul className="dx-placar" aria-label="Placar">
@@ -148,9 +156,10 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
         </div>
       )}
 
-      {G.etapa === 'resultado' && !vencedores && <button type="button" className="dx-btn" onClick={() => moves.proxima()}>Próxima rodada</button>}
+      {G.etapa === 'resultado' && !vencedores && !souNarr && <p className="dx-rodada">Aguardando {nome(narrador)} avançar…</p>}
+      {G.etapa === 'resultado' && !vencedores && souNarr && <button type="button" className="dx-btn" onClick={() => moves.proxima()}>Próxima rodada</button>}
 
-      {podeAgir && sel != null && (
+      {podeAgir && sel != null && (souNarr || !tres || sel2 != null) && (
         <div className="dx-acao">
           {souNarr ? (
             <form onSubmit={(e) => { e.preventDefault(); if (pista.trim()) { moves.dizerPista(sel, pista); setSel(null); setPista(''); } }}>
@@ -158,7 +167,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
               <button type="submit" className="dx-btn" disabled={!pista.trim()}>Confirmar</button>
             </form>
           ) : (
-            <button type="button" className="dx-btn" onClick={() => { moves.escolherCarta(sel); setSel(null); }}>Jogar esta carta</button>
+            <button type="button" className="dx-btn" onClick={() => { moves.escolherCarta(sel, tres ? sel2 : undefined); setSel(null); setSel2(null); }}>{tres ? 'Jogar estas 2 cartas' : 'Jogar esta carta'}</button>
           )}
         </div>
       )}
@@ -171,12 +180,12 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
               layoutId={`dx-c-${c}`}
               type="button"
               className="dx-carta dx-carta--mao"
-              data-sel={sel === c || undefined}
+              data-sel={sel === c || sel2 === c || undefined}
               disabled={!podeAgir}
               onClick={() => acaoMao(c)}
               aria-label={`Carta ${c}`}
               initial={{ opacity: 0, y: 60, rotate: -6 }}
-              animate={{ opacity: 1, y: sel === c ? -14 : 0, rotate: 0 }}
+              animate={{ opacity: 1, y: sel === c || sel2 === c ? -14 : 0, rotate: 0 }}
               transition={{ ...(sel === c ? molaViva : mola), delay: sel === c || sel != null ? 0 : i * 0.06 }}
               whileHover={podeAgir && sel !== c ? { y: -5 } : undefined}
               whileTap={podeAgir ? { scale: 0.97 } : undefined}
