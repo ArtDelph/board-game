@@ -155,7 +155,7 @@ function executar(G: EkState, E: E, j: Janela) {
     case 'attack': atacar(G, proximo(G, p), 2); break;
     case 'targeted': if (vivoAlvo) atacar(G, a!, 2); break;
     case 'attackdead': { const m = mortosLista(G).length; if (m) atacar(G, proximo(G, p), 3 * m); break; }
-    case 'personal': G.pend = 3; break;
+    case 'personal': G.pend += 2; break; // acumula: 3 turnos seguidos somados aos pendentes
     case 'drawbottom': { const id = puxar(G, 'fundo'); if (id) resolverCompra(G, p, id, true); else fimTurno(G); break; }
     case 'heck': {
       const id = puxar(G, 'fundo');
@@ -415,19 +415,21 @@ export const ExplodingKittensGame: Game<EkState> = {
   setup: ({ ctx, random }, setupData?: unknown) => {
     const n = ctx.numPlayers;
     const { baralho, expansoes } = validarSetup(setupData, n);
-    const bombas: string[] = [], defs: string[] = [], especiais: string[] = [], resto: string[] = [];
+    const bombas: string[] = [], defs: string[] = [], zks: string[] = [], especiais: string[] = [], resto: string[] = [];
     for (const d of CARTAS) {
       const q = qtdTotal(d, baralho, expansoes, n);
       for (let i = 0; i < q; i++) {
         const id = `${d.id}#${i}`;
         if (d.efeito === 'exploding') bombas.push(id); else if (d.efeito === 'defuse') defs.push(id);
+        else if (baralho === 'zombie' && d.efeito === 'zombie') zks.push(id);
         else if (d.efeito === 'implodingk') especiais.push(id); else resto.push(id);
       }
     }
     // Defuse no baralho apos dar 1 a cada um: 2 (2-4 jog.) ou 1 (5+); resto sai do jogo. So nos baralhos com essa regra.
     const regraDef = ['original', 'nsfw', 'cat-burglar', 'good-vs-evil', '2-player'].includes(baralho);
     const extraDef = n >= 5 ? 1 : 2;
-    while (defs.length < (regraDef ? n + extraDef : n)) defs.push(`defuse#${defs.length}`); // Zombie sem Defuse proprio: cada um recebe o seu
+    const zombie = baralho === 'zombie'; // Zombie: sem Defuse; cada um recebe 1 Zombie Kitten
+    while (!zombie && baralho !== 'party' && defs.length < (regraDef ? n + extraDef : n)) defs.push(`defuse#${defs.length}`);
     const G: EkState = {
       baralhoId: baralho, expansoes, maos: {}, baralho: [], descarte: [], mesa: {}, ordem: [...ctx.playOrder], vivos: {}, dir: 1,
       vez: ctx.playOrder[0], pend: 1, janela: null, fila: [], vistas: {}, revelado: [], dicas: {}, clarividencia: false,
@@ -435,10 +437,12 @@ export const ExplodingKittensGame: Game<EkState> = {
     };
     if (baralho === 'good-vs-evil') G.playmat = [GOD, DEV];
     const emb = random.Shuffle(resto);
-    for (const p of ctx.playOrder) { G.maos[p] = [defs.shift()!, ...emb.splice(0, 7)]; G.vivos[p] = true; G.mesa[p] = []; G.cego[p] = false; }
+    for (const p of ctx.playOrder) { G.maos[p] = [(zombie ? zks : defs).shift()!, ...emb.splice(0, 7)]; G.vivos[p] = true; G.mesa[p] = []; G.cego[p] = false; }
     if (expansoes.includes('barking')) { G.torre = emb.splice(0, 6); G.coroa = G.ordem[0]; }
     const noBaralho = regraDef ? defs.slice(0, extraDef) : defs;
-    G.baralho = random.Shuffle([...emb, ...noBaralho, ...random.Shuffle(bombas).slice(0, expansoes.includes('streaking') ? n : n - 1), ...especiais]);
+    // Kittens totais (Exploding + Imploding): n-1; Streaking: n.
+    const nBombas = (expansoes.includes('streaking') ? n : n - 1) - (expansoes.includes('imploding') ? 1 : 0);
+    G.baralho = random.Shuffle([...emb, ...noBaralho, ...zks, ...random.Shuffle(bombas).slice(0, Math.max(0, nBombas)), ...especiais]);
     return G;
   },
 

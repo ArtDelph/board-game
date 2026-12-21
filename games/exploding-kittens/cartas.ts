@@ -124,16 +124,25 @@ export const PATA: Record<string, [number, number]> = {
   'see-the-future-3x': [3, 3], 'alter-the-future-3x': [2, 4], shuffle: [2, 4], 'draw-from-the-bottom': [3, 4],
 };
 
+/** Zombie Kittens: [COM pata, SEM pata] por carta (soma 24/33 incl. Zombie Kitten; Exploding fora). SUPOSICAO: so os totais 24/33 sao oficiais, a divisao por carta e nossa. */
+export const PATA_ZOMBIE: Record<string, [number, number]> = {
+  'attack-2x': [1, 1], 'attack-of-the-dead': [1, 2], 'cat-o-lantern': [2, 2], 'de-cat-ipated': [2, 2], electrocat: [2, 2], 'vampire-cat': [2, 2],
+  clairvoyance: [1, 1], clone: [1, 2], 'dig-deeper': [1, 3], favor: [1, 2], 'feed-the-dead': [1, 1], 'grave-robber': [0, 1], nope: [2, 3],
+  'see-the-future-3x': [2, 2], 'shuffle-now': [1, 1], skip: [1, 2], 'super-skip': [1, 1], 'zombie-kitten': [2, 3],
+};
+
 /** Quantas copias de `c` entram com baralho + expansoes (cartas fora do baralho = 0). Party Pack com `jogadores`: 2-3 so COM pata, 4-7 so SEM, 8-10 todas. */
 export function qtdTotal(c: CartaDef, baralho: BaralhoId, exps: ExpId[], jogadores?: number): number {
   if (c.fora) return 0;
   let base = c.qtd[baralho] ?? 0;
   const p = PATA[c.id];
   if (baralho === 'party' && p && jogadores !== undefined) base = jogadores <= 3 ? p[0] : jogadores <= 7 ? p[1] : p[0] + p[1];
+  const z = PATA_ZOMBIE[c.id];
+  if (baralho === 'zombie' && z && jogadores !== undefined && jogadores <= 3) base = jogadores === 2 ? z[0] : z[1];
   return base + exps.reduce((s, e) => s + (c.qtd[e] ?? 0), 0);
 }
 
-/** Limite de jogadores: Imploding sobe baralhos de 2-5 para ate 6; Streaking/Barking: duvida, usa o limite do baralho base. */
+/** Limite de jogadores: Imploding sobe baralhos de 2-5 para ate 6; Streaking/Barking sozinhos: limite do baralho base. SUPOSICAO: combinacoes sem limite oficial usam 5 (6 com Imploding). */
 export function limiteJog(baralho: BaralhoId, exps: string[]): [number, number] {
   const info = BARALHOS.find((b) => b.id === baralho)!;
   return [info.jog[0], info.jog[1] === 5 && exps.includes('imploding') ? 6 : info.jog[1]];

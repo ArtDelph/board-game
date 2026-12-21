@@ -38,7 +38,7 @@ describe('Exploding Kittens: setup', () => {
       const n = b.jog[0] === b.jog[1] ? 2 : 3;
       const c = novo(n, undefined, { baralho: b.id, expansoes: EXPANSOES.map((e) => e.id) });
       const g = G(c);
-      for (const p of Object.keys(g.maos)) { expect(g.maos[p].length, b.id).toBe(8); expect(g.maos[p].filter((x) => x.startsWith('defuse#')).length).toBe(1); expect(g.maos[p].some((x) => /^(exploding|imploding)/.test(x))).toBe(false); }
+      for (const p of Object.keys(g.maos)) { expect(g.maos[p].length, b.id).toBe(8); expect(g.maos[p].filter((x) => x.startsWith(b.id === 'zombie' ? 'zombie-kitten#' : 'defuse#')).length).toBe(1); expect(g.maos[p].some((x) => /^(exploding|imploding)/.test(x))).toBe(false); }
       expect(c.getState().G.baralho.length).toBeGreaterThan(0);
     }
     const g = G(novo(4, undefined, { baralho: 'party' }));
@@ -202,6 +202,37 @@ describe('Exploding Kittens: auditoria PDFs', () => {
     expect(qtdTotal(CARTAS.find((c) => c.id === 'tacocat')!, 'party', [], 2)).toBe(3);
     expect(qtdTotal(CARTAS.find((c) => c.id === 'tacocat')!, 'party', [], 5)).toBe(4);
     expect(qtdTotal(CARTAS.find((c) => c.id === 'feral-cat')!, 'party', [], 9)).toBe(6);
+  });
+  it('Zombie: sem Defuse, 1 Zombie Kitten + 7, Exploding n-1, pata por n', () => {
+    for (const n of [2, 3, 4, 5]) {
+      const g = G(novo(n, undefined, { baralho: 'zombie' }));
+      const todas = [...Object.values(g.maos).flat(), ...g.baralho];
+      expect(todas.some((x) => x.startsWith('defuse#'))).toBe(false);
+      expect(cont(g, 'exploding')).toBe(n - 1);
+      for (const p of Object.keys(g.maos)) { expect(g.maos[p].length).toBe(8); expect(g.maos[p].filter((x) => x.startsWith('zombie-kitten#')).length).toBe(1); }
+      const tot = CARTAS.reduce((s, c) => s + (c.id === 'exploding-kitten' ? 0 : qtdTotal(c, 'zombie', [], n)), 0);
+      expect(tot).toBe(n === 2 ? 24 : n === 3 ? 33 : 57);
+    }
+  });
+  it('Party Pack 2-3: so cartas com pata, 3 Defuse, sem extras, Exploding n-1', () => {
+    for (const n of [2, 3]) {
+      const g = G(novo(n, undefined, { baralho: 'party' }));
+      expect(cont(g, 'defuse') + Object.values(g.maos).flat().filter((x) => x.startsWith('defuse#')).length).toBe(3);
+      expect(cont(g, 'exploding')).toBe(n - 1);
+    }
+  });
+  it('Imploding: Exploding = n-2 (total n-1); com Streaking total n', () => {
+    expect(cont(G(novo(4, undefined, { expansoes: ['imploding'] })), 'exploding')).toBe(2);
+    expect(cont(G(novo(4, undefined, { expansoes: ['imploding'] })), 'imploding')).toBe(1);
+    expect(cont(G(novo(4, undefined, { expansoes: ['imploding', 'streaking'] })), 'exploding')).toBe(3);
+  });
+  it('Personal Attack acumula com turnos pendentes', () => {
+    const c = novo(3, (g) => { so(g, '0', ['personal-attack-3x']); });
+    mv(c, '0', 'jogar', 'personal-attack-3x#0'); mv(c, '1', 'passar'); mv(c, '2', 'passar');
+    expect(G(c).vez).toBe('0'); expect(G(c).pend).toBe(3);
+    const d = novo(3, (g) => { g.pend = 2; so(g, '0', ['personal-attack-3x']); });
+    mv(d, '0', 'jogar', 'personal-attack-3x#0'); mv(d, '1', 'passar'); mv(d, '2', 'passar');
+    expect(G(d).pend).toBe(4);
   });
   it('limites: Recipes 2-5; Imploding sobe baralho 2-5 para 6', () => {
     expect(limiteJog('recipes', [])).toEqual([2, 5]);
