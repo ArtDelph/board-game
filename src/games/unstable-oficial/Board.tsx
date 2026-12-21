@@ -73,6 +73,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
         <div className="uo-topo__meio">
           <h2>{meta.nome}</h2>
           <p className="uo-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
+          {G.edicao === '1' && <p className="uo-modo">Base: 1ª edição</p>}
           {G.pacotes.length > 1 && <p className="uo-modo">Pacotes: {G.pacotes.map((p) => PACOTES.find((x) => x.id === p)?.nome ?? p).join(', ')}</p>}
         </div>
       </header>

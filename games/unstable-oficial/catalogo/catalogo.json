@@ -56,8 +56,8 @@
   "texto": "\"OOOH! What's that??\"",
   "subtipo": "Basic Unicorn card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-006",
@@ -68,8 +68,8 @@
   "texto": "\"What do you mean I'm not roughing it? My phone has, like, zero bars!\"",
   "subtipo": "Basic Unicorn card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-007",
@@ -80,8 +80,8 @@
   "texto": "\"Always reach for new heights. Just don't bump your head on the ceiling.\"",
   "subtipo": "Basic Unicorn card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-008",
@@ -92,8 +92,8 @@
   "texto": "\"A little help? I'm still learning the ropes.\"",
   "subtipo": "Basic Unicorn card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-009",
@@ -260,8 +260,8 @@
   "texto": "DRAW 3 cards and DISCARD a card. OR Add a card from the discard pile to your hand.",
   "subtipo": "Magic card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-023",
@@ -296,8 +296,8 @@
   "texto": "DISCARD 2 cards, then bring 2 Baby Unicorn cards from the Nursery into your Stable.",
   "subtipo": "Magic card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-026",
@@ -332,8 +332,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE this card, then STEAL a Unicorn card.",
   "subtipo": "Upgrade card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-029",
@@ -416,8 +416,8 @@
   "texto": "Play this card when another player tries to STEAL a card. Move the card that would be stolen into your Stable instead.",
   "subtipo": "Instant card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-036",
@@ -428,8 +428,8 @@
   "texto": "Play this card at the beginning of another player's turn. That player must skip their Beginning of Turn phase and their Draw phase.",
   "subtipo": "Instant card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-037",
@@ -440,8 +440,8 @@
   "texto": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile.",
   "subtipo": "Instant card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Adv-038",
@@ -452,8 +452,8 @@
   "texto": "Play this card when any player tries to SACRIFICE or DESTROY a card. Add that card to your hand instead.",
   "subtipo": "Instant card",
   "pacote": "adventures",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Apoc-008-02",
@@ -644,8 +644,8 @@
   "texto": "Ice cream always saves the day!",
   "subtipo": "Basic Unicorn card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-004-02",
@@ -656,8 +656,8 @@
   "texto": "Look, Mom! I'm a unicorn!",
   "subtipo": "Basic Unicorn card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-005-02",
@@ -740,8 +740,8 @@
   "texto": "Choose any player. Move up to 3 Unicorn cards from that player's Stable to the discard pile without triggering any of their effects, then bring the same number of Baby Unicorn cards from the Nursery directly into that player's Stable.",
   "subtipo": "Magic card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-013-02",
@@ -752,8 +752,8 @@
   "texto": "Choose any player. That player must skip their next turn.",
   "subtipo": "Magic card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-014-02",
@@ -764,8 +764,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may bring a Baby Unicorn card from the Nursery directly into your Stable. If you do, skip your Action phase.",
   "subtipo": "Upgrade card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-015-02",
@@ -776,8 +776,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may DRAW 3 cards. If you do, immediately skip to your End of Turn phase.",
   "subtipo": "Upgrade card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Rain-016-02",
@@ -812,8 +812,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile. Both you and that player may draw a card.",
   "subtipo": "Instant card",
   "pacote": "rainbow",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "310-cb20190419190617",
@@ -849,7 +849,8 @@
   "subtipo": "Magical Unicorn card",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "UU-Base-028-SE",
@@ -885,7 +886,8 @@
   "subtipo": "Magical Unicorn card",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "UU-Base-041-SE",
@@ -909,7 +911,8 @@
   "subtipo": "Magical Unicorn card",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "UU-Excl-001-02",
@@ -1316,8 +1319,8 @@
   "texto": "Popped collars are for date nights only.",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicgreen",
@@ -1328,8 +1331,8 @@
   "texto": "Vinyl records and mixtapes only.",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicindigo",
@@ -1340,8 +1343,8 @@
   "texto": "❤️🙌💅🙌❤️🤦‍♀️🤦‍♀️😂😂😂",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicnarwhal",
@@ -1364,8 +1367,8 @@
   "texto": "Pumpkin spice is the pumpkin spice of life.",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicpurple",
@@ -1376,8 +1379,8 @@
   "texto": "#nomakeup #nofilter #sunnies #shameless #selfie #basic #TGIF #unicornhairdontcare",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicred",
@@ -1388,8 +1391,8 @@
   "texto": "Beards are like, so hot.",
   "subtipo": "Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "basicyellow",
@@ -1400,8 +1403,8 @@
   "texto": "Dance like nobody's watching.",
   "subtipo": "Card Type: Unicorn (Basic)",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "blackknight",
@@ -1460,7 +1463,7 @@
   "texto": "When this card enters your Stable, you may SACRIFICE or DESTROY an Upgrade or Downgrade card.",
   "subtipo": "Card Type: Unicorn (Magical)",
   "pacote": "base",
-  "qtd": 2,
+  "qtd": 1,
   "qtdRef": true
  },
  {
@@ -1500,54 +1503,6 @@
   "qtdRef": true
  },
  {
-  "id": "dragonsblessing",
-  "arquivo": "dragonsblessing.jpg",
-  "nome": "Dragon's Blessing",
-  "tipo": "upgrade",
-  "expansao": "Dragons",
-  "texto": "As long as this card is in your Stable, Downgrades in your Stable have no effect.",
-  "subtipo": "Card Type: Upgrade",
-  "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
- },
- {
-  "id": "dragonsbreath",
-  "arquivo": "dragonsbreath.jpg",
-  "nome": "Dragon's Breath",
-  "tipo": "magic",
-  "expansao": "Dragons",
-  "texto": "DESTROY a Unicorn.",
-  "subtipo": "Card Type: Magic",
-  "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
- },
- {
-  "id": "dragonscurse",
-  "arquivo": "dragonscurse.jpg",
-  "nome": "Dragon's Curse",
-  "tipo": "downgrade",
-  "expansao": "Dragons",
-  "texto": "If this card is in your Stable at the beginning of your turn, you must DISCARD a card.",
-  "subtipo": "Card Type: Downgrade",
-  "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
- },
- {
-  "id": "dragonsfire",
-  "arquivo": "dragonsfire.jpg",
-  "nome": "Dragon's Fire",
-  "tipo": "magic",
-  "expansao": "Dragons",
-  "texto": "SACRIFICE or DESTROY an Upgrade or Downgrade card.",
-  "subtipo": "Card Type: Magic",
-  "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
- },
- {
   "id": "extratail",
   "arquivo": "extratail.jpg",
   "nome": "Extra Tail",
@@ -1556,20 +1511,9 @@
   "texto": "You must have a Basic Unicorn in your Stable in order to play this card. If this card is in your Stable at the beginning of your turn, you may DRAW an extra card.",
   "subtipo": "Card Type: Upgrade",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
- },
- {
-  "id": "fourunicornsoftheapocalypse",
-  "arquivo": "fourunicornsoftheapocalypse.jpg",
-  "nome": "Unicorns of the Apocalypse",
-  "tipo": "magic",
-  "expansao": "Apocalypse",
-  "texto": "SACRIFICE four Unicorns, then search the deck for four Unicorns. Bring them directly into play, then shuffle the deck.",
-  "subtipo": "Card Type: Magic",
-  "pacote": "apocalypse",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "ginormous",
@@ -1604,8 +1548,8 @@
   "texto": "Return a card in each player's Stable to that player's hand.",
   "subtipo": "Card Type: Magic",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "gooddeal",
@@ -1712,7 +1656,7 @@
   "texto": "When this card enters your Stable, SACRIFICE all Downgrade cards in your Stable.",
   "subtipo": "Card Type: Unicorn (Magical)",
   "pacote": "base",
-  "qtd": 2,
+  "qtd": 1,
   "qtdRef": true
  },
  {
@@ -1749,7 +1693,8 @@
   "subtipo": "Card Type: Unicorn (Magical)",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "queenbee",
@@ -1796,8 +1741,9 @@
   "texto": "You must have a Basic Unicorn in your Stable in order to play this card. If this card is in your Stable at the beginning of your turn, you may bring a Basic Unicorn from your hand directly into your Stable.",
   "subtipo": "Upgrade",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "resetbutton",
@@ -1820,8 +1766,8 @@
   "texto": "Move an Upgrade or Downgrade card from any player's Stable to another player's Stable.",
   "subtipo": "Magic",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "rhinocorn",
@@ -1891,7 +1837,7 @@
   "expansao": "Base",
   "texto": "Choose a Unicorn from each player's Stable. Shuffle them together, then deal them out face down. Those unicorns come directly into play in the new players' Stables.",
   "subtipo": "Magic",
-  "pacote": "base",
+  "pacote": "rainbow",
   "qtd": 1,
   "qtdRef": false
  },
@@ -1941,7 +1887,8 @@
   "subtipo": "Upgrade",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "swiftflying",
@@ -2037,7 +1984,8 @@
   "subtipo": "Upgrade",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "unicornonthecob",
@@ -2073,7 +2021,8 @@
   "subtipo": "Magic",
   "pacote": "base",
   "qtd": 1,
-  "qtdRef": false
+  "qtdRef": false,
+  "ed": "1"
  },
  {
   "id": "unicornswap",
@@ -2084,8 +2033,8 @@
   "texto": "Trade a Unicorn in your Stable for a Unicorn in any player's Stable.",
   "subtipo": "Magic",
   "pacote": "base",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "yay",
@@ -3524,8 +3473,8 @@
   "texto": "At least it's not a lower back tattoo...",
   "subtipo": "Basic Unicorn card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-002-03",
@@ -3536,8 +3485,8 @@
   "texto": "It's not a costume. It's a way of life.",
   "subtipo": "Basic Unicorn card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-003-03",
@@ -3596,8 +3545,8 @@
   "texto": "DESTROY a Unicorn card.",
   "subtipo": "Magic card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-008-03",
@@ -3608,8 +3557,8 @@
   "texto": "SACRIFICE or DESTROY an Upgrade or Downgrade card.",
   "subtipo": "Magic card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-009-02",
@@ -3632,8 +3581,8 @@
   "texto": "Search the deck for a Magic card and immediately play it. Shuffle the deck.",
   "subtipo": "Magic card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-011-03",
@@ -3644,8 +3593,8 @@
   "texto": "Downgrade cards in your Stable have no effect.",
   "subtipo": "Upgrade card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-012-02",
@@ -3656,8 +3605,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you must DISCARD a card.",
   "subtipo": "Downgrade card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-013-03",
@@ -3680,8 +3629,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
   "subtipo": "Instant card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 6,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-015-03",
@@ -3704,8 +3653,8 @@
   "texto": "Every Unicorn starts somewhere.",
   "subtipo": "Basic Unicorn card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-017-03",
@@ -3716,8 +3665,8 @@
   "texto": "Your Unicorn cards cannot be destroyed or otherwise affected by triggered effects from any other player's cards.",
   "subtipo": "Upgrade card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-018-03",
@@ -3752,8 +3701,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE this card, then take another turn.",
   "subtipo": "Upgrade card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-021",
@@ -3764,8 +3713,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, shuffle a card from your hand into the deck.",
   "subtipo": "Downgrade card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-022-03",
@@ -3788,8 +3737,8 @@
   "texto": "Critical hit!",
   "subtipo": "Basic Unicorn card",
   "pacote": "dragons",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Drag-024-03",
@@ -3932,8 +3881,8 @@
   "texto": "\"There'll be no horsin' around on MY watch.\"",
   "subtipo": "Basic Unicorn card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-006",
@@ -3944,8 +3893,8 @@
   "texto": "Crafter of the finest horseshoes in all the realm.",
   "subtipo": "Basic Unicorn card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-007",
@@ -3956,8 +3905,8 @@
   "texto": "You can lead a horse to water, but they generally prefer mead.",
   "subtipo": "Basic Unicorn card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-008",
@@ -3968,8 +3917,8 @@
   "texto": "A noble steed. A literal high horse.",
   "subtipo": "Basic Unicorn card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-009",
@@ -4112,8 +4061,8 @@
   "texto": "SACRIFICE or DESTROY an Upgrade or Downgrade card.",
   "subtipo": "Magic card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-021",
@@ -4124,7 +4073,7 @@
   "texto": "DISCARD 2 cards, then STEAL a Unicorn card.",
   "subtipo": "Magic card",
   "pacote": "legends",
-  "qtd": 1,
+  "qtd": 2,
   "qtdRef": true
  },
  {
@@ -4136,8 +4085,8 @@
   "texto": "DISCARD up to 2 cards, then choose a number of players equal to that number. Those players must SACRIFICE a Unicorn card.",
   "subtipo": "Magic card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-023",
@@ -4160,8 +4109,8 @@
   "texto": "Choose any other player and DESTROY a Unicorn card in that player's Stable. That player may choose any other player and DESTROY a Unicorn card in that player's Stable.",
   "subtipo": "Magic card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-025",
@@ -4184,8 +4133,8 @@
   "texto": "Triggered effects of your Unicorn cards do not activate.",
   "subtipo": "Downgrade card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-027",
@@ -4196,8 +4145,8 @@
   "texto": "Your card effects cannot DESTROY cards.",
   "subtipo": "Downgrade card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-028",
@@ -4208,8 +4157,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, skip your Draw phase. If at any time you have no cards in your hand, move this card to any other player's Stable.",
   "subtipo": "Downgrade card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-029",
@@ -4220,8 +4169,8 @@
   "texto": "When you play a Magic card, you may SACRIFICE this card. If you do, return the Magic card to your hand, then immediately play it again.",
   "subtipo": "Upgrade card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-030",
@@ -4256,8 +4205,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile. That player may DRAW a card.",
   "subtipo": "Instant card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-033",
@@ -4268,8 +4217,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile. That player must DISCARD a card.",
   "subtipo": "Instant card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Lgnd-034",
@@ -4280,8 +4229,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
   "subtipo": "Instant card",
   "pacote": "legends",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-001-04",
@@ -4892,8 +4841,8 @@
   "texto": "Move a card in your Stable to another player's Stable, then pull a card from that player's hand.",
   "subtipo": "Magic card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Xmas-019",
@@ -4904,8 +4853,8 @@
   "texto": "DISCARD any number of cards from your hand, then DRAW the same number of cards. Take another turn.",
   "subtipo": "Magic card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Xmas-020",
@@ -4916,8 +4865,8 @@
   "texto": "SACRIFICE a card, then bring an Upgrade card from the discard pile into your Stable.",
   "subtipo": "Magic card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Xmas-021",
@@ -4928,8 +4877,8 @@
   "texto": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile. You may DRAW a card.",
   "subtipo": "Instant card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 4,
+  "qtdRef": true
  },
  {
   "id": "UU-Xmas-022",
@@ -4940,8 +4889,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may look at the top 2 cards of the deck, then return them in any order.",
   "subtipo": "Upgrade card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Xmas-023",
@@ -5012,8 +4961,8 @@
   "texto": "You cannot win the game if Uneaten Fruitcake is in your Stable.",
   "subtipo": "Downgrade card",
   "pacote": "xmas",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "alignment_change",
@@ -5033,114 +4982,135 @@
   "arquivo": "caffeine_overload.png",
   "nome": "Caffeine Overload",
   "tipo": "upgrade",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "If this card is in your Stable at the beginning of your turn, you may SACRIFICE a card, then DRAW 2 cards.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "claw_machine",
   "arquivo": "claw_machine.png",
   "nome": "Claw Machine",
   "tipo": "upgrade",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD a card, then DRAW a card.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 3,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "dark_angel_unicorn",
   "arquivo": "dark_angel_unicorn.png",
   "nome": "Dark Angel Unicorn",
   "tipo": "magical",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "When this card enters your Stable, you may SACRIFICE a Unicorn card, then bring a Unicorn card from the discard pile into your Stable.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "kiss_of_life",
   "arquivo": "kiss_of_life.png",
   "nome": "Kiss of Life",
   "tipo": "magic",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "Bring a Unicorn card from the discard pile into your Stable.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "mother_goose_unicorn",
   "arquivo": "mother_goose_unicorn.png",
   "nome": "Mother Goose Unicorn",
   "tipo": "magical",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "When this card enters your Stable, you may bring a Baby Unicorn card from the Nursery into your Stable.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "necromancer_unicorn",
   "arquivo": "necromancer_unicorn.png",
   "nome": "Necromancer Unicorn",
   "tipo": "magical",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "When this card enters your Stable, you may DISCARD 2 Unicorn cards, then bring a Unicorn card from the discard pile into your Stable.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
+ },
+ {
+  "id": "unicorn_oracle",
+  "arquivo": "unicorn_oracle.png",
+  "nome": "Unicorn Oracle",
+  "tipo": "magical",
+  "expansao": "Base",
+  "texto": "When this card enters your Stable, look at the top 3 cards of the deck. Add one to your hand and return the other two to the top of the deck in any order.",
+  "subtipo": "",
+  "pacote": "base",
+  "qtd": 1,
+  "qtdRef": true,
+  "ed": "2"
  },
  {
   "id": "rainbow_lasso",
   "arquivo": "rainbow_lasso.png",
   "nome": "Rainbow Lasso",
   "tipo": "upgrade",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD 3 cards, then STEAL a Unicorn card.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "stable_artillery",
   "arquivo": "stable_artillery.png",
   "nome": "Stable Artillery",
   "tipo": "upgrade",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD 2 cards, then DESTROY a Unicorn card.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 3,
   "qtdRef": true,
-  "arte": "quadrada"
+  "arte": "quadrada",
+  "ed": "2"
  },
  {
   "id": "super_neigh",
   "arquivo": "super_neigh.png",
   "nome": "Super Neigh",
   "tipo": "super-neigh",
-  "expansao": "Extras",
+  "expansao": "Base",
   "texto": "Play this card when another player tries to play a card. Stop their card from being played and send it to the discard pile. This card cannot be Neigh'd.",
   "subtipo": "",
-  "pacote": "extras",
+  "pacote": "base",
   "qtd": 1,
   "qtdRef": true,
   "arte": "quadrada"

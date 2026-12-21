@@ -25,13 +25,14 @@ export type Acao =
   | { f: 'semCompra' } // Royal Hooves: no lugar da fase de compra
   | { f: 'mochila' } // interno: Extremely Small Backpack vai para outro estabulo
   | { f: 'escolherJogador'; outro?: boolean } // §6.9
+  | { f: 'declararAlvo'; outro?: boolean; destino: string } // interno: Opcao 1 do livreto (declarar o jogador alvo ANTES do Neigh)
   | { f: 'destruir'; filtro: Filtro; de?: 'alvo'; cada?: boolean } // §6.3
   | { f: 'sacrificar'; filtro: Filtro; quem?: 'eu' | 'cada'; todos?: boolean } // §6.3
   | { f: 'sacrificarOuDestruir'; filtro: Filtro }
   | { f: 'sacrificarEsta' }
   | { f: 'roubar'; filtro: Filtro; vinculo?: 'sair' | 'fim'; de?: 'alvo' } // §6.4; vinculo = devolve depois (Seductive, Lasso); de alvo = so do jogador escolhido
   | { f: 'moverEsta' } // Charming Bardicorn: move esta carta para outro estabulo (define o alvo)
-  | { f: 'olharTopo'; n: number; mao?: number } // olha n do topo; mao = quantas pegar (resto descartado); sem mao = devolve na ordem escolhida
+  | { f: 'olharTopo'; n: number; mao?: number; dar?: boolean; volta?: boolean } // olha n do topo; mao = quantas pegar (resto descartado; dar = resto vai a outro jogador); sem mao = devolve na ordem escolhida; volta = o resto volta ao topo em ordem escolhida (Unicorn Oracle)
   | { f: 'feitico' } // Warlock Unicorn: SACRIFICE any number, then DESTROY the same number
   | { f: 'bray' } // Prismatic Bray: DISCARD up to 2, escolhe esse numero de jogadores, cada um SACRIFICA um Unicorn
   | { f: 'raio' } // Chain Lightning: o jogador atingido pode repetir em outro jogador
@@ -44,6 +45,9 @@ export type Acao =
   | { f: 'passarCarta' } // The Magical Pugicorn: cada um escolhe 1 da mao e passa para a esquerda (simultaneo)
   | { f: 'jogadores'; outro?: boolean; efeito: 'princesa' | 'guerra' } // "choose any number of players" (Princess / War)
   | { f: 'fofo' } // A Cute Attack: ate 3 Unicorns do alvo ao descarte sem efeitos; o mesmo numero de Babies entra
+  // ---------- Christmas ----------
+  | { f: 'noMaximo'; n: number } // Helper Elficorn: falha se o dono tem mais de n Unicorn cards no estabulo
+  | { f: 'renovar' } // Nog Wild: DISCARD quantas quiser, depois DRAW o mesmo numero
   | { f: 'soneca' } // Unicorn Nap: o alvo pula o proximo turno
   | { f: 'semAcao' } // Special Delivery: pula a fase de Acao
   | { f: 'embaralhar'; de: 'estabulo' | 'mao'; filtro: Filtro } // "shuffle a card from your ... into the deck" (Dragon Skies/Misfortune)
@@ -119,7 +123,16 @@ export type Passivo =
   | 'interMorte' // Unicorn Net: Instant jogada quando alguem tenta SACRIFICAR/DESTRUIR (janela de evento)
   | 'interInicio' // Flare Gun: Instant jogada no inicio do turno de outro jogador (janela de evento)
   | 'semDestruirGatilho' // The Tiniest Unicorn: nao pode ser destruida por efeitos disparados (nao-Magic)
-  | 'cupcakes'; // Cupcakes for Everyone: Upgrades do dono afetam o estabulo de cada jogador
+  | 'cupcakes' // Cupcakes for Everyone: Upgrades do dono afetam o estabulo de cada jogador
+  | 'boneco' // Friendly Snowmancorn: se o dono ROUBAR ou DESTRUIR outra carta, sacrifica esta
+  | 'quebraNozes' // Nutcrackercorn: Babies do dono nao podem ser sacrificados, destruidos nem roubados
+  | 'carolero' // Unicorn Caroler: quem der Neigh numa carta do dono da 1 carta da mao para ele
+  | 'inverno' // Winter Wondercorn: Upgrade entra no estabulo do dono -> DRAW 1
+  | 'gengibre' // Gingerbread Stable: Unicorn entra no estabulo do dono -> pode DRAW 1
+  | 'sueter' // Ugly Holiday Sweater: Unicorns do dono nao podem ser roubados
+  | 'humbug' // Humbug: Magical Unicorns nao entram no estabulo do dono
+  | 'travessa' // Naughty List: cada vez que o dono ROUBA ou DESTROI, DESCARTA 1
+  | 'bolo'; // Uneaten Fruitcake: dono nao vence
 
 export type Pacote = 'base' | 'dragons' | 'adventures' | 'xmas' | 'legends' | 'rainbow' | 'apocalypse' | 'chaos' | 'control'
   | 'chaos-control' | 'nsfw' | 'extras';
@@ -129,7 +142,7 @@ export const PACOTES: PacoteInfo[] = [
   { id: 'base', nome: 'Base', sub: 'Jogo base (sempre incluído)', pronto: true },
   { id: 'dragons', nome: 'Dragons', sub: 'Dragões e filhotes de dragão', pronto: true },
   { id: 'adventures', nome: 'Adventures', sub: 'Aventuras e masmorras', pronto: true },
-  { id: 'xmas', nome: 'Christmas', sub: 'Unicórnios natalinos', pronto: false },
+  { id: 'xmas', nome: 'Christmas', sub: 'Unicórnios natalinos', pronto: true },
   { id: 'legends', nome: 'Legends', sub: 'Lendas e mitos', pronto: true },
   { id: 'rainbow', nome: 'Rainbow Apocalypse', sub: 'Arco-íris do fim do mundo', pronto: true },
   { id: 'apocalypse', nome: 'Unicorns of the Apocalypse', sub: 'Cavaleiros do apocalipse', pronto: true },
@@ -155,6 +168,16 @@ export function validarPacotes(x: unknown): Pacote[] {
 /** Pacotes ligados por padrao numa sala nova (base + os marcados `padrao` que ja estejam prontos). */
 export const pacotesPadrao = (): Pacote[] => PACOTES.filter((p) => p.pronto && (p.id === 'base' || p.padrao)).map((p) => p.id);
 
+export type Edicao = '1' | '2';
+/** Carta vale na edicao do Base escolhida (setupData.edicao; padrao 2). */
+export const naEdicao = (d: { ed?: Edicao }, e: Edicao = '2') => !d.ed || d.ed === e;
+/** Valida setupData.edicao (Lobby e setup). */
+export function validarEdicao(x: unknown): Edicao {
+  if (x === undefined || x === null) return '2';
+  if (x !== '1' && x !== '2') throw new Error('edicao deve ser 1 ou 2');
+  return x;
+}
+
 export interface CartaDef {
   /** id do catalogo (unico) */
   id: string;
@@ -164,6 +187,8 @@ export interface CartaDef {
   /** texto oficial (ingles) */
   texto: string;
   pacote: Pacote;
+  /** edicao do livreto do Base: so entra na sala dessa edicao (sem ed = as duas) */
+  ed?: Edicao;
   arquivo?: string;
   efeitos?: Efeito[];
   passivos?: Passivo[];
@@ -180,13 +205,9 @@ const VOLTA: Passivo[] = ['voltaMao']; // "If this card is sacrificed or destroy
 /** Pacote Dragons (textos oficiais por id em catalogo.json). Basic e Baby Dragoncorn nao precisam de entrada: Babies ja
  *  voltam ao Bercario ao sair (§5.1), que e o texto do Baby Dragoncorn. "Dragon" no nome = substring (docs/duvidas.md). */
 const DRAGONS: Record<string, Extra> = {
-  dragonsblessing: { passivos: ['bencao'] }, // Downgrades in your Stable have no effect
   'UU-Drag-011-03': { passivos: ['bencao'] }, // Dragon's Blessing
-  dragonsbreath: { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] }, // DESTROY a Unicorn
   'UU-Drag-007-02': { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] }, // Dragon's Breath
-  dragonscurse: { efeitos: [ini([{ f: 'descartar', n: 1 }], false)] }, // beginning of turn: must DISCARD a card
   'UU-Drag-012-02': { efeitos: [ini([{ f: 'descartar', n: 1 }], false)] }, // Dragon's Curse
-  dragonsfire: { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] }, // SACRIFICE or DESTROY an Upgrade/Downgrade
   'UU-Drag-008-03': { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] }, // Dragon's Fire
   'UU-Drag-003-03': { passivos: ['antiDragao'] }, // Dragon Slayer Unicorn
   'UU-Drag-004-03': { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'carta', para: 'mao', nome: 'Dragon' }], true)] }, // Dragon Tamer
@@ -335,7 +356,6 @@ const APOCALYPSE: Record<string, Extra> = {
   'UU-Apoc-010-02': { efeitos: [ent([{ f: 'jogadores', outro: true, efeito: 'guerra' }])] }, // Unicorn of War
   'UU-Apoc-011-02': { passivos: ['limite2'] }, // Unicorn of Famine: each player has a hand limit of 2
   'UU-Apoc-012-02': QUATRO, // Unicorns of the Apocalypse
-  fourunicornsoftheapocalypse: QUATRO, // Unicorns of the Apocalypse (outra edicao, mesmo texto)
   'UU-Apoc-013-02': fimDoMundo('Angel Unicorn'), // Heavenly Smite
   'UU-Apoc-014-02': fimDoMundo('Extremely Fertile Unicorn'), // Overpopulation
   'UU-Apoc-015-02': { efeitos: [jog([{ f: 'feitico' }])] }, // Plague of Death: SACRIFICE any number, then DESTROY the same number
@@ -344,6 +364,32 @@ const APOCALYPSE: Record<string, Extra> = {
   'UU-Apoc-018-02': fimDoMundo('Zombie Unicorn'), // Zombie Apocalypse
   'UU-Apoc-019-02': fimDoMundo('Llamacorn'), // Llamapocalypse
   'UU-Apoc-020-02': fimDoMundo('Extremely Destructive Unicorn'), // Ultimate Destruction
+};
+
+/** Pacote Christmas (textos oficiais por id em catalogo.json; interpretacoes em docs/duvidas.md 50+). Babies (001-003) =
+ *  regra de todo Baby (§5.1); Basics (004-007) sem efeito. Nenhuma duplicata de nome/texto em outros pacotes. */
+const XMAS: Record<string, Extra> = {
+  'UU-Xmas-008': { passivos: VOLTA, efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'puxar' }], true)] }, // Festive Flying: pull at random
+  'UU-Xmas-009': { passivos: VOLTA, efeitos: [ent([{ f: 'roubar', filtro: 'bebe' }], true)] }, // Flying Krampuscorn: may STEAL a Baby
+  'UU-Xmas-010': { passivos: ['boneco'], efeitos: [ini([{ f: 'comprar', n: 1 }])] }, // Friendly Snowmancorn
+  'UU-Xmas-011': { efeitos: [ini([{ f: 'noMaximo', n: 4 }, { f: 'comprar', n: 1 }], true, true)] }, // Helper Elficorn: 4 or fewer Unicorns
+  'UU-Xmas-012': { efeitos: [ent([{ f: 'olharTopo', n: 2, mao: 1, dar: true }], true)] }, // Not-So-Secret Santacorn
+  'UU-Xmas-013': { passivos: ['quebraNozes'] }, // Nutcrackercorn
+  'UU-Xmas-014': { efeitos: [ent([{ f: 'descartar', n: 1 }, { f: 'olharTopo', n: 3, mao: 1 }], true, true)] }, // Procrastinating Shoppercorn
+  'UU-Xmas-015': { passivos: ['carolero'] }, // Unicorn Caroler
+  'UU-Xmas-016': { efeitos: [ent([{ f: 'mover', filtro: 'downgrade', meu: true }], true)] }, // White Elephantcorn
+  'UU-Xmas-017': { passivos: ['inverno'] }, // Winter Wondercorn
+  'UU-Xmas-018': { efeitos: [jog([{ f: 'mover', filtro: 'carta', meu: true }, { f: 'puxar' }], true)] }, // Gift Receipt
+  'UU-Xmas-019': { efeitos: [jog([{ f: 'renovar' }, { f: 'turnoExtra' }])] }, // Nog Wild
+  'UU-Xmas-020': { efeitos: [jog([{ f: 'sacrificar', filtro: 'carta' }, { f: 'buscar', de: 'descarte', filtro: 'upgrade', para: 'estabulo' }], true)] }, // Silver Lining
+  'UU-Xmas-021': { efeitos: [{ quando: 'neighEu', opcional: true, acoes: [{ f: 'comprar', n: 1 }] }] }, // Jingle All the Neigh: You may DRAW
+  'UU-Xmas-022': { efeitos: [ini([{ f: 'olharTopo', n: 2 }])] }, // Gift Inspector: look at top 2, return in any order
+  'UU-Xmas-023': { passivos: ['gengibre'] }, // Gingerbread Stable
+  'UU-Xmas-024': { passivos: ['sueter'] }, // Ugly Holiday Sweater
+  'UU-Xmas-025': { passivos: ['humbug'] }, // Humbug
+  'UU-Xmas-026': { passivos: ['travessa'] }, // Naughty List
+  'UU-Xmas-027': { passivos: ['panda'] }, // Oh, Deer: mesmo texto de Pandamonium com Reindeer (docs/duvidas.md 50)
+  'UU-Xmas-028': { passivos: ['bolo'] }, // Uneaten Fruitcake
 };
 
 /** Efeitos das cartas do pacote base, seguindo o texto oficial de cada id (catalogo.json). */
@@ -417,11 +463,23 @@ export const EFEITOS: Record<string, Extra> = {
   tinystable: { passivos: ['estabuloPequeno'] },
   // --- Instant: Neigh (cancelamento embutido em game.ts, §7.2) ---
   neigh: {},
+  super_neigh: {}, // irrevogavel (passivo no carregar)
+  // --- 2a edicao do Base (ed 2; docs/duvidas.md) ---
+  mother_goose_unicorn: { efeitos: [ent([{ f: 'bebe' }], true)] },
+  unicorn_oracle: { efeitos: [ent([{ f: 'olharTopo', n: 3, mao: 1, volta: true }])] },
+  necromancer_unicorn: { efeitos: [ent([{ f: 'descartar', n: 2, filtro: 'criatura' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }], true, true)] },
+  dark_angel_unicorn: { efeitos: [ent([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }], true, true)] },
+  kiss_of_life: { efeitos: [jog([{ f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'estabulo' }])] },
+  claw_machine: { efeitos: [ini([{ f: 'descartar', n: 1 }, { f: 'comprar', n: 1 }], true, true)] },
+  stable_artillery: { efeitos: [ini([{ f: 'descartar', n: 2 }, { f: 'destruir', filtro: 'criatura' }], true, true)] },
+  caffeine_overload: { efeitos: [ini([{ f: 'sacrificar', filtro: 'carta' }, { f: 'comprar', n: 2 }], true, true)] },
+  rainbow_lasso: { efeitos: [ini([{ f: 'descartar', n: 3 }, { f: 'roubar', filtro: 'criatura' }], true, true)] },
   ...DRAGONS,
   ...ADVENTURES,
   ...LEGENDS,
   ...RAINBOW,
   ...APOCALYPSE,
+  ...XMAS,
 };
 
 const TIPOS: Record<string, Tipo | undefined> = {
@@ -429,7 +487,7 @@ const TIPOS: Record<string, Tipo | undefined> = {
   instant: 'instant', neigh: 'instant', 'super-neigh': 'instant', // tipo 'outro' (Ultimate, Apocalypse) fica de fora por ora
 };
 
-interface Bruta { id: string; nome: string; tipo: string; pacote: string; texto: string; qtd: number; arquivo?: string }
+interface Bruta { id: string; nome: string; tipo: string; pacote: string; texto: string; qtd: number; arquivo?: string; ed?: Edicao }
 function carregar(): CartaDef[] {
   const out: CartaDef[] = [];
   for (const c of catalogo as Bruta[]) {
@@ -439,7 +497,7 @@ function carregar(): CartaDef[] {
     const passivos: Passivo[] = [...(x?.passivos ?? []), ...(c.tipo === 'super-neigh' ? ['irrevogavel' as const] : [])];
     const puro = tipo === 'bebe' || tipo === 'basico';
     out.push({
-      id: c.id, nome: c.nome, tipo, qtd: c.qtd || 1, texto: c.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo,
+      id: c.id, nome: c.nome, tipo, qtd: c.qtd || 1, texto: c.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo, ...(c.ed ? { ed: c.ed } : {}),
       ...(x?.efeitos ? { efeitos: x.efeitos } : {}), ...(passivos.length ? { passivos } : {}),
       implementada: puro || !!x,
     });
@@ -457,6 +515,8 @@ export const ehCriatura = (t: Tipo) => t === 'bebe' || t === 'basico' || t === '
 
 /** §2.5 (adaptado): removidas com 2 jogadores (alem de todos os Basic Unicorns). Equivalentes oficiais das cartas do multi;
  *  Pata Cuidadora/Corvo Sombrio nao tem equivalente no base. Ver docs/duvidas.md. */
-export const REMOVIDAS_2J = ['queenbee', 'seductive', 'rainbow', 'nannycam', 'sadisticritual', 'slowdown', 'yay'];
+export const REMOVIDAS_2J = ['queenbee', 'seductive', 'rainbow', 'nannycam', 'sadisticritual', 'slowdown', 'yay', 'mother_goose_unicorn', 'necromancer_unicorn'];
+/** 1a edicao (lista da UnstableGames Wiki, comunitaria; o livreto oficial so traz a da 2a): Extremely Fertile no lugar de Rainbow Unicorn/Mother Goose/Necromancer. */
+export const REMOVIDAS_2J_1A = ['queenbee', 'seductive', 'nannycam', 'sadisticritual', 'slowdown', 'yay', 'UU-Base-084-02'];
 /** §2.5: Instant dada a cada jogador na partida de 2. */
 export const INSTANT_2J = 'neigh';

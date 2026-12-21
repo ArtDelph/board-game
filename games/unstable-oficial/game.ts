@@ -1,7 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE, ActivePlayers } from 'boardgame.io/core';
 import { meta } from './meta';
-import { CARTAS, INSTANT_2J, REMOVIDAS_2J, def, ehCriatura, validarPacotes, type Acao, type Filtro, type Gatilho, type Passivo } from './cartas';
+import { CARTAS, INSTANT_2J, REMOVIDAS_2J, REMOVIDAS_2J_1A, def, ehCriatura, validarPacotes, validarEdicao, naEdicao, type Acao, type Filtro, type Gatilho, type Passivo } from './cartas';
 
 // Unstable Unicorns OFICIAL (copia adaptada de games/unstable). Regras: docs/manuais/estabulo-selvagem.md (§n), que espelha
 // o oficial; textos das cartas: catalogo/catalogo.json; efeitos: cartas.ts (EFEITOS). Duvidas: docs/duvidas.md.
@@ -86,6 +86,9 @@ export interface UnstableOficialState {
   grupo: number;
   log: string[];
   pacotes: string[]; // pacotes da partida (base sempre)
+  edicao: '1' | '2'; // edicao do Base (setupData.edicao; padrao 2)
+  alvoAntes: boolean; // Opcao 1 do livreto (alvo declarado antes da janela de Neigh); false = Opcao 2 (padrao)
+  alvoDecl: { carta: string; jogador: string } | null; // jogador declarado para a Magic em andamento
   pularTurno: string[]; // Unicorn Nap (Rainbow): jogadores que pulam o proximo turno (um por entrada)
 }
 
@@ -129,9 +132,12 @@ const ativa = (G: UnstableOficialState, p: string, id: string) => !desligada(G, 
 const sujo = (G: UnstableOficialState, p: string, id: string) => uni(id) && tem(G, p, 'sanidade');
 /** Efeito disparado (gatilhos e substituicoes) pode ativar: nem cego (§6.1) nem Medieval Sanitation. */
 const dispara = (G: UnstableOficialState, p: string, id: string) => ativa(G, p, id) && !sujo(G, p, id);
+/** Passivos de Unicorn desligados por Blinding Light (§6.1); os disparados tambem por Medieval Sanitation. */
+const UNI_GATILHO: Passivo[] = ['voltaMao', 'fenix', 'cavaleiro', 'boneco', 'carolero', 'inverno'];
+const UNI_ATIVA: Passivo[] = [...UNI_GATILHO, 'antiDragao', 'quebraNozes'];
 export const temPassivo = (G: UnstableOficialState, p: string, pas: Passivo) =>
-  vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id) && (!['voltaMao', 'fenix', 'cavaleiro', 'antiDragao'].includes(pas) || ativa(G, p, id))
-    && (!['voltaMao', 'fenix', 'cavaleiro'].includes(pas) || !sujo(G, p, id)));
+  vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id) && (!UNI_ATIVA.includes(pas) || ativa(G, p, id))
+    && (!UNI_GATILHO.includes(pas) || !sujo(G, p, id)));
 /** Divine Peace (Legends): "Your card effects cannot DESTROY cards." Dono do efeito = autor (dono da carta de origem). */
 const paz = (G: UnstableOficialState, t: Tarefa) => { const a = t.autor ?? t.dono; return !!G.estabulos[a] && temPassivo(G, a, 'paz'); };
 
@@ -171,9 +177,21 @@ function af(G: UnstableOficialState, t: Tarefa, id: string): boolean {
   // Dragon Protection: "triggered effects" = efeitos de cartas em estabulo (nao Magic) de outro jogador.
   return !(temPassivo(G, p, 'protecaoDragao') && !t.magia && (t.autor ?? t.dono) !== p);
 }
+/** Nutcrackercorn: "Baby Unicorn cards in your Stable cannot be sacrificed, destroyed, or stolen." */
+function nozes(G: UnstableOficialState, id: string) {
+  const p = donoDe(G, id);
+  return p !== undefined && casa(id, 'bebe', G) && temPassivo(G, p, 'quebraNozes');
+}
+/** Pode ser SACRIFICADA pelo dono (Puppicorn, Nutcrackercorn). */
+const sacrificavel = (G: UnstableOficialState, id: string) => !intocavel(id) && !nozes(G, id);
+/** Pode ser ROUBADA: Nutcrackercorn e Ugly Holiday Sweater ("Your Unicorn cards cannot be stolen."). */
+function roubavel(G: UnstableOficialState, id: string) {
+  const p = donoDe(G, id);
+  return !nozes(G, id) && !(p !== undefined && uniG(G, id) && temPassivo(G, p, 'sueter'));
+}
 function podeDestruir(G: UnstableOficialState, id: string, magia = false) {
   const p = donoDe(G, id)!;
-  if (intocavel(id) || D(id).passivos?.includes('indestrutivel')) return false;
+  if (intocavel(id) || D(id).passivos?.includes('indestrutivel') || nozes(G, id)) return false;
   if (magia && D(id).passivos?.includes('semDestruirMagia')) return false; // Magical Kittencorn
   if (!magia && D(id).passivos?.includes('semDestruirGatilho')) return false; // The Tiniest Unicorn: "triggered" = nao-Magic (docs/duvidas.md 44)
   return !(uniG(G, id) && temPassivo(G, p, 'aura')); // Rainbow Aura
@@ -183,6 +201,7 @@ function podeEntrar(G: UnstableOficialState, p: string, id: string): boolean {
   if (D(id).tipo === 'basico' && temPassivo(G, p, 'semBasico')) return false;
   if (D(id).tipo === 'basico' && Object.keys(G.estabulos).some((q) => q !== p && temPassivo(G, q, 'rainha'))) return false;
   if (D(id).passivos?.includes('precisaBasico') && !G.estabulos[p].some((x) => D(x).tipo === 'basico')) return false;
+  if (D(id).tipo === 'magico' && temPassivo(G, p, 'humbug')) return false; // Humbug: Magical Unicorns cannot enter your Stable
   return true;
 }
 const ordemDe = (ctx: Ctx, de: string) => {
@@ -231,6 +250,10 @@ function entrar(G: UnstableOficialState, p: string, id: string, gatilhos = true)
   G.estabulos[p].push(id);
   if (uniG(G, id) && temPassivo(G, p, 'arame')) enfileirar(G, p, '', [{ f: 'descartar', n: 1 }]); // Barbed Wire
   if (gatilhos) dispararEfeitos(G, id, p, 'entrar');
+  // Winter Wondercorn: "Each time an Upgrade card enters your Stable, DRAW a card."
+  if (D(id).tipo === 'upgrade') for (const w of G.estabulos[p].filter((x) => D(x).passivos?.includes('inverno') && dispara(G, p, x))) enfileirar(G, p, w, [{ f: 'comprar', n: 1 }]);
+  // Gingerbread Stable: "Each time a Unicorn card enters your Stable, you may DRAW a card." (inclusive Babies sem gatilho, docs/duvidas.md 53)
+  if (uniG(G, id)) for (const g of vigentes(G, p).filter((x) => D(x).passivos?.includes('gengibre') && !desligada(G, p, x))) enfileirar(G, p, g, [{ f: 'comprar', n: 1 }], { opcional: true });
   // Tiny Stable: com mais de 5 Unicorns, o dono sacrifica ate ficar com 5.
   if ((uniG(G, id) || D(id).passivos?.includes('estabuloPequeno')) && temPassivo(G, p, 'estabuloPequeno') && contaCriaturas(G, p) > 5)
     G.fila.unshift({ dono: p, origem: '', acao: { f: 'pequeno' }, grupo: novoGrupo(G), entao: false, magia: false });
@@ -336,19 +359,19 @@ function opcoes(G: UnstableOficialState, E: Env, t: Tarefa): string[] | null {
       const p = a.quem === 'alvo' ? t.alvo : eu;
       return p === undefined ? [] : G.maos[p].filter((id) => casa(id, a.filtro ?? 'carta'));
     }
-    case 'escolherJogador': return E.ctx.playOrder.filter((p) => !a.outro || p !== eu);
+    case 'escolherJogador': case 'declararAlvo': return E.ctx.playOrder.filter((p) => !a.outro || p !== eu);
     case 'destruir':
       if (a.cada) return null;
       if (paz(G, t)) return []; // Divine Peace
       return (a.de === 'alvo' ? G.estabulos[t.alvo!] ?? [] : outros.flatMap((p) => G.estabulos[p])).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && podeDestruir(G, id, mg));
     case 'sacrificar':
       if (a.quem === 'cada' || a.todos) return null;
-      return G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && !intocavel(id));
+      return G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && sacrificavel(G, id));
     case 'sacrificarOuDestruir':
-      return todasEstabulo(G).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && (donoDe(G, id) === eu ? !intocavel(id) : !paz(G, t) && podeDestruir(G, id, mg)));
+      return todasEstabulo(G).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && (donoDe(G, id) === eu ? sacrificavel(G, id) : !paz(G, t) && podeDestruir(G, id, mg)));
     case 'roubar':
       if (temPassivo(G, eu, 'semRoubo')) return []; // Paladin Unicorn
-      return (a.de === 'alvo' ? G.estabulos[t.alvo!] ?? [] : outros.flatMap((p) => G.estabulos[p])).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && podeEntrar(G, eu, id));
+      return (a.de === 'alvo' ? G.estabulos[t.alvo!] ?? [] : outros.flatMap((p) => G.estabulos[p])).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && roubavel(G, id) && podeEntrar(G, eu, id));
     case 'devolver':
       if (a.de === 'cada') return null;
       return (a.de === 'alvo' ? G.estabulos[t.alvo!] : todasEstabulo(G)).filter((id) => casa(id, a.filtro, G) && af(G, t, id));
@@ -358,7 +381,8 @@ function opcoes(G: UnstableOficialState, E: Env, t: Tarefa): string[] | null {
         && (a.para !== 'estabulo' || podeEntrar(G, eu, id)));
     }
     case 'exigir': // Unicorns of the Apocalypse: "SACRIFICE 4 Unicorn cards, then ..." so com 4 sacrificaveis (§6.7)
-      return G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && !intocavel(id)).length >= a.n ? null : [];
+      return G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && sacrificavel(G, id)).length >= a.n ? null : [];
+    case 'noMaximo': return G.estabulos[eu].filter((id) => uniG(G, id)).length <= a.n ? null : []; // Helper Elficorn (docs/duvidas.md 51)
     case 'embaralhar':
       return a.de === 'mao' ? G.maos[eu].filter((id) => casa(id, a.filtro))
         : G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && !intocavel(id));
@@ -372,7 +396,7 @@ function opcoes(G: UnstableOficialState, E: Env, t: Tarefa): string[] | null {
     case 'encolher': return t.alvo === undefined ? [] : null;
     case 'moverEsta': return donoDe(G, t.origem) === eu ? outros.filter((p) => podeEntrar(G, p, t.origem)) : [];
     case 'olharTopo': return t.sel === undefined && !G.baralho.length ? [] : null;
-    case 'feitico': return G.estabulos[eu].some((id) => af(G, t, id) && !intocavel(id)) ? null : [];
+    case 'feitico': return G.estabulos[eu].some((id) => af(G, t, id) && sacrificavel(G, id)) ? null : [];
     default: return null;
   }
 }
@@ -380,6 +404,7 @@ function opcoes(G: UnstableOficialState, E: Env, t: Tarefa): string[] | null {
 /** Destruir com a substituicao do guardiao (passivo cavaleiro, §6.10). */
 function destruir(G: UnstableOficialState, t: Tarefa, id: string) {
   const p = donoDe(G, id)!;
+  travessura(G, t.dono, id);
   const bk = G.estabulos[p].find((x) => x !== id && D(x).passivos?.includes('cavaleiro') && dispara(G, p, x));
   if (uniG(G, id) && bk) {
     G.fila.unshift({ ...t, dono: p, origem: bk, acao: { f: 'cavaleiro', vitima: id, bk, por: t.dono }, grupo: novoGrupo(G), entao: false });
@@ -389,6 +414,15 @@ function destruir(G: UnstableOficialState, t: Tarefa, id: string) {
   if (sair(G, id, 'destruir', undefined, false, { por: t.dono })) return; // janela de Unicorn Net (Wall of Horns depois)
   log(G, `${nome(t.origem)}: ${nome(id)} destruída.`);
   if (era && donoDe(G, id) !== p) muralha(G, p, t.dono);
+}
+
+/** Friendly Snowmancorn ("If you STEAL or DESTROY another card, SACRIFICE Friendly Snowmancorn.") e Naughty List ("Each time
+ *  you STEAL or DESTROY a card, DISCARD a card."): disparam na tentativa, depois do efeito atual (docs/duvidas.md 52). */
+function travessura(G: UnstableOficialState, p: string, alvo: string) {
+  if (!G.estabulos[p]) return;
+  for (const s of G.estabulos[p].filter((x) => x !== alvo && D(x).passivos?.includes('boneco') && dispara(G, p, x)))
+    if (!G.fila.some((f) => f.acao.f === 'sacrificarEsta' && f.origem === s)) enfileirar(G, p, s, [{ f: 'sacrificarEsta' }]);
+  for (const n of vigentes(G, p).filter((x) => D(x).passivos?.includes('travessa') && !desligada(G, p, x))) enfileirar(G, p, n, [{ f: 'descartar', n: 1 }]);
 }
 
 /** Wall of Horns: "If any player destroys a Unicorn card in your Stable, you may pull a card from that player's hand." */
@@ -501,7 +535,15 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
       log(G, `${p} descartou ${nome(v)}.`);
       return resta > 1 ? executar(G, E, { ...t, resta: resta - 1 }) : 'ok';
     }
+    case 'declararAlvo': { // Opcao 1: declara o jogador alvo, so entao abre a janela de Neigh
+      const r = escolher('jogador', 'declare o jogador alvo (antes do Neigh)'); if (r) return r;
+      G.alvoDecl = { carta: t.origem, jogador: v! };
+      log(G, `${eu} declarou ${v} como alvo de ${nome(t.origem)}.`);
+      abrirJanela(G, E, eu, t.origem, a.destino, true);
+      return 'ok';
+    }
     case 'escolherJogador': {
+      if (G.alvoDecl && G.alvoDecl.carta === t.origem && ops!.includes(G.alvoDecl.jogador)) { setAlvo(G, t, G.alvoDecl.jogador); G.alvoDecl = null; return 'ok'; }
       const r = escolher('jogador', 'escolha um jogador'); if (r) return r;
       setAlvo(G, t, v!); return 'ok';
     }
@@ -526,7 +568,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
     case 'sacrificar': {
       if (a.quem === 'cada') { expandir(G, E, t, { ...a, quem: 'eu' }); return 'ok'; }
       if (a.todos) {
-        const lista = G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && !intocavel(id));
+        const lista = G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && sacrificavel(G, id));
         for (const id of lista) sair(G, id, 'sacrificar');
         return lista.length ? 'ok' : 'falhou';
       }
@@ -543,6 +585,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
       const r = escolher('carta', 'escolha uma carta para ROUBAR'); if (r) return r;
       const de = donoDe(G, v!)!;
       log(G, `${eu} roubou ${nome(v!)} de ${de}.`);
+      travessura(G, eu, v!);
       sair(G, v!, 'roubar', eu);
       if (a.vinculo) G.vinculos.push({ carta: t.origem, roubada: v!, de, ate: a.vinculo });
       return 'ok';
@@ -629,7 +672,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
     }
     case 'pequeno': { // Tiny Stable
       if (!temPassivo(G, eu, 'estabuloPequeno') || contaCriaturas(G, eu) <= 5) return 'ok';
-      const lista = G.estabulos[eu].filter((id) => uniG(G, id) && !intocavel(id));
+      const lista = G.estabulos[eu].filter((id) => uniG(G, id) && sacrificavel(G, id));
       if (!lista.length) return 'ok';
       if (v === undefined) return pedir(G, t, 'carta', lista, 'mais de 5 Unicorns: SACRIFIQUE um Unicorn');
       if (!lista.includes(v)) return 'invalido';
@@ -649,7 +692,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
     case 'encerrarTurno': G.encerrar = true; return 'ok';
     case 'mover': {
       if (!t.etapa) {
-        const r = escolher('carta', 'escolha uma Melhoria/Maldição para mover'); if (r) return r;
+        const r = escolher('carta', a.filtro === 'carta' ? 'escolha uma carta para mover' : 'escolha uma Melhoria/Maldição para mover'); if (r) return r;
         return executar(G, E, { ...t, etapa: 1, sel: v });
       }
       const de = donoDe(G, t.sel!);
@@ -673,9 +716,10 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
         return executar(G, E, { ...t, etapa: 2, alvo: v });
       }
       const lista = temPassivo(G, eu, 'semRoubo') ? [] // Paladin Unicorn
-        : G.estabulos[t.alvo!].filter((id) => uniG(G, id) && af(G, t, id) && podeEntrar(G, eu, id));
+        : G.estabulos[t.alvo!].filter((id) => uniG(G, id) && af(G, t, id) && roubavel(G, id) && podeEntrar(G, eu, id));
       if (!lista.length) return 'ok';
       const r = escolher('carta', 'escolha uma Criatura para ROUBAR', lista); if (r) return r;
+      travessura(G, eu, v!);
       sair(G, v!, 'roubar', eu);
       return 'ok';
     }
@@ -704,7 +748,22 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
       }
       const vis = t.sel ? t.sel.split(',') : [];
       const falta = t.resta ?? 0;
+      if (a.volta && a.mao !== undefined && falta <= 0 && vis.length) { // Unicorn Oracle: o resto volta ao topo na ordem escolhida
+        if (vis.length === 1) { G.baralho.push(...vis); return 'ok'; }
+        if (v === undefined) return pedir(G, t, 'lista', vis, 'devolva ao baralho: escolha a próxima carta (a última escolhida fica no topo)');
+        if (!vis.includes(v)) return 'invalido';
+        vis.splice(vis.indexOf(v), 1); G.baralho.push(v);
+        return executar(G, E, { ...t, sel: vis.join(','), resta: 0 });
+      }
       if (a.mao !== undefined && (falta <= 0 || !vis.length)) {
+        const outros = Object.keys(G.estabulos).filter((p) => p !== eu);
+        if (a.dar && vis.length && outros.length) { // Not-So-Secret Santacorn: "give the other card to another player"
+          if (v === undefined) return pedir(G, t, 'jogador', outros, `para quem dar ${vis.map(nome).join(', ')}?`);
+          if (!outros.includes(v)) return 'invalido';
+          G.maos[v].push(...vis);
+          log(G, `${eu} deu uma carta para ${v}.`);
+          return 'ok';
+        }
         G.descarte.push(...vis);
         if (vis.length) log(G, `${eu} descartou ${vis.map(nome).join(', ')}.`);
         return 'ok';
@@ -718,7 +777,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
       return executar(G, E, { ...t, sel: vis.join(','), resta: falta - 1 });
     }
     case 'feitico': { // Warlock Unicorn: "SACRIFICE any number of cards, then DESTROY the same number of cards"
-      const max = G.estabulos[eu].filter((id) => af(G, t, id) && !intocavel(id)).length;
+      const max = G.estabulos[eu].filter((id) => af(G, t, id) && sacrificavel(G, id)).length;
       const lista = Array.from({ length: max + 1 }, (_, i) => String(i));
       if (v === undefined) return pedir(G, t, 'confirmar', lista, 'quantas cartas SACRIFICAR (depois DESTRUIR o mesmo número)?', true);
       if (!lista.includes(v)) return 'invalido';
@@ -761,7 +820,15 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
       return 'ok';
     }
     // ---------- Rainbow Apocalypse ----------
-    case 'exigir': return 'ok'; // so checa (opcoes)
+    case 'exigir': case 'noMaximo': return 'ok'; // so checa (opcoes)
+    case 'renovar': { // Nog Wild: "DISCARD any number of cards from your hand, then DRAW the same number of cards."
+      const lista = Array.from({ length: G.maos[eu].length + 1 }, (_, i) => String(i));
+      if (v === undefined) return pedir(G, t, 'confirmar', lista, 'DESCARTAR quantas cartas (depois COMPRAR o mesmo número)?');
+      if (!lista.includes(v)) return 'invalido';
+      const k = Number(v);
+      if (k) G.fila.unshift({ ...t, acao: { f: 'descartar', n: k }, entao: false }, { ...t, acao: { f: 'comprar', n: k }, entao: false });
+      return 'ok';
+    }
     case 'semAcao': G.acoes = 0; return 'ok'; // Special Delivery: "skip your Action phase"
     case 'cadaJogador': { // "each player must ..." (Pestilence, Cotton Candy Llamacorn): um grupo por jogador, a partir do dono
       const lista = ordemDe(E.ctx, eu).flatMap((p) => {
@@ -974,6 +1041,7 @@ function checarMochila(G: UnstableOficialState) {
 }
 
 /** Roda a fila ate precisar de escolha/janela; avanca acao -> fim -> proximo turno. */
+const processarFila = (G: UnstableOficialState, E: Env) => processar(G, E);
 function processar(G: UnstableOficialState, E: Env) {
   for (let guarda = 0; guarda < 1000 && !G.pendente && !G.resposta; guarda++) {
     if (vencedores(G, E.ctx)) return;
@@ -1012,10 +1080,19 @@ function aguardando(G: UnstableOficialState, j: JanelaResposta): string[] {
   return Object.keys(G.maos).filter((p) => p !== ultimo && !j.passaram.includes(p) && G.maos[p].length > 0 && !temPassivo(G, p, 'semInstant'));
 }
 
-function resolverJogada(G: UnstableOficialState, E: Env) {
+function resolverJogada(G: UnstableOficialState, E: Env, semProcessar = false) {
+  const processar = (g: UnstableOficialState, e: Env) => { if (!semProcessar) processarFila(g, e); };
   const j = G.resposta!;
   G.resposta = null;
   for (const c of j.cadeia) G.descarte.push(c.carta);
+  // Unicorn Caroler: "Each time another player plays a Neigh card when you try to play a card, that player must give you a card
+  // from their hand." Vale para cada Neigh jogado, resolva ou nao (docs/duvidas.md 54).
+  for (let i = j.evento ? 1 : 0; i < j.cadeia.length; i++) {
+    const quem = j.cadeia[i].jogador; const vitima = i ? j.cadeia[i - 1].jogador : j.jogador;
+    if (quem === vitima || interrupcao(j.cadeia[i].carta)) continue;
+    for (const c of G.estabulos[vitima].filter((x) => D(x).passivos?.includes('carolero') && dispara(G, vitima, x)))
+      G.fila.push({ dono: quem, origem: c, acao: { f: 'darCarta' }, grupo: novoGrupo(G), entao: false, magia: false, etapa: 1, alvo: vitima });
+  }
   // Legends (Neigh, M'Lord / Neigh, Peasant): cada Neigh que resolve (topo, topo-2, ...) aplica o texto extra
   // ao jogador cuja carta ele parou.
   for (let i = j.cadeia.length - 1; i >= 0; i -= 2) {
@@ -1031,7 +1108,7 @@ function resolverJogada(G: UnstableOficialState, E: Env) {
     return;
   }
   if (j.cadeia.length % 2 === 1) { // §7.3 impar = cancelada
-    G.descarte.push(j.carta);
+    G.descarte.push(j.carta); G.alvoDecl = null;
     log(G, `${nome(j.carta)} de ${j.jogador} foi cancelada.`);
     processar(G, E);
     return;
@@ -1104,11 +1181,11 @@ function aplicarEvento(G: UnstableOficialState, E: Env, ev: Evento, quem: string
   if (k >= 0) { G.maos[ev.de].splice(k, 1); G.maos[quem].push(id); }
 }
 
-function abrirJanela(G: UnstableOficialState, E: Env, jogador: string, carta: string, destino: string) {
+function abrirJanela(G: UnstableOficialState, E: Env, jogador: string, carta: string, destino: string, semProcessar = false) {
   G.resposta = { jogador, carta, destino, cadeia: [], passaram: [], aguardando: [] };
-  if (temPassivo(G, jogador, 'protegido')) { resolverJogada(G, E); return; } // §7.5 passivo protegido
+  if (temPassivo(G, jogador, 'protegido')) { resolverJogada(G, E, semProcessar); return; } // §7.5 passivo protegido
   G.resposta.aguardando = aguardando(G, G.resposta);
-  if (!G.resposta.aguardando.length) resolverJogada(G, E);
+  if (!G.resposta.aguardando.length) resolverJogada(G, E, semProcessar);
 }
 
 // ---------- moves ----------
@@ -1174,6 +1251,14 @@ const jogar = (c: Ctxt, id: string, destino?: string) => {
   if (t !== 'magia' && !podeEntrar(G, dest, id)) return INVALID_MOVE;
   G.maos[playerID].splice(G.maos[playerID].indexOf(id), 1);
   G.acoes -= 1; G.acoesFeitas += 1;
+  G.alvoDecl = null;
+  // Opcao 1 do livreto: Magic que escolhe jogador declara o alvo antes de qualquer Neigh.
+  const esc = t === 'magia' && G.alvoAntes ? D(id).efeitos?.find((e) => e.quando === 'jogar')?.acoes.find((x) => x.f === 'escolherJogador') : undefined;
+  if (esc && esc.f === 'escolherJogador') {
+    G.fila.push({ dono: playerID, origem: id, acao: { f: 'declararAlvo', outro: esc.outro, destino: dest }, grupo: novoGrupo(G), entao: false, magia: true });
+    processar(G, env(c));
+    return;
+  }
   abrirJanela(G, env(c), playerID, id, dest);
 };
 
@@ -1234,8 +1319,8 @@ const pular = (c: Ctxt) => {
 
 // ---------- fim de jogo (§3) ----------
 
-/** §3 desempate: total de cartas no estabulo (Criaturas, Melhorias e Maldicoes). */
-const totalEstabulo = (G: UnstableOficialState, p: string) => G.estabulos[p].length;
+/** §3 desempate (livreto oficial): total de letras nos nomes dos Unicorns do estabulo. */
+const totalEstabulo = (G: UnstableOficialState, p: string) => G.estabulos[p].filter((id) => ehCriatura(def(id).tipo)).reduce((s, id) => s + def(id).nome.replace(/[^\p{L}]/gu, "").length, 0);
 
 /** Tiny Stable: so conta ate 5 (o excesso e sacrificado em seguida). */
 const qtdVitoria = (G: UnstableOficialState, p: string) => temPassivo(G, p, 'estabuloPequeno') ? Math.min(5, contaCriaturas(G, p)) : contaCriaturas(G, p);
@@ -1245,7 +1330,8 @@ export function vencedores(G: UnstableOficialState, ctx: Ctx): string[] | undefi
   if (G.fase === 'preparo') return;
   const ps = ctx.playOrder;
   // The Black Spot: "You cannot win the game if you have a Basic Unicorn card in your Stable."
-  const pode = (p: string) => !(temPassivo(G, p, 'manchaNegra') && G.estabulos[p].some((id) => casa(id, 'basico', G)));
+  const pode = (p: string) => !(temPassivo(G, p, 'manchaNegra') && G.estabulos[p].some((id) => casa(id, 'basico', G)))
+    && !temPassivo(G, p, 'bolo'); // Uneaten Fruitcake: you cannot win the game if it is in your Stable
   const atingiram = ps.filter((p) => qtdVitoria(G, p) >= G.meta && pode(p));
   if (!atingiram.length && !G.baralhoAcabou) return;
   let cand = atingiram.length ? atingiram : ps.filter(pode);
@@ -1263,27 +1349,32 @@ export const UnstableOficialGame: Game<UnstableOficialState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
 
-  setup: ({ ctx, random }, setupData?: { pacotes?: string[] }) => {
+  setup: ({ ctx, random }, setupData?: { pacotes?: string[]; alvo?: string; edicao?: string }) => {
     const n = ctx.numPlayers;
     const pacotes: string[] = validarPacotes(setupData?.pacotes); // lanca erro se vier pacote desconhecido ou nao pronto
+    if (setupData?.alvo !== undefined && setupData.alvo !== 'antes' && setupData.alvo !== 'depois') throw new Error('alvo deve ser antes ou depois');
+    const edicao = validarEdicao(setupData?.edicao); // 1a/2a edicao do Base (so muda a composicao do baralho base)
     const meta = n <= 5 ? 7 : 6; // §3: 7 Unicorns (6 com 6 a 8 jogadores)
     const G: UnstableOficialState = {
       maos: {}, estabulos: {}, baralho: [], descarte: [], bercario: [], fase: 'preparo', acoes: 0, acoesFeitas: 0,
-      inicioDisponiveis: [], fila: [], pendente: null, resposta: null, vinculos: [], meta, limiteMao: 7, // §4.4
-      turnoExtra: false, encerrar: false, baralhoAcabou: false, grupo: 0, log: [], pacotes, pularTurno: [],
+      inicioDisponiveis: [], fila: [], pendente: null, resposta: null, vinculos: [], meta, limiteMao: 7, alvoAntes: setupData?.alvo === 'antes', alvoDecl: null, // §4.4
+      turnoExtra: false, encerrar: false, baralhoAcabou: false, grupo: 0, log: [], pacotes, edicao, pularTurno: [],
     };
     let baralho: string[] = [];
     const fora: string[] = [];
     for (const d of CARTAS) {
       if (!pacotes.includes(d.pacote)) continue; // so pacotes escolhidos (base sempre)
+      if (d.pacote === 'base' && !naEdicao(d, edicao)) continue; // carta da outra edicao do Base
       if (!d.implementada) { fora.push(d.nome); continue; } // sem efeito implementado: nao entra (nada de carta morta)
+      if (n === 2 && (d.tipo === 'basico' || (edicao === '1' ? REMOVIDAS_2J_1A : REMOVIDAS_2J).includes(d.id))) continue; // §2.5 (livreto: 2-Player Rules)
       if (d.tipo === 'bebe') { G.bercario.push(`${d.id}#0`); continue; } // §2.1 Bercario
-      if (n === 2 && (d.tipo === 'basico' || REMOVIDAS_2J.includes(d.id))) continue; // §2.5
       for (let i = 0; i < d.qtd; i++) baralho.push(`${d.id}#${i}`);
     }
     if (fora.length) G.log.push(`Fora do baralho (efeito ainda não implementado): ${fora.join(', ')}.`);
     for (const p of ctx.playOrder) { G.maos[p] = []; G.estabulos[p] = []; }
-    if (n === 2) for (const p of ctx.playOrder) { const i = baralho.findIndex((x) => x.startsWith(`${INSTANT_2J}#`)); if (i >= 0) G.maos[p].push(baralho.splice(i, 1)[0]); } // §2.5
+    if (n === 2) { // livreto: tirar 2 Neighs e dar 1 a cada jogador antes de embaralhar (mao inicial 6)
+      for (const p of ctx.playOrder) { const i = baralho.findIndex((x) => x.startsWith(`${INSTANT_2J}#`)); if (i >= 0) G.maos[p].push(baralho.splice(i, 1)[0]); }
+    }
     baralho = random.Shuffle(baralho);
     for (const p of ctx.playOrder) G.maos[p].push(...baralho.splice(-5)); // §2.2
     G.baralho = baralho;

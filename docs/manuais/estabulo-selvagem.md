@@ -405,3 +405,7 @@ mudança). Modo desconhecido é recusado. Combina com qualquer lista de `pacotes
   - **Espinheiro**: nenhuma carta pode ser destruída nesta rodada.
   - **Redemoinho**: ao virar, cada jogador passa a mão inteira para o próximo jogador da ordem.
   - **Ventania**: ao virar, cada jogador descarta 1 carta.
+
+## Unstable Unicorns oficial: edições do Base
+- A sala escolhe a edição do Base (`edicao`: 2ª padrão, 1ª opcional). Só 9 cartas mudam (2ª: Mother Goose, Unicorn Oracle, Necromancer, Dark Angel, Kiss of Life, Claw Machine, Stable Artillery, Caffeine Overload, Rainbow Lasso; 1ª: Extremely Fertile, Puppicorn, Zombie, Angel, Shrinkray, Extra Tail, Rainbow Mane, Summoning Ritual, Unicorn Lasso). Super Neigh (1) nas duas; expansões iguais.
+- Diferenças de regra da 2ª ed.: o texto diz "Neigh" onde a 1ª dizia "Instant"; alvos Opção 1/2 (`alvo`). Textos da 1ª ed. das demais cartas não são implementados (ver docs/duvidas.md).

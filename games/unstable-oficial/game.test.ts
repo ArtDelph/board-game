@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Client } from 'boardgame.io/client';
 import { UnstableOficialGame, contaCriaturas, type UnstableOficialState } from './game';
-import { CARTAS, EFEITOS, PACOTES, def, pacotesPadrao, validarPacotes } from './cartas';
+import { CARTAS, EFEITOS, PACOTES, def, pacotesPadrao, validarPacotes, naEdicao } from './cartas';
 
 // Fonte: docs/manuais/estabulo-selvagem.md + textos oficiais (catalogo.json). Setup embrulhado para fixar maos/estabulos.
 type S = UnstableOficialState;
@@ -31,7 +31,7 @@ function lancar(c: any, id: string) {
   expect(jogar(c, '0', 'jogar', id)).toBe(true);
   while (G(c).resposta) jogar(c, G(c).resposta!.aguardando[0], 'passarResposta');
 }
-const base = CARTAS.filter((d) => d.pacote === 'base');
+const base = CARTAS.filter((d) => d.pacote === 'base' && naEdicao(d));
 const ctx3 = { ctx: { numPlayers: 3, playOrder: ['0', '1', '2'] }, random: { Shuffle: (a: any) => a } };
 /** Mesa de 2 com '0' na fase de acao e maos vazias (salvo o ajuste). */
 function mesa2(ajuste: (G: S) => void) {
@@ -48,7 +48,7 @@ describe('Unstable Oficial: catálogo e pacotes', () => {
     expect(base.filter((d) => !d.implementada)).toEqual([]);
     expect(def('neigh#3').tipo).toBe('instant');
     expect(def('backkick#0').nome).toBe('Back Kick');
-    for (const id of Object.keys(EFEITOS)) expect(['base', 'dragons', 'adventures', 'legends', 'rainbow', 'apocalypse']).toContain(def(id)?.pacote);
+    for (const id of Object.keys(EFEITOS)) expect(['base', 'dragons', 'adventures', 'legends', 'rainbow', 'apocalypse', 'xmas']).toContain(def(id)?.pacote);
   });
 
   it('validarPacotes: base sempre; desconhecido e não pronto recusados', () => {
@@ -60,7 +60,21 @@ describe('Unstable Oficial: catálogo e pacotes', () => {
     expect(() => validarPacotes('base')).toThrow();
     expect(PACOTES.find((p) => p.id === 'nsfw')?.padrao).toBe(true);
     expect(pacotesPadrao()).toEqual(['base']);
-    expect(() => (UnstableOficialGame.setup as any)(ctx3, { pacotes: ['xmas'] })).toThrow();
+    expect(() => (UnstableOficialGame.setup as any)(ctx3, { pacotes: ['chaos'] })).toThrow();
+  });
+});
+
+describe('Unstable Oficial: edição do Base', () => {
+  const todas = (c: any) => [...G(c).baralho, ...Object.values(G(c).maos).flat()].map((x) => x.split('#')[0]);
+  it('2a (padrão) tem as 9 novas + Super Neigh; 1a tem as 9 antigas; Sharing is Caring fora', () => {
+    const e2 = todas(novo(3)); const e1 = todas(novo(3, undefined, { edicao: '1' }));
+    expect(e2.filter((x) => ['unicorn_oracle', 'claw_machine', 'stable_artillery', 'rainbow_lasso', 'super_neigh'].includes(x))).toHaveLength(1 + 3 + 3 + 1 + 1);
+    expect(e2.some((x) => ['extratail', 'puppicorn', 'unicornlasso'].includes(x))).toBe(false);
+    expect(e1.filter((x) => x === 'extratail' || x === 'rainbowmane')).toHaveLength(6);
+    expect(e1.includes('puppicorn') && e1.includes('super_neigh')).toBe(true);
+    expect(e1.some((x) => ['claw_machine', 'unicorn_oracle', 'mother_goose_unicorn'].includes(x))).toBe(false);
+    expect(e1.includes('sharingiscaring') || e2.includes('sharingiscaring')).toBe(false);
+    expect(() => (UnstableOficialGame.setup as any)(ctx3, { edicao: '3' })).toThrow();
   });
 });
 
@@ -79,7 +93,7 @@ describe('Unstable Oficial: setup e turno', () => {
     expect(G(c).maos['0']).toHaveLength(6);
   });
 
-  it('2 jogadores: 1 Neigh extra na mão, sem Basic Unicorns nem cartas removidas', () => {
+  it('2 jogadores (livreto): 1 Neigh extra na mão, sem Basic Unicorns nem cartas removidas', () => {
     const c = novo(2);
     expect(G(c).maos['0']).toHaveLength(6);
     expect(G(c).maos['0'].some((x) => x.startsWith('neigh#'))).toBe(true);
@@ -249,9 +263,9 @@ describe('Unstable Oficial: pacote Dragons', () => {
     return c;
   };
 
-  it('validarPacotes aceita dragons; 35 cartas, todas implementadas', () => {
+  it('validarPacotes aceita dragons; 31 cartas, todas implementadas', () => {
     expect(validarPacotes(['dragons'])).toEqual(['base', 'dragons']);
-    expect(drag).toHaveLength(35);
+    expect(drag).toHaveLength(31);
     expect(drag.filter((d) => !d.implementada)).toEqual([]);
   });
 
@@ -260,7 +274,7 @@ describe('Unstable Oficial: pacote Dragons', () => {
     expect(G(c).pacotes).toEqual(['base', 'dragons']);
     expect(G(c).bercario).toHaveLength(19);
     expect(G(c).bercario.filter((x) => def(x).nome === 'Baby Dragoncorn')).toHaveLength(6);
-    const naoBebe = CARTAS.filter((d) => (d.pacote === 'base' || d.pacote === 'dragons') && d.tipo !== 'bebe').reduce((s, d) => s + d.qtd, 0);
+    const naoBebe = CARTAS.filter((d) => (d.pacote === 'base' || d.pacote === 'dragons') && naEdicao(d) && d.tipo !== 'bebe').reduce((s, d) => s + d.qtd, 0);
     expect(G(c).baralho.length + 15).toBe(naoBebe);
     expect(G(c).log.some((l) => l.startsWith('Fora do baralho'))).toBe(false);
     const b = novo(3);
@@ -336,7 +350,7 @@ describe('Unstable Oficial: pacote Adventures', () => {
     expect(adv.filter((d) => !d.implementada)).toEqual([]);
     const c = novo(3, undefined, { pacotes: ['adventures'] });
     expect(G(c).bercario).toHaveLength(17);
-    const naoBebe = CARTAS.filter((d) => (d.pacote === 'base' || d.pacote === 'adventures') && d.tipo !== 'bebe' && d.implementada).reduce((s, d) => s + d.qtd, 0);
+    const naoBebe = CARTAS.filter((d) => (d.pacote === 'base' || d.pacote === 'adventures') && naEdicao(d) && d.tipo !== 'bebe' && d.implementada).reduce((s, d) => s + d.qtd, 0);
     expect(G(c).baralho.length + 15).toBe(naoBebe);
     expect(G(c).log.some((l) => l.startsWith('Fora do baralho'))).toBe(false);
     expect(['UU-Adv-035', 'UU-Adv-036', 'UU-Adv-038'].every((id) => [...G(c).baralho, ...Object.values(G(c).maos).flat()].includes(`${id}#0`))).toBe(true);
@@ -433,7 +447,7 @@ describe('Unstable Oficial: Instants de evento (Fishing Rod, Flare Gun, Unicorn 
   });
 
   it('com Adventures, mas as 3 Instants em zona pública (descarte): sem janela', () => {
-    const c = novo(3, (g) => { g.maos['0'] = []; g.maos['1'] = ['gooddeal#0']; g.maos['2'] = []; g.baralho = g.baralho.filter((x) => ![ROD, FLARE, NET].includes(x)); for (const p of ['0', '1', '2']) g.maos[p] = g.maos[p].filter((x) => ![ROD, FLARE, NET].includes(x)); g.descarte = [ROD, FLARE, NET]; }, { pacotes: ['adventures'] });
+    const c = novo(3, (g) => { g.maos['0'] = []; g.maos['1'] = ['gooddeal#0']; g.maos['2'] = []; g.baralho = g.baralho.filter((x) => ![ROD, FLARE, NET].includes(x.split("#")[0] + "#0")); for (const p of ['0', '1', '2']) g.maos[p] = g.maos[p].filter((x) => ![ROD, FLARE, NET].includes(x.split("#")[0] + "#0")); g.descarte = [ROD, FLARE, NET]; }, { pacotes: ['adventures'] });
     for (let p = 0; p < 3; p++) if (!G(c).estabulos[String(p)].length) cru(c, String(p), 'escolherBebe', G(c).bercario[0]);
     expect(G(c).resposta).toBeNull();
   });
@@ -536,7 +550,7 @@ describe('Unstable Oficial: pacote Legends', () => {
     return c;
   };
   const conta = (ps: string[]) => {
-    const ds = CARTAS.filter((d) => ps.includes(d.pacote) && d.implementada);
+    const ds = CARTAS.filter((d) => ps.includes(d.pacote) && naEdicao(d) && d.implementada);
     return { bebes: ds.filter((d) => d.tipo === 'bebe').length, resto: ds.filter((d) => d.tipo !== 'bebe').reduce((s, d) => s + d.qtd, 0) };
   };
 
@@ -627,15 +641,15 @@ describe('Unstable Oficial: Rainbow Apocalypse (rainbow + apocalypse)', () => {
     return c;
   };
   const conta = (ps: string[]) => {
-    const ds = CARTAS.filter((d) => ps.includes(d.pacote) && d.implementada);
+    const ds = CARTAS.filter((d) => ps.includes(d.pacote) && naEdicao(d) && d.implementada);
     return { bebes: ds.filter((d) => d.tipo === 'bebe').length, resto: ds.filter((d) => d.tipo !== 'bebe').reduce((s, d) => s + d.qtd, 0) };
   };
 
   it('validarPacotes aceita rainbow e apocalypse; 17 + 14 cartas, todas implementadas', () => {
     expect(validarPacotes(['rainbow'])).toEqual(['base', 'rainbow']);
     expect(validarPacotes(['apocalypse'])).toEqual(['base', 'apocalypse']);
-    expect(CARTAS.filter((d) => d.pacote === 'rainbow')).toHaveLength(17);
-    expect(CARTAS.filter((d) => d.pacote === 'apocalypse')).toHaveLength(14);
+    expect(CARTAS.filter((d) => d.pacote === 'rainbow')).toHaveLength(18);
+    expect(CARTAS.filter((d) => d.pacote === 'apocalypse')).toHaveLength(13);
     expect(CARTAS.filter((d) => PS.includes(d.pacote) && !d.implementada)).toEqual([]);
   });
 
@@ -725,5 +739,168 @@ describe('Unstable Oficial: Rainbow Apocalypse (rainbow + apocalypse)', () => {
   it('Cupcakes for Everyone: os Upgrades do dono valem para cada jogador (Double Dutch)', () => {
     const c = mesaR((g) => { g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = ['UU-Rain-016-02#0', 'doubledutch#0', 'basicblue#0']; });
     expect(G(c).acoes).toBe(2);
+  });
+});
+
+describe('Unstable Oficial: pacote Christmas (xmas)', () => {
+  const X = (n: number, k = 0) => `UU-Xmas-${String(n).padStart(3, '0')}#${k}`;
+  const mesaX = (ajuste: (G: S) => void, comprar = true) => {
+    const c = novo(2, (g) => {
+      g.maos['0'] = []; g.maos['1'] = []; ajuste(g);
+      if (Object.values(g.estabulos).every((e) => e.length)) g.fase = 'inicio';
+    }, { pacotes: ['xmas'] });
+    preparar(c, 2);
+    if (comprar) jogar(c, '0', 'comprar');
+    return c;
+  };
+  const passar = (c: any) => { while (G(c).resposta) jogar(c, G(c).resposta!.aguardando[0], 'passarResposta'); };
+
+  it('validarPacotes aceita xmas; 28 cartas, todas implementadas; setup completo', () => {
+    expect(validarPacotes(['xmas'])).toEqual(['base', 'xmas']);
+    expect(CARTAS.filter((d) => d.pacote === 'xmas')).toHaveLength(28);
+    expect(CARTAS.filter((d) => d.pacote === 'xmas' && !d.implementada)).toEqual([]);
+    const c = novo(3, undefined, { pacotes: ['xmas'] });
+    expect(G(c).bercario).toHaveLength(16);
+    expect(G(c).log.some((l) => l.startsWith('Fora do baralho'))).toBe(false);
+  });
+
+  it('Nutcrackercorn: Babies do dono não podem ser destruídos nem roubados', () => {
+    const c = mesaX((g) => { g.maos['0'] = ['unicornpoison#0']; g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = [X(13), X(1), 'basicblue#0']; });
+    lancar(c, 'unicornpoison#0');
+    expect(G(c).pendente?.opcoes).toEqual([X(13), 'basicblue#0']);
+  });
+
+  it('Ugly Holiday Sweater: Flying Krampuscorn não rouba o Baby; sem o suéter, rouba', () => {
+    const c = mesaX((g) => { g.maos['0'] = [X(9)]; g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = [X(24), X(1)]; });
+    lancar(c, X(9));
+    expect(G(c).pendente).toBeNull();
+    expect(G(c).estabulos['1']).toContain(X(1));
+    const d = mesaX((g) => { g.maos['0'] = [X(9)]; g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = [X(1)]; });
+    lancar(d, X(9));
+    jogar(d, '0', 'escolher', 'sim');
+    jogar(d, '0', 'escolher', X(1));
+    expect(G(d).estabulos['0']).toContain(X(1));
+  });
+
+  it('Humbug: Magical Unicorn não entra no estábulo', () => {
+    const c = mesaX((g) => { g.maos['0'] = [X(17)]; g.estabulos['0'] = [X(25), 'basicred#0']; g.estabulos['1'] = ['basicblue#0']; });
+    expect(jogar(c, '0', 'jogar', X(17))).toBe(false);
+  });
+
+  it('Uneaten Fruitcake: 7 Unicorns não vencem; Oh, Deer: Unicorns viram Reindeer (não contam)', () => {
+    const sete = ['basicred#0', 'basicred#1', 'basicred#2', 'basicblue#0', 'basicblue#1', 'basicblue#2'];
+    const c = mesaX((g) => { g.estabulos['0'] = [...sete.slice(0, 6), 'basicyellow#0', X(28)]; g.estabulos['1'] = ['basicpurple#0']; });
+    expect(st(c).ctx.gameover).toBeUndefined();
+    const d = mesaX((g) => { g.estabulos['0'] = [...sete.slice(0, 6), 'basicyellow#0', X(27)]; g.estabulos['1'] = ['basicpurple#0']; });
+    expect(contaCriaturas(G(d), '0')).toBe(0);
+    expect(st(d).ctx.gameover).toBeUndefined();
+  });
+
+  it('Friendly Snowmancorn + Naughty List: ao DESTRUIR, sacrifica o Snowmancorn e DESCARTA 1', () => {
+    const c = mesaX((g) => { g.maos['0'] = ['unicornpoison#0', 'neigh#0']; g.estabulos['0'] = [X(10), X(26), 'basicred#0']; g.estabulos['1'] = ['basicblue#0']; });
+    lancar(c, 'unicornpoison#0');
+    jogar(c, '0', 'escolher', 'basicblue#0');
+    expect(G(c).estabulos['0']).not.toContain(X(10));
+    expect(G(c).descarte).toContain(X(10));
+    expect(G(c).pendente).toMatchObject({ jogador: '0', tipo: 'mao' });
+  });
+
+  it('Winter Wondercorn: Upgrade entra -> COMPRA 1; Gingerbread Stable: Unicorn entra -> pode COMPRAR 1', () => {
+    const c = mesaX((g) => { g.maos['0'] = ['doubledutch#0']; g.estabulos['0'] = [X(17)]; g.estabulos['1'] = ['basicblue#0']; });
+    const m = G(c).maos['0'].length;
+    lancar(c, 'doubledutch#0');
+    expect(G(c).maos['0']).toHaveLength(m);
+    const d = mesaX((g) => { g.maos['0'] = ['basicred#0']; g.estabulos['0'] = [X(23), X(1)]; g.estabulos['1'] = ['basicblue#0']; });
+    const n = G(d).maos['0'].length;
+    lancar(d, 'basicred#0');
+    expect(G(d).pendente).toMatchObject({ jogador: '0', tipo: 'confirmar' });
+    jogar(d, '0', 'escolher', 'sim');
+    expect(G(d).maos['0']).toHaveLength(n);
+  });
+
+  it('Not-So-Secret Santacorn: olha 2, fica com 1 e dá a outra a outro jogador', () => {
+    const c = mesaX((g) => { g.maos['0'] = [X(12)]; g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = ['basicblue#0']; });
+    const topo = G(c).baralho.slice(-2);
+    lancar(c, X(12));
+    jogar(c, '0', 'escolher', 'sim');
+    expect([...G(c).pendente!.opcoes].sort()).toEqual([...topo].sort());
+    jogar(c, '0', 'escolher', topo[0]);
+    expect(G(c).pendente).toMatchObject({ tipo: 'jogador', opcoes: ['1'] });
+    jogar(c, '0', 'escolher', '1');
+    expect(G(c).maos['0']).toContain(topo[0]);
+    expect(G(c).maos['1']).toEqual([topo[1]]);
+  });
+
+  it('Nog Wild: DESCARTA quantas quiser, COMPRA o mesmo número e joga outro turno', () => {
+    const c = mesaX((g) => { g.maos['0'] = [X(19), 'neigh#0', 'neigh#1']; g.estabulos['0'] = ['basicred#0']; g.estabulos['1'] = ['basicblue#0']; });
+    const m = G(c).maos['0'].length - 1;
+    lancar(c, X(19));
+    jogar(c, '0', 'escolher', '2');
+    jogar(c, '0', 'escolher', 'neigh#0');
+    jogar(c, '0', 'escolher', 'neigh#1');
+    expect(G(c).maos['0']).toHaveLength(m);
+    expect(G(c).maos['0']).not.toContain('neigh#0');
+    expect(st(c).ctx.currentPlayer).toBe('0');
+  });
+
+  it('Unicorn Caroler: quem dá Neigh na sua carta te dá 1 carta da mão', () => {
+    const c = mesaX((g) => { g.maos['0'] = ['basicred#0']; g.maos['1'] = ['neigh#0', 'unicornpoison#0']; g.estabulos['0'] = [X(15)]; g.estabulos['1'] = ['basicblue#0']; });
+    expect(jogar(c, '0', 'jogar', 'basicred#0')).toBe(true);
+    expect(jogar(c, '1', 'responder', 'neigh#0')).toBe(true);
+    passar(c);
+    expect(G(c).estabulos['0']).not.toContain('basicred#0');
+    expect(G(c).pendente).toMatchObject({ jogador: '1', tipo: 'mao' });
+    jogar(c, '1', 'escolher', 'unicornpoison#0');
+    expect(G(c).maos['0']).toContain('unicornpoison#0');
+  });
+
+  it('Jingle All the Neigh: para a carta e quem jogou pode COMPRAR', () => {
+    const c = mesaX((g) => { g.maos['0'] = ['basicred#0']; g.maos['1'] = [X(21)]; g.estabulos['0'] = [X(1)]; g.estabulos['1'] = ['basicblue#0']; });
+    expect(jogar(c, '0', 'jogar', 'basicred#0')).toBe(true);
+    expect(jogar(c, '1', 'responder', X(21))).toBe(true);
+    passar(c);
+    expect(G(c).descarte).toContain('basicred#0');
+    expect(G(c).pendente).toMatchObject({ jogador: '1', tipo: 'confirmar' });
+    jogar(c, '1', 'escolher', 'sim');
+    expect(G(c).maos['1']).toHaveLength(1);
+  });
+
+  it('Helper Elficorn: com mais de 4 Unicorns não compra', () => {
+    const c = mesaX((g) => { g.estabulos['0'] = [X(11), 'basicred#0', 'basicred#1', 'basicred#2', 'basicblue#0']; g.estabulos['1'] = ['basicblue#1']; }, false);
+    const m = G(c).maos['0'].length;
+    expect(jogar(c, '0', 'usarInicio', X(11))).toBe(true);
+    expect(G(c).maos['0']).toHaveLength(m);
+    const d = mesaX((g) => { g.estabulos['0'] = [X(11), 'basicred#0']; g.estabulos['1'] = ['basicblue#1']; }, false);
+    jogar(d, '0', 'usarInicio', X(11));
+    expect(G(d).maos['0']).toHaveLength(m + 1);
+  });
+});
+
+describe('Unstable Oficial: alvo antes do Neigh (livreto, Opção 1)', () => {
+  const prep = (alvo?: string) => {
+    const c = novo(3, (g) => { g.maos['0'] = ['unfairbargain#0']; g.maos['1'] = ['neigh#0', 'basicred#0']; g.maos['2'] = ['basicblue#0']; }, alvo ? { alvo } : undefined);
+    preparar(c, 3);
+    cru(c, '0', 'comprar');
+    return c;
+  };
+
+  it('Opção 1: declara o alvo, depois abre a janela de Neigh, e o efeito usa o alvo declarado', () => {
+    const c = prep('antes');
+    expect(cru(c, '0', 'jogar', 'unfairbargain#0')).toBe(true);
+    expect(G(c).pendente?.tipo).toBe('jogador');
+    expect(G(c).resposta).toBeNull();
+    expect(cru(c, '0', 'escolher', '2')).toBe(true);
+    expect(G(c).resposta?.aguardando).toContain('1');
+    while (G(c).resposta) cru(c, G(c).resposta!.aguardando[0], 'passarResposta');
+    expect(G(c).pendente).toBeNull(); // nao pergunta o alvo de novo
+    expect(G(c).alvoDecl).toBeNull();
+  });
+
+  it('Opção 2 (padrão): a janela de Neigh vem antes e o alvo é escolhido depois', () => {
+    const c = prep();
+    expect(cru(c, '0', 'jogar', 'unfairbargain#0')).toBe(true);
+    expect(G(c).resposta).not.toBeNull();
+    while (G(c).resposta) cru(c, G(c).resposta!.aguardando[0], 'passarResposta');
+    expect(G(c).pendente?.tipo).toBe('jogador');
   });
 });

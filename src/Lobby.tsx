@@ -117,6 +117,7 @@ export function Lobby() {
   const [s2, setS2] = useState(false);
   const [exps, setExps] = useState<string[]>([]);
   const [exps2, setExps2] = useState<string[]>(() => pacotesPadraoUo());
+  const [edicaoUo, setEdicaoUo] = useState<'2' | '1'>('2'); // edicao do Base: 2a (padrao) ou 1a
   const [alvoUo, setAlvoUo] = useState<'depois' | 'antes'>('depois'); // livreto: Opcao 2 (padrao) ou 1 (declarar alvo antes do Neigh)
   const [unModo, setUnModo] = useState<Modo>('classico');
   const [ekBar, setEkBar] = useState('original');
@@ -144,7 +145,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -291,7 +292,7 @@ export function Lobby() {
                 <div className="hp-opcoes">
                   <label className={s2 ? 'is-sel' : ''}>
                     <input type="checkbox" checked={s2} onChange={(e) => { setS2(e.target.checked); if (!e.target.checked) setN((v) => Math.min(v, 10)); }} />
-                    <strong>Saboteur 2</strong><span>Equipes azul e verde, Chefe, Especulador, Geólogo, portas, escadas, cristais, Preso! e Roubo (2 a 12 jogadores)</span>
+                    <strong>Saboteur 2</strong><span>Equipes azul e verde, Chefe, Especulador, Geólogo, portas, escadas, cristais, Preso! e Roubo (3 a 12 jogadores)</span>
                   </label>
                 </div>
               </fieldset>}
@@ -340,6 +341,18 @@ export function Lobby() {
                   {([['depois', 'Opção 2 (avançada)', 'O Neigh vem antes de escolher o alvo.'], ['antes', 'Opção 1 (fácil)', 'Declara o jogador alvo antes do Neigh.']] as const).map(([id, nome, sub]) => (
                     <label key={id} className={alvoUo === id ? 'is-sel' : ''}>
                       <input type="radio" name="alvo-uo" checked={alvoUo === id} onChange={() => setAlvoUo(id)} />
+                      <strong>{nome}</strong><span>{sub}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>}
+
+              {meta.id === 'unstable-oficial' && <fieldset>
+                <legend>Edição do Base <Ajuda dica="Muda só 9 cartas do baralho Base; as expansões são as mesmas." /></legend>
+                <div className="hp-opcoes">
+                  {([['2', '2ª edição (padrão)', 'Mother Goose, Oracle, Necromancer, Claw Machine...'], ['1', '1ª edição', 'Extra Tail, Rainbow Mane, Puppicorn, Lasso...']] as const).map(([id, nome, sub]) => (
+                    <label key={id} className={edicaoUo === id ? 'is-sel' : ''}>
+                      <input type="radio" name="edicao-uo" checked={edicaoUo === id} onChange={() => setEdicaoUo(id)} />
                       <strong>{nome}</strong><span>{sub}</span>
                     </label>
                   ))}
