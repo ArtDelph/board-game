@@ -152,6 +152,7 @@ function executar(G: EkState, E: E, j: Janela) {
   switch (j.ef) {
     case 'skip': case 'reverse': if (j.ef === 'reverse') G.dir = (G.dir * -1) as 1 | -1; fimTurno(G); break;
     case 'superskip': G.pend = 1; fimTurno(G); break;
+    case 'torre': G.coroa = p; log(G, `${p} colocou a coroa da Tower of Power`); break;
     case 'attack': atacar(G, proximo(G, p), 2); break;
     case 'targeted': if (vivoAlvo) atacar(G, a!, 2); break;
     case 'attackdead': { const m = mortosLista(G).length; if (m) atacar(G, proximo(G, p), 3 * m); break; }
@@ -229,7 +230,7 @@ function executar(G: EkState, E: E, j: Janela) {
 
 // ---- moves ----
 const livre = (G: EkState) => !G.janela && G.fila.length === 0;
-const NAO_JOGAVEL = ['defuse', 'exploding', 'implodingk', 'streaking', 'zombie', 'nope', 'torre', 'devilcat', 'gato', 'feral'];
+const NAO_JOGAVEL = ['defuse', 'exploding', 'implodingk', 'streaking', 'zombie', 'nope', 'devilcat', 'gato', 'feral'];
 
 function clonavel(G: EkState): string | undefined {
   for (let i = G.descarte.length - 1; i >= 0; i--) {
@@ -251,7 +252,7 @@ function jogar(c: Move, id: string, params: Params = {}) {
   let d = def(id);
   if (d.efeito === 'godcat') {
     const k = typeof params.como === 'string' ? CARTAS.find((x) => x.id === params.como) : undefined;
-    if (!k || k.fora || k.efeito === 'barking') return INVALID_MOVE;
+    if (!k || k.fora || k.efeito === 'barking' || k.efeito === 'torre') return INVALID_MOVE;
     d = k;
   }
   if (NAO_JOGAVEL.includes(d.efeito)) return INVALID_MOVE;
@@ -264,6 +265,7 @@ function jogar(c: Move, id: string, params: Params = {}) {
     efetiva = def(k); alvoDef = efetiva.alvo;
   }
   if (d.efeito === 'clairvoyance' && !G.clarividencia) return INVALID_MOVE;
+  if (efetiva.efeito === 'torre' && G.coroa) return INVALID_MOVE;
   if (!alvoOk(G, alvoDef, p, params.alvo)) return INVALID_MOVE;
   if (efetiva.efeito === 'attackdead' && !mortosLista(G).length) return INVALID_MOVE;
   if (efetiva.efeito === 'armageddon' && !(G.playmat.includes(GOD) && G.playmat.includes(DEV))) return INVALID_MOVE;
@@ -422,7 +424,7 @@ export const ExplodingKittensGame: Game<EkState> = {
         const id = `${d.id}#${i}`;
         if (d.efeito === 'exploding') bombas.push(id); else if (d.efeito === 'defuse') defs.push(id);
         else if (baralho === 'zombie' && d.efeito === 'zombie') zks.push(id);
-        else if (d.efeito === 'implodingk') especiais.push(id); else resto.push(id);
+        else if (d.efeito === 'implodingk' || d.efeito === 'torre') especiais.push(id); else resto.push(id);
       }
     }
     // Defuse no baralho apos dar 1 a cada um: 2 (2-4 jog.) ou 1 (5+); resto sai do jogo. So nos baralhos com essa regra.
@@ -438,7 +440,7 @@ export const ExplodingKittensGame: Game<EkState> = {
     if (baralho === 'good-vs-evil') G.playmat = [GOD, DEV];
     const emb = random.Shuffle(resto);
     for (const p of ctx.playOrder) { G.maos[p] = [(zombie ? zks : defs).shift()!, ...emb.splice(0, 7)]; G.vivos[p] = true; G.mesa[p] = []; G.cego[p] = false; }
-    if (expansoes.includes('barking')) { G.torre = emb.splice(0, 6); G.coroa = G.ordem[0]; }
+    if (expansoes.includes('barking')) G.torre = emb.splice(0, 6); // coroa so quando alguem jogar a Tower of Power
     const noBaralho = regraDef ? defs.slice(0, extraDef) : defs;
     // Kittens totais (Exploding + Imploding): n-1; Streaking: n.
     const nBombas = (expansoes.includes('streaking') ? n : n - 1) - (expansoes.includes('imploding') ? 1 : 0);

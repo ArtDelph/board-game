@@ -11,7 +11,7 @@ import './exploding-kittens.css';
 import { useEkFx } from './useEkFx';
 
 // So leitura do estado: as regras ficam em games/exploding-kittens/game.ts.
-const NAO_JOGAVEL = ['defuse', 'exploding', 'implodingk', 'streaking', 'zombie', 'nope', 'torre', 'devilcat', 'gato', 'feral'];
+const NAO_JOGAVEL = ['defuse', 'exploding', 'implodingk', 'streaking', 'zombie', 'nope', 'devilcat', 'gato', 'feral'];
 function clonavel(G: EkState): string | undefined {
   for (let i = G.descarte.length - 1; i >= 0; i--) {
     const d = def(G.descarte[i]);

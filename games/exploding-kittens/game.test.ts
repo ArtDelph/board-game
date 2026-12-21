@@ -20,7 +20,7 @@ describe('Exploding Kittens: catalogo', () => {
   it('totais por baralho e expansao batem com o manual', () => {
     const esp: Record<string, number> = { original: 56, nsfw: 56, 'cat-burglar': 56, party: 120, recipes: 121, 'good-vs-evil': 55, zombie: 61, '2-player': 32, imploding: 20, streaking: 15, barking: 20 };
     for (const [k, v] of Object.entries(esp)) expect(totalDeck(k), k).toBe(v);
-    expect(FORA.sort()).toEqual(['devilcat', 'godcat', 'tower-of-power']);
+    expect(FORA.sort()).toEqual(['devilcat', 'godcat']);
     expect(new Set(CARTAS.map((d) => d.id)).size).toBe(CARTAS.length);
   });
   it('validarSetup', () => {
@@ -35,7 +35,7 @@ describe('Exploding Kittens: catalogo', () => {
 describe('Exploding Kittens: setup', () => {
   it('todos os baralhos montam com maos de 8 (1 Defuse) e n-1 kittens', () => {
     for (const b of BARALHOS) {
-      const n = b.jog[0] === b.jog[1] ? 2 : 3;
+      const n = b.jog[0] === b.jog[1] ? 2 : Math.max(3, b.jog[0]);
       const c = novo(n, undefined, { baralho: b.id, expansoes: EXPANSOES.map((e) => e.id) });
       const g = G(c);
       for (const p of Object.keys(g.maos)) { expect(g.maos[p].length, b.id).toBe(8); expect(g.maos[p].filter((x) => x.startsWith(b.id === 'zombie' ? 'zombie-kitten#' : 'defuse#')).length).toBe(1); expect(g.maos[p].some((x) => /^(exploding|imploding)/.test(x))).toBe(false); }
@@ -43,7 +43,7 @@ describe('Exploding Kittens: setup', () => {
     }
     const g = G(novo(4, undefined, { baralho: 'party' }));
     expect(g.baralho.filter((x) => x.startsWith('exploding-kitten#')).length).toBe(3);
-    expect(qtdTotal(CARTAS.find((d) => d.id === 'tower-of-power')!, 'original', ['barking'])).toBe(0); // fora do baralho
+    expect(qtdTotal(CARTAS.find((d) => d.id === 'tower-of-power')!, 'original', ['barking'])).toBe(1); // entra no baralho
   });
   it('playerView esconde maos alheias e baralho', () => {
     const c = novo(2);
@@ -168,14 +168,16 @@ describe('Exploding Kittens: Good vs Evil e Tower of Power', () => {
     expect(mv(c, '0', 'escolher', '?')).toBe(true);
     expect(G(c).baralho.some((x) => x.startsWith('godcat'))).toBe(false);
   });
-  it('Tower of Power: 6 cartas na mesa sob a coroa; roubo do dono tira da pilha', () => {
+  it('Tower of Power: 6 cartas na mesa; carta no baralho; coroa so de quem a joga; roubo do dono tira da pilha', () => {
     const c = novo(2, undefined, { baralho: 'original', expansoes: ['barking'] });
     const g = G(c);
-    expect(g.coroa).toBe('0'); expect(g.torre.length).toBe(6);
+    expect(g.coroa).toBe(null); expect(g.torre.length).toBe(6);
     expect(c.getState().G.torre.every((x: string) => x === '?')).toBe(true);
-    const todas = [...g.baralho, ...Object.values(g.maos).flat(), ...g.torre];
-    expect(todas.some((x) => x.startsWith('tower-of-power'))).toBe(false);
-    const d = novo(2, (s) => { so(s, '1', ['tacocat', 'tacocat']); s.torre = ['skip#7']; so(s, '0', ['defuse']); s.baralho = ['skip#9', ...s.baralho]; }, { baralho: 'original', expansoes: ['barking'] });
+    expect(g.baralho.some((x) => x.startsWith('tower-of-power'))).toBe(true);
+    expect(Object.values(g.maos).flat().some((x) => x.startsWith('tower-of-power'))).toBe(false);
+    const e = novo(2, (s) => { so(s, '0', ['tower-of-power']); }, { baralho: 'original', expansoes: ['barking'] });
+    expect(mv(e, '0', 'jogar', 'tower-of-power#0')).toBe(true);
+    const d = novo(2, (s) => { so(s, '1', ['tacocat', 'tacocat']); s.torre = ['skip#7']; s.coroa = '0'; so(s, '0', ['defuse']); s.baralho = ['skip#9', ...s.baralho]; }, { baralho: 'original', expansoes: ['barking'] });
     mv(d, '0', 'comprar'); // passa a vez ao jogador 1
     expect(mv(d, '1', 'jogarGatos', ['tacocat#0', 'tacocat#1'], '0')).toBe(true);
     expect(G(d).maos['1']).toContain('skip#7'); expect(G(d).torre).toEqual([]);
@@ -203,15 +205,16 @@ describe('Exploding Kittens: auditoria PDFs', () => {
     expect(qtdTotal(CARTAS.find((c) => c.id === 'tacocat')!, 'party', [], 5)).toBe(4);
     expect(qtdTotal(CARTAS.find((c) => c.id === 'feral-cat')!, 'party', [], 9)).toBe(6);
   });
-  it('Zombie: sem Defuse, 1 Zombie Kitten + 7, Exploding n-1, pata por n', () => {
-    for (const n of [2, 3, 4, 5]) {
+  it('Zombie: 4-5 jog., sem Defuse, 1 Zombie Kitten + 7, Exploding n-1, todas as cartas', () => {
+    expect(() => validarSetup({ baralho: 'zombie' }, 3)).toThrow();
+    for (const n of [4, 5]) {
       const g = G(novo(n, undefined, { baralho: 'zombie' }));
       const todas = [...Object.values(g.maos).flat(), ...g.baralho];
       expect(todas.some((x) => x.startsWith('defuse#'))).toBe(false);
       expect(cont(g, 'exploding')).toBe(n - 1);
       for (const p of Object.keys(g.maos)) { expect(g.maos[p].length).toBe(8); expect(g.maos[p].filter((x) => x.startsWith('zombie-kitten#')).length).toBe(1); }
       const tot = CARTAS.reduce((s, c) => s + (c.id === 'exploding-kitten' ? 0 : qtdTotal(c, 'zombie', [], n)), 0);
-      expect(tot).toBe(n === 2 ? 24 : n === 3 ? 33 : 57);
+      expect(tot).toBe(57);
     }
   });
   it('Party Pack 2-3: so cartas com pata, 3 Defuse, sem extras, Exploding n-1', () => {
@@ -238,6 +241,9 @@ describe('Exploding Kittens: auditoria PDFs', () => {
     expect(limiteJog('recipes', [])).toEqual([2, 5]);
     expect(limiteJog('original', ['imploding'])).toEqual([2, 6]);
     expect(limiteJog('original', ['streaking', 'barking'])).toEqual([2, 5]);
+    expect(limiteJog('original', ['imploding', 'streaking'])).toEqual([2, 5]);
+    expect(limiteJog('recipes', ['imploding'])).toEqual([2, 5]);
+    expect(limiteJog('zombie', [])).toEqual([4, 5]);
     expect(limiteJog('2-player', ['imploding'])).toEqual([2, 2]);
     expect(() => validarSetup({ baralho: 'recipes' }, 6)).toThrow();
     expect(() => validarSetup({ expansoes: ['imploding'] }, 6)).not.toThrow();

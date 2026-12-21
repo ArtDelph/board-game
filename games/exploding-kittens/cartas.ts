@@ -25,7 +25,7 @@ export const BARALHOS: BaralhoInfo[] = [
   { id: 'party', nome: 'Party Pack', sub: '120 cartas, até 10', jog: [2, 10] },
   { id: 'recipes', nome: 'Recipes for Disaster', sub: '121 cartas', jog: [2, 5] },
   { id: 'good-vs-evil', nome: 'Good vs Evil', sub: '55 cartas, com playmat', jog: [2, 5] },
-  { id: 'zombie', nome: 'Zombie Kittens', sub: '61 cartas, mortos voltam', jog: [2, 5] },
+  { id: 'zombie', nome: 'Zombie Kittens', sub: '61 cartas, mortos voltam', jog: [4, 5] },
   { id: '2-player', nome: '2-Player', sub: '32 cartas, só 2', jog: [2, 2] },
 ];
 export const EXPANSOES: ExpInfo[] = [
@@ -106,7 +106,7 @@ export const CARTAS: CartaDef[] = [
   C('feed-the-dead', 'Feed The Dead', 'acao', 'feed', 'Escolha um jogador morto: todos os vivos (exceto você) dão a ele 1 carta. A qualquer momento.', { zombie: 2 }, { qualquer: true, morto: true, alvo: 'morto' }),
   C('grave-robber', 'Grave Robber', 'acao', 'graverobber', 'Cada morto que tiver cartas embaralha 1 delas no baralho.', { zombie: 1 }),
   // Good vs Evil e Barking: Godcat/Devilcat ficam no playmat; a Tower of Power e a pilha de 6 cartas sob a coroa
-  C('tower-of-power', 'Tower of Power', 'especial', 'torre', 'Começa a partida: 6 cartas ficam na mesa sob a coroa; quem roubar do dono da coroa tira às cegas dessa pilha.', { barking: 1 }, { fora: true }),
+  C('tower-of-power', 'Tower of Power', 'acao', 'torre', 'Quem a joga põe a coroa: quem roubar uma carta de você tira às cegas da pilha de 6 cartas sob a coroa (separadas no início da partida).', { barking: 1 }),
   C('armageddon', 'Armageddon', 'acao', 'armageddon', 'Escolha um jogador: Godcat e Devilcat saem do playmat e vão, em segredo, um para cada; ele pode manter ou trocar. Termina o turno. Só com ambos no playmat.', { 'good-vs-evil': 3 }, { alvo: 'vivo' }),
   C('godcat', 'Godcat', 'especial', 'godcat', 'Joga-se como qualquer carta exceto Nope (também vale como Defuse); depois volta ao playmat.', { 'good-vs-evil': 1 }, { fora: true }),
   C('devilcat', 'Devilcat', 'especial', 'devilcat', 'Explode quem o receber no Armageddon, salvo Defuse ou Zombie Kitten (sem recolocar Kitten); sempre volta ao playmat.', { 'good-vs-evil': 1 }, { fora: true }),
@@ -124,28 +124,19 @@ export const PATA: Record<string, [number, number]> = {
   'see-the-future-3x': [3, 3], 'alter-the-future-3x': [2, 4], shuffle: [2, 4], 'draw-from-the-bottom': [3, 4],
 };
 
-/** Zombie Kittens: [COM pata, SEM pata] por carta (soma 24/33 incl. Zombie Kitten; Exploding fora). SUPOSICAO: so os totais 24/33 sao oficiais, a divisao por carta e nossa. */
-export const PATA_ZOMBIE: Record<string, [number, number]> = {
-  'attack-2x': [1, 1], 'attack-of-the-dead': [1, 2], 'cat-o-lantern': [2, 2], 'de-cat-ipated': [2, 2], electrocat: [2, 2], 'vampire-cat': [2, 2],
-  clairvoyance: [1, 1], clone: [1, 2], 'dig-deeper': [1, 3], favor: [1, 2], 'feed-the-dead': [1, 1], 'grave-robber': [0, 1], nope: [2, 3],
-  'see-the-future-3x': [2, 2], 'shuffle-now': [1, 1], skip: [1, 2], 'super-skip': [1, 1], 'zombie-kitten': [2, 3],
-};
-
-/** Quantas copias de `c` entram com baralho + expansoes (cartas fora do baralho = 0). Party Pack com `jogadores`: 2-3 so COM pata, 4-7 so SEM, 8-10 todas. */
+/** Quantas copias de `c` entram com baralho + expansoes (cartas fora do baralho = 0). Party Pack com `jogadores`: 2-3 so COM pata, 4-7 so SEM, 8-10 todas. Zombie: todas (4-5 jog.). */
 export function qtdTotal(c: CartaDef, baralho: BaralhoId, exps: ExpId[], jogadores?: number): number {
   if (c.fora) return 0;
   let base = c.qtd[baralho] ?? 0;
   const p = PATA[c.id];
   if (baralho === 'party' && p && jogadores !== undefined) base = jogadores <= 3 ? p[0] : jogadores <= 7 ? p[1] : p[0] + p[1];
-  const z = PATA_ZOMBIE[c.id];
-  if (baralho === 'zombie' && z && jogadores !== undefined && jogadores <= 3) base = jogadores === 2 ? z[0] : z[1];
   return base + exps.reduce((s, e) => s + (c.qtd[e] ?? 0), 0);
 }
 
-/** Limite de jogadores: Imploding sobe baralhos de 2-5 para ate 6; Streaking/Barking sozinhos: limite do baralho base. SUPOSICAO: combinacoes sem limite oficial usam 5 (6 com Imploding). */
+/** Limite efetivo de jogadores. Fontes: baralho base 2-5 (varejo); Imploding SOZINHO no baralho Original ate 6 (explodi.ng). Qualquer outra combinacao: limite do baralho (conservador, nao e regra oficial). */
 export function limiteJog(baralho: BaralhoId, exps: string[]): [number, number] {
   const info = BARALHOS.find((b) => b.id === baralho)!;
-  return [info.jog[0], info.jog[1] === 5 && exps.includes('imploding') ? 6 : info.jog[1]];
+  return [info.jog[0], baralho === 'original' && exps.length === 1 && exps[0] === 'imploding' ? 6 : info.jog[1]];
 }
 
 /** Par/trinca valido: gatos iguais (Feral/Godcat curingas entre gatos) ou cartas com o MESMO titulo (nao-gato). */

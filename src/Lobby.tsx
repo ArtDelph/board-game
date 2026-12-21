@@ -117,6 +117,7 @@ export function Lobby() {
   const [s2, setS2] = useState(false);
   const [exps, setExps] = useState<string[]>([]);
   const [exps2, setExps2] = useState<string[]>(() => pacotesPadraoUo());
+  const [alvoUo, setAlvoUo] = useState<'depois' | 'antes'>('depois'); // livreto: Opcao 2 (padrao) ou 1 (declarar alvo antes do Neigh)
   const [unModo, setUnModo] = useState<Modo>('classico');
   const [ekBar, setEkBar] = useState('original');
   const [ekExp, setEkExp] = useState<string[]>([]);
@@ -143,7 +144,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -330,6 +331,18 @@ export function Lobby() {
                       </label>
                     );
                   })}
+                </div>
+              </fieldset>}
+
+              {meta.id === 'unstable-oficial' && <fieldset>
+                <legend>Alvo e Neigh <Ajuda dica="Regra oficial (livreto): as duas opções valem, mas a mesa deve usar sempre a mesma." /></legend>
+                <div className="hp-opcoes">
+                  {([['depois', 'Opção 2 (avançada)', 'O Neigh vem antes de escolher o alvo.'], ['antes', 'Opção 1 (fácil)', 'Declara o jogador alvo antes do Neigh.']] as const).map(([id, nome, sub]) => (
+                    <label key={id} className={alvoUo === id ? 'is-sel' : ''}>
+                      <input type="radio" name="alvo-uo" checked={alvoUo === id} onChange={() => setAlvoUo(id)} />
+                      <strong>{nome}</strong><span>{sub}</span>
+                    </label>
+                  ))}
                 </div>
               </fieldset>}
 
