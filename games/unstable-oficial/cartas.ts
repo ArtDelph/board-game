@@ -6,7 +6,7 @@ import catalogo from './catalogo/catalogo.json';
 /** Tipos internos: bebe=Baby, basico=Basic, magico=Magical, magia=Magic, upgrade, downgrade, instant (Neigh/Super Neigh/Instant). */
 export type Tipo = 'bebe' | 'basico' | 'magico' | 'magia' | 'upgrade' | 'downgrade' | 'instant';
 /** Que cartas uma acao aceita. 'criatura' = Unicorn (Baby/Basic/Magical); 'upgdown' = Upgrade ou Downgrade. */
-export type Filtro = 'carta' | 'criatura' | 'basico' | 'bebe' | 'magia' | 'instant' | 'upgrade' | 'downgrade' | 'upgdown'
+export type Filtro = 'carta' | 'criatura' | 'basico' | 'bebe' | 'magia' | 'instant' | 'upgrade' | 'downgrade' | 'upgdown' | 'neigh'
   | 'permanente'; // carta que pode ficar num estabulo (Unicorn/Upgrade/Downgrade)
 
 /** Ramo de "A. OR B." (Adventures): rotulo = texto do botao. */
@@ -28,7 +28,7 @@ export type Acao =
   | { f: 'declararAlvo'; outro?: boolean; destino: string } // interno: Opcao 1 do livreto (declarar o jogador alvo ANTES do Neigh)
   | { f: 'destruir'; filtro: Filtro; de?: 'alvo'; cada?: boolean } // §6.3
   | { f: 'sacrificar'; filtro: Filtro; quem?: 'eu' | 'cada'; todos?: boolean } // §6.3
-  | { f: 'sacrificarOuDestruir'; filtro: Filtro }
+  | { f: 'sacrificarOuDestruir'; filtro: Filtro; estrito?: boolean } // estrito (2a ed.): so Downgrade seu (sacrifica) ou Upgrade alheio (destroi)
   | { f: 'sacrificarEsta' }
   | { f: 'roubar'; filtro: Filtro; vinculo?: 'sair' | 'fim'; de?: 'alvo' } // §6.4; vinculo = devolve depois (Seductive, Lasso); de alvo = so do jogador escolhido
   | { f: 'moverEsta' } // Charming Bardicorn: move esta carta para outro estabulo (define o alvo)
@@ -37,7 +37,7 @@ export type Acao =
   | { f: 'bray' } // Prismatic Bray: DISCARD up to 2, escolhe esse numero de jogadores, cada um SACRIFICA um Unicorn
   | { f: 'raio' } // Chain Lightning: o jogador atingido pode repetir em outro jogador
   | { f: 'critico'; carta: string } // Critical Hit: a Magic volta para a mao e e jogada de novo
-  | { f: 'devolver'; filtro: Filtro; de: 'qualquer' | 'cada' | 'alvo' } // §6.5
+  | { f: 'devolver'; filtro: Filtro; de: 'qualquer' | 'cada' | 'alvo'; outros?: boolean } // §6.5
   | { f: 'buscar'; de: 'baralho' | 'descarte'; filtro: Filtro; para: 'mao' | 'estabulo' | 'jogar'; topo?: number; nome?: string; exato?: boolean } // §6.11/§6.12; jogar = Dragon Kiss; exato = nome igual (Apocalypse)
   // ---------- Rainbow Apocalypse ----------
   | { f: 'cadaJogador'; acoes: Acao[]; entao?: boolean } // "each player must X(, then Y)": um grupo por jogador, na ordem
@@ -83,6 +83,8 @@ export interface Efeito { quando: Gatilho; opcional?: boolean; entao?: boolean; 
 export type Passivo =
   | 'valeDois' // conta como 2 Unicorns
   | 'semInstant' // dono nao joga Instant
+  | 'semNeigh' // 2a ed.: dono nao joga cartas Neigh (Ginormous, Slowdown)
+  | 'cegoTotal' // 2a ed. Blinding Light: Unicorns do dono sao Basics sem efeitos (nem passivos)
   | 'protegido' // cartas que o dono joga nao podem ser Neigh'd (§7.5)
   | 'aura' // Unicorns do dono nao podem ser destruidos
   | 'indestrutivel' | 'antiMagia'
@@ -196,7 +198,8 @@ export interface CartaDef {
   implementada: boolean;
 }
 
-type Extra = { efeitos?: Efeito[]; passivos?: Passivo[] };
+/** ed2 = variante da 2a edicao do Base (texto novo; efeitos/passivos substituem os da 1a se informados). Vira a carta `id~2` (ed '2'); a original fica ed '1'. */
+type Extra = { efeitos?: Efeito[]; passivos?: Passivo[]; ed2?: { texto: string; efeitos?: Efeito[]; passivos?: Passivo[] } };
 const ent = (acoes: Acao[], opcional = false, entao = false): Efeito => ({ quando: 'entrar', acoes, opcional, entao });
 const ini = (acoes: Acao[], opcional = true, entao = false): Efeito => ({ quando: 'inicio', acoes, opcional, entao });
 const jog = (acoes: Acao[], entao = false): Efeito => ({ quando: 'jogar', acoes, entao });
@@ -404,31 +407,31 @@ export const EFEITOS: Record<string, Extra> = {
   'UU-Base-041-SE': { passivos: ['fenixDescarta'] }, // Unicorn Phoenix
   'UU-Base-084-02': { efeitos: [ini([{ f: 'descartar', n: 1 }, { f: 'bebe' }], true, true)] }, // Extremely Fertile Unicorn
   alluring: { efeitos: [ent([{ f: 'roubar', filtro: 'upgrade' }], true)] }, // move an Upgrade from any Stable to yours
-  americorn: { efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'puxar' }], true)] },
-  annoying: { passivos: VOLTA, efeitos: [ent([{ f: 'escolherJogador' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] },
+  americorn: { efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'puxar' }], true)], ed2: { texto: 'When this card enters your Stable, you may pull a card at random from ANOTHER player\'s hand.' } },
+  annoying: { passivos: VOLTA, efeitos: [ent([{ f: 'escolherJogador' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)], ed2: { texto: 'When this card enters your Stable, you may force ANOTHER player to DISCARD a card. If this card is sacrificed or destroyed, return it to your hand.', efeitos: [ent([{ f: 'escolherJogador', outro: true }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] } },
   blackknight: { passivos: ['cavaleiro'] },
-  chainsaw: { efeitos: [ent([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }], true)] },
+  chainsaw: { efeitos: [ent([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }], true)], ed2: { texto: 'When this card enters your Stable, you may DESTROY an Upgrade card or SACRIFICE a Downgrade card.', efeitos: [ent([{ f: 'sacrificarOuDestruir', filtro: 'upgdown', estrito: true }], true)] } },
   classynarwhal: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'upgrade', para: 'mao' }], true)] },
-  ginormous: { passivos: ['valeDois', 'semInstant'] },
+  ginormous: { passivos: ['valeDois', 'semInstant'], ed2: { texto: 'This card counts for 2 Unicorns. You cannot play any NEIGH cards.', passivos: ['valeDois', 'semNeigh'] } },
   greedyflying: { passivos: VOLTA, efeitos: [ent([{ f: 'comprar', n: 1 }])] },
   magicalflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'magia', para: 'mao' }], true)] },
   majesticflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'criatura', para: 'mao' }], true)] },
-  mermaid: { efeitos: [ent([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }], true)] },
+  mermaid: { efeitos: [ent([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }], true)], ed2: { texto: 'When this card enters your Stable, return a card in ANOTHER player\'s Stable to their hand.', efeitos: [ent([{ f: 'devolver', filtro: 'carta', de: 'qualquer', outros: true }])] } },
   narwhaltorpedo: { efeitos: [ent([{ f: 'sacrificar', filtro: 'downgrade', todos: true }])] },
   puppicorn: { passivos: ['intocavel'], efeitos: [{ quando: 'fim', acoes: [{ f: 'passarEsquerda' }] }] },
-  queenbee: { passivos: ['rainhaJogar'] },
+  queenbee: { passivos: ['rainhaJogar'], ed2: { texto: 'Basic Unicorn cards cannot enter any player\'s Stable except yours.', passivos: ['rainha', 'rainhaJogar'] } },
   rainbow: { efeitos: [ent([{ f: 'baixarDaMao', filtro: 'basico' }], true)] },
   rhinocorn: { efeitos: [ini([{ f: 'destruir', filtro: 'criatura' }, { f: 'encerrarTurno' }], true, true)] },
-  seductive: { efeitos: [ent([{ f: 'roubar', filtro: 'criatura', vinculo: 'sair' }], true)] },
+  seductive: { efeitos: [ent([{ f: 'roubar', filtro: 'criatura', vinculo: 'sair' }], true)], ed2: { texto: 'When this card enters your Stable, you may DISCARD a card, then STEAL a Unicorn card.', efeitos: [ent([{ f: 'descartar', n: 1 }, { f: 'roubar', filtro: 'criatura' }], true, true)] } },
   shabby: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'downgrade', para: 'mao' }], true)] },
-  sharkwithahorn: { efeitos: [ent([{ f: 'destruir', filtro: 'criatura' }, { f: 'sacrificarEsta' }], true, true)] },
+  sharkwithahorn: { efeitos: [ent([{ f: 'destruir', filtro: 'criatura' }, { f: 'sacrificarEsta' }], true, true)], ed2: { texto: 'When this card enters your Stable, you may SACRIFICE this card, then DESTROY a Unicorn card.', efeitos: [ent([{ f: 'sacrificarEsta' }, { f: 'destruir', filtro: 'criatura' }], true, true)] } },
   stabby: { efeitos: [{ quando: 'sair', opcional: true, acoes: [{ f: 'destruir', filtro: 'criatura' }] }] },
-  swiftflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'instant', para: 'mao' }], true)] },
+  swiftflying: { passivos: VOLTA, efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'instant', para: 'mao' }], true)], ed2: { texto: 'When this card enters your Stable, you may add a NEIGH card from the discard pile to your hand. If this card is sacrificed or destroyed, return it to your hand.', efeitos: [ent([{ f: 'buscar', de: 'descarte', filtro: 'neigh', para: 'mao' }], true)] } },
   thegreatnarwhal: { efeitos: [ent([{ f: 'buscar', de: 'baralho', filtro: 'carta', para: 'mao', nome: 'Narwhal' }], true)] },
   unicornonthecob: { efeitos: [ent([{ f: 'comprar', n: 2 }, { f: 'descartar', n: 1 }])] },
   // --- Magic ---
-  backkick: { efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] },
-  blatantthievery: { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'puxar', ver: true }])] },
+  backkick: { efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'qualquer' }, { f: 'descartar', n: 1, quem: 'alvo' }], true)], ed2: { texto: 'Return a card in ANOTHER player\'s Stable to their hand. That player must DISCARD a card.', efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'qualquer', outros: true }, { f: 'descartar', n: 1, quem: 'alvo' }], true)] } },
+  blatantthievery: { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'puxar', ver: true }])], ed2: { texto: 'Look at ANOTHER player\'s hand. Choose a card and add it to your hand.' } },
   changeofluck: { efeitos: [jog([{ f: 'comprar', n: 2 }, { f: 'descartar', n: 3 }, { f: 'turnoExtra' }])] },
   glittertornado: { efeitos: [jog([{ f: 'devolver', filtro: 'carta', de: 'cada' }])] },
   gooddeal: { efeitos: [jog([{ f: 'comprar', n: 3 }, { f: 'descartar', n: 1 }])] },
@@ -437,12 +440,12 @@ export const EFEITOS: Record<string, Extra> = {
   retarget: { efeitos: [jog([{ f: 'mover', filtro: 'upgdown' }])] },
   shakeup: { efeitos: [jog([{ f: 'sacudir' }])] },
   sharingiscaring: { efeitos: [jog([{ f: 'compartilhar' }])] },
-  targeteddestruction: { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])] },
+  targeteddestruction: { efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown' }])], ed2: { texto: 'DESTROY an Upgrade card or SACRIFICE a Downgrade card.', efeitos: [jog([{ f: 'sacrificarOuDestruir', filtro: 'upgdown', estrito: true }])] } },
   twoforone: { efeitos: [jog([{ f: 'sacrificar', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }, { f: 'destruir', filtro: 'carta' }], true)] },
   unfairbargain: { efeitos: [jog([{ f: 'escolherJogador', outro: true }, { f: 'trocarMaos' }])] },
   unicornpoison: { efeitos: [jog([{ f: 'destruir', filtro: 'criatura' }])] },
   unicornshrinkray: { efeitos: [jog([{ f: 'escolherJogador' }, { f: 'encolher' }])] },
-  unicornswap: { efeitos: [jog([{ f: 'trocarCriatura' }])] },
+  unicornswap: { efeitos: [jog([{ f: 'trocarCriatura' }])], ed2: { texto: 'Move a Unicorn card in your Stable to any other player\'s Stable, then STEAL a Unicorn card from that player\'s Stable.' } },
   // --- Upgrades ---
   doubledutch: { passivos: ['duasAcoes'] },
   extratail: { passivos: ['precisaBasico'], efeitos: [ini([{ f: 'comprar', n: 1 }])] },
@@ -454,12 +457,12 @@ export const EFEITOS: Record<string, Extra> = {
   yay: { passivos: ['protegido'] },
   // --- Downgrades ---
   barbedwire: { passivos: ['arame'] },
-  blindinglight: { passivos: ['cego'] },
+  blindinglight: { passivos: ['cego'], ed2: { texto: 'All of your Unicorn cards are considered Basic Unicorns with no effects.', passivos: ['cegoTotal'] } },
   brokenstable: { passivos: ['semUpgrade'] },
   nannycam: { passivos: ['maoAberta'] },
   pandamonium: { passivos: ['panda'] },
-  sadisticritual: { efeitos: [ini([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'comprar', n: 1 }], false, true)] },
-  slowdown: { passivos: ['semInstant'] },
+  sadisticritual: { efeitos: [ini([{ f: 'sacrificar', filtro: 'criatura' }, { f: 'comprar', n: 1 }], false, true)], ed2: { texto: 'If this card is in your Stable at the beginning of your turn, SACRIFICE a Unicorn card, then DRAW a card.' } },
+  slowdown: { passivos: ['semInstant'], ed2: { texto: 'You cannot play Neigh cards.', passivos: ['semNeigh'] } },
   tinystable: { passivos: ['estabuloPequeno'] },
   // --- Instant: Neigh (cancelamento embutido em game.ts, §7.2) ---
   neigh: {},
@@ -494,10 +497,17 @@ function carregar(): CartaDef[] {
     const tipo = TIPOS[c.tipo];
     if (!tipo) continue;
     const x = EFEITOS[c.id];
+    const v2 = x?.ed2 && !c.ed ? x.ed2 : undefined; // variante da 2a ed.: a original vira ed '1' e entra `id~2` (ed '2')
+    if (v2) {
+      const p2 = [...(v2.passivos ?? x.passivos ?? [])];
+      const e2 = v2.efeitos ?? x.efeitos;
+      out.push({ id: `${c.id}~2`, nome: c.nome, tipo, qtd: c.qtd || 1, texto: v2.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo, ed: '2',
+        ...(e2 ? { efeitos: e2 } : {}), ...(p2.length ? { passivos: p2 } : {}), implementada: true });
+    }
     const passivos: Passivo[] = [...(x?.passivos ?? []), ...(c.tipo === 'super-neigh' ? ['irrevogavel' as const] : [])];
     const puro = tipo === 'bebe' || tipo === 'basico';
     out.push({
-      id: c.id, nome: c.nome, tipo, qtd: c.qtd || 1, texto: c.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo, ...(c.ed ? { ed: c.ed } : {}),
+      id: c.id, nome: c.nome, tipo, qtd: c.qtd || 1, texto: c.texto, pacote: c.pacote as Pacote, arquivo: c.arquivo, ...(c.ed ? { ed: c.ed } : v2 ? { ed: '1' as const } : {}),
       ...(x?.efeitos ? { efeitos: x.efeitos } : {}), ...(passivos.length ? { passivos } : {}),
       implementada: puro || !!x,
     });

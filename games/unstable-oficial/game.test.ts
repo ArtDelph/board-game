@@ -904,3 +904,42 @@ describe('Unstable Oficial: alvo antes do Neigh (livreto, Opção 1)', () => {
     expect(G(c).pendente?.tipo).toBe('jogador');
   });
 });
+
+describe('Unstable Oficial: variantes da 2a edição do Base (carta id~2)', () => {
+  const resolve = (c: any) => { while (G(c).pendente) { const p = G(c).pendente!; if (!jogar(c, p.jogador, 'escolher', p.opcoes[0])) break; } };
+
+  it('2a ed.: Base tem a variante ~2 e a 1a tem a original; texto novo', () => {
+    const ids = (c: any) => [...G(c).baralho, ...Object.values(G(c).maos).flat()].map((x) => x.split('#')[0]);
+    const e2 = ids(novo(3)); const e1 = ids(novo(3, undefined, { edicao: '1' }));
+    expect(e2).toContain('mermaid~2'); expect(e2).not.toContain('mermaid');
+    expect(e1).toContain('mermaid'); expect(e1).not.toContain('mermaid~2');
+    expect(def('mermaid~2#0').texto).toMatch(/ANOTHER player/);
+  });
+
+  it('Mermaid 2a: obrigatória e só em estábulo de outro jogador (Americorn: puxa de outro)', () => {
+    const c = mesa2((g) => { g.maos['0'] = ['mermaid~2#0']; g.estabulos['0'] = ['basicred#0']; });
+    lancar(c, 'mermaid~2#0');
+    expect(G(c).pendente?.opcoes).toHaveLength(1);
+    expect(G(c).pendente?.opcoes).not.toContain('basicred#0');
+    const d = mesa2((g) => { g.maos['0'] = ['americorn~2#0']; g.maos['1'] = ['gooddeal#0']; });
+    lancar(d, 'americorn~2#0');
+    resolve(d);
+    expect(G(d).maos['0']).toContain('gooddeal#0');
+  });
+
+  it('Llamacorn: cada jogador descarta 1 e o descarte NÃO volta ao baralho', () => {
+    const c = mesa2((g) => { g.maos['0'] = ['UU-Base-030-SE#0', 'gooddeal#0']; g.maos['1'] = ['changeofluck#0']; });
+    const n = G(c).baralho.length;
+    lancar(c, 'UU-Base-030-SE#0');
+    resolve(c);
+    expect(G(c).descarte).toEqual(expect.arrayContaining(['gooddeal#0', 'changeofluck#0']));
+    expect(G(c).baralho).toHaveLength(n);
+  });
+
+  it('Blinding Light 2a: Ginormous deixa de contar 2 (1a ed. continua contando 2)', () => {
+    const c2 = mesa2((g) => { g.estabulos['0'] = ['blindinglight~2#0', 'ginormous#0']; });
+    const c1 = mesa2((g) => { g.estabulos['0'] = ['blindinglight#0', 'ginormous#0']; });
+    expect(contaCriaturas(G(c2), '0')).toBe(1);
+    expect(contaCriaturas(G(c1), '0')).toBe(2);
+  });
+});

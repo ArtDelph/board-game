@@ -120,12 +120,15 @@ function upgradesDeFora(G: UnstableOficialState, p: string): string[] {
 /** Cartas do estabulo de p mais os Upgrades compartilhados por Cupcakes for Everyone. */
 const vigentes = (G: UnstableOficialState, p: string) => [...G.estabulos[p], ...upgradesDeFora(G, p)];
 /** Primeira carta vigente para p com o passivo (Survival Kit, Critical Hit, Wall of Horns, Overboard). */
-const acharPas = (G: UnstableOficialState, p: string, pas: Passivo) => vigentes(G, p).find((x) => D(x).passivos?.includes(pas) && !desligada(G, p, x));
-const tem = (G: UnstableOficialState, p: string, pas: Passivo) => vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id));
+/** 2a ed. Blinding Light ('cegoTotal'): Unicorns do dono viram Basics sem efeitos (nem passivos). */
+const cegoT = (G: UnstableOficialState, p: string) => G.estabulos[p].some((id) => D(id).passivos?.includes('cegoTotal') && !desligada(G, p, id));
+const semPas = (G: UnstableOficialState, p: string, id: string) => uni(id) && cegoT(G, p);
+const acharPas = (G: UnstableOficialState, p: string, pas: Passivo) => vigentes(G, p).find((x) => D(x).passivos?.includes(pas) && !desligada(G, p, x) && !semPas(G, p, x));
+const tem = (G: UnstableOficialState, p: string, pas: Passivo) => vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id) && !semPas(G, p, id));
 const panda = (G: UnstableOficialState, p: string) => tem(G, p, 'panda');
 /** Unicorn considerando Pandamonium (cartas em estabulo). */
 const uniG = (G: UnstableOficialState, id: string) => { const p = donoDe(G, id); return uni(id) && !(p !== undefined && panda(G, p)); };
-const cego = (G: UnstableOficialState, p: string) => tem(G, p, 'cego');
+const cego = (G: UnstableOficialState, p: string) => tem(G, p, 'cego') || cegoT(G, p);
 /** §6.1: passivo 'cego' bloqueia efeitos disparados das Criaturas do dono. */
 const ativa = (G: UnstableOficialState, p: string, id: string) => !desligada(G, p, id) && !(uni(id) && cego(G, p));
 /** Medieval Sanitation (Legends): "Triggered effects of your Unicorn cards do not activate." */
@@ -136,7 +139,7 @@ const dispara = (G: UnstableOficialState, p: string, id: string) => ativa(G, p, 
 const UNI_GATILHO: Passivo[] = ['voltaMao', 'fenix', 'cavaleiro', 'boneco', 'carolero', 'inverno'];
 const UNI_ATIVA: Passivo[] = [...UNI_GATILHO, 'antiDragao', 'quebraNozes'];
 export const temPassivo = (G: UnstableOficialState, p: string, pas: Passivo) =>
-  vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id) && (!UNI_ATIVA.includes(pas) || ativa(G, p, id))
+  vigentes(G, p).some((id) => D(id).passivos?.includes(pas) && !desligada(G, p, id) && !semPas(G, p, id) && (!UNI_ATIVA.includes(pas) || ativa(G, p, id))
     && (!UNI_GATILHO.includes(pas) || !sujo(G, p, id)));
 /** Divine Peace (Legends): "Your card effects cannot DESTROY cards." Dono do efeito = autor (dono da carta de origem). */
 const paz = (G: UnstableOficialState, t: Tarefa) => { const a = t.autor ?? t.dono; return !!G.estabulos[a] && temPassivo(G, a, 'paz'); };
@@ -150,7 +153,7 @@ export function limiteDe(G: UnstableOficialState, p: string): number {
 
 /** §3: cada Unicorn conta 1 (Ginormous conta 2). Pandamonium: Pandas nao contam. */
 export const contaCriaturas = (G: UnstableOficialState, p: string) =>
-  panda(G, p) ? 0 : G.estabulos[p].reduce((s, id) => s + (uni(id) ? (D(id).passivos?.includes('valeDois') ? 2 : 1) : 0), 0);
+  panda(G, p) ? 0 : G.estabulos[p].reduce((s, id) => s + (uni(id) ? (D(id).passivos?.includes('valeDois') && !cegoT(G, p) ? 2 : 1) : 0), 0);
 
 /** Filtro de carta. Com G, cartas em estabulo com Pandamonium nao casam com filtros de Unicorn. */
 function casa(id: string, f: Filtro, G?: UnstableOficialState): boolean {
@@ -162,6 +165,7 @@ function casa(id: string, f: Filtro, G?: UnstableOficialState): boolean {
     case 'upgdown': return t === 'upgrade' || t === 'downgrade';
     case 'basico': return t === 'basico';
     case 'bebe': return t === 'bebe';
+    case 'neigh': return t === 'instant' && D(id).nome.includes('Neigh'); // 2a ed.: "a NEIGH card"
     case 'permanente': return t !== 'magia' && t !== 'instant'; // Glowing Horn (docs/duvidas.md 19)
     default: return t === f;
   }
@@ -191,9 +195,10 @@ function roubavel(G: UnstableOficialState, id: string) {
 }
 function podeDestruir(G: UnstableOficialState, id: string, magia = false) {
   const p = donoDe(G, id)!;
-  if (intocavel(id) || D(id).passivos?.includes('indestrutivel') || nozes(G, id)) return false;
-  if (magia && D(id).passivos?.includes('semDestruirMagia')) return false; // Magical Kittencorn
-  if (!magia && D(id).passivos?.includes('semDestruirGatilho')) return false; // The Tiniest Unicorn: "triggered" = nao-Magic (docs/duvidas.md 44)
+  const cg = semPas(G, p, id); // Blinding Light 2a ed.: Unicorn sem efeitos
+  if (intocavel(id) || (!cg && D(id).passivos?.includes('indestrutivel')) || nozes(G, id)) return false;
+  if (!cg && magia && D(id).passivos?.includes('semDestruirMagia')) return false; // Magical Kittencorn
+  if (!cg && !magia && D(id).passivos?.includes('semDestruirGatilho')) return false; // The Tiniest Unicorn: "triggered" = nao-Magic (docs/duvidas.md 44)
   return !(uniG(G, id) && temPassivo(G, p, 'aura')); // Rainbow Aura
 }
 /** Restricoes de entrada: passivos semBasico, rainha, precisaBasico. */
@@ -368,13 +373,14 @@ function opcoes(G: UnstableOficialState, E: Env, t: Tarefa): string[] | null {
       if (a.quem === 'cada' || a.todos) return null;
       return G.estabulos[eu].filter((id) => casa(id, a.filtro, G) && af(G, t, id) && sacrificavel(G, id));
     case 'sacrificarOuDestruir':
-      return todasEstabulo(G).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && (donoDe(G, id) === eu ? sacrificavel(G, id) : !paz(G, t) && podeDestruir(G, id, mg)));
+      return todasEstabulo(G).filter((id) => casa(id, a.filtro, G) && af(G, t, id)
+        && (donoDe(G, id) === eu ? (!a.estrito || D(id).tipo === 'downgrade') && sacrificavel(G, id) : (!a.estrito || D(id).tipo === 'upgrade') && !paz(G, t) && podeDestruir(G, id, mg)));
     case 'roubar':
       if (temPassivo(G, eu, 'semRoubo')) return []; // Paladin Unicorn
       return (a.de === 'alvo' ? G.estabulos[t.alvo!] ?? [] : outros.flatMap((p) => G.estabulos[p])).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && roubavel(G, id) && podeEntrar(G, eu, id));
     case 'devolver':
       if (a.de === 'cada') return null;
-      return (a.de === 'alvo' ? G.estabulos[t.alvo!] : todasEstabulo(G)).filter((id) => casa(id, a.filtro, G) && af(G, t, id));
+      return (a.de === 'alvo' ? G.estabulos[t.alvo!] : todasEstabulo(G)).filter((id) => casa(id, a.filtro, G) && af(G, t, id) && (!a.outros || donoDe(G, id) !== eu));
     case 'buscar': {
       const fonte = a.de === 'baralho' ? (a.topo ? G.baralho.slice(-a.topo) : G.baralho) : G.descarte;
       return fonte.filter((id) => id !== t.origem && casa(id, a.filtro) && (!a.nome || (a.exato ? D(id).nome === a.nome : D(id).nome.includes(a.nome)))
@@ -1077,7 +1083,8 @@ function aguardando(G: UnstableOficialState, j: JanelaResposta): string[] {
   if (j.evento && j.cadeia.length === 1 && temPassivo(G, topo.jogador, 'protegido')) return []; // §7.5 Instant de quem tem Yay
   // §7.6 ninguem responde a propria carta; evento: "another player" exclui ladrao/jogador da vez (Net: ninguem excluido)
   const ultimo = topo ? topo.jogador : j.evento ? j.evento.excluido : j.jogador;
-  return Object.keys(G.maos).filter((p) => p !== ultimo && !j.passaram.includes(p) && G.maos[p].length > 0 && !temPassivo(G, p, 'semInstant'));
+  return Object.keys(G.maos).filter((p) => p !== ultimo && !j.passaram.includes(p) && G.maos[p].length > 0 && !temPassivo(G, p, 'semInstant')
+    && !(temPassivo(G, p, 'semNeigh') && G.maos[p].every((c) => D(c).tipo !== 'instant' || D(c).nome.includes('Neigh'))));
 }
 
 function resolverJogada(G: UnstableOficialState, E: Env, semProcessar = false) {
@@ -1275,6 +1282,7 @@ const responder = (c: Ctxt, id: string) => {
   const { G, playerID } = c;
   const j = G.resposta;
   if (!j || !j.aguardando.includes(playerID) || !G.maos[playerID].includes(id) || D(id).tipo !== 'instant') return INVALID_MOVE;
+  if (D(id).nome.includes('Neigh') && temPassivo(G, playerID, 'semNeigh')) return INVALID_MOVE; // 2a ed.: Ginormous/Slowdown
   // Fishing Rod/Unicorn Net/Flare Gun so abrem a cadeia da janela de evento do seu tipo; o resto da cadeia (e as janelas de
   // carta jogada, §7) aceita so Neighs.
   if (interrupcao(id) !== (j.evento && !j.cadeia.length ? j.evento.tipo : undefined)) return INVALID_MOVE;
@@ -1366,7 +1374,7 @@ export const UnstableOficialGame: Game<UnstableOficialState> = {
       if (!pacotes.includes(d.pacote)) continue; // so pacotes escolhidos (base sempre)
       if (d.pacote === 'base' && !naEdicao(d, edicao)) continue; // carta da outra edicao do Base
       if (!d.implementada) { fora.push(d.nome); continue; } // sem efeito implementado: nao entra (nada de carta morta)
-      if (n === 2 && (d.tipo === 'basico' || (edicao === '1' ? REMOVIDAS_2J_1A : REMOVIDAS_2J).includes(d.id))) continue; // §2.5 (livreto: 2-Player Rules)
+      if (n === 2 && (d.tipo === 'basico' || (edicao === '1' ? REMOVIDAS_2J_1A : REMOVIDAS_2J).includes(d.id.replace(/~2$/, '')))) continue; // §2.5 (livreto: 2-Player Rules)
       if (d.tipo === 'bebe') { G.bercario.push(`${d.id}#0`); continue; } // §2.1 Bercario
       for (let i = 0; i < d.qtd; i++) baralho.push(`${d.id}#${i}`);
     }
