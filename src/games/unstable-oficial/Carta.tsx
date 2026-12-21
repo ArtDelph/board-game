@@ -5,6 +5,10 @@ import { NOME_TIPO } from '../../../assets/unstable';
 import { meta } from '../../../games/unstable-oficial/meta';
 import versoUrl from '../../../assets/unstable-oficial/verso.png';
 import { Ampliar } from '../../Ampliar';
+import ptTextos from '../../../games/unstable-oficial/catalogo/pt.json';
+
+/** Texto da carta em portugues (o oficial em ingles fica na imagem); sem traducao, mostra o original. */
+const traduz = (t: string) => (ptTextos as Record<string, string>)[t] ?? t;
 
 export type Zona = 'mao' | 'estabulo' | 'descarte' | 'resposta' | 'bercario' | 'lista' | 'oculta';
 
@@ -36,7 +40,7 @@ export function Face({ id, grande = false }: { id: string; grande?: boolean }) {
       <strong className="uo-bloco__nome">{d.nome}</strong>
       {url && <img className="uo-bloco__arte" src={url} alt="" draggable={false} loading="lazy" />}
       <span className="uo-bloco__tipo">{NOME_TIPO[d.tipo]}</span>
-      <span className="uo-bloco__txt">{d.texto}</span>
+      <span className="uo-bloco__txt">{traduz(d.texto)}</span>
     </div>
   );
 }
@@ -48,7 +52,7 @@ export function Descricao({ id }: { id: string }) {
   return (
     <>
       <p className="uo-desc__tipo" data-tipo={d.tipo}>{NOME_TIPO[d.tipo]}</p>
-      <p lang="en">{d.texto}</p>
+      <p lang="pt-BR">{traduz(d.texto)}</p>
       <p className="uo-desc__en">Pacote {PACOTES.find((p) => p.id === d.pacote)?.nome}</p>
     </>
   );
