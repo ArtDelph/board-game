@@ -5,7 +5,7 @@ import { games } from '../games';
 import { PACOTES, validarPacotes } from '../games/unstable/cartas';
 import { MODOS, validarModo, type Modo } from '../games/unstable/modos';
 import { PACOTES as PACOTES_UO, validarPacotes as validarPacotesUo, pacotesPadrao as pacotesPadraoUo } from '../games/unstable-oficial/cartas';
-import { BARALHOS, EXPANSOES, validarSetup as validarEk } from '../games/exploding-kittens/cartas';
+import { BARALHOS, EXPANSOES, validarSetup as validarEk, limiteJog } from '../games/exploding-kittens/cartas';
 import { Conta, tokenConta } from './Conta';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
@@ -125,8 +125,9 @@ export function Lobby() {
 
   // Saboteur: ate 10 jogadores no jogo base; a expansao Saboteur 2 vai ate 12.
   const ekInfo = BARALHOS.find((b) => b.id === ekBar)!;
-  const maxJog = meta.id === 'saboteur' && !s2 ? 10 : meta.id === 'exploding-kittens' ? ekInfo.jog[1] : meta.maxPlayers;
-  const minJog = meta.id === 'exploding-kittens' ? ekInfo.jog[0] : meta.minPlayers;
+  const ekLim = limiteJog(ekInfo.id, ekExp);
+  const maxJog = meta.id === 'saboteur' && !s2 ? 10 : meta.id === 'exploding-kittens' ? ekLim[1] : meta.maxPlayers;
+  const minJog = meta.id === 'exploding-kittens' ? ekLim[0] : meta.minPlayers;
   const ajustar = (d: number) => setN((v) => Math.min(maxJog, Math.max(minJog, v + d)));
   // Mantem o numero de jogadores dentro do limite quando jogo/baralho/expansao mudam.
   useEffect(() => { setN((v) => Math.min(maxJog, Math.max(minJog, v))); }, [minJog, maxJog]);

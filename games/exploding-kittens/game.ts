@@ -1,7 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE, ActivePlayers } from 'boardgame.io/core';
 import { meta } from './meta';
-import { CARTAS, def, qtdTotal, validarSetup, type BaralhoId, type ExpId } from './cartas';
+import { CARTAS, def, qtdTotal, validarSetup, comboValido, type BaralhoId, type ExpId } from './cartas';
 
 // Exploding Kittens. Baralho: indice 0 = topo. Cartas = instancias `id#n`.
 export interface Params { alvo?: string; nome?: string; como?: string }
@@ -278,9 +278,8 @@ function jogar(c: Move, id: string, params: Params = {}) {
 function jogarGatos(c: Move, ids: string[], alvo: string, nomeCarta?: string) {
   const { G, playerID: p } = c;
   if (!Array.isArray(ids) || (ids.length !== 2 && ids.length !== 3) || new Set(ids).size !== ids.length || !livre(G) || p !== G.vez || !G.vivos[p] || G.cego[p]) return INVALID_MOVE;
-  if (!ids.every((i) => typeof i === 'string' && G.maos[p].includes(i) && def(i).tipo === 'gato' || def(i).efeito === 'godcat')) return INVALID_MOVE;
-  const nomes = new Set(ids.map((i) => (def(i).efeito === 'godcat' ? '*' : def(i).gato!)).filter((g) => g !== '*'));
-  if (nomes.size > 1 || !alvoOk(G, alvo === G.coroa && G.torre.length > 0 ? 'vivo' : 'vivoComMao', p, alvo)) return INVALID_MOVE;
+  if (!ids.every((i) => typeof i === 'string' && G.maos[p].includes(i)) || !comboValido(ids)) return INVALID_MOVE;
+  if (!alvoOk(G, alvo === G.coroa && G.torre.length > 0 ? 'vivo' : 'vivoComMao', p, alvo)) return INVALID_MOVE;
   if (ids.length === 3 && (typeof nomeCarta !== 'string' || !CARTAS.some((x) => x.id === nomeCarta && !x.fora))) return INVALID_MOVE;
   G.clarividencia = false;
   for (const i of ids) tirar(G, p, i);
@@ -418,14 +417,17 @@ export const ExplodingKittensGame: Game<EkState> = {
     const { baralho, expansoes } = validarSetup(setupData, n);
     const bombas: string[] = [], defs: string[] = [], especiais: string[] = [], resto: string[] = [];
     for (const d of CARTAS) {
-      const q = qtdTotal(d, baralho, expansoes);
+      const q = qtdTotal(d, baralho, expansoes, n);
       for (let i = 0; i < q; i++) {
         const id = `${d.id}#${i}`;
         if (d.efeito === 'exploding') bombas.push(id); else if (d.efeito === 'defuse') defs.push(id);
         else if (d.efeito === 'implodingk') especiais.push(id); else resto.push(id);
       }
     }
-    while (defs.length < n) defs.push(`defuse#${defs.length}`); // Zombie sem Defuse proprio: cada um recebe o seu
+    // Defuse no baralho apos dar 1 a cada um: 2 (2-4 jog.) ou 1 (5+); resto sai do jogo. So nos baralhos com essa regra.
+    const regraDef = ['original', 'nsfw', 'cat-burglar', 'good-vs-evil', '2-player'].includes(baralho);
+    const extraDef = n >= 5 ? 1 : 2;
+    while (defs.length < (regraDef ? n + extraDef : n)) defs.push(`defuse#${defs.length}`); // Zombie sem Defuse proprio: cada um recebe o seu
     const G: EkState = {
       baralhoId: baralho, expansoes, maos: {}, baralho: [], descarte: [], mesa: {}, ordem: [...ctx.playOrder], vivos: {}, dir: 1,
       vez: ctx.playOrder[0], pend: 1, janela: null, fila: [], vistas: {}, revelado: [], dicas: {}, clarividencia: false,
@@ -435,7 +437,8 @@ export const ExplodingKittensGame: Game<EkState> = {
     const emb = random.Shuffle(resto);
     for (const p of ctx.playOrder) { G.maos[p] = [defs.shift()!, ...emb.splice(0, 7)]; G.vivos[p] = true; G.mesa[p] = []; G.cego[p] = false; }
     if (expansoes.includes('barking')) { G.torre = emb.splice(0, 6); G.coroa = G.ordem[0]; }
-    G.baralho = random.Shuffle([...emb, ...defs, ...random.Shuffle(bombas).slice(0, n - 1), ...especiais]);
+    const noBaralho = regraDef ? defs.slice(0, extraDef) : defs;
+    G.baralho = random.Shuffle([...emb, ...noBaralho, ...random.Shuffle(bombas).slice(0, expansoes.includes('streaking') ? n : n - 1), ...especiais]);
     return G;
   },
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { EkState, Pend } from '../../../games/exploding-kittens/game';
-import { CARTAS, def } from '../../../games/exploding-kittens/cartas';
+import { CARTAS, def, comboValido } from '../../../games/exploding-kittens/cartas';
 import { Carta, nomeCarta } from './Carta';
 
 type Moves = Record<string, (...a: any[]) => void>;
@@ -178,15 +178,13 @@ export function Jogada({ G, eu, nome, moves, sel, alvoDe, limpar }: Base & { sel
   const [nomeT, setNomeT] = useState('defuse');
   const outros = G.ordem.filter((p) => p !== eu);
   const alvos = (k?: string) => outros.filter((p) => (k === 'morto' ? !G.vivos[p] : G.vivos[p] && (k === 'vivo' || G.maos[p].length > 0)));
-  const ehGato = (i: string) => def(i).tipo === 'gato' || def(i).efeito === 'godcat';
-  const gatos = sel.length > 1 ? sel.every(ehGato) : sel.length === 1 && def(sel[0]).tipo === 'gato';
+  const gatos = sel.length > 1 || (sel.length === 1 && def(sel[0]).tipo === 'gato');
   const [como, setComo] = useState('skip');
   const coringa = !gatos && sel.length === 1 && def(sel[0]).efeito === 'godcat';
   const cancelar = <button type="button" className="ek-btn ek-btn--sec" onClick={limpar} data-dica="Desfazer a seleção">Cancelar</button>;
   if (gatos) {
     if (sel.length < 2) return <section className="ek-painel"><h3 className="ek-painel__tit">Gatos: escolha outro igual (par) ou mais dois (trinca)</h3><div className="ek-btns">{cancelar}</div></section>;
-    const nomes = new Set(sel.map((i) => (def(i).efeito === 'godcat' ? '*' : def(i).gato)).filter((g) => g !== '*'));
-    if (nomes.size > 1) return <section className="ek-painel"><h3 className="ek-painel__tit">Os gatos precisam ser iguais (Feral Cat vale como qualquer um)</h3><div className="ek-btns">{cancelar}</div></section>;
+    if (!comboValido(sel)) return <section className="ek-painel"><h3 className="ek-painel__tit">As cartas precisam ter o mesmo título (Feral Cat vale como qualquer gato)</h3><div className="ek-btns">{cancelar}</div></section>;
     const ok = alvos('vivoComMao');
     return (
       <section className="ek-painel" data-minha>

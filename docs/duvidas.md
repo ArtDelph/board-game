@@ -72,7 +72,7 @@ Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquea
 8. Tiny Stable: ao passar de 5 Unicorns o dono sacrifica ate 5 (Ginormous conta 2); para vitoria conta no maximo 5.
 9. Queen Bee: bloqueia so JOGAR Basic Unicorns; trazer direto (Rainbow Unicorn/Rainbow Mane) e permitido.
 10. Unicorn Phoenix: o dono escolhe na hora (sim/nao) descartar 1 carta no lugar de sair.
-11. Dragons: o catalogo traz 2 impressoes de Dragon's Blessing/Breath/Curse/Fire (ids `dragons*` e UU-Drag-007/008/011/012); as duas entram (qtd 1 cada, 35 cartas). Conferir se sao duplicatas de versao.
+11. Dragons: o catalogo tinha 4 copias extras sem numero (dragonsblessing/breath/curse/fire), removidas; o pacote fica com 31 cartas (UU-Drag-001 a 031).
 12. "Dragon" no nome = substring (inclui Dragoncorn e Dragon-Scorched). Dragon Slayer bloqueia so efeitos que alcancam os Unicorns do dono (destruir, sacrificar, devolver, roubar, embaralhar); nao funciona sob Blinding Light.
 13. Dragon Protection: "triggered effects" = efeitos de Unicorn/Upgrade/Downgrade (nao Magic); "other player's cards" = cartas no estabulo de outro jogador quando o efeito disparou. Ex.: Extremely Destructive de outro jogador nao obriga a sacrificar seus Unicorns.
 14. Dragon's Blessing: Downgrades no estabulo do dono ficam sem passivos e sem efeitos de inicio (Blinding Light, Pandamonium, Curse, Skies etc.).
@@ -108,6 +108,20 @@ Regra base: "Um jogador nao pode aplicar Golpe, Assassinar, Extorquir ou bloquea
 44. The Tiniest Unicorn: "triggered card effects" = efeitos de cartas em estabulo (nao-Magic), como Dragon Protection; Magic (ex.: Unicorn Poison) ainda destroi.
 45. Cupcakes for Everyone: Upgrades do estabulo com Cupcakes passam a valer para cada outro jogador (passivos como Rainbow Aura/Yay/Double Dutch/Saddlebag e efeitos de Inicio de Turno, usados pelo jogador da vez). Efeitos com "SACRIFICE this card" de Upgrade alheio nao podem ser pagos (a carta nao e sua) e falham.
 46. Apocalypse "Search the deck for a \"X\" card": nome exato. "Kittencorn" nao existe no catalogo: usado Magical Kittencorn. "SACRIFICE all of your Unicorn cards, then ..." com 0 Unicorns = passo impossivel, nada mais acontece (§6.7). Busca falha (carta fora do baralho) so perde a busca.
-47. Unicorns of the Apocalypse: exige 4 Unicorns sacrificaveis; com menos, nada acontece (§6.7). UU-Apoc-012-02 e fourunicornsoftheapocalypse sao duas entradas do catalogo com o mesmo texto: ambas entram no baralho (como as duplicatas de Dragons). Nenhuma carta destes pacotes tem tipo 'outro'.
+47. Unicorns of the Apocalypse: exige 4 Unicorns sacrificaveis; com menos, nada acontece (§6.7). O catalogo tinha uma copia extra (sem numero), removida. Nenhuma carta destes pacotes tem tipo 'outro'.
 48. Unicorn Nap: "any player" inclui voce. Turno pulado = nada acontece nele (nem Inicio, nem compra, nem Fim). Special Delivery: "skip your Action phase" = zera as acoes (a compra continua). Rainbow Sprinkles: pula compra e acao (como Zombie Unicorn).
 49. Neigh, Thank You: so quando o Neigh resolve (para a carta); primeiro quem jogou o Neigh decide se compra, depois o jogador parado.
+50. Oh, Deer (Christmas): mesmo texto de Pandamonium trocando Pandas por Reindeer; tratado igual (Reindeer nao contam para vencer e nao sao afetados por cartas de Unicorn).
+51. Helper Elficorn: "4 or fewer Unicorn cards" conta cartas (Ginormous = 1 carta), nao o valor de vitoria. Com mais de 4, o efeito opcional de Inicio falha.
+52. Friendly Snowmancorn / Naughty List: disparam na tentativa de ROUBAR/DESTRUIR (mesmo se Black Knight, Unicorn Net ou Fishing Rod mudarem o resultado) e so depois do efeito atual. "You" = quem executa o passo (ex.: Chain Lightning/War: quem destroi). Puxar da mao, mover e sacrificar nao contam.
+53. Gingerbread Stable / Winter Wondercorn: valem para qualquer entrada no estabulo (jogada, roubo, movimento, Babies de Shrinkray/A Cute Attack), nao so para cartas jogadas.
+54. Unicorn Caroler: cada Neigh jogado contra uma carta sua (inclusive contra seu Neigh) obriga quem jogou a te dar 1 carta, resolva o Neigh ou nao; quem da escolhe a carta. Fishing Rod/Unicorn Net/Flare Gun nao sao Neigh.
+55. Jingle All the Neigh: "You may DRAW" so quando o Neigh resolve (como Neigh, Thank You, 49). Not-So-Secret Santacorn: voce escolhe para quem dar a outra carta. Gift Receipt: qualquer carta do seu estabulo; puxar e aleatorio (como Americorn).
+56. Humbug: impede novas entradas de Magical Unicorns (jogar, roubar, mover, buscar); os que ja estavam ficam. Nutcrackercorn/Ugly Holiday Sweater nao impedem mover nem devolver a mao (so sacrificar/destruir/roubar).
+
+## Exploding Kittens (games/exploding-kittens; PDFs oficiais)
+1. Streaking Kittens sozinho e Barking Kittens sozinho: o PDF nao diz se mudam o limite de jogadores. Usa-se o maior limite do baralho base. Streaking + Barking combinados: idem. So Imploding sobe 2-5 para 6.
+2. Zombie Kittens: PDF de setup negado; Defuse/Kittens seguem o codigo antigo (1 Defuse por jogador, n-1 Kittens). Recipes for Disaster: idem (regra de Defuse no baralho nao confirmada).
+3. Personal Attack (3x) soma ou substitui turnos acumulados? Hoje segue a regra do Attack (acumula).
+4. Imploding Kittens e numero de Kittens: PDF nao confirma se ha menos Exploding Kittens com o Imploding no baralho; mantido n-1.
+5. Party Pack: Defuse segue a tabela com/sem pata (3 com, 7 sem); com 2-3 jogadores faltam Defuse e o codigo completa com extras.

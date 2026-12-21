@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Client } from 'boardgame.io/client';
 import { ExplodingKittensGame, type EkState } from './game';
-import { CARTAS, BARALHOS, EXPANSOES, FORA, qtdTotal, validarSetup } from './cartas';
+import { CARTAS, BARALHOS, EXPANSOES, FORA, qtdTotal, validarSetup, limiteJog, comboValido } from './cartas';
 
 function novo(n: number, ajuste?: (G: EkState) => void, setupData?: any): any {
   const game = { ...ExplodingKittensGame, setup: (a: any) => { const G = (ExplodingKittensGame.setup as any)(a, setupData); ajuste?.(G); return G; } };
@@ -180,5 +180,51 @@ describe('Exploding Kittens: Good vs Evil e Tower of Power', () => {
     expect(mv(d, '1', 'jogarGatos', ['tacocat#0', 'tacocat#1'], '0')).toBe(true);
     expect(G(d).maos['1']).toContain('skip#7'); expect(G(d).torre).toEqual([]);
     expect(G(d).maos['0'].filter((x) => x.startsWith('defuse#')).length).toBe(1);
+  });
+});
+
+describe('Exploding Kittens: auditoria PDFs', () => {
+  const cont = (g: EkState, pre: string) => g.baralho.filter((i) => i.startsWith(pre)).length;
+  it('Defuse no baralho: 2 com 2-4 jogadores, 1 com 5', () => {
+    expect(cont(G(novo(2)), 'defuse')).toBe(2);
+    expect(cont(G(novo(3)), 'defuse')).toBe(2);
+    expect(cont(G(novo(4)), 'defuse')).toBe(2);
+    expect(cont(G(novo(5)), 'defuse')).toBe(1);
+    expect(cont(G(novo(2, undefined, { baralho: '2-player' })), 'defuse')).toBe(2);
+  });
+  it('Streaking: Kittens = jogadores; sem: n-1', () => {
+    expect(cont(G(novo(3, undefined, { expansoes: ['streaking'] })), 'exploding')).toBe(3);
+    expect(cont(G(novo(3)), 'exploding')).toBe(2);
+  });
+  it('Party Pack: so COM pata (2-3), so SEM (4-7), todas (8+)', () => {
+    const d = (n: number) => qtdTotal(CARTAS.find((c) => c.id === 'skip')!, 'party', [], n);
+    expect([d(3), d(4), d(7), d(8)]).toEqual([4, 6, 6, 10]);
+    expect(qtdTotal(CARTAS.find((c) => c.id === 'tacocat')!, 'party', [], 2)).toBe(3);
+    expect(qtdTotal(CARTAS.find((c) => c.id === 'tacocat')!, 'party', [], 5)).toBe(4);
+    expect(qtdTotal(CARTAS.find((c) => c.id === 'feral-cat')!, 'party', [], 9)).toBe(6);
+  });
+  it('limites: Recipes 2-5; Imploding sobe baralho 2-5 para 6', () => {
+    expect(limiteJog('recipes', [])).toEqual([2, 5]);
+    expect(limiteJog('original', ['imploding'])).toEqual([2, 6]);
+    expect(limiteJog('original', ['streaking', 'barking'])).toEqual([2, 5]);
+    expect(limiteJog('2-player', ['imploding'])).toEqual([2, 2]);
+    expect(() => validarSetup({ baralho: 'recipes' }, 6)).toThrow();
+    expect(() => validarSetup({ expansoes: ['imploding'] }, 6)).not.toThrow();
+    expect(() => validarSetup({}, 6)).toThrow();
+  });
+  it('pares de cartas com mesmo titulo; Feral nao substitui nao-gato', () => {
+    expect(comboValido(['skip#0', 'skip#1'])).toBe(true);
+    expect(comboValido(['skip#0', 'shuffle#1'])).toBe(false);
+    expect(comboValido(['skip#0', 'feral-cat#0'])).toBe(false);
+    expect(comboValido(['tacocat#0', 'feral-cat#0'])).toBe(true);
+    expect(comboValido(['tacocat#0', 'beard-cat#0'])).toBe(false);
+    const c = novo(3, (g) => { g.maos['0'] = ['skip#0', 'skip#1', 'shuffle#0']; });
+    expect(mv(c, '0', 'jogarGatos', ['skip#0', 'shuffle#0'], '1')).toBe(false);
+    expect(mv(c, '0', 'jogarGatos', ['skip#0', 'skip#1'], '1')).toBe(true);
+  });
+  it('jogarGatos rejeita Godcat que nao esta na mao', () => {
+    const c = novo(3, (g) => { g.maos['0'] = ['tacocat#0', 'tacocat#1']; });
+    expect(mv(c, '0', 'jogarGatos', ['tacocat#0', 'godcat#0'], '1')).toBe(false);
+    expect(mv(c, '0', 'jogarGatos', ['tacocat#0', 5], '1')).toBe(false);
   });
 });

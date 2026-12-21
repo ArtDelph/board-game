@@ -56,6 +56,7 @@ export function ExplodingKittensBoard({ G, ctx, moves, playerID, matchData }: Bo
     const gato = lg(id) && (def(id).tipo === 'gato' || selOk.some((s) => def(s).tipo === 'gato'));
     if (selOk.includes(id)) setSel(selOk.filter((s) => s !== id));
     else if (gato) setSel([...selOk.filter(lg), id].slice(-3));
+    else if (selOk.length && selOk.every((s) => def(s).id === def(id).id)) setSel([...selOk, id].slice(-3));
     else setSel([id]);
   };
 
@@ -132,7 +133,7 @@ export function ExplodingKittensBoard({ G, ctx, moves, playerID, matchData }: Bo
           </div>
           <div className="ek-mao" aria-label="Sua mão">
             {mao.length ? mao.map((c, i) => {
-              const j = jogavel(c);
+              const j = jogavel(c) || (minhaVez && livre && selOk.length > 0 && selOk.every((s) => def(s).id === def(c).id) && def(c).tipo !== 'kitten' && !def(c).fora);
               return <Carta key={`${c}-${i}`} id={c} opcao={j} sel={selOk.includes(c)} marca={G.marcadas.includes(c)}
                 onClick={j ? () => clicar(c) : undefined} dica={j ? (def(c).tipo === 'gato' ? 'Selecionar para par/trinca' : 'Selecionar para jogar') : undefined} />;
             }) : <span className="ek-vazio">mão vazia</span>}

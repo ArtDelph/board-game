@@ -23,7 +23,7 @@ export const BARALHOS: BaralhoInfo[] = [
   { id: 'nsfw', nome: 'NSFW', sub: 'Humor adulto, 56 cartas', jog: [2, 5] },
   { id: 'cat-burglar', nome: 'Cat Burglar', sub: 'Igual ao Original', jog: [2, 5] },
   { id: 'party', nome: 'Party Pack', sub: '120 cartas, até 10', jog: [2, 10] },
-  { id: 'recipes', nome: 'Recipes for Disaster', sub: '121 cartas', jog: [2, 6] },
+  { id: 'recipes', nome: 'Recipes for Disaster', sub: '121 cartas', jog: [2, 5] },
   { id: 'good-vs-evil', nome: 'Good vs Evil', sub: '55 cartas, com playmat', jog: [2, 5] },
   { id: 'zombie', nome: 'Zombie Kittens', sub: '61 cartas, mortos voltam', jog: [2, 5] },
   { id: '2-player', nome: '2-Player', sub: '32 cartas, só 2', jog: [2, 2] },
@@ -117,10 +117,35 @@ const MAPA = new Map(CARTAS.map((c) => [c.id, c]));
 /** Definicao de uma carta pelo id da definicao ou da instancia (`id#n`). */
 export const def = (id: string): CartaDef => MAPA.get(id.split('#')[0])!;
 
-/** Quantas copias de `c` entram com baralho + expansoes (cartas fora do baralho = 0). */
-export function qtdTotal(c: CartaDef, baralho: BaralhoId, exps: ExpId[]): number {
+/** Party Pack: [COM pata, SEM pata] por carta (explodi.ng/decks/exploding-kittens-party-pack-edition). Exploding Kitten fica fora (9 no total). */
+export const PATA: Record<string, [number, number]> = {
+  'beard-cat': [3, 4], cattermelon: [3, 4], 'hairy-potato-cat': [3, 4], 'rainbow-ralphing-cat': [3, 4], tacocat: [3, 4], 'feral-cat': [2, 4],
+  defuse: [3, 7], nope: [4, 5], 'attack-2x': [2, 3], 'targeted-attack-2x': [2, 3], skip: [4, 6], favor: [2, 4],
+  'see-the-future-3x': [3, 3], 'alter-the-future-3x': [2, 4], shuffle: [2, 4], 'draw-from-the-bottom': [3, 4],
+};
+
+/** Quantas copias de `c` entram com baralho + expansoes (cartas fora do baralho = 0). Party Pack com `jogadores`: 2-3 so COM pata, 4-7 so SEM, 8-10 todas. */
+export function qtdTotal(c: CartaDef, baralho: BaralhoId, exps: ExpId[], jogadores?: number): number {
   if (c.fora) return 0;
-  return (c.qtd[baralho] ?? 0) + exps.reduce((s, e) => s + (c.qtd[e] ?? 0), 0);
+  let base = c.qtd[baralho] ?? 0;
+  const p = PATA[c.id];
+  if (baralho === 'party' && p && jogadores !== undefined) base = jogadores <= 3 ? p[0] : jogadores <= 7 ? p[1] : p[0] + p[1];
+  return base + exps.reduce((s, e) => s + (c.qtd[e] ?? 0), 0);
+}
+
+/** Limite de jogadores: Imploding sobe baralhos de 2-5 para ate 6; Streaking/Barking: duvida, usa o limite do baralho base. */
+export function limiteJog(baralho: BaralhoId, exps: string[]): [number, number] {
+  const info = BARALHOS.find((b) => b.id === baralho)!;
+  return [info.jog[0], info.jog[1] === 5 && exps.includes('imploding') ? 6 : info.jog[1]];
+}
+
+/** Par/trinca valido: gatos iguais (Feral/Godcat curingas entre gatos) ou cartas com o MESMO titulo (nao-gato). */
+export function comboValido(ids: string[]): boolean {
+  const ds = ids.map(def);
+  if (ds.some((d) => !d)) return false;
+  const gat = (d: CartaDef) => d.tipo === 'gato' || d.efeito === 'godcat';
+  if (ds.every(gat)) return new Set(ds.map((d) => (d.efeito === 'godcat' ? '*' : d.gato!)).filter((g) => g !== '*')).size <= 1;
+  return ds.every((d) => d.id === ds[0].id && !d.fora && d.tipo !== 'kitten');
 }
 
 export interface Config { baralho: BaralhoId; expansoes: ExpId[] }
@@ -133,6 +158,8 @@ export function validarSetup(x: unknown, jogadores?: number): Config {
   if (d.expansoes !== undefined && !Array.isArray(d.expansoes)) throw new Error('expansoes deve ser uma lista');
   const lista = (d.expansoes ?? []) as unknown[];
   for (const e of lista) if (typeof e !== 'string' || !EXPANSOES.some((p) => p.id === e)) throw new Error(`Expansão desconhecida: ${String(e)}`);
-  if (jogadores !== undefined && (jogadores < info.jog[0] || jogadores > info.jog[1])) throw new Error(`${info.nome} aceita ${info.jog[0]} a ${info.jog[1]} jogadores`);
-  return { baralho, expansoes: EXPANSOES.map((p) => p.id).filter((id) => lista.includes(id)) };
+  const expansoes = EXPANSOES.map((p) => p.id).filter((id) => lista.includes(id));
+  const [mn, mx] = limiteJog(baralho, expansoes);
+  if (jogadores !== undefined && (jogadores < mn || jogadores > mx)) throw new Error(`${info.nome} aceita ${mn} a ${mx} jogadores`);
+  return { baralho, expansoes };
 }
