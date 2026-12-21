@@ -8,7 +8,7 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Jogo novo: seguir a skill `novo-jogo` (`.claude/skills/novo-jogo/SKILL.md`).
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
-- Próximo: modo livre (sandbox), jogo novo, dúvidas de Coup.
+- Próximo: modo livre (sandbox), jogo novo. Dúvidas de Coup conferidas (docs/duvidas.md); Coup tem opção `setup2p`.
 - Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): opção de sala `edicao` (2ª padrão | 1ª; só troca 9 cartas do Base, textos da 1ª nas demais NÃO aplicados). Quantidades conferidas com inventário oficial 2ª ed. Faltam chaos, control, chaos-control, nsfw (padrão ligado) e extras. Reiniciar `npm run server` antes de jogar.
 
 ## Regras de economia (obrigatórias)
@@ -25,4 +25,5 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Para todo jogo novo: topo (status centralizado, sem sobrepor botões fixos do canto) > área (adversários em fileira no topo, centro/pilhas logo abaixo, nunca posição absoluta por %) > eu embaixo > base (histórico + ações) + Chat/Voz fixos nos cantos.
 - Zoom por `--z` via media queries (altura/largura); itens de centro usam o mesmo cartão (papel, borda azul, sombra).
 - Ações: botão com ícone + descrição ao passar o mouse/tocar; opções de sala validadas no Lobby e no `setup`.
+- **"Como jogar" de todo jogo no estilo do Coup** (`src/ComoJogar.tsx`, texto em `games/ajuda.ts`): objetivo > cartões visuais de resumo (turno + peças/cartas, imagem em `assets/<jogo>/resumo-*.jpg` ou SVG) > demo animada (como `PromosAnimados`/`SkullAnimado`) > passos numerados curtos > dicas > "Entendi". Modal creme/azul, largura 720 se tiver imagens. Jogo novo ou existente sem isso fica pendente.
 - Efeitos (`useFx`) só leem o log/estado; nunca mudam regras.
