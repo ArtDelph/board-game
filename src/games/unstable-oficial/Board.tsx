@@ -63,7 +63,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
   const outros = ctx.playOrder.filter((p) => p !== eu);
   const topoDescarte = G.descarte[G.descarte.length - 1];
   const mao = eu ? G.maos[eu] : [];
-  const instantResposta = (id: string) => !!eu && !!G.resposta?.aguardando.includes(eu) && respostaValida(G, id);
+  const instantResposta = (id: string) => !!eu && !!G.resposta?.aguardando.includes(eu) && respostaValida(G, id, eu);
   // Hex (motor: comprar): compra pulada, o botao so avanca de fase
   const pulaCompra = !!eu && temPassivo(G, eu, 'hex') && !temPassivo(G, eu, 'semInicio');
 

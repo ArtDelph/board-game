@@ -1,14 +1,15 @@
-import { interrupcao, type Evento, type UnstableOficialState } from '../../../games/unstable-oficial/game';
+import { respostaOk, type Evento, type UnstableOficialState } from '../../../games/unstable-oficial/game';
 import { def } from '../../../games/unstable-oficial/cartas';
 import { Carta, Face } from './Carta';
 
 type Moves = Record<string, (...a: any[]) => void>;
 
-/** Carta da mao que vale como resposta agora (espelha o motor): evento com cadeia vazia so a Instant do tipo; senao so Neighs. */
-export function respostaValida(G: UnstableOficialState, id: string) {
+/** Carta que vale como resposta agora (mesmo predicado do motor, respostaOk). Frankencorn (no estabulo) responde a carta jogada por outro. */
+export function respostaValida(G: UnstableOficialState, id: string, eu?: string) {
   const j = G.resposta;
-  if (!j || id === '?' || def(id)?.tipo !== 'instant') return false;
-  return interrupcao(id) === (j.evento && !j.cadeia.length ? j.evento.tipo : undefined);
+  if (!j || !eu || id === '?' || !def(id)) return false;
+  if (def(id).passivos?.includes('respFrank')) return G.estabulos[eu]?.includes(id) && !j.evento && !j.cadeia.length && j.jogador !== eu;
+  return respostaOk(G, eu, id);
 }
 
 const MOTIVO = { roubar: 'ROUBAR', sacrificar: 'SACRIFICAR', destruir: 'DESTRUIR' } as const;
@@ -63,7 +64,7 @@ export function Escolha({ G, eu, nome, moves }: { G: UnstableOficialState; eu?: 
 export function Resposta({ G, eu, nome, moves }: { G: UnstableOficialState; eu?: string; nome: (p: string) => string; moves: Moves }) {
   const j = G.resposta!;
   const posso = !!eu && j.aguardando.includes(eu);
-  const instants = eu ? [...new Set(G.maos[eu].filter((id) => respostaValida(G, id)))] : [];
+  const instants = eu ? [...new Set([...G.maos[eu], ...G.estabulos[eu]].filter((id) => respostaValida(G, id, eu)))] : [];
   const t = def(j.carta)?.tipo;
   const ev = j.evento;
   const cancelada = j.cadeia.length % 2 === 1;

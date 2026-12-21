@@ -48,7 +48,7 @@ describe('Unstable Oficial: catálogo e pacotes', () => {
     expect(base.filter((d) => !d.implementada)).toEqual([]);
     expect(def('neigh#3').tipo).toBe('instant');
     expect(def('backkick#0').nome).toBe('Back Kick');
-    for (const id of Object.keys(EFEITOS)) expect(['base', 'dragons', 'adventures', 'legends', 'rainbow', 'apocalypse', 'xmas']).toContain(def(id)?.pacote);
+    for (const id of Object.keys(EFEITOS)) expect(['base', 'dragons', 'adventures', 'legends', 'rainbow', 'apocalypse', 'xmas', 'chaos', 'control']).toContain(def(id)?.pacote);
   });
 
   it('validarPacotes: base sempre; desconhecido e não pronto recusados', () => {
@@ -60,7 +60,7 @@ describe('Unstable Oficial: catálogo e pacotes', () => {
     expect(() => validarPacotes('base')).toThrow();
     expect(PACOTES.find((p) => p.id === 'nsfw')?.padrao).toBe(true);
     expect(pacotesPadrao()).toEqual(['base']);
-    expect(() => (UnstableOficialGame.setup as any)(ctx3, { pacotes: ['chaos'] })).toThrow();
+    expect(() => (UnstableOficialGame.setup as any)(ctx3, { pacotes: ['nsfw'] })).toThrow();
   });
 });
 
@@ -941,5 +941,184 @@ describe('Unstable Oficial: variantes da 2a edição do Base (carta id~2)', () =
     const c1 = mesa2((g) => { g.estabulos['0'] = ['blindinglight#0', 'ginormous#0']; });
     expect(contaCriaturas(G(c2), '0')).toBe(1);
     expect(contaCriaturas(G(c1), '0')).toBe(2);
+  });
+});
+
+describe('Unstable Oficial: pacotes Chaos e Control (Ultimates, respostas, eventos, substituições)', () => {
+  const passa = (c: any) => { while (G(c).resposta) cru(c, G(c).resposta!.aguardando[0], 'passarResposta'); };
+  const pend = (c: any) => G(c).pendente;
+  /** 2 jogadores, '0' na fase de acao (comprou 1 carta boa do topo); sem Instants no baralho (nada de janela inesperada). */
+  function mesaC(ajuste: (g: S) => void, pacotes = ['chaos', 'control']) {
+    const c = novo(2, (g) => {
+      g.maos['0'] = []; g.maos['1'] = []; g.estabulos['0'] = ['basicpurple#0']; g.estabulos['1'] = ['basicyellow#0'];
+      ajuste(g);
+      const usados = [...Object.values(g.maos).flat(), ...Object.values(g.estabulos).flat(), 'basicorange#0'];
+      g.baralho = g.baralho.filter((x) => !usados.includes(x) && def(x).tipo !== 'instant');
+      g.baralho.push('basicorange#0');
+      g.fase = 'inicio';
+    }, { pacotes });
+    jogar(c, '0', 'comprar');
+    return c;
+  }
+
+  it('catálogo: 19 cartas por pacote, 9 Ultimates (Unicorn tipo magico); só Trapped Chest fica fora', () => {
+    expect(validarPacotes(['chaos', 'control'])).toEqual(['base', 'chaos', 'control']);
+    expect(PACOTES.filter((p) => ['chaos', 'control'].includes(p.id)).every((p) => p.pronto)).toBe(true);
+    for (const pk of ['chaos', 'control']) {
+      const ds = CARTAS.filter((d) => d.pacote === pk);
+      expect(ds).toHaveLength(19);
+      expect(ds.filter((d) => d.ultimate)).toHaveLength(9);
+      expect(ds.filter((d) => d.ultimate).every((d) => d.tipo === 'magico')).toBe(true);
+    }
+    expect(CARTAS.filter((d) => ['chaos', 'control'].includes(d.pacote) && !d.implementada).map((d) => d.id)).toEqual(['UU-Chao-004']);
+    expect(CARTAS.filter((d) => d.pacote === 'nsfw' && d.ultimate)).toHaveLength(0);
+    const c = novo(3, undefined, { pacotes: ['chaos', 'control'] });
+    expect(G(c).log.some((l) => l.startsWith('Fora do baralho') && l.includes('Trapped Chest'))).toBe(true);
+    expect([...G(c).baralho, ...Object.values(G(c).maos).flat()].some((x) => x.startsWith('UU-Chao-004'))).toBe(false);
+  });
+
+  it('Ultimate: sem custo pagável não pode ser jogado (mão e estábulo intactos); pago, entra e conta 1 Unicorn', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['UU-Chao-018#0', 'UU-Cntl-044#0']; g.estabulos['0'] = ['basicblue#0', 'basicred#0']; });
+    const mao = [...G(c).maos['0']];
+    expect(cru(c, '0', 'jogar', 'UU-Chao-018#0')).toBe(false); // SACRIFICE 3 cards com 2 cartas
+    expect(cru(c, '0', 'jogar', 'UU-Cntl-044#0')).toBe(false); // Archangel's Blessing sem Upgrade/Downgrade
+    expect(G(c).maos['0']).toEqual(mao);
+    expect(G(c).estabulos['0']).toEqual(['basicblue#0', 'basicred#0']);
+    const d = mesaC((g) => { g.maos['0'] = ['UU-Chao-018#0']; g.estabulos['0'] = ['basicblue#0', 'basicred#0', 'basicgreen#0']; });
+    lancar(d, 'UU-Chao-018#0');
+    for (const id of ['basicblue#0', 'basicred#0', 'basicgreen#0']) jogar(d, '0', 'escolher', id);
+    expect(G(d).estabulos['0']).toEqual(['UU-Chao-018#0']);
+    expect(contaCriaturas(G(d), '0')).toBe(1);
+    expect(G(d).descarte).toContain('basicred#0');
+  });
+
+  it('Unicorn of Misfortune: efeito obrigatório de início de turno faz os outros descartarem', () => {
+    const c = novo(2, (g) => { g.maos['0'] = []; g.maos['1'] = ['basicred#0', 'basicgreen#0']; g.estabulos['0'] = ['UU-Chao-024#0']; g.estabulos['1'] = ['basicyellow#0']; g.fase = 'inicio'; }, { pacotes: ['chaos'] });
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'mao' });
+    jogar(c, '1', 'escolher', 'basicred#0');
+    expect(G(c).descarte).toContain('basicred#0');
+    expect(pend(c)).toBeNull();
+  });
+
+  it('Conniving Artistry: Unicorn que seria destruído fica se o dono sacrifica um Downgrade', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['unicornpoison#0']; g.estabulos['1'] = ['UU-Cntl-021#0', 'basicgreen#0', 'brokenstable#0']; });
+    lancar(c, 'unicornpoison#0');
+    jogar(c, '0', 'escolher', 'basicgreen#0');
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'confirmar' });
+    jogar(c, '1', 'escolher', 'sim');
+    jogar(c, '1', 'escolher', 'brokenstable#0');
+    expect(G(c).estabulos['1']).toEqual(['UU-Cntl-021#0', 'basicgreen#0']);
+    expect(G(c).descarte).toContain('brokenstable#0');
+  });
+
+  it('Unwind and Rewind: a carta de outro jogador volta ao topo do baralho; só vale contra carta alheia', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['basicblue#0']; g.maos['1'] = ['UU-Cntl-003#0']; });
+    const n = G(c).baralho.length;
+    expect(jogar(c, '0', 'jogar', 'basicblue#0')).toBe(true);
+    expect(cru(c, '1', 'responder', 'UU-Cntl-003#0')).toBe(true);
+    passa(c);
+    expect(G(c).baralho).toHaveLength(n + 1);
+    expect(G(c).baralho[G(c).baralho.length - 1]).toBe('basicblue#0');
+    expect(G(c).estabulos['0']).not.toContain('basicblue#0');
+    expect(G(c).descarte).toContain('UU-Cntl-003#0');
+  });
+
+  it('Absorb and Reflect: a Magic de outro jogador vai para a mão de quem respondeu e é jogada na hora', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['gooddeal#0']; g.maos['1'] = ['UU-Chao-003#0']; });
+    expect(jogar(c, '0', 'jogar', 'gooddeal#0')).toBe(true);
+    expect(cru(c, '1', 'responder', 'UU-Chao-003#0')).toBe(true);
+    passa(c);
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'mao' }); // Good Deal de '1': compra 3 e descarta 1
+    jogar(c, '1', 'escolher', pend(c)!.opcoes[0]);
+    expect(G(c).maos['1']).toHaveLength(2);
+    expect(G(c).descarte).toContain('gooddeal#0');
+    expect(G(c).log.some((l) => l.includes('capturada'))).toBe(true);
+  });
+
+  it('Bulletproof Vest: janela de evento só com Chaos/Control; a destruição é impedida e o dono compra', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['unicornpoison#0']; g.maos['1'] = ['UU-Cntl-004#0']; g.estabulos['1'] = ['basicgreen#0']; });
+    expect(jogar(c, '0', 'jogar', 'unicornpoison#0')).toBe(true);
+    cru(c, '1', 'passarResposta'); // janela de Neigh da Magic
+    cru(c, '0', 'escolher', 'basicgreen#0');
+    expect(G(c).resposta?.evento).toMatchObject({ tipo: 'morte', motivo: 'destruir', de: '1' });
+    expect(cru(c, '0', 'responder', 'UU-Cntl-004#0')).toBe(false); // nao e dele
+    expect(cru(c, '1', 'responder', 'UU-Cntl-004#0')).toBe(true);
+    passa(c);
+    expect(G(c).estabulos['1']).toContain('basicgreen#0');
+    expect(G(c).maos['1']).toHaveLength(1);
+    expect(G(c).descarte).toContain('UU-Cntl-004#0');
+  });
+
+  it('Imitation: o Unicorn jogado entra e quem respondeu baixa um Basic da mão', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['basicblue#0']; g.maos['1'] = ['UU-Cntl-006#0', 'basicred#0']; });
+    expect(jogar(c, '0', 'jogar', 'basicblue#0')).toBe(true);
+    expect(cru(c, '1', 'responder', 'UU-Cntl-006#0')).toBe(true);
+    passa(c);
+    jogar(c, '1', 'escolher', 'basicred#0');
+    expect(G(c).estabulos['0']).toContain('basicblue#0');
+    expect(G(c).estabulos['1']).toContain('basicred#0');
+  });
+
+  it('Unicorn Tax: depois de comprar, descarta uma carta', () => {
+    const c = mesaC((g) => { g.estabulos['0'] = ['basicblue#0', 'UU-Cntl-027#0']; });
+    expect(pend(c)).toMatchObject({ jogador: '0', tipo: 'mao' });
+  });
+
+  it('Elusive Oceloticorn: outros jogadores não podem jogar Neigh e a própria carta não leva Neigh', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['basicblue#0']; g.maos['1'] = ['neigh#0']; g.estabulos['0'] = ['UU-Cntl-026#0']; });
+    expect(jogar(c, '0', 'jogar', 'basicblue#0')).toBe(true);
+    expect(G(c).resposta).toBeNull();
+    expect(G(c).estabulos['0']).toContain('basicblue#0');
+    const d = mesaC((g) => { g.maos['0'] = ['UU-Cntl-026#0']; g.maos['1'] = ['neigh#0']; g.estabulos['0'] = ['basicblue#0', 'basicred#0']; });
+    expect(jogar(d, '0', 'jogar', 'UU-Cntl-026#0')).toBe(true);
+    expect(cru(d, '1', 'responder', 'neigh#0')).toBe(false);
+    passa(d);
+    expect(G(d).estabulos['0']).toContain('UU-Cntl-026#0');
+  });
+
+  it('Puppetmaster: cada DISCARD seu faz outro jogador descartar também', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['gooddeal#0']; g.maos['1'] = ['basicred#0', 'basicgreen#0']; g.estabulos['0'] = ['UU-Chao-021#0']; });
+    lancar(c, 'gooddeal#0');
+    jogar(c, '0', 'escolher', pend(c)!.opcoes[0]); // Good Deal: DRAW 3, DISCARD 1
+    expect(pend(c)).toMatchObject({ jogador: '0', tipo: 'confirmar' });
+    jogar(c, '0', 'escolher', '1');
+    jogar(c, '0', 'escolher', '1');
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'mao' });
+    jogar(c, '1', 'escolher', 'basicred#0');
+    expect(G(c).descarte).toContain('basicred#0');
+  });
+
+  it('Hypnocorn: descartar impede o efeito de entrada do Unicorn de outro jogador', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['UU-Base-030-SE#0', 'basicblue#0']; g.maos['1'] = ['basicred#0']; g.estabulos['1'] = ['UU-Cntl-061#0']; });
+    const mao0 = G(c).maos['0'].length - 1;
+    lancar(c, 'UU-Base-030-SE#0'); // Llamacorn: each player DISCARDs
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'confirmar' });
+    jogar(c, '1', 'escolher', 'sim');
+    jogar(c, '1', 'escolher', 'basicred#0');
+    expect(pend(c)).toBeNull();
+    expect(G(c).maos['0']).toHaveLength(mao0);
+    expect(G(c).estabulos['0']).toContain('UU-Base-030-SE#0');
+  });
+
+  it('Shadow Unicorn: Unicorn sacrificado de outro vai para a mão de quem a tem, descartando 1', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['UU-Cntl-019#0']; g.maos['1'] = ['basicgreen#0', 'basicyellow#0']; g.estabulos['0'] = ['basicblue#0', 'basicred#0']; g.estabulos['1'] = ['UU-Chao-022#0']; });
+    lancar(c, 'UU-Cntl-019#0'); // The Ancestor: SACRIFICE a Unicorn, depois busca um no baralho
+    jogar(c, '0', 'escolher', 'basicblue#0');
+    expect(pend(c)).toMatchObject({ jogador: '1', tipo: 'confirmar' });
+    jogar(c, '1', 'escolher', '1');
+    jogar(c, '1', 'escolher', 'basicgreen#0');
+    expect(G(c).maos['1']).toContain('basicblue#0');
+    expect(G(c).estabulos['0']).not.toContain('basicblue#0');
+    expect(G(c).descarte).toContain('basicgreen#0');
+  });
+
+  it('Frankencorn: sacrifica-se para pegar e jogar a carta de outro jogador', () => {
+    const c = mesaC((g) => { g.maos['0'] = ['basicblue#0']; g.maos['1'] = ['basicred#0']; g.estabulos['1'] = ['UU-Chao-020#0']; });
+    expect(jogar(c, '0', 'jogar', 'basicblue#0')).toBe(true);
+    expect(cru(c, '1', 'responder', 'UU-Chao-020#0')).toBe(true);
+    passa(c);
+    expect(G(c).estabulos['1']).toContain('basicblue#0');
+    expect(G(c).estabulos['0']).not.toContain('basicblue#0');
+    expect(G(c).descarte).toContain('UU-Chao-020#0');
   });
 });

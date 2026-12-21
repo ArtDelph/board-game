@@ -2057,8 +2057,8 @@
   "texto": "Play this card when any other player tries to play a Magic card. Stop that card from being played and add it to your hand, then immediately play it.",
   "subtipo": "Instant card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-004",
@@ -2069,8 +2069,8 @@
   "texto": "Play this card when any other player tries to DRAW a card. Stop that player from drawing that card. That player must DISCARD a card instead.",
   "subtipo": "Instant card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-005",
@@ -2081,8 +2081,8 @@
   "texto": "Play this card when an effect would DESTROY a Unicorn card. Choose the target of that destruction effect.",
   "subtipo": "Instant card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-006",
@@ -2093,8 +2093,8 @@
   "texto": "Play this card when any other player tries to SACRIFICE a card. Stop that sacrifice effect and choose any player. SACRIFICE or DESTROY a card in that player's Stable.",
   "subtipo": "Instant card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-017",
@@ -2225,8 +2225,8 @@
   "texto": "DISCARD a card, then choose a card from the discard pile and bring it directly into your Stable.",
   "subtipo": "Magic card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-044",
@@ -2237,8 +2237,8 @@
   "texto": "DISCARD a card, then choose 2 cards from the discard pile and add them to your hand.",
   "subtipo": "Magic card",
   "pacote": "chaos",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Chao-061",
@@ -2285,8 +2285,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that card from being played, then add it to the top of the deck.",
   "subtipo": "Instant card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-004",
@@ -2297,8 +2297,8 @@
   "texto": "Play this card when any other player tries to DESTROY a card in your Stable. Stop the destruction effect and DRAW a card instead.",
   "subtipo": "Instant card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-005",
@@ -2309,8 +2309,8 @@
   "texto": "Play this card when any other player tries to play an Upgrade or Downgrade card. Choose the Stable that card enters.",
   "subtipo": "Instant card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-006",
@@ -2321,8 +2321,8 @@
   "texto": "Play this card when any other player tries to play a Unicorn card. Bring a Basic Unicorn card from your hand directly into your Stable.",
   "subtipo": "Instant card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-017",
@@ -2453,8 +2453,8 @@
   "texto": "DRAW a card. If it's an Upgrade, Downgrade, or Unicorn card, bring that card directly into your Stable, then DRAW another card.",
   "subtipo": "Magic card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-044",
@@ -2465,8 +2465,8 @@
   "texto": "SACRIFICE a Unicorn card, an Upgrade card, and a Downgrade card. Search the deck for a Unicorn card and an Upgrade card and bring them directly into your Stable.",
   "subtipo": "Magic card",
   "pacote": "control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-Cntl-061",
@@ -2669,8 +2669,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, SACRIFICE a Magical Unicorn card. Search the deck for a Basic Unicorn card and bring it directly into your Stable. Shuffle the deck.",
   "subtipo": "Downgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-029",
@@ -2693,8 +2693,8 @@
   "texto": "When this card enters your Stable, SACRIFICE all other Downgrade cards. You cannot play Magic cards. If a Downgrade card enters your Stable, SACRIFICE this card.",
   "subtipo": "Downgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-031",
@@ -2729,8 +2729,8 @@
   "texto": "When this card enters your Stable, SACRIFICE all other Downgrade cards. You cannot play Magical Unicorn cards. If a Downgrade card enters your Stable, SACRIFICE this card.",
   "subtipo": "Downgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-034",
@@ -2849,8 +2849,8 @@
   "texto": "DESTROY a card in any player's Stable without triggering any of its triggered effects.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-046",
@@ -2897,8 +2897,8 @@
   "texto": "DRAW a card, then play 2 cards from your hand. Skip your next turn.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-050",
@@ -2909,8 +2909,8 @@
   "texto": "Choose any other player. DESTROY a Unicorn card in that player's Stable. You and that player may each DRAW a card.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-051",
@@ -2921,8 +2921,8 @@
   "texto": "Return a card in any player's Stable to that player's hand and DRAW a card.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-052",
@@ -2933,8 +2933,8 @@
   "texto": "Flip one card at a time from the top of the deck into the discard pile until you find a Unicorn card. Bring that card directly into your Stable.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-053",
@@ -2945,8 +2945,8 @@
   "texto": "DISCARD a card, then DRAW 3 cards.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-054",
@@ -2957,8 +2957,8 @@
   "texto": "DRAW 4 cards and DISCARD 4 cards.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-055",
@@ -2969,8 +2969,8 @@
   "texto": "STEAL a Unicorn card.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-056",
@@ -2981,8 +2981,8 @@
   "texto": "STEAL an Upgrade or Downgrade card.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-057",
@@ -3029,8 +3029,8 @@
   "texto": "Shuffle the discard pile into the deck. Search the deck for a Unicorn card and bring that card directly into your Stable. Shuffle the deck. Each other player may DRAW a card.",
   "subtipo": "Magic card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-063",
@@ -3365,8 +3365,8 @@
   "texto": "When any other player tries to play a Neigh card, you may DISCARD a card. If you do, stop that card from being played and return the Neigh card to that player's hand. That player cannot play a Neigh card this turn.",
   "subtipo": "Upgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-092",
@@ -3377,8 +3377,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may look at the top 3 cards of the deck. If you do, add 1 of them to your hand, then shuffle the other 2 back into the deck and skip your Draw phase.",
   "subtipo": "Upgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-093",
@@ -3389,8 +3389,8 @@
   "texto": "If you have 2 or more Basic Unicorn cards in your Stable at the beginning of your turn, you may DISCARD a card. If you do, bring a Baby Unicorn card from the Nursery directly into your Stable.",
   "subtipo": "Upgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-094",
@@ -3413,8 +3413,8 @@
   "texto": "Each time any other player destroys a Unicorn card in your Stable, you may DESTROY a Unicorn card in that player's Stable.",
   "subtipo": "Upgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-096",
@@ -3437,8 +3437,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may DISCARD 2 cards. If you do, SACRIFICE or DESTROY a card.",
   "subtipo": "Upgrade card",
   "pacote": "chaos-control",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-ChCo-098",
@@ -4241,8 +4241,8 @@
   "texto": "Choose any player. That player must DISCARD a card. Give any player a card from your hand, then DESTROY a Unicorn card.",
   "subtipo": "Magic card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-002-03",
@@ -4253,8 +4253,8 @@
   "texto": "Search the deck for an NSFW card and add it to your hand. Shuffle the deck.",
   "subtipo": "Magic card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-003-04",
@@ -4265,8 +4265,8 @@
   "texto": "Choose any player. That player must skip their next turn.",
   "subtipo": "Magic card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-004-04",
@@ -4277,8 +4277,8 @@
   "texto": "If you have more than 3 Unicorns in your Stable, DRAW cards equal to the number of Unicorns in your Stable minus 3.",
   "subtipo": "Magic card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-005-04",
@@ -4313,8 +4313,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
   "subtipo": "Instant card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-008-04",
@@ -4325,8 +4325,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile.",
   "subtipo": "Instant card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-009-04",
@@ -4337,8 +4337,8 @@
   "texto": "Play this card when any other player tries to play a card. Stop that player's card from being played and send it to the discard pile. That player must DISCARD a card.",
   "subtipo": "Instant card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-010-04",
@@ -4469,8 +4469,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may choose any other player. Pull a card from that player's hand and add it to your hand. If you do, skip your Draw phase.",
   "subtipo": "Upgrade card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-021-04",
@@ -4481,8 +4481,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, you may move a Unicorn card from any player's Stable to any other player's Stable. You cannot move that card into your own Stable.",
   "subtipo": "Upgrade card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-022-04",
@@ -4493,8 +4493,8 @@
   "texto": "Your hand limit is 3 cards.",
   "subtipo": "Downgrade card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-023-04",
@@ -4505,8 +4505,8 @@
   "texto": "If this card is in your Stable at the beginning of your turn, DISCARD a card.",
   "subtipo": "Downgrade card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 2,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-024-04",
@@ -4541,8 +4541,8 @@
   "texto": "#livingfortheweekend",
   "subtipo": "Basic Unicorn card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-027-04",
@@ -4553,8 +4553,8 @@
   "texto": "Sometimes a horse just needs to feel a little special.",
   "subtipo": "Basic Unicorn card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-028-04",
@@ -4565,8 +4565,8 @@
   "texto": "It's 4:20 somewhere.",
   "subtipo": "Basic Unicorn card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-029-04",
@@ -4577,8 +4577,8 @@
   "texto": "The single life.",
   "subtipo": "Basic Unicorn card",
   "pacote": "nsfw",
-  "qtd": 1,
-  "qtdRef": false
+  "qtd": 3,
+  "qtdRef": true
  },
  {
   "id": "UU-NSFW-030-04",

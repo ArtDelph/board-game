@@ -9,7 +9,7 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
 - Próximo: modo livre (sandbox), jogo novo. Dúvidas de Coup conferidas (docs/duvidas.md); Coup tem opção `setup2p`.
-- Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): opção de sala `edicao` (2ª padrão | 1ª; só troca 9 cartas do Base, textos da 1ª nas demais NÃO aplicados). Quantidades conferidas com inventário oficial 2ª ed. Faltam chaos, control, chaos-control, nsfw (padrão ligado) e extras. Reiniciar `npm run server` antes de jogar.
+- Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): sala com `edicao` (2ª padrão | 1ª; variantes de texto da 2ª via `ed2`/`~2`, 1ª = texto antigo) e pacotes base, dragons, adventures, legends, xmas, rainbow, apocalypse, chaos, control prontos (Ultimate = `ultimate`). Faltam chaos-control, nsfw (padrão ligado) e extras; Trapped Chest fora. Quantidades = inventário oficial 2ª ed. Reiniciar `npm run server` antes de jogar.
 
 ## Regras de economia (obrigatórias)
 - Respostas curtas. Sem resumo do que acabou de ser feito além de 1-2 linhas.
