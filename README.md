@@ -2,7 +2,7 @@
 
 Site privado de jogos de tabuleiro online para um grupo de amigos.
 
-**Jogos:** Coup (com personagens extras e variantes: Inquisidor, Bufão, Benfeitor, Burocrata, Burguês, A Reforma, A Inquisição, Desordem Ineficaz), Xadrez, Dama e Dixit. Regras das extras em `docs/expansoes-coup.md`.
+**Jogos:** Coup (com personagens extras e variantes; `docs/expansoes-coup.md`), Xadrez, Dama, Dixit, Skull, Saboteur (+ expansão 2), Ito, Unstable Unicorns (base com expansões, oficial e solo) e Exploding Kittens (11 baralhos: Original, NSFW, Cat Burglar, Party Pack, Recipes for Disaster, Good vs Evil, Zombie, 2-Player, Imploding, Streaking, Barking; `docs/manuais/exploding-kittens.md`). Texto das cartas em PT-BR; nomes e arte originais.
 
 ## Stack
 React + Vite + TypeScript, boardgame.io (servidor Koa), motion, Supabase (`supabase-js`; contas, histórico e salas).
@@ -24,6 +24,8 @@ npm run build
 
 ## Salas
 Link direto: `?game=<jogo>&match=<id>&tema=<funbox|classico>`.
+- Sala sem atividade é apagada em **30 min** (vazia, parada ou encerrada). O botão **Pausar sala** (quem tem assento) guarda a sala por até **3 h**; qualquer jogada retoma. API: `GET/POST /partida/:id/pausa`.
+- A Sala tem telas próprias para carregando, erro, não encontrada, lotada e encerrada; link de convite com Copiar/Compartilhar; "Continuar partida" no Lobby.
 
 ## Contas e histórico
 Login opcional (nome + senha). Convidado joga, mas sem histórico.
@@ -39,8 +41,8 @@ Plano geral em `PLANO.md`.
 
 ## Publicar
 1. **Supabase**: rode `server/schema.sql` no SQL Editor.
-2. **Servidor (Render)**: novo Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.
+2. **Servidor (Render)**: Blueprint a partir do repositório (usa `render.yaml`); preencha as variáveis (veja `.env.example`). `ALLOWED_ORIGINS` e `APP_URL` = URL do front.
 3. **Front (Vercel)**: importe o repositório; variável `VITE_API_URL` = URL do servidor Render.
-5. **Auto-deploy**: o repositório é `ArtDelph/board-game` (público). A Vercel está conectada a ele (`vercel git connect`, app da Vercel instalado na conta `ArtDelph`) e o Render aponta para ele (branch `main`, auto-deploy ligado). Todo push na `main` publica nos dois. Se o auto-deploy do Render falhar, dispare à mão: `render deploys create <srv-id> --clear-cache` (CLI: github.com/render-oss/cli; `render login` e `render workspace set`).
+4. **Auto-deploy**: o repositório é `ArtDelph/board-game`. Vercel e Render apontam para ele (branch `main`); todo push na `main` publica nos dois. Se o do Render falhar, dispare à mão: `render deploys create <srv-id> --clear-cache` (CLI: github.com/render-oss/cli).
    - A Vercel recusa deploy de commit cujo autor não tenha acesso ao time (conectar o GitHub do autor à conta resolve).
-4. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.
+5. Voz (opcional): LiveKit Cloud → `LIVEKIT_URL` (wss://), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` no servidor.
