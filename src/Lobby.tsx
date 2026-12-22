@@ -14,6 +14,7 @@ import { Ajuda, salasSalvas, type SalaSalva } from './salaUi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
+import capaLoveLetter from '../assets/loveletter/princesa.jpg';
 import capaIto from '../assets/ito/capa.jpg';
 import capaCacheta from '../assets/baralho/spade_king.png';
 import capaPoquer from '../assets/baralho/club_1.png';
@@ -59,7 +60,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
 };
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, loveletter: capaLoveLetter, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });

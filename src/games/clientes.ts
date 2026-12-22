@@ -22,6 +22,7 @@ import { EscopaClient } from './escopa/Cliente';
 import { FodinhaClient } from './fodinha/Cliente';
 import { PifeClient } from './pife/Cliente';
 import { TrucoMineiroClient } from './trucomineiro/Cliente';
+import { LoveLetterClient } from './loveletter/Cliente';
 
 type ClienteProps = { matchID?: string; playerID?: string | null; credentials?: string };
 /** Cliente React por id de jogo (separado de games/index.ts, que o servidor tambem importa). */
@@ -31,6 +32,7 @@ export const clientes: Record<string, ComponentType<ClienteProps>> = {
   dama: DamaClient as ComponentType<ClienteProps>,
   dixit: DixitClient as ComponentType<ClienteProps>,
   skull: SkullClient as ComponentType<ClienteProps>,
+  loveletter: LoveLetterClient as ComponentType<ClienteProps>,
   saboteur: SaboteurClient as ComponentType<ClienteProps>,
   unstable: UnstableClient as ComponentType<ClienteProps>,
   'unstable-solo': UnstableSoloClient as ComponentType<ClienteProps>,

@@ -46,6 +46,8 @@ import { meta as pifeMeta } from './pife/meta';
 import { PifeGame } from './pife/game';
 import { meta as trucomineiroMeta } from './trucomineiro/meta';
 import { TrucoMineiroGame } from './trucomineiro/game';
+import { meta as loveletterMeta } from './loveletter/meta';
+import { LoveLetterGame } from './loveletter/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -56,6 +58,7 @@ export const games: GameEntry[] = [
   { meta: damaMeta, game: DamaGame },
   { meta: dixitMeta, game: DixitGame },
   { meta: skullMeta, game: SkullGame },
+  { meta: loveletterMeta, game: LoveLetterGame },
   { meta: saboteurMeta, game: SaboteurGame },
   { meta: unstableMeta, game: UnstableGame },
   { meta: unstableOficialMeta, game: UnstableOficialGame },
