@@ -8,6 +8,7 @@ import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
 import { games } from '../games';
+import { TelaCarregando } from './TelaCarregando';
 import { dadosJogador } from './prefs';
 
 const lobby = new LobbyClient({ server: API });
@@ -124,7 +125,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
       for (let t = 0; t < 2; t++) {
         const m = (await carregar(true)) ?? match;
         const livre = m?.players.find((p) => !p.name);
-        if (!m || !livre) { setErro(m ? 'Sala lotada: todos os assentos foram ocupados.' : 'Não consegui ler a sala. Tente de novo.'); setLogado(false); return; }
+        if (!m || !livre) { setErro(m ? 'Sala lotada.' : 'Não consegui ler a sala. Tente de novo.'); setLogado(false); return; }
         const playerID = String(livre.id);
         try {
           const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}`, data: dadosJogador() }));
@@ -154,8 +155,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
 
   const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao lobby</button>;
   if (fase === 'carregando' && !match) {
-    return <main className="ui-pagina"><header className="ui-cab"><p className="ui-pre">{nomeJogo}</p><h1>Abrindo a <em>sala</em></h1></header>
-      <section className="ui-card"><Carregando texto="Carregando sala…" />{voltar}</section></main>;
+    return <TelaCarregando texto="Carregando sala…">{voltar}</TelaCarregando>;
   }
   if (fase === 'inexistente') {
     return <Estado titulo="Sala encerrada por inatividade" erro texto="Salas sem jogadas expiram em 30 min (pausadas, em até 3 h). Também pode ser um link errado.">
@@ -179,20 +179,14 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   return (
     <main className="ui-pagina">
       <header className="ui-cab">
-        <p className="ui-pre">{nomeJogo} · {players.length} lugares</p>
+        <p className="ui-pre">{nomeJogo} · {players.length} jogadores</p>
         <h1>Entrar na <em>mesa</em></h1>
       </header>
-      <section className="ui-card" aria-labelledby="sala-assentos">
-        <h2 id="sala-assentos">Assentos <small className="ui-mudo">({players.length - livres}/{players.length})</small></h2>
-        <ul className="ui-assentos">
-          {players.map((p) => (
-            <li key={p.id}>
-              <span className={`ui-assento${p.name ? '' : ' ui-assento--livre'}`}>
-                <small>Assento {p.id + 1}</small>{p.name ?? 'Livre'}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <section className="ui-card" aria-labelledby="sala-jogadores">
+        <h2 id="sala-jogadores">Quem já entrou <small className="ui-mudo">({players.length - livres}/{players.length})</small></h2>
+        {livres === players.length
+          ? <p className="ui-mudo">Ninguém ainda.</p>
+          : <ul className="ui-assentos">{players.filter((p) => p.name).map((p) => <li key={p.id}><span className="ui-assento">{p.name}</span></li>)}</ul>}
         {pausada && <p className="ui-mudo" role="status">Sala pausada: guardada até {hora(pausa!.expiraEm!)}.</p>}
         {livres === 0 && <p className="ui-msg ui-msg--erro" role="alert">Sala lotada. Peça um novo link a quem criou a sala.</p>}
         {livres > 0 && logado && <Carregando texto="Entrando com a sua conta…" />}
@@ -202,7 +196,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
               <span>Seu nome</span>
               <input value={nome} maxLength={20} autoComplete="nickname" autoFocus placeholder="Como os amigos te chamam" onChange={(e) => setNome(e.target.value)} />
             </label>
-            <button type="submit" className="ui-btn ui-btn--primario" disabled={entrando}>{entrando ? 'Entrando…' : 'Sentar e jogar'}</button>
+            <button type="submit" className="ui-btn ui-btn--primario" disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar na partida'}</button>
           </form>
         )}
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}

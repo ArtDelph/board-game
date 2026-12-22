@@ -35,7 +35,7 @@ function App() {
       {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : match ? <Sala key={match} game={q.get('game') ?? 'coup'} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
       {grupo && <VozGrupo id={grupo} />}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
-      <SairBtn naSala={!!match || !!grupo} grupo={match ? grupo : null} />
+      {(match || grupo) && <SairBtn grupo={match ? grupo : null} />}
       {match && <CopiarLinkBtn />}
       {match && <ComoJogar jogo={q.get('game') ?? 'coup'} nome={games.find((g) => g.meta.id === (q.get('game') ?? 'coup'))?.meta.nome ?? ''} className="fs-btn ajuda-btn">?</ComoJogar>}
       <FullscreenBtn />

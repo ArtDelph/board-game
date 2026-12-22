@@ -27,6 +27,7 @@ export function Redefinir({ token }: { token: string }) {
             <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} minLength={4} required autoFocus autoComplete="new-password" />
           </label>
           <button type="submit" className="ui-btn ui-btn--primario">Salvar senha</button>
+          <a href="/">← Lobby</a>
           {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
         </form>
       )}

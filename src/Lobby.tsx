@@ -14,6 +14,8 @@ import { Ajuda, salasSalvas, type SalaSalva } from './salaUi';
 import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
+import capaVitrine from '../assets/vitrine/capa.svg';
+import capaViraVira from '../assets/viravira/capa.svg';
 import capaLoveLetter from '../assets/loveletter/princesa.jpg';
 import capaIto from '../assets/ito/capa.jpg';
 import capaCacheta from '../assets/baralho/spade_king.png';
@@ -67,7 +69,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
 };
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, loveletter: capaLoveLetter, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro, livre: capaLivre };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, loveletter: capaLoveLetter, vitrine: capaVitrine, viravira: capaViraVira, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro, livre: capaLivre };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });
@@ -76,11 +78,6 @@ const TEMAS = [
   { id: 'funbox', nome: 'Funbox', sub: 'Fotos da edição brasileira' },
   { id: 'classico', nome: 'Clássico', sub: 'Ilustração vetorial' },
 ];
-const EM_BREVE = [
-  { nome: 'Em breve', sub: 'Novo jogo', cor: 'hp-c2' },
-  { nome: 'Em breve', sub: 'Novo jogo', cor: 'hp-c3' },
-];
-
 /** Aviso de convite de grupo (consulta a cada 15s quando logado). */
 function ConvitesGrupo() {
   const [cs, setCs] = useState<{ grupo: string; de: string }[]>([]);
@@ -127,7 +124,7 @@ function Continuar() {
       <ul>
         {lista.map((s) => (
           <li key={s.chave}>
-            <div><strong>{nomeDe(s.game)}</strong><span>Sala {s.match.slice(0, 8)} · assento {Number(s.playerID) + 1}{s.t ? ` · ${new Date(s.t).toLocaleDateString('pt-BR')}` : ''}</span></div>
+            <div><strong>{nomeDe(s.game)}</strong><span>Sala {s.match.slice(0, 8)}{s.t ? ` · ${new Date(s.t).toLocaleDateString('pt-BR')}` : ''}</span></div>
             <a className="hp-btn hp-btn--azul" href={`?game=${s.game}&match=${s.match}`}>Continuar</a>
             <button type="button" className="hp-btn" aria-label={`Esquecer sala de ${nomeDe(s.game)}`} onClick={() => { localStorage.removeItem(s.chave); setLista((l) => l.filter((x) => x.chave !== s.chave)); }}>Esquecer</button>
           </li>
@@ -248,7 +245,7 @@ export function Lobby() {
           </div>
         </section>
         <ul className="hp-faixa">
-          <li>Regras automáticas</li><li>Salas por link</li><li>Vídeo e voz</li><li>Reconexão</li><li>2–6 jogadores</li>
+          <li>Regras automáticas</li><li>Salas por link</li><li>Vídeo e voz</li><li>Reconexão</li><li>1–12 jogadores</li>
         </ul>
 
         <Continuar />
@@ -285,11 +282,6 @@ export function Lobby() {
               </button>
               </div>
             ))}
-            {!busca && filtro === 'todos' && EM_BREVE.map((e, i) => (
-              <div key={i} className={`hp-jogo ${e.cor} is-off`} aria-disabled>
-                <strong>{e.nome}</strong><span>{e.sub}</span>
-              </div>
-            ))}
           </div>
         </section>
 
@@ -301,7 +293,7 @@ export function Lobby() {
               <ol>
                 <li><b>1</b><div><strong>Escolha o jogo</strong><span>No catálogo acima; filtre por nº de jogadores.</span></div></li>
                 <li><b>2</b><div><strong>Ajuste jogadores e opções</strong><span>O resumo mostra tudo antes de criar.</span></div></li>
-                <li><b>3</b><div><strong>Crie a sala e envie o link</strong><span>Copie ou compartilhe; cada amigo senta num assento livre.</span></div></li>
+                <li><b>3</b><div><strong>Crie a sala e envie o link</strong><span>Copie ou compartilhe; cada amigo abre o link e entra.</span></div></li>
               </ol>
             </div>
 
@@ -309,7 +301,7 @@ export function Lobby() {
               <h3>{meta.nome} <a className="hp-trocar" href="#jogos">trocar jogo</a></h3>
 
               <fieldset>
-                <legend>Jogadores <small>{minJog === maxJog ? `exatamente ${minJog}` : `${minJog} a ${maxJog} · ideal ${meta.recommended[0]}–${meta.recommended[1]}`}</small> <Ajuda dica="Quantos assentos a sala terá. A partida começa quando todos entrarem pelo link." /></legend>
+                <legend>Jogadores <small>{minJog === maxJog ? `exatamente ${minJog}` : `${minJog} a ${maxJog} · ideal ${meta.recommended[0]}–${meta.recommended[1]}`}</small> <Ajuda dica="Quantas pessoas vão jogar. A partida começa quando todos entrarem pelo link." /></legend>
                 <div className="hp-passo" role="group" aria-label="Número de jogadores">
                   <button type="button" aria-label="Menos jogadores" disabled={n <= minJog} onClick={() => ajustar(-1)}>−</button>
                   <output aria-live="polite">{n}</output>

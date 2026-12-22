@@ -1,3 +1,4 @@
+import { TelaCarregando } from '../../TelaCarregando';
 import { comChat } from '../chat';
 import { Client } from 'boardgame.io/react';
 import { SocketIO } from 'boardgame.io/multiplayer';
@@ -6,4 +7,4 @@ import { UnstableBoard } from './Board';
 import { SERVER } from '../coup/Cliente';
 import { SOCKET_OPTS } from '../../conexao';
 
-export const UnstableClient = Client({ game: UnstableGame, board: comChat(UnstableBoard), multiplayer: SocketIO({ server: SERVER, socketOpts: SOCKET_OPTS }), debug: false });
+export const UnstableClient = Client({ game: UnstableGame, board: comChat(UnstableBoard), multiplayer: SocketIO({ server: SERVER, socketOpts: SOCKET_OPTS }), debug: false, loading: TelaCarregando });

@@ -1,7 +1,7 @@
 import { API } from './grupoApi';
-/** Botao fixo "Sair": na sala volta ao lobby; no lobby fecha a aba (ou vai a uma pagina em branco). */
-export function SairBtn({ naSala, grupo }: { naSala: boolean; grupo?: string | null }) {
-  const rotulo = naSala ? 'Sair da sala' : 'Sair do site';
+/** Botao fixo "Sair da sala": volta ao lobby (so aparece em sala ou grupo). */
+export function SairBtn({ grupo }: { grupo?: string | null }) {
+  const rotulo = 'Sair da sala';
   async function sair() {
     if (grupo) {
       const i = JSON.parse(localStorage.getItem(`bg:grupo:${grupo}`) ?? 'null');

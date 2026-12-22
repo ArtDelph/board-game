@@ -8,7 +8,8 @@ import { tokenConta, Avatar, type Eu } from './Conta';
 import { dadosJogador } from './prefs';
 import { navegar } from './nav';
 import { API, chamar, lerId, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
-import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
+import { Convite, Estado, voltarLobby } from './salaUi';
+import { TelaCarregando } from './TelaCarregando';
 
 /** Opcoes minimas para o setup aceitar o tamanho do grupo (Saboteur >10 exige S2; EK >5 exige Party Pack). */
 const setupGrupo = (jogo: string, n: number) =>
@@ -118,7 +119,7 @@ export function Grupo({ id }: { id: string }) {
       </main>
     );
   }
-  if (!g) return <main className="ui-pagina"><section className="ui-card"><Carregando texto="Carregando grupo…" />{voltar}</section></main>;
+  if (!g) return <TelaCarregando texto="Carregando grupo…">{voltar}</TelaCarregando>;
 
   const lider = g.lider === eu.pid;
   const meta = games.find((x) => x.meta.id === jogoId)!.meta;

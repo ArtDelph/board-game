@@ -1,0 +1,49 @@
+/* Mesa de Vitrine e Vira-Vira (base do CLAUDE.md): topo > adversarios > centro > eu. Nada absoluto na mesa. */
+.df-mesa{--z:1;--azul:#1b2250;--creme:#f7f0df;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;justify-items:center;gap:clamp(8px,1.6vh,16px);
+  min-height:100dvh;box-sizing:border-box;padding:calc(clamp(36px,5.5vmin,44px) + 14px) clamp(8px,2vmin,20px) 80px;
+  background:var(--creme);color:var(--azul);font-family:'DM Sans',sans-serif;font-size:clamp(.8rem,1.9vmin,1rem)}
+.df-mesa *,.df-face,.df-face *{box-sizing:border-box}
+.df-topo{text-align:center;max-width:min(640px,100%)}
+.df-topo h2,.df-final h2{margin:0;font:800 clamp(1.3rem,3.4vmin,1.9rem)/1 'Fraunces',serif}
+.df-status{margin:6px 0 0;padding:6px 14px;border:2px solid var(--azul);border-radius:999px;background:var(--papel);font-weight:700;box-shadow:0 2px 0 var(--azul)}
+.df-status[data-minha]{background:#ffe6a6}
+.df-adv{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;zoom:var(--z);max-width:100%}
+.df-assento{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:150px;max-width:100%;padding:8px 12px;border:2.5px solid var(--azul);border-radius:14px;background:var(--papel);box-shadow:0 4px 0 var(--azul)}
+.df-assento[data-vez]{box-shadow:0 4px 0 var(--azul),0 0 0 4px var(--ouro)}
+.df-assento header{width:100%;display:flex;justify-content:space-between;gap:14px;font-weight:700}
+.df-assento header span{color:var(--verm);white-space:nowrap}
+.df-centro{align-self:center;zoom:var(--z);max-width:100%}
+.df-cartao{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 20px;border:3px solid var(--azul);border-radius:16px;background:var(--papel);box-shadow:0 5px 0 var(--azul)}
+.df-eu{display:flex;flex-direction:column;align-items:center;gap:10px;zoom:var(--z);max-width:100%}
+.df-areas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.df-area{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:90px;padding:6px;border:1.5px dashed #1b225066;border-radius:10px}
+.df-area[data-ativa]{border-color:var(--verm);border-style:solid}
+.df-fila{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;min-height:70px}
+.df-mao{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding-top:10px;max-width:min(900px,96vw)}
+.df-mini{width:44px;height:62px;display:block;font-size:.55rem}
+.df-carta{width:66px;height:96px;display:block;font-size:.85rem}
+.df-sel{padding:0;border:0;background:none;border-radius:9px;cursor:pointer;line-height:0;transition:transform .15s}
+.df-sel[aria-pressed=true]{transform:translateY(-10px);outline:3px solid var(--verm);outline-offset:2px}
+.df-vaga{width:24px;height:96px;border:2px dashed var(--verm);border-radius:8px;background:none;color:var(--verm);font-weight:800;cursor:pointer}
+.df-face{display:flex;flex-direction:column;width:100%;height:100%;overflow:hidden;border:2px solid #1b2250;border-radius:8px;background:var(--cima);color:#fff;box-shadow:0 3px 0 #1b225050;line-height:1;text-align:center}
+.df-face b{flex:1;display:grid;place-items:center;font:800 2.7em 'Fraunces',serif}
+.df-face i{font-style:normal;font-size:1em;color:#ffe08a}
+.df-face small{display:block;height:32%;padding-top:.25em;border-top:2px solid #fff;background:var(--baixo);font:800 1.3em 'Fraunces',serif;transform:rotate(180deg)}
+.df-verso{background:repeating-linear-gradient(135deg,#1b2250 0 6px,#2c3570 6px 12px)}
+.df-baralho{width:22px;height:31px;display:block}
+.df-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.df-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 16px;border:2px solid #1b2250;border-radius:999px;background:#f2b632;color:#1b2250;font:700 .9rem 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #1b2250}
+.df-btn:disabled{opacity:.45;cursor:default}
+.df-btn--sec{background:#fffaf0}
+.df-mesa button:focus-visible{outline:3px solid var(--verm);outline-offset:3px}
+.df-log{list-style:none;margin:0;padding:6px 10px 0;width:min(380px,80vw);min-height:4.8em;border-top:1.5px dashed #1b225055;font-size:.8rem;text-align:center;color:#4a5076}
+.df-log li:last-child{font-weight:800;color:var(--azul)}
+.df-placar{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:4px}
+.df-placar li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed #1b225044}
+.df-dica{margin:0;color:#4a5076;font-style:italic;text-align:center}
+.df-final{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#1b2250b3}
+.df-final .df-cartao{max-height:92dvh;overflow:auto;min-width:min(90vw,300px)}
+@media (max-height:860px),(max-width:900px){.df-mesa{--z:.88}}
+@media (max-height:700px),(max-width:700px){.df-mesa{--z:.76}}
+@media (max-height:560px),(max-width:520px){.df-mesa{--z:.68}}
