@@ -44,6 +44,8 @@ import { meta as fodinhaMeta } from './fodinha/meta';
 import { FodinhaGame } from './fodinha/game';
 import { meta as pifeMeta } from './pife/meta';
 import { PifeGame } from './pife/game';
+import { meta as trucomineiroMeta } from './trucomineiro/meta';
+import { TrucoMineiroGame } from './trucomineiro/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -69,6 +71,7 @@ export const games: GameEntry[] = [
   { meta: escopaMeta, game: EscopaGame },
   { meta: fodinhaMeta, game: FodinhaGame },
   { meta: pifeMeta, game: PifeGame },
+  { meta: trucomineiroMeta, game: TrucoMineiroGame },
   { meta: blackjackMeta, game: BlackjackGame },
   { meta: cachetaMeta, game: CachetaGame },
 ];

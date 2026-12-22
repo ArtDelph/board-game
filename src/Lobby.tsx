@@ -23,6 +23,7 @@ import capaBlackjack from '../assets/baralho/spade_1.png';
 import capaEscopa from '../assets/baralho/diamond_7.png';
 import capaFodinha from '../assets/baralho/club_3.png';
 import capaPife from '../assets/baralho/heart_10.png';
+import capaTrucoMineiro from '../assets/baralho/club_4.png';
 import capaTruco from '../assets/baralho/spade_1.png';
 import capaBuraco from '../assets/baralho/heart_queen.png';
 import capaSueca from '../assets/baralho/diamond_7.png';
@@ -55,9 +56,10 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   escopa: [{ k: 'alvo', nome: 'Pontos para ganhar', padrao: 11, num: [1, 21, 1] }],
   fodinha: [{ k: 'vidas', nome: 'Vidas', padrao: 5, num: [1, 20, 1] }],
   pife: [{ k: 'curinga', nome: 'Curinga', padrao: 'joker', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas'], ['joker2', 'Coringas e 2']] }, { k: 'alvo', nome: 'Limite de pontos', padrao: 100, num: [20, 500, 10] }],
+  trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
 };
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });

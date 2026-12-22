@@ -21,6 +21,7 @@ import { BlackjackClient } from './blackjack/Cliente';
 import { EscopaClient } from './escopa/Cliente';
 import { FodinhaClient } from './fodinha/Cliente';
 import { PifeClient } from './pife/Cliente';
+import { TrucoMineiroClient } from './trucomineiro/Cliente';
 
 type ClienteProps = { matchID?: string; playerID?: string | null; credentials?: string };
 /** Cliente React por id de jogo (separado de games/index.ts, que o servidor tambem importa). */
@@ -45,6 +46,7 @@ export const clientes: Record<string, ComponentType<ClienteProps>> = {
   escopa: EscopaClient as ComponentType<ClienteProps>,
   fodinha: FodinhaClient as ComponentType<ClienteProps>,
   pife: PifeClient as ComponentType<ClienteProps>,
+  trucomineiro: TrucoMineiroClient as ComponentType<ClienteProps>,
   blackjack: BlackjackClient as ComponentType<ClienteProps>,
   cacheta: CachetaClient as ComponentType<ClienteProps>,
 };
