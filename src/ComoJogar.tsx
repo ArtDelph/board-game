@@ -21,6 +21,7 @@ import { PifeAnimado } from './ExplicaPife';
 import { TrucoMineiroAnimado } from './ExplicaTrucoMineiro';
 import { LoveLetterAnimado } from './ExplicaLoveLetter';
 import { VitrineAnimado, ViraViraAnimado } from './ExplicaDuasFaces';
+import { XadrezAnimado, DamaAnimado, ExplodingAnimado, UnstableAnimado, UnstableOficialAnimado, UnstableSoloAnimado } from './ExplicaClassicos';
 import { ajuda } from '../games/ajuda';
 import turno from '../assets/coup/resumo-turno.jpg';
 import personagens from '../assets/coup/resumo-personagens.jpg';
@@ -41,7 +42,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
     <>
       <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>
       <dialog ref={ref} onClose={() => setAberto(false)} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
-        style={{ maxWidth: jogo === 'coup' || jogo === 'skull' || jogo === 'dixit' || jogo === 'saboteur' || jogo === 'ito' || jogo === 'truco' || jogo === 'buraco' || jogo === 'sueca' || ['cacheta', 'poquer', 'copas', 'maumau', 'blackjack', 'escopa', 'fodinha', 'pife', 'trucomineiro', 'loveletter', 'livre', 'vitrine', 'viravira'].includes(jogo) ? 720 : 520, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
+        style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>
         {jogo === 'coup' && (
@@ -55,6 +56,12 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
             <PromosAnimados />
           </>
         )}
+        {jogo === 'xadrez' && <XadrezAnimado />}
+        {jogo === 'dama' && <DamaAnimado />}
+        {jogo === 'exploding-kittens' && <ExplodingAnimado />}
+        {jogo === 'unstable' && <UnstableAnimado />}
+        {jogo === 'unstable-oficial' && <UnstableOficialAnimado />}
+        {jogo === 'unstable-solo' && <UnstableSoloAnimado />}
         {jogo === 'vitrine' && <VitrineAnimado />}
         {jogo === 'viravira' && <ViraViraAnimado />}
         {jogo === 'skull' && <SkullAnimado />}
