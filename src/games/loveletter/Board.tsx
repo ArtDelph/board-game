@@ -182,6 +182,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
               )}
               {G.etapa === 'bispo' && G.bispoAlvo === eu && (
                 <div className="ll-escolha">
+                  {minhaMao[0] === 'princesa' && <small className="ll-alerta">Sua carta é a Princesa: descartá-la tira você da rodada!</small>}
                   <div role="group" aria-label="Bispo">
                     <button type="button" className="ll-btn" onClick={() => moves.responderBispo(true)}>Descartar e comprar outra</button>
                     <button type="button" className="ll-btn ll-btn--sec" onClick={() => moves.responderBispo(false)}>Ficar com ela</button>

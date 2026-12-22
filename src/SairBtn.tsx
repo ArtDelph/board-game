@@ -8,9 +8,7 @@ export function SairBtn({ naSala, grupo }: { naSala: boolean; grupo?: string | n
       if (i) await fetch(`${API}/grupo/${grupo}/sair?token=${i.token}`, { method: 'POST' }).catch(() => {});
       localStorage.removeItem(`bg:grupo:${grupo}`);
     }
-    if (naSala) { location.href = location.pathname; return; }
-    window.close();
-    setTimeout(() => { location.href = 'about:blank'; }, 150);
+    location.href = location.pathname;
   }
   return (
     <button type="button" className="fs-btn sair-btn" onClick={sair} aria-label={rotulo} title={rotulo}>
