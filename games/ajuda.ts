@@ -1,7 +1,29 @@
 /** Resumo de "como jogar" de cada jogo (mostrado antes de comecar). Chave = meta.id. */
 export interface Ajuda { objetivo: string; passos: string[]; dicas: string[] }
+import { ajuda as ajudaTruco } from './truco/ajuda';
+import { ajudaBuraco } from './buraco/ajuda';
+import { ajudaSueca } from './sueca/ajuda';
+import { ajudaCacheta } from './cacheta/ajuda';
+import { ajudaPoquer } from './poquer/ajuda';
+import { ajudaCopas } from './copas/ajuda';
+import { ajudaMauMau } from './maumau/ajuda';
+import { ajudaBlackjack } from './blackjack/ajuda';
+import { ajudaEscopa } from './escopa/ajuda';
+import { ajudaFodinha } from './fodinha/ajuda';
+import { ajudaPife } from './pife/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
+  truco: ajudaTruco,
+  buraco: ajudaBuraco,
+  sueca: ajudaSueca,
+  poquer: ajudaPoquer,
+  copas: ajudaCopas,
+  maumau: ajudaMauMau,
+  escopa: ajudaEscopa,
+  fodinha: ajudaFodinha,
+  pife: ajudaPife,
+  blackjack: ajudaBlackjack,
+  cacheta: ajudaCacheta,
   coup: {
     objetivo: 'Seja o último jogador com influência (cartas viradas para baixo). Blefar é permitido!',
     passos: [

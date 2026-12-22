@@ -22,6 +22,28 @@ import { meta as ekMeta } from './exploding-kittens/meta';
 import { ExplodingKittensGame } from './exploding-kittens/game';
 import { meta as itoMeta } from './ito/meta';
 import { ItoGame } from './ito/game';
+import { meta as trucoMeta } from './truco/meta';
+import { TrucoGame } from './truco/game';
+import { meta as buracoMeta } from './buraco/meta';
+import { BuracoGame } from './buraco/game';
+import { meta as suecaMeta } from './sueca/meta';
+import { SuecaGame } from './sueca/game';
+import { meta as cachetaMeta } from './cacheta/meta';
+import { CachetaGame } from './cacheta/game';
+import { meta as poquerMeta } from './poquer/meta';
+import { PoquerGame } from './poquer/game';
+import { meta as copasMeta } from './copas/meta';
+import { CopasGame } from './copas/game';
+import { meta as maumauMeta } from './maumau/meta';
+import { MauMauGame } from './maumau/game';
+import { meta as blackjackMeta } from './blackjack/meta';
+import { BlackjackGame } from './blackjack/game';
+import { meta as escopaMeta } from './escopa/meta';
+import { EscopaGame } from './escopa/game';
+import { meta as fodinhaMeta } from './fodinha/meta';
+import { FodinhaGame } from './fodinha/game';
+import { meta as pifeMeta } from './pife/meta';
+import { PifeGame } from './pife/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -38,4 +60,15 @@ export const games: GameEntry[] = [
   { meta: unstableSoloMeta, game: UnstableSoloGame },
   { meta: ekMeta, game: ExplodingKittensGame },
   { meta: itoMeta, game: ItoGame },
+  { meta: trucoMeta, game: TrucoGame },
+  { meta: buracoMeta, game: BuracoGame },
+  { meta: suecaMeta, game: SuecaGame },
+  { meta: poquerMeta, game: PoquerGame },
+  { meta: copasMeta, game: CopasGame },
+  { meta: maumauMeta, game: MauMauGame },
+  { meta: escopaMeta, game: EscopaGame },
+  { meta: fodinhaMeta, game: FodinhaGame },
+  { meta: pifeMeta, game: PifeGame },
+  { meta: blackjackMeta, game: BlackjackGame },
+  { meta: cachetaMeta, game: CachetaGame },
 ];

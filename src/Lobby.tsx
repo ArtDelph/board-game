@@ -15,6 +15,17 @@ import capaCoup from '../assets/originais/coup/capa.jpg';
 import capaDixit from '../assets/dixit/01.jpeg';
 import capaSkull from '../assets/skull/capa.svg';
 import capaIto from '../assets/ito/capa.jpg';
+import capaCacheta from '../assets/baralho/spade_king.png';
+import capaPoquer from '../assets/baralho/club_1.png';
+import capaCopas from '../assets/baralho/heart_1.png';
+import capaMauMau from '../assets/baralho/diamond_jack.png';
+import capaBlackjack from '../assets/baralho/spade_1.png';
+import capaEscopa from '../assets/baralho/diamond_7.png';
+import capaFodinha from '../assets/baralho/club_3.png';
+import capaPife from '../assets/baralho/heart_10.png';
+import capaTruco from '../assets/baralho/spade_1.png';
+import capaBuraco from '../assets/baralho/heart_queen.png';
+import capaSueca from '../assets/baralho/diamond_7.png';
 import capaSaboteur from '../assets/saboteur/capa.jpg';
 import capaUnstable from '../assets/unstable/capa.png';
 import capaEk from '../assets/exploding-kittens/capa.png';
@@ -31,7 +42,22 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto };
+type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
+/** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
+const OPC_BARALHO: Record<string, OpcBar[]> = {
+  truco: [{ k: 'manilha', nome: 'Manilha', padrao: 'virada', sel: [['virada', 'Virada (vira + 1)'], ['fixa', 'Fixa (paulista)']] }, { k: 'onze', nome: 'Mão de onze', padrao: true }],
+  buraco: [{ k: 'meta', nome: 'Meta de pontos', padrao: 3000, num: [500, 10000, 500] }],
+  sueca: [{ k: 'vitorias', nome: 'Vitórias para ganhar', padrao: 4, num: [1, 10, 1] }],
+  cacheta: [{ k: 'curinga', nome: 'Curinga', padrao: 'nenhum', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas (2 por baralho)'], ['vira', 'Vira (valor seguinte)']] }],
+  poquer: [{ k: 'fichas', nome: 'Fichas iniciais', padrao: 1000, num: [200, 100000, 100] }, { k: 'maosPorNivel', nome: 'Mãos por nível de blind', padrao: 5, num: [1, 20, 1] }],
+  copas: [{ k: 'pontos', nome: 'Pontos para acabar', padrao: 100, num: [20, 200, 10] }],
+  blackjack: [{ k: 'fichas', nome: 'Fichas iniciais', padrao: 1000, num: [100, 100000, 100] }, { k: 'minAposta', nome: 'Aposta mínima', padrao: 10, num: [1, 1000, 1] }, { k: 'rodadas', nome: 'Rodadas (0 = sem limite)', padrao: 0, num: [0, 100, 1] }],
+  escopa: [{ k: 'alvo', nome: 'Pontos para ganhar', padrao: 11, num: [1, 21, 1] }],
+  fodinha: [{ k: 'vidas', nome: 'Vidas', padrao: 5, num: [1, 20, 1] }],
+  pife: [{ k: 'curinga', nome: 'Curinga', padrao: 'joker', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas'], ['joker2', 'Coringas e 2']] }, { k: 'alvo', nome: 'Limite de pontos', padrao: 100, num: [20, 500, 10] }],
+  maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
+};
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });
@@ -122,6 +148,7 @@ export function Lobby() {
   const [unModo, setUnModo] = useState<Modo>('classico');
   const [ekBar, setEkBar] = useState('original');
   const [ekExp, setEkExp] = useState<string[]>([]);
+  const [opc, setOpc] = useState<Record<string, string | number | boolean>>({});
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -145,7 +172,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : undefined }));
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : OPC_BARALHO[meta.id] ? Object.fromEntries(OPC_BARALHO[meta.id].map((o) => [o.k, opc[meta.id + o.k] ?? o.padrao])) : undefined }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -356,6 +383,23 @@ export function Lobby() {
                       <strong>{nome}</strong><span>{sub}</span>
                     </label>
                   ))}
+                </div>
+              </fieldset>}
+
+              {OPC_BARALHO[meta.id] && <fieldset>
+                <legend>Opções da sala</legend>
+                <div className="hp-opcoes">
+                  {OPC_BARALHO[meta.id].map((o) => {
+                    const ch = meta.id + o.k; const v = opc[ch] ?? o.padrao;
+                    return (
+                      <label key={o.k} className={o.padrao === true ? (v ? 'is-sel' : '') : ''}>
+                        <strong>{o.nome}</strong>
+                        {o.sel ? <select value={String(v)} onChange={(e) => setOpc((x) => ({ ...x, [ch]: e.target.value }))}>{o.sel.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}</select>
+                          : o.num ? <input type="number" min={o.num[0]} max={o.num[1]} step={o.num[2]} value={Number(v)} onChange={(e) => setOpc((x) => ({ ...x, [ch]: Number(e.target.value) }))} />
+                          : <input type="checkbox" checked={Boolean(v)} onChange={(e) => setOpc((x) => ({ ...x, [ch]: e.target.checked }))} />}
+                      </label>
+                    );
+                  })}
                 </div>
               </fieldset>}
 

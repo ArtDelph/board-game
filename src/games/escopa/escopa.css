@@ -1,0 +1,24 @@
+.escopa { --z: 1; --cw: 72px; min-height: 100vh; box-sizing: border-box; padding: 12px 12px 90px; background: #f7f0df; color: #1b2250; font-family: 'DM Sans', sans-serif; display: flex; flex-direction: column; gap: 10px; }
+@media (max-height: 820px), (max-width: 820px) { .escopa { --z: .85; } }
+@media (max-height: 640px), (max-width: 560px) { .escopa { --z: .66; } }
+.escopa-topo { text-align: center; font-family: 'Fraunces', serif; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.escopa-rivais { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.escopa-lado { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.escopa-nome { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+.escopa-nome.vez { background: #f2b632; }
+.escopa-leque { display: flex; }
+.escopa-leque > * { --cw: 44px; margin-left: calc(var(--cw) * var(--z) * -0.55); }
+.escopa-leque > *:first-child { margin-left: 0; }
+.escopa-mesa { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; padding: 12px; margin: 0 auto; width: 100%; max-width: 760px; box-sizing: border-box; min-height: calc(var(--cw) * var(--z) * 1.4 + 24px); background: #fffaf0; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 0 3px 0 #1b2250; }
+.escopa-mesa .alvo { outline: 3px dashed #f2b632; border-radius: 6px; }
+.escopa-mesa .esc { outline: 3px solid #d8432a; border-radius: 6px; }
+.escopa-mesa .ult { filter: drop-shadow(0 0 6px #f2b632); }
+.escopa-vazia { align-self: center; opacity: .6; font-size: 13px; }
+.escopa-mao { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.escopa-mao .jog { outline: 3px solid #f2b632; border-radius: 6px; }
+.escopa-base { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; align-items: center; font-size: 13px; text-align: center; }
+.escopa-placar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.escopa-placar b { color: #d8432a; }
+.escopa-btn { background: #1b2250; color: #f7f0df; border: 0; border-radius: 10px; padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+.escopa-btn.sec { background: #f7f0df; color: #1b2250; border: 2px solid #1b2250; }
+.escopa-resumo { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: #fffaf0; border: 2px solid #1b2250; border-radius: 12px; }

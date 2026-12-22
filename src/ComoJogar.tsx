@@ -6,6 +6,17 @@ import { SkullAnimado } from './ExplicaSkull';
 import { DixitAnimado } from './ExplicaDixit';
 import { SaboteurAnimado } from './ExplicaSaboteur';
 import { ItoAnimado } from './ExplicaIto';
+import { TrucoAnimado } from './ExplicaTruco';
+import { BuracoAnimado } from './ExplicaBuraco';
+import { SuecaAnimado } from './ExplicaSueca';
+import { CachetaAnimado } from './ExplicaCacheta';
+import { PoquerAnimado } from './ExplicaPoquer';
+import { CopasAnimado } from './ExplicaCopas';
+import { MauMauAnimado } from './ExplicaMauMau';
+import { BlackjackAnimado } from './ExplicaBlackjack';
+import { EscopaAnimado } from './ExplicaEscopa';
+import { FodinhaAnimado } from './ExplicaFodinha';
+import { PifeAnimado } from './ExplicaPife';
 import { ajuda } from '../games/ajuda';
 import turno from '../assets/coup/resumo-turno.jpg';
 import personagens from '../assets/coup/resumo-personagens.jpg';
@@ -26,7 +37,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
     <>
       <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>
       <dialog ref={ref} onClose={() => setAberto(false)} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
-        style={{ maxWidth: jogo === 'coup' || jogo === 'skull' || jogo === 'dixit' || jogo === 'saboteur' || jogo === 'ito' ? 720 : 520, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
+        style={{ maxWidth: jogo === 'coup' || jogo === 'skull' || jogo === 'dixit' || jogo === 'saboteur' || jogo === 'ito' || jogo === 'truco' || jogo === 'buraco' || jogo === 'sueca' || ['cacheta', 'poquer', 'copas', 'maumau', 'blackjack', 'escopa', 'fodinha', 'pife'].includes(jogo) ? 720 : 520, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>
         {jogo === 'coup' && (
@@ -44,6 +55,17 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo
         {jogo === 'dixit' && <DixitAnimado />}
         {jogo === 'saboteur' && <SaboteurAnimado />}
         {jogo === 'ito' && <ItoAnimado />}
+        {jogo === 'cacheta' && <CachetaAnimado />}
+        {jogo === 'poquer' && <PoquerAnimado />}
+        {jogo === 'copas' && <CopasAnimado />}
+        {jogo === 'maumau' && <MauMauAnimado />}
+        {jogo === 'blackjack' && <BlackjackAnimado />}
+        {jogo === 'escopa' && <EscopaAnimado />}
+        {jogo === 'fodinha' && <FodinhaAnimado />}
+        {jogo === 'pife' && <PifeAnimado />}
+        {jogo === 'truco' && <TrucoAnimado />}
+        {jogo === 'buraco' && <BuracoAnimado />}
+        {jogo === 'sueca' && <SuecaAnimado />}
         <ol style={{ paddingLeft: 20, display: 'grid', gap: 6 }}>{a.passos.map((p) => <li key={p}>{p}</li>)}</ol>
         <p style={{ marginBottom: 4 }}><strong>Dicas</strong></p>
         <ul style={{ paddingLeft: 20, marginTop: 0 }}>{a.dicas.map((p) => <li key={p}>{p}</li>)}</ul>

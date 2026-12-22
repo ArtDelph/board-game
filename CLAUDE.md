@@ -8,18 +8,21 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Jogo novo: seguir a skill `novo-jogo` (`.claude/skills/novo-jogo/SKILL.md`).
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
+- Baralho francês (arte `assets/baralho/`, LGPL; componente `src/games/baralho/Carta.tsx`): Truco, Buraco, Sueca, Cacheta, Pôquer, Copas, Mau-Mau, Blackjack, Escopa (2 ou 4 jogadores), Fodinha, Pife prontos (regras em docs/<jogo>.md; opções de sala em `OPC_BARALHO` no Lobby). Sem testes de regras ainda.
 - Próximo: modo livre (sandbox), jogo novo. Dúvidas de Coup conferidas (docs/duvidas.md); Coup tem opção `setup2p`.
 - Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): sala com `edicao` (2ª padrão | 1ª; variantes de texto da 2ª via `ed2`/`~2`, 1ª = texto antigo) e pacotes base, dragons, adventures, legends, xmas, rainbow, apocalypse, chaos, control prontos (Ultimate = `ultimate`). Faltam chaos-control, nsfw (padrão ligado) e extras; Trapped Chest fora. Textos das cartas traduzidos p/ PT em `catalogo/pt.json` (chave = texto em inglês; mostrado na ampliação/bloco; nomes e JPGs ficam em inglês). Quantidades = inventário oficial 2ª ed. Reiniciar `npm run server` antes de jogar.
 
 ## Regras de economia (obrigatórias)
 - Respostas curtas. Sem resumo do que acabou de ser feito além de 1-2 linhas.
-- Grep/Glob e leitura por trecho; nunca abrir arquivo grande inteiro nem node_modules/dist.
+- Modelo padrão Sonnet; Opus só para arquitetura/revisão difícil (agente `arquiteto`) ou pedido explícito.
+- Grep/Glob e leitura por trecho; `Read` sempre com `offset`/`limit` (<=150 linhas); nunca abrir arquivo grande inteiro, PDF/imagem inteiro nem node_modules/dist.
 - Sem screenshot, dev server ou testes sem pedido. Build/lint 1x no fim, só se mudou código.
 - Delegar por custo: busca -> `buscador` (haiku); código -> `implementador` (sonnet); arquitetura/revisão difícil -> `arquiteto` (opus). Só usar agente se o trabalho for grande; tarefa pequena faz direto.
-- **Ao concluir cada tarefa, lembrar o usuário: "use /clear antes da próxima".**
+- Sessão curta: `/clear` ao concluir (lembrar o usuário: "use /clear antes da próxima") e no meio se passar de ~25 turnos ou ~80k tokens; tarefa longa -> resumir em arquivo/chat novo (skill `handoff`).
+- Não habilitar MCP/skills sem uso; conferir com `/context` e `/mcp`; carregar skill só quando a tarefa pedir.
 - **UI: nunca sobrepor itens.** Todo elemento novo (botão, barra, câmera, chat, aviso) precisa ter espaço próprio; conferir por código (posições fixed/absolute, z-index) que não cobre outro. Vale para qualquer tela e tamanho.
 - Manter este arquivo < 40 linhas; atualizar quando stack/comandos mudarem.
-- Agentes animacao/arte/frontend: modelo opus. Se a cota do Claude acabar, rodar via Antigravity: `agy --model <opus 5.5> -p "<tarefa>"` (manual, sem troca automática).
+- Agentes animacao/arte/frontend: modelo opus. Se a cota do Claude acabar, rodar via Antigravity: `agy --model <opus 5.6> -p "<tarefa>"` (manual, sem troca automática).
 
 ## Base de layout de mesa (modelo: Coup, `src/games/coup/Board.tsx` + `coup.css`)
 - Para todo jogo novo: topo (status centralizado, sem sobrepor botões fixos do canto) > área (adversários em fileira no topo, centro/pilhas logo abaixo, nunca posição absoluta por %) > eu embaixo > base (histórico + ações) + Chat/Voz fixos nos cantos.
