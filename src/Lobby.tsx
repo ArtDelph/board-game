@@ -47,6 +47,9 @@ const capaDama = 'data:image/svg+xml,' + encodeURIComponent(
     const peca = r < 2 ? '#1b2250' : r > 3 ? '#d8432a' : '';
     return `<rect x="${x}" y="${y}" width="10" height="8" fill="#8a5a3c"/>` + (peca ? `<ellipse cx="${x + 5}" cy="${y + 4}" rx="3.6" ry="3" fill="${peca}" stroke="#f7f0df" stroke-width=".6"/>` : '');
   }).join('') + '</svg>');
+// Modo livre: capa em SVG (cartas, ficha e dado).
+const capaLivre = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 48"><rect width="80" height="48" fill="#f7f0df"/><rect x="12" y="9" width="20" height="28" rx="3" fill="#1b2250" transform="rotate(-10 22 23)"/><rect x="24" y="11" width="20" height="28" rx="3" fill="#fff" stroke="#1b2250" transform="rotate(8 34 25)"/><circle cx="55" cy="17" r="8" fill="#d8432a" stroke="#1b2250"/><rect x="54" y="27" width="15" height="15" rx="3" fill="#f2b632" stroke="#1b2250"/><circle cx="58" cy="31" r="1.6"/><circle cx="65" cy="38" r="1.6"/></svg>');
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
 /** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
 const OPC_BARALHO: Record<string, OpcBar[]> = {
@@ -61,9 +64,10 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   fodinha: [{ k: 'vidas', nome: 'Vidas', padrao: 5, num: [1, 20, 1] }],
   pife: [{ k: 'curinga', nome: 'Curinga', padrao: 'joker', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas'], ['joker2', 'Coringas e 2']] }, { k: 'alvo', nome: 'Limite de pontos', padrao: 100, num: [20, 500, 10] }],
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
+  livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
 };
-const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, loveletter: capaLoveLetter, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro };
+const CAPAS: Record<string, string> = { coup: capaCoup, dixit: capaDixit, xadrez: pecaXadrez, dama: capaDama, skull: capaSkull, loveletter: capaLoveLetter, saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,'exploding-kittens': capaEk, ito: capaIto, truco: capaTruco, buraco: capaBuraco, sueca: capaSueca, cacheta: capaCacheta, poquer: capaPoquer, copas: capaCopas, maumau: capaMauMau, blackjack: capaBlackjack, escopa: capaEscopa, fodinha: capaFodinha, pife: capaPife, trucomineiro: capaTrucoMineiro, livre: capaLivre };
 
 const SERVER = API;
 const lobby = new LobbyClient({ server: SERVER });
@@ -75,7 +79,6 @@ const TEMAS = [
 const EM_BREVE = [
   { nome: 'Em breve', sub: 'Novo jogo', cor: 'hp-c2' },
   { nome: 'Em breve', sub: 'Novo jogo', cor: 'hp-c3' },
-  { nome: 'Modo livre', sub: 'Mesa sandbox', cor: 'hp-c4' },
 ];
 
 /** Aviso de convite de grupo (consulta a cada 15s quando logado). */

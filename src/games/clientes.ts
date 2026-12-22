@@ -17,6 +17,7 @@ import { CachetaClient } from './cacheta/Cliente';
 import { PoquerClient } from './poquer/Cliente';
 import { CopasClient } from './copas/Cliente';
 import { MauMauClient } from './maumau/Cliente';
+import { LivreClient } from './livre/Cliente';
 import { BlackjackClient } from './blackjack/Cliente';
 import { EscopaClient } from './escopa/Cliente';
 import { FodinhaClient } from './fodinha/Cliente';
@@ -45,6 +46,7 @@ export const clientes: Record<string, ComponentType<ClienteProps>> = {
   poquer: PoquerClient as ComponentType<ClienteProps>,
   copas: CopasClient as ComponentType<ClienteProps>,
   maumau: MauMauClient as ComponentType<ClienteProps>,
+  livre: LivreClient as ComponentType<ClienteProps>,
   escopa: EscopaClient as ComponentType<ClienteProps>,
   fodinha: FodinhaClient as ComponentType<ClienteProps>,
   pife: PifeClient as ComponentType<ClienteProps>,

@@ -7,6 +7,7 @@ import { ajudaCacheta } from './cacheta/ajuda';
 import { ajudaPoquer } from './poquer/ajuda';
 import { ajudaCopas } from './copas/ajuda';
 import { ajudaMauMau } from './maumau/ajuda';
+import { ajudaLivre } from './livre/ajuda';
 import { ajudaBlackjack } from './blackjack/ajuda';
 import { ajudaEscopa } from './escopa/ajuda';
 import { ajudaFodinha } from './fodinha/ajuda';
@@ -22,6 +23,7 @@ export const ajuda: Record<string, Ajuda> = {
   poquer: ajudaPoquer,
   copas: ajudaCopas,
   maumau: ajudaMauMau,
+  livre: ajudaLivre,
   escopa: ajudaEscopa,
   fodinha: ajudaFodinha,
   pife: ajudaPife,
