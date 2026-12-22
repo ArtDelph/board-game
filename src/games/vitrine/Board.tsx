@@ -3,7 +3,7 @@ import { MotionConfig } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import type { VitrineState } from '../../../games/vitrine/game';
 import { podeContratarEMostrar, vence, virarMao, type Carta } from '../../../games/vitrine/regras';
-import { Face, Verso } from '../duasfaces/Carta';
+import { Face, Verso } from './Arte';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
 import { Chega, Giro, Pulo } from '../duasfaces/Anim';
 
@@ -60,7 +60,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="df-mesa">
+      <div className="df-mesa vv">
         <header className="df-topo">
           <h2>Vitrine</h2>
           <p className="df-status" role="status" aria-live="polite" data-minha={minhaVez || escolhendo || undefined}>{status}</p>

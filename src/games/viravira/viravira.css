@@ -1,0 +1,5 @@
+/* Proporcao das cartas do PDF (808x1246). */
+.vv-arte{display:block;width:100%;height:100%;object-fit:cover;border-radius:7px;box-shadow:0 3px 0 #1b225050}
+.vv .df-carta{width:66px;height:102px}
+.vv .df-mini{width:46px;height:71px}
+.vv .df-fila{min-height:74px}

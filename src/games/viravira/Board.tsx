@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { areas, chave, donoDe, objetivo, podeBaixar, podeSomar, type ViraState } from '../../../games/viravira/game';
-import { Face, Verso } from '../duasfaces/Carta';
+import { Face, Verso } from './Arte';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
 import { Chega, Giro, Pulo } from '../duasfaces/Anim';
 
@@ -43,7 +43,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
       <div key={k} className="df-area" data-ativa={(G.etapa === 'jogar' && k === chave(G.vez, G.area)) || undefined}>
         {dois && <small>Área {k.includes(':') ? 2 : 1}</small>}
         <div className="df-fila">
-          {c.map((x, i) => <Chega key={`${G.rodada}-${x[0]}-${x[1]}-${i}`} i={i} de={donoDe(k) === eu ? 60 : -60} className="df-mini"><Face a={x[0]} b={x[1]} estrela={x[2] === 1} /></Chega>)}
+          {c.map((x, i) => <Chega key={`${G.rodada}-${x[0]}-${x[1]}-${i}`} i={i} de={donoDe(k) === eu ? 60 : -60} className="df-mini"><Face a={x[0]} b={x[1]} m={x[2]} /></Chega>)}
           {!c.length && <small className="df-dica">vazia</small>}
         </div>
         {minhaVez && alheio && c.length > 0 && (
@@ -70,9 +70,9 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="df-mesa">
+      <div className="df-mesa vv">
         <header className="df-topo">
-          <h2>Vira-Vira</h2>
+          <h2>DNUP</h2>
           <p className="df-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
         </header>
         <section className="df-adv" aria-label="Adversários">{outros.map(assento)}</section>
@@ -93,7 +93,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             {assento(eu)}
             <div className="df-mao">
               {ordem.map((i, pos) => (
-                <Chega key={ids[i]} i={pos} className="df-slot"><button type="button" className="df-sel df-carta" aria-pressed={sel.includes(i)} disabled={!minhaVez} onClick={() => alternar(i)} aria-label={`${mao[i][0]} (outro lado ${mao[i][1]})`}><Giro v={mao[i][0]}><Face a={mao[i][0]} b={mao[i][1]} estrela={mao[i][2] === 1} /></Giro></button></Chega>
+                <Chega key={ids[i]} i={pos} className="df-slot"><button type="button" className="df-sel df-carta" aria-pressed={sel.includes(i)} disabled={!minhaVez} onClick={() => alternar(i)} aria-label={`${mao[i][0]} (outro lado ${mao[i][1]})`}><Giro v={mao[i][0]}><Face a={mao[i][0]} b={mao[i][1]} m={mao[i][2]} /></Giro></button></Chega>
               ))}
             </div>
             {minhaVez && (
