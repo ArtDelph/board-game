@@ -29,7 +29,7 @@ export function MauMauBoard({ G, ctx, moves, playerID, matchData }: BoardProps<M
       </div>
       <div className="maumau-oponentes">
         {outros.map((p) => (
-          <div key={p} className="maumau-op">
+          <div key={p} data-assento={p} className="maumau-op">
             <span className={`maumau-nome ${ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)} ({G.maos[p]?.length ?? 0})</span>
             <div className="maumau-leque">{(G.maos[p] ?? []).map((_, i) => <Carta key={i} verso />)}</div>
           </div>

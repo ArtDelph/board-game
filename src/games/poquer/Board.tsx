@@ -37,7 +37,7 @@ export function PoquerBoard({ G, ctx, moves, playerID, matchData }: BoardProps<P
     const maos = G.maos[p] ?? [];
     const ganho = G.resultado?.ganhos[p];
     return (
-      <div className={`pq-jog ${grande ? 'eu' : ''} ${G.fold[p] ? 'fold' : ''} ${!vivo && !fim ? 'fora' : ''}`}>
+      <div data-assento={p} className={`pq-jog ${grande ? 'eu' : ''} ${G.fold[p] ? 'fold' : ''} ${!vivo && !fim ? 'fora' : ''}`}>
         <span className={`pq-nome ${!fim && ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)} <Selo p={p} /></span>
         <div className="pq-cartas">{vivo ? maos.map((c, i) => (c === 'x' ? <Carta key={i} verso /> : <Carta key={i} {...cartaDe(c)} />)) : null}</div>
         <span className="pq-fichas">{G.fichas[p] === 0 ? (vivo ? 'All-in' : 'Eliminado') : `${G.fichas[p]} fichas`}{vivo && G.ap[p] > 0 && !fim ? ` · aposta ${G.ap[p]}` : ''}</span>

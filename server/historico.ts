@@ -3,7 +3,7 @@ import { sb, ok, lista } from './db';
 import { usuarioDe } from './contas';
 
 /** Chamado pelo storage quando ctx.gameover aparece. Idempotente por match_id (UNIQUE). */
-export async function registrarFim(matchID: string, jogo: string, go: any) {
+export async function registrarFim(matchID: string, jogo: string, go: any, blefes?: Record<string, number>) {
   const vencedores = new Set<string>((go?.vencedores ?? (go?.winner !== undefined ? [go.winner] : [])).map(String));
   const empate = !!go?.draw;
   const p = await lista(
@@ -18,6 +18,9 @@ export async function registrarFim(matchID: string, jogo: string, go: any) {
     partida_id: p[0].id, usuario_id: l.usuario_id, assento: l.assento,
     resultado: empate ? 'empate' : vencedores.has(String(l.assento)) ? 'vitoria' : 'derrota',
   }))));
+  const b = lugares.filter((l) => blefes?.[l.assento]).map((l) => ({ match_id: matchID, usuario_id: l.usuario_id, n: blefes![l.assento] }));
+  // Falha branda: sem a migracao (server/migracao-social.sql) o historico continua funcionando.
+  if (b.length) await ok(sb.from('blefe').upsert(b, { onConflict: 'match_id,usuario_id' })).catch((e) => console.error('[blefe]', e.message));
 }
 
 export function rotasHistorico(router: Router<any, any>, fetchMeta: (id: string) => any) {

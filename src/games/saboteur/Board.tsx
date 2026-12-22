@@ -130,7 +130,7 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   });
   const alvoOk: ((p: string) => boolean) | null = eu && k && ALVO[k] ? (p: string) => ALVO[k](p, eu, G) : null;
   const seat = (p: string, ehEu = false) => (
-    <div key={p} className="sb-assento" data-vez={(ctx.currentPlayer === p && G.etapa === 'jogo') || undefined} data-eu={ehEu || undefined} data-preso={G.preso[p] || undefined}>
+    <div key={p} data-assento={p} className="sb-assento" data-vez={(ctx.currentPlayer === p && G.etapa === 'jogo') || undefined} data-eu={ehEu || undefined} data-preso={G.preso[p] || undefined}>
       <div className="sb-assento__cab"><strong>{nome(p)}</strong><em>{G.ouro[p]} pepitas</em></div>
       <div className="sb-ferrs">{ferrQuebradas(p)}</div>
       {(G.preso[p] || G.roubo[p] || (eu && G.visto[eu]?.[p])) && (

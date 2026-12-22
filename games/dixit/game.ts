@@ -32,6 +32,8 @@ export interface DixitState {
   /** Rodadas jogadas; fim ao chegar em META_PONTOS (ou limite de seguranca). */
   rodada: number;
   terminou: boolean;
+  /** Fotos da turma: a carta TOTAL_CARTAS+1+i usa a imagem fotos[i] do servidor. */
+  fotos?: string[];
 }
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
@@ -119,14 +121,16 @@ export const DixitGame: Game<DixitState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
 
-  setup: ({ ctx, random }) => {
-    const baralho = random.Shuffle(Array.from({ length: TOTAL_CARTAS }, (_, i) => i + 1));
+  setup: ({ ctx, random }, setupData?: unknown) => {
+    const l = (setupData as { fotos?: unknown } | undefined)?.fotos;
+    const fotos = Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x)).slice(0, 40) : [];
+    const baralho = random.Shuffle(Array.from({ length: TOTAL_CARTAS + fotos.length }, (_, i) => i + 1));
     const maos: Record<string, number[]> = {};
     const pontos: Record<string, number> = {};
     for (const p of ctx.playOrder) { maos[p] = baralho.splice(0, tamMao(ctx.numPlayers)); pontos[p] = 0; }
     return {
       maos, baralho, descarte: [], etapa: 'pista', narrador: ctx.playOrder[0], pista: '',
-      jogadas: {}, extras: {}, mesa: [], votos: {}, pontos, ganhos: {}, rodada: 0, terminou: false,
+      jogadas: {}, extras: {}, mesa: [], votos: {}, pontos, ganhos: {}, rodada: 0, terminou: false, ...(fotos.length ? { fotos } : {}),
     };
   },
 

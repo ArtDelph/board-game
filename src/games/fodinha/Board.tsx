@@ -48,7 +48,7 @@ export function FodinhaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
       </div>
       <div className="fod-outros">
         {outros.map((p) => (
-          <div key={p} className={`fod-jog ${vivo(p) ? '' : 'fora'}`}>
+          <div key={p} data-assento={p} className={`fod-jog ${vivo(p) ? '' : 'fora'}`}>
             <Info p={p} />
             <div className="fod-leque">
               {(G.maos[p] ?? []).map((c, i) => (c === 'x' ? <Carta key={i} verso /> : <Carta key={i} {...cartaDe(c)} />))}

@@ -22,7 +22,7 @@ export function CopasBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Co
   const Lado = ({ r, cls }: { r: number; cls?: string }) => {
     const p = porRel(r);
     return (
-      <div className={`copas-lado ${cls ?? ''}`}>
+      <div data-assento={p} className={`copas-lado ${cls ?? ''}`}>
         <span className={`copas-nome ${ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)} · {G.etapa === 'fim' ? G.ganho[p] : G.mao[p]} pts</span>
         <div className="copas-leque">{(G.maos[p] ?? []).map((_, i) => <Carta key={i} verso />)}</div>
       </div>

@@ -7,6 +7,7 @@ import { PgStorage, PAUSA_MAX } from './storage';
 import { iniciarDb } from './db';
 import { rotasHistorico } from './historico';
 import { rotasAmigos } from './amigos';
+import { rotasSocial } from './social';
 
 const storage = new PgStorage();
 try {
@@ -68,6 +69,7 @@ rotasGrupos(server.router);
 rotasVoz(server.router);
 rotasContas(server.router);
 rotasAmigos(server.router);
+rotasSocial(server.router);
 rotasHistorico(server.router,(id) => (server.db as any).fetch(id, { metadata: true }).metadata);
 
 server.run(Number(process.env.PORT) || 8000);

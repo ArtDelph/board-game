@@ -143,7 +143,7 @@ export function Assento({ p, nome, G, vez, eu, podeRevelar, onRevelar, voo }: Pr
   }, [G.discos, p, eu]);
 
   return (
-    <article className="sk-assento" data-vez={vez || undefined} data-fora={fora || undefined} data-eu={eu || undefined} data-desafiante={desafiante || undefined} aria-label={`${nome}${eu ? ' (você)' : ''}`}>
+    <article data-assento={p} className="sk-assento" data-vez={vez || undefined} data-fora={fora || undefined} data-eu={eu || undefined} data-desafiante={desafiante || undefined} aria-label={`${nome}${eu ? ' (você)' : ''}`}>
       <header className="sk-assento__cab">
         <strong title={nome}>{nome}{eu && <em> (você)</em>}</strong>
         <Placar pontos={G.pontos[p]} />

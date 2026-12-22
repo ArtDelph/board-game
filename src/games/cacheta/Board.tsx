@@ -28,7 +28,7 @@ export function CachetaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
       </div>
       <div className="cacheta-rivais">
         {rivais.map((p) => (
-          <div key={p} className="cacheta-rival">
+          <div key={p} data-assento={p} className="cacheta-rival">
             <span className={`cacheta-nome ${ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)} ({G.maos[p]?.length ?? 0})</span>
             <div className="cacheta-leque">{(G.maos[p] ?? []).map((c, i) => (G.vencedor ? <Carta key={i} {...cartaDe(c)} /> : <Carta key={i} verso />))}</div>
           </div>

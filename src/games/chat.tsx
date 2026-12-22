@@ -1,25 +1,84 @@
 import { Voz } from './voz';
 import { FimDeJogo } from '../GrupoBarra';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { corValida } from '../prefs';
 
 type ChatMsg = { id: string; sender: string; payload: unknown };
+type Jogador = { id: number | string; name?: string; data?: { cor?: unknown } };
+const REACOES = ['👏', '😂', '🤨', '😱', '🔥', '😭', 'Blefe!', 'Boa!', 'Anda logo!'];
+/** Reacao viaja pelo chat como { r }; nao entra na lista de mensagens. */
+const reacaoDe = (m: ChatMsg) => {
+  const r = (m.payload as { r?: unknown } | null)?.r;
+  return typeof r === 'string' && REACOES.includes(r) ? r : null;
+};
+const corDe = (js: Jogador[] | undefined, id: string) => {
+  const c = js?.find((j) => String(j.id) === id)?.data?.cor;
+  return corValida(c) ? c : undefined;
+};
+
+/** Pinta borda e nome dos assentos com a cor de cada um. */
+function CoresDosAssentos({ jogadores }: { jogadores?: Jogador[] }) {
+  const css = (jogadores ?? []).map((j) => {
+    const id = String(j.id), cor = corDe(jogadores, id);
+    if (!cor || !/^\d+$/.test(id)) return '';
+    const sel = `:is([data-jogador="${id}"],[data-estabulo="${id}"],[data-assento="${id}"])`;
+    return `${sel}{border:2px solid ${cor} !important;box-shadow:0 0 0 2px ${cor} !important}${sel} :is(h3,strong,.tr-assento__nome,.copas-nome,.sueca-nome){color:${cor} !important}`;
+  }).join('');
+  return css ? <style>{css}</style> : null;
+}
+
+/** Baloes que aparecem sobre o assento de quem reagiu (sem assento na tela: canto do chat). */
+function Baloes({ chatMessages, jogadores }: { chatMessages: ChatMsg[]; jogadores?: Jogador[] }) {
+  const [baloes, setBaloes] = useState<{ id: string; txt: string; x: number; y: number; cor?: string }[]>([]);
+  const visto = useRef(chatMessages.length);
+  useEffect(() => {
+    const novas = chatMessages.slice(visto.current);
+    visto.current = chatMessages.length;
+    for (const m of novas) {
+      const r = reacaoDe(m);
+      if (!r || !/^\d+$/.test(m.sender)) continue;
+      const el = document.querySelector(`[data-jogador="${m.sender}"],[data-estabulo="${m.sender}"],[data-assento="${m.sender}"]`);
+      const box = el?.getBoundingClientRect();
+      const nome = jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`;
+      const b = {
+        id: m.id + m.sender, cor: corDe(jogadores, m.sender), txt: box ? r : `${nome}: ${r}`,
+        x: box ? Math.min(innerWidth - 70, Math.max(70, box.left + box.width / 2)) : innerWidth - 100,
+        y: box ? Math.max(30, box.top + 8) : innerHeight - 90,
+      };
+      setBaloes((l) => [...l.filter((x) => x.id !== b.id), b]);
+      setTimeout(() => setBaloes((l) => l.filter((x) => x.id !== b.id)), 2600);
+    }
+  }, [chatMessages.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div aria-live="polite">{baloes.map((b) => <span key={b.id} className="rx-balao" style={{ left: b.x, top: b.y, borderColor: b.cor }}>{b.txt}</span>)}</div>;
+}
+
 type ChatProps = {
+  jogadores?: Jogador[];
   chatMessages?: ChatMsg[];
   sendChatMessage?: (m: unknown) => void;
   playerID?: string | null;
 };
 
-function Chat({ chatMessages = [], sendChatMessage, playerID }: ChatProps) {
+function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatProps) {
+  const mensagens = chatMessages.filter((m) => !reacaoDe(m));
   const [aberto, setAberto] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const ultima = useRef(0);
+  const reagir = (r: string) => {
+    setMenu(false);
+    if (Date.now() - ultima.current < 1500) return; // sem metralhadora de emoji
+    ultima.current = Date.now();
+    sendChatMessage?.({ r });
+  };
   const [texto, setTexto] = useState('');
   const [novas, setNovas] = useState(0);
   const visto = useRef(0);
   const fim = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (aberto) { visto.current = chatMessages.length; setNovas(0); fim.current?.scrollIntoView(); }
-    else setNovas(chatMessages.length - visto.current);
-  }, [chatMessages.length, aberto]);
+    if (aberto) { visto.current = mensagens.length; setNovas(0); fim.current?.scrollIntoView(); }
+    else setNovas(mensagens.length - visto.current);
+  }, [mensagens.length, aberto]);
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,8 +102,8 @@ function Chat({ chatMessages = [], sendChatMessage, playerID }: ChatProps) {
       {aberto && (
         <div style={estilo.painel}>
           <div style={estilo.lista} aria-live="polite">
-            {chatMessages.map((m) => (
-              <div key={m.id}><b style={{ color: m.sender === playerID ? '#d8432a' : undefined }}>J{Number(m.sender) + 1}:</b> {String(m.payload)}</div>
+            {mensagens.map((m) => (
+              <div key={m.id}><b style={{ color: corDe(jogadores, m.sender) ?? (m.sender === playerID ? '#d8432a' : undefined) }}>{jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`}:</b> {String(m.payload)}</div>
             ))}
             <div ref={fim} />
           </div>
@@ -53,9 +112,17 @@ function Chat({ chatMessages = [], sendChatMessage, playerID }: ChatProps) {
           </form>
         </div>
       )}
-      <button style={estilo.btn} onClick={() => setAberto(!aberto)}>
-        Chat{novas > 0 ? ` (${novas})` : ''}
-      </button>
+      {menu && (
+        <div className="rx-menu" role="group" aria-label="Reações">
+          {REACOES.map((r) => <button key={r} type="button" onClick={() => reagir(r)}>{r}</button>)}
+        </div>
+      )}
+      <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+        <button type="button" style={estilo.btn} aria-label="Reagir" aria-expanded={menu} onClick={() => { setMenu(!menu); setAberto(false); }}>😀</button>
+        <button type="button" style={estilo.btn} onClick={() => { setAberto(!aberto); setMenu(false); }}>
+          Chat{novas > 0 ? ` (${novas})` : ''}
+        </button>
+      </div>
     </div>
   );
 }
@@ -75,7 +142,9 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
         )}
         {props.ctx?.gameover && new URLSearchParams(location.search).get('grupo') && <FimDeJogo id={new URLSearchParams(location.search).get('grupo')!} />}
         {props.playerID != null && props.matchID && !new URLSearchParams(location.search).get('grupo') && <Voz game={props.gameName ?? new URLSearchParams(location.search).get('game') ?? ''} match={props.matchID} playerID={props.playerID} />}
-        {props.playerID != null && <Chat chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
+        <CoresDosAssentos jogadores={props.matchData} />
+        <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
+        {props.playerID != null && <Chat jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
       </>
     );
   };

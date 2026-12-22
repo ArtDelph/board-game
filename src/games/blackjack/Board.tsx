@@ -30,7 +30,7 @@ export function BlackjackBoard({ G, ctx, moves, playerID, matchData }: BoardProp
     </div>
   );
   const Cx = ({ p }: { p: string }) => (
-    <div className={`bj-cx ${p === eu ? 'eu' : ''} ${G.vez === p ? 'vez' : ''}`}>
+    <div data-assento={p} className={`bj-cx ${p === eu ? 'eu' : ''} ${G.vez === p ? 'vez' : ''}`}>
       <span className="bj-nome">{nome(p)}{p === eu ? ' (você)' : ''}</span>
       <span className="bj-fichas">Fichas: {G.fichas[p]}{G.fase === 'apostas' && G.ativos.includes(p) ? (G.aposta[p] > 0 ? ' · apostou' : ' · apostando...') : ''}{!G.ativos.includes(p) ? ' · fora' : ''}</span>
       <Maos p={p} />

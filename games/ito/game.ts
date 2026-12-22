@@ -1,6 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
+import type { Tema } from './temas';
 
 // Ito (cooperativo): cada um recebe um numero secreto (1-100), da dicas pelo tema e a mesa ordena as cartas.
 export interface Carta { id: number; dono: string; n: number | null; dica: string; rev: boolean }
@@ -23,6 +24,9 @@ export interface ItoState {
   resultado: 'vitoria' | 'derrota' | null;
   /** Modo Extremo: todos ja tem 2 cartas; as cartas na linha nao mostram o dono nem a dica. */
   extremo: boolean;
+  /** Temas da turma (escolhidos por quem criou a sala) e os 5 sorteados nesta rodada. */
+  turma?: Tema[];
+  areaTurma?: Tema[];
 }
 
 type Random = { Shuffle: <T>(a: T[]) => T[] };
@@ -32,6 +36,8 @@ function distribuir(G: ItoState, ctx: Ctx, random: Random) {
   const baralho = random.Shuffle(Array.from({ length: 100 }, (_, i) => i + 1));
   G.topo = baralho.pop()!;
   G.tema = null;
+  // Com menos de 5 temas, o sorteio repete a lista para completar os 5 botoes.
+  if (G.turma?.length) G.areaTurma = Array.from({ length: Math.ceil(5 / G.turma.length) }, () => random.Shuffle([...G.turma!])).flat().slice(0, 5);
   G.linha = [];
   G.reveladas = 0;
   G.resultado = null;
@@ -48,6 +54,14 @@ function distribuir(G: ItoState, ctx: Ctx, random: Random) {
   G.cartas = random.Shuffle(donos).map((dono, id) => ({ id, dono, n: baralho.pop()!, dica: '', rev: false }));
 }
 
+/** setupData vem do cliente: limita quantidade e tamanho. */
+function temasDe(d: unknown): Tema[] | undefined {
+  const l = (d as { temas?: unknown } | undefined)?.temas;
+  if (!Array.isArray(l)) return undefined;
+  const t = l.filter((x): x is string[] => Array.isArray(x) && x.length === 3 && x.every((s) => typeof s === 'string') && !!x[0]).slice(0, 100);
+  return t.length ? t.map((x) => [x[0].slice(0, 90), x[1].slice(0, 40), x[2].slice(0, 40)] as Tema) : undefined;
+}
+
 const minha = (G: ItoState, id: number, p: string) => G.cartas.find((c) => c.id === id && c.dono === p);
 const zerar = (G: ItoState) => { for (const p of Object.keys(G.pronto)) G.pronto[p] = false; };
 
@@ -55,8 +69,10 @@ export const ItoGame: Game<ItoState> = {
   name: meta.id,
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
-  setup: ({ ctx, random }) => {
+  setup: ({ ctx, random }, setupData?: unknown) => {
     const G = { fase: 'tema', rodada: 1, sequencia: 0, recorde: 0, topo: 1, tema: null, cartas: [], linha: [], pronto: {}, reveladas: 0, resultado: null, extremo: false } as ItoState;
+    const turma = temasDe(setupData);
+    if (turma) G.turma = turma;
     distribuir(G, ctx, random);
     return G;
   },

@@ -59,7 +59,7 @@ export function TrucoMineiroBoard({ G, ctx, moves, playerID, matchData }: BoardP
 
       <section className="tr-adv">
         {outros.map((p) => (
-          <div key={p} className="tr-assento" data-vez={(G.vez === p && G.etapa === 'jogo') || undefined} data-parceiro={timeDe(G, p) === meuTime || undefined}>
+          <div key={p} data-assento={p} className="tr-assento" data-vez={(G.vez === p && G.etapa === 'jogo') || undefined} data-parceiro={timeDe(G, p) === meuTime || undefined}>
             <span className="tr-assento__nome">{nome(p)}</span>
             <div className="tr-leque">{(G.maos[p] ?? []).map((c, i) => c
               ? <Carta key={i} naipe={c.naipe} valor={c.valor} style={{ marginLeft: i ? -18 : 0 }} />

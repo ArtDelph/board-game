@@ -51,7 +51,7 @@ export class PgStorage extends Sync {
     if (md?.pausadaEm !== undefined) delete md.pausadaEm; // jogada = retomou
     this.salvar(id);
     const go = (state.ctx as any).gameover;
-    if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go).catch(logErr);
+    if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go, (state.G as any)?.blefes).catch(logErr);
   }
   wipe(id: string) {
     this.state.delete(id);

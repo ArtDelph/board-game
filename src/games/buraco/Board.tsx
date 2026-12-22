@@ -68,7 +68,7 @@ export function BuracoBoard({ G, ctx, moves, playerID, matchData, isActive }: Bo
 
       <div className="bu-adv">
         {adversarios.map((p) => (
-          <div key={p} className="bu-card bu-assento" data-vez={ctx.currentPlayer === p || undefined}>
+          <div key={p} data-assento={p} className="bu-card bu-assento" data-vez={ctx.currentPlayer === p || undefined}>
             <div style={{ ['--cw' as string]: '30px' }}><Carta verso /></div>
             <div><b>{nome(p)}</b><small>{G.maos[p]?.length ?? 0} cartas{eu && equipe(p) === t ? ' · parceiro' : ''}</small></div>
           </div>

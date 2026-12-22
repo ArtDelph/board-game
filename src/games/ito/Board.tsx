@@ -30,7 +30,7 @@ export function ItoBoard({ G, moves, playerID, matchData }: BoardProps<ItoState>
   const eu = playerID;
   const porId = (id: number) => G.cartas.find((c) => c.id === id) as Carta;
   const minhas = G.cartas.filter((c) => c.dono === eu);
-  const area = TEMAS[Math.ceil(G.topo / 5) - 1];
+  const area = G.areaTurma ?? TEMAS[Math.ceil(G.topo / 5) - 1];
   const temaAtual = G.tema !== null ? area[G.tema] : null;
   const ordenando = G.fase === 'tema' || G.fase === 'ordem';
   const algumPronto = Object.values(G.pronto).some(Boolean);
@@ -89,14 +89,14 @@ export function ItoBoard({ G, moves, playerID, matchData }: BoardProps<ItoState>
 
         <ul className="ito-jogadores" aria-label="Jogadores">
           {Object.keys(G.pronto).map((p) => (
-            <li key={p} data-eu={p === eu || undefined} data-pronto={G.pronto[p] || undefined}>
+            <li key={p} data-assento={p} data-eu={p === eu || undefined} data-pronto={G.pronto[p] || undefined}>
               {nome(p)} · {G.cartas.filter((c) => c.dono === p).length} carta(s){G.pronto[p] ? ' ✓' : ''}
             </li>
           ))}
         </ul>
 
         <section className="ito-tema" aria-label="Temas">
-          <p className="ito-topo-num">Carta do topo: <b>{G.topo}</b> · área {Math.ceil(G.topo / 5) * 5 - 4}–{Math.ceil(G.topo / 5) * 5}</p>
+          <p className="ito-topo-num">Carta do topo: <b>{G.topo}</b> · {G.areaTurma ? 'temas da turma' : `área ${Math.ceil(G.topo / 5) * 5 - 4}–${Math.ceil(G.topo / 5) * 5}`}</p>
           <div className="ito-temas">
             {area.map((t, i) => (
               <button key={i} type="button" className="ito-tbtn" data-ativo={G.tema === i || undefined} disabled={!ordenando || algumPronto || !eu} onClick={() => moves.escolherTema(i)}>{t[0]}</button>

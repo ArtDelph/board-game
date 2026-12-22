@@ -5,6 +5,7 @@ import { games } from '../games';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
+import { dadosJogador } from './prefs';
 import { navegar } from './nav';
 import { API, chamar, lerId, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
@@ -42,8 +43,11 @@ export function Grupo({ id }: { id: string }) {
       const chave = `bg:${game}:${match}`;
       if (!localStorage.getItem(chave) && pos >= 0 && pos < g.jogo!.n) {
         try {
-          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, match, { playerID: String(pos), playerName: g.membros[pos].nome }));
+          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, match, { playerID: String(pos), playerName: g.membros[pos].nome, data: dadosJogador() }));
           localStorage.setItem(chave, JSON.stringify({ playerID: String(pos), credentials: playerCredentials }));
+          // Vincula o assento a conta (historico, ranking e conquistas).
+          const tk = tokenConta();
+          if (tk) fetch(`${API}/conta/assento?${new URLSearchParams({ matchID: match, playerID: String(pos), credentials: playerCredentials })}`, { method: 'POST', headers: { authorization: `Bearer ${tk}` } }).catch(() => {});
         } catch (e) { setMsg(`${msgErro(e)} Use "Tentar entrar de novo".`); return; }
       }
       navegar(`?game=${game}&match=${match}&tema=${t}&grupo=${id}`);

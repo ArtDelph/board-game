@@ -8,6 +8,7 @@ import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
 import { games } from '../games';
+import { dadosJogador } from './prefs';
 
 const lobby = new LobbyClient({ server: API });
 type Cred = { playerID: string; credentials: string };
@@ -126,7 +127,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
         if (!m || !livre) { setErro(m ? 'Sala lotada: todos os assentos foram ocupados.' : 'Não consegui ler a sala. Tente de novo.'); setLogado(false); return; }
         const playerID = String(livre.id);
         try {
-          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}` }));
+          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}`, data: dadosJogador() }));
           const tk = tokenConta();
           if (tk) {
             const q = new URLSearchParams({ matchID, playerID, credentials: playerCredentials });

@@ -1,0 +1,56 @@
+/* Janela "Personalizar" */
+.ap-dlg{text-align:left;font:400 .95rem 'DM Sans',sans-serif}
+.ap-dlg h2{margin:0;font-family:'Fraunces',Georgia,serif}
+.ap-dlg fieldset{border:0;padding:0;margin:14px 0}
+.ap-dlg legend{font-weight:700;margin-bottom:8px}
+.ap-linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ap-op{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #1b2250;background:#fff;color:#1b2250;font:700 .85rem 'DM Sans',sans-serif;cursor:pointer}
+.ap-cor{width:36px;height:36px;border-radius:50%;border:2px solid #1b2250;cursor:pointer}
+.ap-verso{padding:2px;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+.ap-verso img{display:block;width:42px;border-radius:5px}
+.ap-dlg [aria-pressed=true]{box-shadow:0 0 0 3px #f2b632;border-color:#1b2250}
+
+/* Pano da mesa: tons claros, para o texto azul continuar legivel */
+.ap-pano[data-amostra=linho],html[data-pano=linho] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.pife,.pq,.sueca){background:#e6dcc8 repeating-linear-gradient(0deg,#1b22500c 0 1px,transparent 1px 4px) !important;background-image:repeating-linear-gradient(0deg,#1b22500f 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,#1b22500f 0 1px,transparent 1px 4px) !important}
+.ap-pano[data-amostra=feltro],html[data-pano=feltro] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.pife,.pq,.sueca){background:radial-gradient(ellipse at 50% 40%,#bfe0c3,#8fbe9a) !important}
+.ap-pano[data-amostra=madeira],html[data-pano=madeira] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.pife,.pq,.sueca){background:repeating-linear-gradient(90deg,#e3bd8a 0 46px,#d9b07a 46px 48px,#e8c596 48px 110px,#d4a870 110px 112px) !important}
+
+/* Noturno: paginas em azul escuro (cartoes viram azul-marinho) */
+html[data-noite] .ui-pagina,html[data-noite] .hp{--bg:#11152f;--azul:#ece3cc;--tx:#ece3cc;--texto:#ece3cc;--mudo:#a9aecb;background-color:#11152f;color:#ece3cc}
+html[data-noite] :is(.ui-card,.hp-continuar li,.hp-painel){background:#1d2346;color:#ece3cc;border-color:#8b93c4}
+html[data-noite] :is(.ui-btn,.hp-btn,.ui-passo,.hp-passo,.ui-campo input,.hp-filtros input,.hp-filtros select,.hp-opcoes label,.hp-opcoes select,.hp-opcoes input[type=number],.ui-assentos li .ui-assento--livre){background:#262d57;color:#ece3cc !important;border-color:#8b93c4}
+html[data-noite] :is(.ui-btn--primario,.hp-btn--vermelho){background:#d8432a;color:#fff !important}
+html[data-noite] .hp-btn--azul{background:#3b4590;color:#fff !important}
+html[data-noite] :is(.hp-nav,.hp-faixa,.hp-mesa,.hp-rodape){background:#080b1e;color:#fff}
+html[data-noite] .hp :is(.hp-jogo,.hp-jogo strong,.ui-assento){color:#1b2250}
+html[data-noite] .hp-jogo span{color:#3d4468}
+html[data-noite] :is(.ui-passo,.hp-passo) button{background:#ece3cc;color:#11152f}
+/* Nas mesas: so baixa o brilho (nao muda cores, para nada ficar ilegivel) */
+html[data-noite][data-mesa]::after{content:'';position:fixed;inset:0;background:#070a22;opacity:.3;pointer-events:none;z-index:2147483000}
+
+/* Favoritos no catalogo */
+.hp-jogo-box{position:relative;display:grid}
+.hp-fav{position:absolute;top:8px;right:8px;z-index:2;width:40px;height:40px;border-radius:50%;border:2px solid #1b2250;background:#fff;color:#1b2250;font-size:1.3rem;line-height:1;cursor:pointer}
+.hp-fav[aria-pressed=true]{background:#f2b632}
+
+/* Reacoes: botao ao lado do Chat e baloes que somem sozinhos (nao recebem clique) */
+.rx-menu{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;width:260px;margin-bottom:8px;padding:8px;border:2px solid #1b2250;border-radius:12px;background:#f7f0df}
+.rx-menu button{min-width:40px;min-height:40px;border:2px solid #1b2250;border-radius:10px;background:#fff;color:#1b2250;font:700 .9rem 'DM Sans',sans-serif;cursor:pointer}
+.rx-balao{position:fixed;z-index:58;transform:translate(-50%,-50%);padding:4px 12px;border:2px solid #1b2250;border-radius:999px;background:#fff;color:#1b2250;font:700 1.1rem 'DM Sans',sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #1b2250;animation:rx-sobe 2.6s ease both}
+@keyframes rx-sobe{0%{opacity:0;translate:0 10px}12%{opacity:1;translate:0 0}80%{opacity:1}100%{opacity:0;translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.rx-balao{animation:none}}
+
+/* Temas e fotos da turma */
+.tu-lista{display:flex;flex-wrap:wrap;gap:8px}
+.tu-foto{position:relative;width:72px}
+.tu-foto img{display:block;width:72px;height:104px;object-fit:cover;border-radius:8px;border:2px solid #1b2250}
+.tu-foto button{width:100%;min-height:28px;border:0;background:none;color:#d8432a;font:700 .75rem 'DM Sans',sans-serif;cursor:pointer}
+.tu-area{width:100%;min-height:110px;padding:8px 10px;border-radius:12px;border:2px solid #1b2250;background:#fff;color:#1b2250;font:400 .9rem 'DM Sans',sans-serif;resize:vertical}
+
+/* Noturno: janelas e popups continuam claros; cartoes coloridos mantem texto escuro */
+.ap-dlg{--azul:#1b2250}
+html[data-noite] :is(dialog,.cx-form){--bg:#f7f0df;--azul:#1b2250;--tx:#1b2250;--texto:#1b2250;--mudo:#5d6280;color:#1b2250}
+html[data-noite] :is(dialog,.cx-form) :is(.ui-btn,.hp-btn){background:#fff;color:#1b2250 !important;border-color:#1b2250}
+html[data-noite] :is(dialog,.cx-form) :is(.ui-btn--primario,.hp-btn--vermelho){background:#d8432a;color:#fff !important}
+html[data-noite] :is(.ui-assentos li:not(:has(.ui-assento--livre)) .ui-assento,.hp-carta,.hp-nota),html[data-noite] .hp-carta b,html[data-noite] .ui-assentos li:not(:has(.ui-assento--livre)) small{color:#1b2250}
+html[data-noite] .ui-ajuda,html[data-noite] .ui-ajuda::after{color:#1b2250}

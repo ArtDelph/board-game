@@ -45,7 +45,7 @@ export function EscopaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
       <div className="escopa-topo"><b>{status}</b><small>Baralho: {G.monte.length} cartas</small></div>
       <div className="escopa-rivais">
         {rivais.map((p) => (
-          <div key={p} className="escopa-lado">
+          <div key={p} data-assento={p} className="escopa-lado">
             <span className={`escopa-nome ${ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)}{n === 4 && time(p) === meuTime ? ' (dupla)' : ''}</span>
             <div className="escopa-leque">{(G.maos[p] ?? []).map((_, i) => <Carta key={i} verso />)}</div>
           </div>

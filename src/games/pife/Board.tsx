@@ -32,7 +32,7 @@ export function PifeBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Pif
       </div>
       <div className="pife-rivais">
         {rivais.map((p) => (
-          <div key={p} className="pife-rival">
+          <div key={p} data-assento={p} className="pife-rival">
             <span className={`pife-nome ${ctx.currentPlayer === p && !fimMao ? 'vez' : ''}`}>{nome(p)} ({G.maos[p]?.length ?? 0})</span>
             <div className="pife-leque">{(G.maos[p] ?? []).map((c, i) => (fimMao ? <Carta key={i} {...cartaDe(c)} /> : <Carta key={i} verso />))}</div>
           </div>

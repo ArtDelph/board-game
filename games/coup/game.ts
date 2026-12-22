@@ -97,6 +97,8 @@ export interface CoupState {
   desordenou?: { n: number; ator: string; alvo: string; bloqueada: boolean; trocou: boolean };
   /** Ultima Redistribuicao resolvida (so p/ a UI). */
   redistribuiu?: { n: number; ator: string; doador: string; receptor: string; qtd: number };
+  /** Blefes que passaram sem contestacao, por jogador (conquistas; oculto ate o fim). */
+  blefes?: Record<string, number>;
   /** Ultimos Dividendos pagos (so p/ a UI): declarantes que receberam 1 moeda. */
   pagouDividendos?: { n: number; ator: string; pagos: string[] };
   /** `negacao`: Corrupcao (o acusado alegou NAO ter `carta`; `verdade` = de fato nao tinha).
@@ -291,13 +293,21 @@ function aceitarAlegante(c: Ctx2, quem: string) {
   abrirJanela(c);
 }
 
+/** Conta a alegacao que passou sem que o jogador tivesse a carta. So contagem: nao muda regra. */
+function contarBlefe(G: CoupState, p: string, carta: CartaId | null | undefined) {
+  if (carta && !ocultas(G.jogadores[p]).some((x) => x.id === carta)) (G.blefes ??= {})[p] = (G.blefes[p] ?? 0) + 1;
+}
+
 /** Abre (ou atualiza) a janela de contestacao/bloqueio; se ninguem resta, segue. */
 function abrirJanela(c: Ctx2) {
   const { G, ctx } = c;
   const lista = respondentes(G, ctx);
   if (lista.length === 0) {
     // §Bloqueios: "Se ninguem contesta o bloqueio, ele vale" -> acao falha.
-    if (G.etapa === 'responderBloqueio') return bloqueioValeu(c);
+    if (G.etapa === 'responderBloqueio') {
+      contarBlefe(G, G.pendente!.bloqueador!, G.pendente!.cartaBloqueio);
+      return bloqueioValeu(c);
+    }
     if (G.pendente?.alegantes?.length) return resolverAlegantes(c);
     return executar(c);
   }
@@ -310,6 +320,7 @@ function executar(c: Ctx2) {
   const { G } = c;
   const pend = G.pendente!;
   const ator = G.jogadores[pend.ator];
+  if (!pend.contestada) contarBlefe(G, pend.ator, personagemDaAcao(pend.acao));
   switch (pend.acao) {
     case 'ajudaExterna':
       ator.moedas += 2;
@@ -986,7 +997,7 @@ export const CoupGame: Game<CoupState> = {
   },
 
   // Informacao oculta: cartas dos outros escondidas (reveladas visiveis), Corte e compras do Trocar ocultas.
-  playerView: ({ G, playerID }) => {
+  playerView: ({ G, ctx, playerID }) => {
     const jogadores: Record<string, Jogador> = {};
     for (const [p, j] of Object.entries(G.jogadores)) {
       jogadores[p] = {
@@ -997,6 +1008,7 @@ export const CoupGame: Game<CoupState> = {
     const pend = G.pendente;
     return {
       ...G,
+      blefes: ctx.gameover ? G.blefes : undefined,
       jogadores,
       corte: G.corte.map(() => null),
       pendente:

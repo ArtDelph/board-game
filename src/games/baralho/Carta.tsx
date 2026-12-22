@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { usePrefs } from '../../prefs';
 
 /** Baralho francês compartilhado (arte SVG-cards, LGPL; ver assets/baralho). */
 export type Naipe = 'club' | 'diamond' | 'heart' | 'spade';
@@ -21,7 +22,9 @@ type Props = {
 };
 
 /** Carta com proporção 2.5:3.5; tamanho via `--cw` (largura) no pai ou style. */
-export function Carta({ naipe, valor, verso, cor = 'blue', selecionada, desabilitada, onClick, titulo, style, className }: Props) {
+export function Carta({ naipe, valor, verso, cor: corVerso, selecionada, desabilitada, onClick, titulo, style, className }: Props) {
+  const preferido = usePrefs().verso;
+  const cor = corVerso ?? preferido;
   const src = verso || !valor ? url(cor === 'blue' ? 'back' : `back-${cor}`) : valor.startsWith('joker') ? url(valor) : url(`${naipe}_${valor}`);
   return (
     <img src={src} alt={titulo ?? (verso ? 'carta virada' : `${valor} de ${naipe}`)} title={titulo} draggable={false}

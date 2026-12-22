@@ -9,6 +9,7 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
 - Baralho francês (arte `assets/baralho/`, LGPL; componente `src/games/baralho/Carta.tsx`): Truco, Buraco, Sueca, Cacheta, Pôquer, Copas, Mau-Mau, Blackjack, Escopa (2 ou 4 jogadores), Fodinha, Pife, Truco Mineiro prontos (regras em docs/<jogo>.md; opções de sala em `OPC_BARALHO` no Lobby). Sem testes de regras ainda.
+- Personalização: `src/prefs.ts` (favoritos, cor, noturno, pano, verso); cor nos assentos via `data-assento` (jogo novo precisa marcar); ranking/conquistas/fotos em `server/social.ts` (rodar `server/migracao-social.sql`).
 - Próximo: modo livre (sandbox), jogo novo. Dúvidas de Coup conferidas (docs/duvidas.md); Coup tem opção `setup2p`.
 - Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): sala com `edicao` (2ª padrão | 1ª; variantes de texto da 2ª via `ed2`/`~2`, 1ª = texto antigo) e pacotes base, dragons, adventures, legends, xmas, rainbow, apocalypse, chaos, control prontos (Ultimate = `ultimate`). Faltam chaos-control, nsfw (padrão ligado) e extras; Trapped Chest fora. Textos das cartas traduzidos p/ PT em `catalogo/pt.json` (chave = texto em inglês; mostrado na ampliação/bloco; nomes e JPGs ficam em inglês). Quantidades = inventário oficial 2ª ed. Reiniciar `npm run server` antes de jogar.
 

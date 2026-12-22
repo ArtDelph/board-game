@@ -4,10 +4,12 @@ import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useRedu
 import type { BoardProps } from 'boardgame.io/react';
 import { META_PONTOS, type DixitState } from '../../../games/dixit/game';
 import { Ampliar } from '../../Ampliar';
+import { API } from '../../grupoApi';
+import { TOTAL_CARTAS } from '../../../games/dixit/game';
 import './dixit.css';
 
 const urls = import.meta.glob('../../../assets/dixit/[0-9]*.jpeg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const img = (n: number) => urls[`../../../assets/dixit/${String(n).padStart(2, '0')}.jpeg`];
+const arte = (n: number) => urls[`../../../assets/dixit/${String(n).padStart(2, '0')}.jpeg`];
 const verso = Object.values(import.meta.glob('../../../assets/dixit/verso.jpeg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)[0];
 
 const mola = { type: 'spring', bounce: 0, duration: 0.4 } as const;
@@ -27,6 +29,7 @@ function Contador({ valor }: { valor: number }) {
 }
 
 export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<DixitState>) {
+  const img = (n: number) => (n > TOTAL_CARTAS ? `${API}/foto/${G.fotos?.[n - TOTAL_CARTAS - 1]}` : arte(n));
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
   const [sel, setSel] = useState<number | null>(null);
   const [sel2, setSel2] = useState<number | null>(null);
@@ -93,7 +96,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
 
       <ul className="dx-placar" aria-label="Placar">
         {ctx.playOrder.map((p) => (
-          <li key={p} data-narr={p === narrador || undefined} data-eu={p === eu || undefined}>
+          <li key={p} data-assento={p} data-narr={p === narrador || undefined} data-eu={p === eu || undefined}>
             <span>{nome(p)}{p === narrador ? ' 🎨' : ''}</span>
             <b>
               <Contador valor={G.pontos[p]} />

@@ -32,6 +32,9 @@ import capaSaboteur from '../assets/saboteur/capa.jpg';
 import capaUnstable from '../assets/unstable/capa.png';
 import capaEk from '../assets/exploding-kittens/capa.png';
 import pecaXadrez from '../assets/xadrez/wN.svg';
+import { Aparencia } from './Aparencia';
+import { CartasTurma, setupTurma, type Turma } from './CartasTurma';
+import { mudarPrefs, usePrefs } from './prefs';
 import './home.css';
 
 // Dama: tabuleiro desenhado em SVG (sem foto disponivel).
@@ -136,6 +139,8 @@ export function Lobby() {
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todos');
   const [ordem, setOrdem] = useState('nome');
+  const { fav } = usePrefs();
+  const [turma, setTurma] = useState<Turma>({ temas: false, fotos: false });
   const entry = games.find((g) => g.meta.id === id)!;
   const { meta } = entry;
   const [n, setN] = useState(meta.recommended[0]);
@@ -167,7 +172,7 @@ export function Lobby() {
   const fx = FILTROS.find((f) => f.id === filtro)!;
   const lista = games
     .filter((g) => fx.ok(g.meta.minPlayers, g.meta.maxPlayers) && g.meta.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(busca.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')))
-    .sort((a, b) => ordem === 'mais' ? b.meta.maxPlayers - a.meta.maxPlayers : ordem === 'menos' ? a.meta.minPlayers - b.meta.minPlayers : a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
+    .sort((a, b) => Number(fav.includes(b.meta.id)) - Number(fav.includes(a.meta.id)) || (ordem === 'mais' ? b.meta.maxPlayers - a.meta.maxPlayers : ordem === 'menos' ? a.meta.minPlayers - b.meta.minPlayers : a.meta.nome.localeCompare(b.meta.nome, 'pt-BR')));
 
   async function criar() {
     if (busy) return;
@@ -175,7 +180,7 @@ export function Lobby() {
     setBusy(true);
     setMsg('');
     try {
-      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : OPC_BARALHO[meta.id] ? Object.fromEntries(OPC_BARALHO[meta.id].map((o) => [o.k, opc[meta.id + o.k] ?? o.padrao])) : undefined }));
+      const { matchID } = await comRetry(() => lobby.createMatch(meta.id, { numPlayers: n, unlisted: true, setupData: meta.id === 'coup' ? setupCoup(emb, duq, tema, vars) : meta.id === 'saboteur' && s2 ? { expansao: 's2' } : meta.id === 'unstable' && (exps.length || unModo !== 'classico') ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : meta.id === 'unstable-oficial' ? { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) } : meta.id === 'exploding-kittens' ? validarEk({ baralho: ekBar, expansoes: ekExp }, n) : OPC_BARALHO[meta.id] ? Object.fromEntries(OPC_BARALHO[meta.id].map((o) => [o.k, opc[meta.id + o.k] ?? o.padrao])) : setupTurma(meta.id, turma) }));
       // Entra direto na sala; o link pode ser copiado pelo botao no canto da tela.
       location.href = `${location.pathname}?game=${meta.id}&match=${matchID}&tema=${tema}`;
     } catch (e) {
@@ -229,6 +234,7 @@ export function Lobby() {
             <div className="hp-cta">
               <a className="hp-btn hp-btn--vermelho" href="#mesa">Configurar e criar sala</a>
               <a className="hp-btn" href="#jogos">Ver jogos</a>
+              <Aparencia />
             </div>
           </div>
           <div className="hp-hero__arte" aria-hidden>
@@ -257,8 +263,10 @@ export function Lobby() {
           {lista.length === 0 && <p className="hp-msg" role="status">Nenhum jogo com esse filtro. <button type="button" className="hp-limpar" onClick={() => { setBusca(''); setFiltro('todos'); }}>Limpar filtros</button></p>}
           <div className="hp-jogos">
             {lista.map((g) => (
+              <div key={g.meta.id} className="hp-jogo-box">
+              <button type="button" className="hp-fav" aria-pressed={fav.includes(g.meta.id)} aria-label={`Favoritar ${g.meta.nome}`} title={fav.includes(g.meta.id) ? 'Tirar dos favoritos' : 'Favoritar'}
+                onClick={() => mudarPrefs({ fav: fav.includes(g.meta.id) ? fav.filter((x) => x !== g.meta.id) : [...fav, g.meta.id] })}>{fav.includes(g.meta.id) ? '★' : '☆'}</button>
               <button
-                key={g.meta.id}
                 type="button"
                 className={`hp-jogo hp-c1${g.meta.id === id ? ' is-sel' : ''}`}
                 aria-pressed={g.meta.id === id}
@@ -272,6 +280,7 @@ export function Lobby() {
                 <strong>{g.meta.nome}</strong>
                 <span>{g.meta.maxPlayers === 1 ? '1 jogador (solo)' : `${g.meta.minPlayers}–${g.meta.maxPlayers} jogadores`}</span>
               </button>
+              </div>
             ))}
             {!busca && filtro === 'todos' && EM_BREVE.map((e, i) => (
               <div key={i} className={`hp-jogo ${e.cor} is-off`} aria-disabled>
@@ -426,6 +435,8 @@ export function Lobby() {
                   ))}
                 </div>
               </fieldset>}
+
+              <CartasTurma jogo={meta.id} turma={turma} setTurma={setTurma} />
 
               {meta.id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
 

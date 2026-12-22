@@ -14,6 +14,8 @@ import { ComoJogar } from './ComoJogar';
 import { VozGrupo } from './games/voz';
 import { games } from '../games';
 import './index.css';
+import './aparencia.css';
+import './prefs';
 
 function App() {
   const [busca, setBusca] = useState(location.search);
@@ -26,6 +28,7 @@ function App() {
   const q = new URLSearchParams(busca);
   const match = q.get('match');
   const grupo = q.get('grupo');
+  useEffect(() => { document.documentElement.toggleAttribute('data-mesa', !!match); }, [match]);
   return (
     <>
       {!match && <AvisoServidor />}

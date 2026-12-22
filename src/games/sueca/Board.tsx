@@ -18,7 +18,7 @@ export function SuecaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Su
   const Lado = ({ r, cls }: { r: number; cls?: string }) => {
     const p = porRel(r);
     return (
-      <div className={`sueca-lado ${cls ?? ''}`}>
+      <div data-assento={p} className={`sueca-lado ${cls ?? ''}`}>
         <span className={`sueca-nome ${ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)}{dupla(p) === meuTime ? ' (dupla)' : ''}</span>
         <div className="sueca-leque">{(G.maos[p] ?? []).map((_, i) => <Carta key={i} verso />)}</div>
       </div>

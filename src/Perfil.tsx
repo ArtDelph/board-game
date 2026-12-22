@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { API } from './grupoApi';
 import { tokenConta, Avatar, type Eu } from './Conta';
+import { Social } from './Social';
+import { Aparencia } from './Aparencia';
 import { games } from '../games';
 
 type Partida = { jogo: string; matchID: string; fim: number; resultado: 'vitoria' | 'derrota' | 'empate' };
@@ -80,6 +82,7 @@ export function Perfil() {
       <header className="ui-cab">
         <p className="ui-pre"><a href="/">← Lobby</a></p>
         <h1>Sua <em>conta</em></h1>
+        <div><Aparencia className="ui-btn" /></div>
       </header>
       {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
       {msg && <p className="ui-mudo" role="status">{msg}</p>}
@@ -139,6 +142,7 @@ export function Perfil() {
           {!am.amigos.length && !am.recebidos.length && !am.enviados.length && <p className="ui-mudo">Adicione amigos pelo nome de jogador.</p>}
         </section>
       )}
+      {eu && <Social nomeJogo={nomeJogo} />}
       {!erro && !d && <p className="ui-mudo" role="status">Carregando…</p>}
       {d && (
         <>
