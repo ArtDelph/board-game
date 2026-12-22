@@ -50,7 +50,8 @@ span>.ll-mini{display:block}
 .ll-grande{width:clamp(108px,15vmin,150px);box-shadow:0 5px 0 #1b225050}
 .ll-grande[data-sel]{outline:4px solid var(--verm);outline-offset:2px}
 .ll-grande:disabled{filter:grayscale(1) brightness(.8);cursor:not-allowed}
-.ll-lupa{border:0;background:none;color:#4a5076;font:600 .75rem 'DM Sans',sans-serif;text-decoration:underline;cursor:pointer}
+.ll-slot{position:relative}
+.ll-slot .ampliar-btn{width:24px;height:24px;padding:3px;top:-6px;right:-6px}
 .ll-escolha{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 14px;border:2.5px solid var(--azul);border-radius:14px;background:var(--papel);text-align:center}
 .ll-escolha p{margin:0;max-width:46ch}
 .ll-escolha [role=group]{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}

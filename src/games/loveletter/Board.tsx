@@ -4,6 +4,7 @@ import type { BoardProps } from 'boardgame.io/react';
 import { condessaObrigatoria, exigencia, obrigatorio, type Id, type LoveState } from '../../../games/loveletter/game';
 import { CARTAS, cartasDoBaralho, copias, fichasParaVencer, numeros, type CartaId } from '../../../games/loveletter/cartas';
 import { arte, verso } from './arte';
+import { Ampliar } from '../../Ampliar';
 import { useSomLoveLetter } from './useSomLoveLetter';
 import './loveletter.css';
 
@@ -145,7 +146,9 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
                       title={CARTAS[c].texto}>
                       <img src={arte(c, grande)} alt={`${CARTAS[c].valor} ${CARTAS[c].nome}`} />
                     </button>
-                    <button type="button" className="ll-lupa" onClick={() => setZoom(c)}>ampliar</button>
+                    <Ampliar titulo={`${CARTAS[c].valor} · ${CARTAS[c].nome}`} descricao={<p>{CARTAS[c].texto}</p>}>
+                      <img className="ll-zoom" src={arte(c, grande)} alt={CARTAS[c].nome} />
+                    </Ampliar>
                   </motion.div>
                 ))}
                 {!minhaMao.length && <p className="ll-dica">Você está fora desta rodada.</p>}
