@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import type { VitrineState } from '../../../games/vitrine/game';
 import { podeContratarEMostrar, vence, virarMao, type Carta } from '../../../games/vitrine/regras';
 import { Face, Verso } from '../duasfaces/Carta';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
+import { Chega, Giro, Pulo } from '../duasfaces/Anim';
 
 export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<VitrineState>) {
   const eu = playerID ?? undefined;
@@ -43,7 +44,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
   const assento = (p: string) => (
     <article key={p} data-assento={p} className="df-assento" data-vez={(G.etapa !== 'virar' && G.etapa !== 'fim' && G.vez === p) || undefined}>
-      <header><strong>{p === eu ? 'Você' : nome(p)}</strong><span title="Pontos acumulados">★ {G.pontos[p]}</span></header>
+      <header><strong>{p === eu ? 'Você' : nome(p)}</strong><Pulo v={G.pontos[p]} title="Pontos acumulados">★ {G.pontos[p]}</Pulo></header>
       <small>
         {G.mao[p].length} na mão · {G.capturas[p] + G.fichas[p]} na rodada
         {dois ? ` · ${G.passes[p]} contratações` : G.dupla[p] ? ' · contrata+mostra livre' : ''}
@@ -54,7 +55,8 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
   const base = eu ? ctx.playOrder.indexOf(eu) : 0;
   const outros = [...ctx.playOrder.slice(base), ...ctx.playOrder.slice(0, base)].filter((p) => p !== eu);
-  const fila = (cartas: Carta[]) => cartas.map((c, i) => <span key={i} className="df-carta"><Face a={c[0]} b={c[1]} /></span>);
+  // A carta vem de baixo se fui eu que joguei, de cima se foi um adversario.
+  const fila = (cartas: Carta[]) => cartas.map((c, i) => <Chega key={`${G.rodada}-${c[0]}-${c[1]}`} i={i} de={G.dono === eu ? 90 : -90} className="df-carta"><Face a={c[0]} b={c[1]} /></Chega>);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -67,9 +69,9 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
         <section className="df-centro" aria-label="Mesa">
           <div className="df-cartao">
             <small>Rodada {G.rodada} de {ctx.numPlayers}{G.dono ? ` · vitrine de ${G.dono === eu ? 'você' : nome(G.dono)}` : ''}</small>
-            <motion.div key={G.seq} className="df-fila" style={{ minHeight: 96 }} initial={{ scale: 0.9, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
+            <div className="df-fila" style={{ minHeight: 96 }}>
               {G.mesa.length ? fila(G.mesa) : <p className="df-dica">Vitrine vazia</p>}
-            </motion.div>
+            </div>
             <ul className="df-log" aria-label="Histórico">{G.log.slice(-3).map((l) => <li key={l.n}>{frase(l.t)}</li>)}</ul>
             {G.etapa === 'fim' && G.ultimaRodada && (
               <ul className="df-placar">{ctx.playOrder.map((p) => <li key={p}><span>{nome(p)}</span><b>{G.ultimaRodada![p] > 0 ? '+' : ''}{G.ultimaRodada![p]}</b></li>)}</ul>
@@ -84,10 +86,10 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
             {assento(eu)}
             <div className="df-mao">
               {mao.map((c, i) => (
-                <span key={`${c[0]}-${c[1]}`} style={{ display: 'contents' }}>
+                <Chega key={`${G.rodada}-${Math.min(...c)}-${Math.max(...c)}`} i={i} className="df-slot">
                   {pega && <button type="button" className="df-vaga" aria-label={`Encaixar na posição ${i + 1}`} onClick={() => contratar(i)}>+</button>}
-                  <button type="button" className="df-sel df-carta" aria-pressed={!!sel && i >= sel[0] && i <= sel[1]} disabled={!minhaVez || !!pega} onClick={() => escolher(i)} aria-label={`${c[0]} (outro lado ${c[1]})`}><Face a={c[0]} b={c[1]} /></button>
-                </span>
+                  <button type="button" className="df-sel df-carta" aria-pressed={!!sel && i >= sel[0] && i <= sel[1]} disabled={!minhaVez || !!pega} onClick={() => escolher(i)} aria-label={`${c[0]} (outro lado ${c[1]})`}><Giro v={c[0]}><Face a={c[0]} b={c[1]} /></Giro></button>
+                </Chega>
               ))}
               {pega && <button type="button" className="df-vaga" aria-label="Encaixar no fim" onClick={() => contratar(mao.length)}>+</button>}
             </div>

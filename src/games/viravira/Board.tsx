@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'motion/react';
+import { MotionConfig } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { areas, chave, donoDe, objetivo, podeBaixar, podeSomar, type ViraState } from '../../../games/viravira/game';
 import { Face, Verso } from '../duasfaces/Carta';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
+import { Chega, Giro, Pulo } from '../duasfaces/Anim';
 
 export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps<ViraState>) {
   const eu = playerID ?? undefined;
@@ -22,6 +23,14 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   // Indices originais sao mantidos; so a exibicao e ordenada.
   const ordem = mao.map((_, i) => i).sort((a, b) => mao[a][0] - mao[b][0] || mao[a][1] - mao[b][1]);
 
+  // Identidade estavel de cada carta (ha repetidas): vale mesmo depois de virar.
+  const vistas: Record<string, number> = {};
+  const ids = mao.map(([a, b, m]) => {
+    const par = `${G.rodada}-${Math.min(a, b)}-${Math.max(a, b)}-${m}`;
+    vistas[par] = (vistas[par] ?? 0) + 1;
+    return `${par}-${vistas[par]}`;
+  });
+
   const status = ctx.gameover ? `${nome(G.vencedor!)} venceu!`
     : G.etapa === 'fim' ? `Fim da rodada ${G.rodada}`
     : minhaVez ? `Sua vez${dois ? ` (área ${G.area + 1})` : ''}: escolha uma ação`
@@ -34,7 +43,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
       <div key={k} className="df-area" data-ativa={(G.etapa === 'jogar' && k === chave(G.vez, G.area)) || undefined}>
         {dois && <small>Área {k.includes(':') ? 2 : 1}</small>}
         <div className="df-fila">
-          {c.map((x, i) => <motion.span key={`${x[0]}-${x[1]}-${i}`} className="df-mini" initial={{ y: -12, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><Face a={x[0]} b={x[1]} estrela={x[2] === 1} /></motion.span>)}
+          {c.map((x, i) => <Chega key={`${G.rodada}-${x[0]}-${x[1]}-${i}`} i={i} de={donoDe(k) === eu ? 60 : -60} className="df-mini"><Face a={x[0]} b={x[1]} estrela={x[2] === 1} /></Chega>)}
           {!c.length && <small className="df-dica">vazia</small>}
         </div>
         {minhaVez && alheio && c.length > 0 && (
@@ -49,7 +58,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   const assento = (p: string) => (
     <article key={p} data-assento={p} className="df-assento" data-vez={(G.etapa === 'jogar' && G.vez === p) || undefined}>
-      <header><strong>{p === eu ? 'Você' : nome(p)}</strong><span title={`${G.fichas[p]} de ${objetivo(ctx.numPlayers)}`}>● {G.fichas[p]}/{objetivo(ctx.numPlayers)}</span></header>
+      <header><strong>{p === eu ? 'Você' : nome(p)}</strong><Pulo v={G.fichas[p]} title={`${G.fichas[p]} de ${objetivo(ctx.numPlayers)}`}>● {G.fichas[p]}/{objetivo(ctx.numPlayers)}</Pulo></header>
       <small>{G.saiu === p ? 'Saiu da rodada' : `${G.mao[p].length} cartas`}</small>
       {p !== eu && <div style={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 190 }}>{G.mao[p].map((_, i) => <span key={i} className="df-baralho" style={{ width: 9 }}><Verso /></span>)}</div>}
       <div className="df-areas">{areas(ctx).filter((k) => donoDe(k) === p).map(area)}</div>
@@ -83,8 +92,8 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           <section className="df-eu" aria-label="Você">
             {assento(eu)}
             <div className="df-mao">
-              {ordem.map((i) => (
-                <button key={i} type="button" className="df-sel df-carta" aria-pressed={sel.includes(i)} disabled={!minhaVez} onClick={() => alternar(i)} aria-label={`${mao[i][0]} (outro lado ${mao[i][1]})`}><Face a={mao[i][0]} b={mao[i][1]} estrela={mao[i][2] === 1} /></button>
+              {ordem.map((i, pos) => (
+                <Chega key={ids[i]} i={pos} className="df-slot"><button type="button" className="df-sel df-carta" aria-pressed={sel.includes(i)} disabled={!minhaVez} onClick={() => alternar(i)} aria-label={`${mao[i][0]} (outro lado ${mao[i][1]})`}><Giro v={mao[i][0]}><Face a={mao[i][0]} b={mao[i][1]} estrela={mao[i][2] === 1} /></Giro></button></Chega>
               ))}
             </div>
             {minhaVez && (
