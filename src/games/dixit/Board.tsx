@@ -13,7 +13,7 @@ const arte = (n: number) => urls[`../../../assets/dixit/${String(n).padStart(2, 
 const verso = Object.values(import.meta.glob('../../../assets/dixit/verso.jpeg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>)[0];
 
 const mola = { type: 'spring', bounce: 0, duration: 0.4 } as const;
-const molaViva = { type: 'spring', bounce: 0.25, duration: 0.45 } as const;
+const molaViva = { type: 'spring', bounce: 0, duration: 0.4 } as const;
 
 /** Conta de onde o numero esta ate o novo valor (reage a G, nunca o altera). */
 function Contador({ valor }: { valor: number }) {
@@ -35,6 +35,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
   const [sel2, setSel2] = useState<number | null>(null);
   const tres = ctx.numPlayers === 3;
   const [pista, setPista] = useState('');
+  const [voto, setVoto] = useState<number | null>(null); // carta marcada, ainda sem confirmar
+  useEffect(() => { setSel(null); setSel2(null); setVoto(null); }, [G.etapa, G.rodada]);
   useEffect(() => { precarregarSons(); }, []);
   const eu = playerID;
   const narrador = G.narrador;
@@ -66,7 +68,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
   const status =
     G.etapa === 'pista' ? (souNarr ? 'Você é o narrador: escolha uma carta e diga uma pista' : `${nome(narrador)} está escolhendo a carta e a pista…`)
     : G.etapa === 'escolher' ? (souNarr ? 'Aguardando os outros escolherem cartas…' : jaJoguei ? 'Carta enviada. Aguardando os outros…' : (tres ? 'Escolha 2 cartas da sua mão que combinem com a pista' : 'Escolha a carta da sua mão que melhor combina com a pista'))
-    : G.etapa === 'votar' ? (souNarr ? 'Aguardando os votos…' : meuVoto != null ? 'Voto enviado. Aguardando os outros…' : 'Vote na carta do narrador (não vale a sua)')
+    : G.etapa === 'votar' ? (souNarr ? 'Aguardando os votos…' : meuVoto != null ? 'Voto enviado. Aguardando os outros…' : voto != null ? `Carta ${voto + 1} marcada: confirme o voto` : 'Toque na carta que você acha que é do narrador')
     : 'Resultado da rodada';
 
   function acaoMao(c: number) {
@@ -79,6 +81,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
       else setSel2(c);
     }
   }
+  const podeVotar = G.etapa === 'votar' && !!eu && !souNarr && meuVoto == null;
   const podeAgir = (G.etapa === 'pista' && souNarr) || (G.etapa === 'escolher' && !souNarr && !jaJoguei);
 
   return (
@@ -86,7 +89,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
     <div className="dx-mesa">
       <header className="dx-topo">
         <h2>Dixit</h2>
-        <p className="dx-status" role="status" aria-live="polite">
+        <p className="dx-status" role="status" aria-live="polite" data-minha={podeAgir || podeVotar || undefined}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={status} style={{ display: 'inline-block' }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ ...mola, duration: 0.3 }}>{status}</motion.span>
           </AnimatePresence>
@@ -97,7 +100,8 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
       <ul className="dx-placar" aria-label="Placar">
         {ctx.playOrder.map((p) => (
           <li key={p} data-assento={p} data-narr={p === narrador || undefined} data-eu={p === eu || undefined}>
-            <span>{nome(p)}{p === narrador ? ' 🎨' : ''}</span>
+            {G.etapa === 'escolher' && p !== narrador && p in G.jogadas && <svg className="dx-ok" viewBox="0 0 24 24" role="img" aria-label="já jogou"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+            <span>{nome(p)}{p === narrador && <em> narrador</em>}</span>
             <b>
               <Contador valor={G.pontos[p]} />
               <AnimatePresence>
@@ -116,10 +120,14 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
         )}
       </AnimatePresence>
 
+      {G.etapa === 'escolher' && <div className="dx-pilha" aria-hidden="true">{ctx.playOrder.filter((p) => p in G.jogadas).map((p) => (
+        <motion.img key={p} layoutId={p === eu && G.jogadas[p] != null ? `dx-c-${G.jogadas[p]}` : undefined} src={verso} alt="" initial={p === eu ? false : { opacity: 0, y: -20, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={mola} />
+      ))}</div>}
+
       {(G.etapa === 'votar' || G.etapa === 'resultado') && (
-        <div className="dx-cartas" aria-label="Cartas da mesa">
+        <div className="dx-cartas" aria-label="Cartas da mesa" data-n={G.mesa.length}>
           {G.mesa.map((m, i) => {
-            const minha = m.dono === eu;
+            const minha = !!eu && m.dono === eu;
             const certa = G.etapa === 'resultado' && m.dono === narrador;
             const votantes = G.etapa === 'resultado' ? Object.entries(G.votos).filter(([, v]) => v === i).map(([p]) => nome(p)) : [];
             return (
@@ -130,19 +138,20 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0, scale: certa ? 1.06 : 1, zIndex: certa ? 2 : 0 }}
                 transition={{ ...mola, delay: certa ? 0.1 : i * 0.07 }}
-                whileHover={G.etapa === 'votar' && !souNarr && !minha && meuVoto == null && eu ? { y: -4 } : undefined}
+                whileHover={podeVotar && !minha ? { y: -4 } : undefined}
                 whileTap={{ scale: 0.97 }}
                 data-certa={certa || undefined}
-                data-voto={meuVoto === i || undefined}
-                disabled={G.etapa !== 'votar' || souNarr || minha || meuVoto != null || !eu}
-                onClick={() => moves.votar(i)}
+                data-voto={meuVoto === i || (podeVotar && voto === i) || undefined}
+                aria-pressed={podeVotar ? voto === i : undefined}
+                disabled={!podeVotar || minha}
+                onClick={() => setVoto(voto === i ? null : i)}
                 aria-label={`Carta ${i + 1}${minha ? ' (sua)' : ''}`}
               >
                 <motion.span className="dx-face" initial={{ rotateY: 180 }} animate={{ rotateY: 0 }} transition={{ ...mola, duration: 0.6, delay: 0.15 + i * 0.09 }}>
                   <img src={img(m.carta)} alt="" draggable={false} />
                   <img className="dx-verso" src={verso} alt="" draggable={false} />
                 </motion.span>
-                {minha && G.etapa === 'votar' && <em>Sua</em>}
+                {G.etapa === 'votar' && <em>{minha ? 'Sua' : i + 1}</em>}
                 {G.etapa === 'resultado' && (
                   <small>
                     {m.dono ? nome(m.dono) : ''}
@@ -162,6 +171,10 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
       {G.etapa === 'resultado' && !vencedores && !souNarr && <p className="dx-rodada">Aguardando {nome(narrador)} avançar…</p>}
       {G.etapa === 'resultado' && !vencedores && souNarr && <button type="button" className="dx-btn" onClick={() => moves.proxima()}>Próxima rodada</button>}
 
+      {podeVotar && voto != null && (
+        <div className="dx-acao"><button type="button" className="dx-btn" onClick={() => { moves.votar(voto); setVoto(null); }}>Votar na carta {voto + 1}</button></div>
+      )}
+
       {podeAgir && sel != null && (souNarr || !tres || sel2 != null) && (
         <div className="dx-acao">
           {souNarr ? (
@@ -176,7 +189,7 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
       )}
 
       {eu && (
-        <div className="dx-mao" aria-label="Sua mão">
+        <div className="dx-mao" aria-label="Sua mão" data-calma={!podeAgir || undefined} data-n={minhaMao.length}>
           {minhaMao.map((c, i) => (
             <div key={c} className="dx-wrap">
             <motion.button
@@ -201,16 +214,12 @@ export function DixitBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Di
         </div>
       )}
 
-      {G.etapa === 'escolher' && <div className="dx-pilha" aria-hidden="true">{ctx.playOrder.filter((p) => G.jogadas[p] != null).map((p) => (
-        <motion.img key={p} layoutId={p === eu ? `dx-c-${G.jogadas[p]}` : undefined} src={verso} alt="" initial={p === eu ? false : { opacity: 0, y: -20, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={mola} />
-      ))}</div>}
-
       {vencedores && (
         <motion.div className="dx-fim" role="alertdialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
           <motion.div initial={{ opacity: 0, scale: 0.92, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={molaViva}>
             <h2>{vencedores.length > 1 ? 'Empate!' : `${nome(vencedores[0])} venceu!`}</h2>
             <ul>{ctx.playOrder.map((p) => <li key={p}>{nome(p)}: {G.pontos[p]}</li>)}</ul>
-            <a className="dx-btn" href={location.pathname}>Voltar ao lobby</a>
+            <a className="dx-btn" href={location.pathname}>Voltar ao início</a>
           </motion.div>
         </motion.div>
       )}

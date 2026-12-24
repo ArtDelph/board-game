@@ -1,0 +1,180 @@
+/* Base das mesas de baralho. Medidas: --cw (carta) x --z (zoom por altura/largura da tela).
+   Fixos na tela: botões no topo à direita; Voz embaixo à esquerda e Chat embaixo à direita.
+   Celular em pé: --fixo-topo e --fixo-base reservam as duas faixas. Telas largas: as ações ficam entre Voz e Chat. */
+.mb {
+  --z: 1; --cw: 72px; --azul: #1b2250; --papel: #fffaf0; --verm: #d8432a; --verm-tx: #b8321d; --verm-btn: #c93a22; --ouro: #f2b632; --ouro-claro: #fbe3a6; --verde: #2a6b3a;
+  --lado: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --fixo-topo: calc(max(6px, env(safe-area-inset-top)) + clamp(36px, 5.5vmin, 44px) + 8px); --fixo-base: 60px;
+  box-sizing: border-box; height: 100vh; height: 100dvh; overflow: hidden;
+  display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 8px;
+  padding: var(--fixo-topo) var(--lado) var(--fixo-base);
+  background: #f7f0df; color: var(--azul); font: 400 14px/1.3 'DM Sans', system-ui, sans-serif;
+}
+.mb p, .mb h2, .mb h3 { margin: 0; }
+.mb-so-leitor { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Topo */
+.mb-topo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; text-align: center; }
+.mb-status { max-width: 100%; padding: 4px 16px; border: 2px solid var(--azul); border-radius: 16px; background: var(--papel); font: 600 1.05rem/1.25 'Fraunces', Georgia, serif; text-wrap: balance; box-shadow: 0 2px 0 var(--azul); transition: background .2s; }
+.mb-status[data-minha] { background: var(--ouro); }
+.mb-status > span { display: inline-block; animation: mb-entra .28s cubic-bezier(.2, .9, .25, 1); }
+.mb-info { flex: 0 1 auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 12px; font-size: 13px; font-weight: 500; }
+@keyframes mb-entra { from { opacity: 0; transform: translateY(5px); } }
+
+/* Meio: rola sozinho se faltar altura; a mão e as ações nunca saem da tela */
+.mb-area { min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 5px 5px 6px; }
+.mb-area > * { flex: none; }
+.mb-adv { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 168px)); justify-content: center; gap: 8px; }
+.mb-centro { margin: auto; max-width: 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; }
+.mb-papel { box-sizing: border-box; max-width: 100%; padding: 10px 12px; border: 2px solid var(--azul); border-radius: 16px; background: var(--papel); box-shadow: 0 4px 0 var(--azul); }
+
+/* Assentos (a cor do jogador vem do chat por borda e sombra; a vez usa fundo e contorno) */
+.mb-assento { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px; border: 2px solid var(--azul); border-radius: 12px; background: var(--papel); font-size: 12px; text-align: center; }
+.mb-assento strong, .mb-euchip strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.mb-assento[data-vez], .mb-euchip[data-vez] { background: var(--ouro-claro); outline: 3px solid var(--ouro); outline-offset: 2px; }
+.mb-assento[data-fora] { background: #e9e2d1; color: #4c5274; border-style: dashed; }
+.mb-assento__linha { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 5px; min-height: 18px; }
+.mb-assento__linha > b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.mb-dupla { color: var(--verde); font-weight: 700; }
+.mb-macinho { --cw: 16px; --z: 1; display: flex; }
+.mb-macinho img { border-radius: 3px !important; box-shadow: 0 0 0 1px #1b225066 !important; }
+.mb-macinho img + img { margin-left: -12px; }
+.mb-cam:empty { display: none; }
+.mb-cam { display: block; width: 72px; border-radius: 8px; overflow: hidden; }
+.mb-cam video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* Minha mão */
+.mb-eu { min-width: 0; width: 100%; max-width: 980px; justify-self: center; }
+.mb-euchip { flex: none; min-width: 0; max-width: 46%; box-sizing: border-box; min-height: 30px; display: flex; align-items: center; gap: 6px; padding: 2px 10px; border: 2px solid var(--azul); border-radius: 10px; background: var(--papel); font-size: 13px; white-space: nowrap; }
+.mb-euchip .mb-cam { width: 36px; }
+.mao__topo { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 3px; }
+.mao__dica { flex: 1; min-width: 0; font-size: 13px; line-height: 1.2; font-weight: 500; text-align: center; text-wrap: balance; }
+.mao__dica[data-aviso] { color: var(--verm-tx); font-weight: 700; }
+/* Com botao extra, a dica ganha uma linha so dela */
+.mao__topo:has(.mb-ordenar) { flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.mao__topo:has(.mb-ordenar) .mao__dica { flex: 1 0 100%; order: 3; min-height: 16px; }
+@media (min-width: 600px) { .mao__topo:has(.mb-ordenar) { flex-wrap: nowrap; } .mao__topo:has(.mb-ordenar) .mao__dica { flex: 1; order: 0; } }
+.mao__leque { position: relative; margin-top: 14px; }
+.mao__carta { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; border-radius: 7px; line-height: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .3s cubic-bezier(.2, .9, .25, 1); }
+.mao__carta[data-parada] { cursor: default; }
+.mao__carta .cm { transition: transform .18s cubic-bezier(.2, .9, .25, 1); }
+.mao__carta[aria-pressed=true] .cm { transform: translateY(-12px); }
+.mao__carta[aria-pressed=true] .cm .carta-fr { outline: 3px solid var(--verm); }
+.mao__carta:active:not([data-parada]) .cm { transform: translateY(-4px) scale(.98); }
+@media (hover: hover) { .mao__carta:hover:not([data-parada], [aria-disabled], [aria-pressed=true]) .cm { transform: translateY(-7px); } }
+.mao__carta:focus-visible { outline: none; }
+.mao__carta:focus-visible .carta-fr { outline: 3px solid var(--azul); outline-offset: 2px; }
+.mao__nova { position: absolute; right: 4px; top: 4px; width: 10px; height: 10px; border: 2px solid var(--azul); border-radius: 50%; background: var(--ouro); }
+.mao__vazia { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 500; }
+
+/* Carta na mesa */
+.cm { position: relative; display: inline-block; flex: none; padding: 0; border: 0; background: none; line-height: 0; border-radius: 6px; color: inherit; font: inherit; }
+button.cm { cursor: pointer; touch-action: manipulation; }
+button.cm:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
+.cm .carta-fr { display: block; box-shadow: 0 0 0 1px #1b225055, 0 2px 0 #1b225055 !important; }
+.cm[data-marca=ouro] .carta-fr { outline: 3px solid var(--ouro); }
+.cm[data-marca=verm] .carta-fr { outline: 3px solid var(--verm); }
+.cm[data-marca=venceu] .carta-fr { outline: 4px solid var(--ouro); }
+.cm[data-apagada] { filter: grayscale(.75) brightness(.8); }
+.cm__indice { position: absolute; left: 1px; top: 1px; box-sizing: border-box; width: calc(var(--cw) * var(--z) * .37); padding: 2px 0 3px; display: grid; justify-items: center; gap: 1px; border-radius: 5px 0 7px 0; background: #fff; color: #1b2250; font: 700 calc(var(--cw) * var(--z) * .29)/1 'DM Sans', sans-serif; pointer-events: none; }
+.cm__indice b { font-weight: 800; letter-spacing: -.06em; }
+.cm__indice i { font-style: normal; font-size: .95em; }
+.cm__indice[data-verm], .mini[data-verm] { color: var(--verm-tx, #b8321d); }
+.mini { box-sizing: border-box; width: 26px; height: 36px; flex: none; display: inline-grid; place-content: center; justify-items: center; border: 1.5px solid #1b2250; border-radius: 5px; background: #fff; color: #1b2250; font: 800 14px/1 'DM Sans', sans-serif; }
+.mini i { font-style: normal; font-size: 15px; }
+.mini b { letter-spacing: -.05em; }
+.mini[data-marca=ouro] { background: var(--ouro-claro); }
+.mb-info .mini { width: auto; height: 22px; padding: 0 5px; grid-auto-flow: column; align-items: center; gap: 1px; }
+.mini--verso { --cw: 24px; --z: 1; border: 0; overflow: hidden; }
+.mb-vaga { display: block; box-sizing: border-box; width: calc(var(--cw) * var(--z)); aspect-ratio: 2.5 / 3.5; border: 2px dashed #1b225066; border-radius: 7px; }
+.mb-vaga[data-vez] { border: 3px dashed var(--verm-tx); background: var(--ouro-claro); }
+
+/* Monte e descarte */
+.mb-pilhas { display: flex; justify-content: center; align-items: flex-start; gap: 20px; }
+.mb-pilha { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 6px; min-width: 72px; border: 2px solid transparent; border-radius: 12px; background: none; color: var(--azul); font: 600 13px/1.2 'DM Sans', sans-serif; text-align: center; }
+.mb-pilha__carta { position: relative; display: block; border-radius: 7px; line-height: 0; }
+.mb-pilha__carta[data-grossa] { box-shadow: 2px 3px 0 -1px #fff, 2px 3px 0 0 #1b225088, 4px 6px 0 -1px #fff, 4px 6px 0 0 #1b225088; }
+button.mb-pilha { cursor: pointer; border-color: var(--azul); background: var(--ouro-claro); box-shadow: 0 3px 0 var(--azul); touch-action: manipulation; transition: transform .12s, box-shadow .12s, background .15s; }
+button.mb-pilha:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--azul); }
+button.mb-pilha:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+@media (hover: hover) { button.mb-pilha:hover { background: var(--ouro); } }
+
+/* Vaza em cruz: 2 cartas de altura, laterais centradas */
+.mb-cruz { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 10px; align-items: center; justify-items: center; }
+.mb-cruz__vaga { line-height: 0; }
+.mb-cruz__vaga[data-lado='0'] { grid-area: 2 / 2; }
+.mb-cruz__vaga[data-lado='1'] { grid-area: 1 / 1 / 3 / 2; }
+.mb-cruz__vaga[data-lado='2'] { grid-area: 1 / 2; }
+.mb-cruz__vaga[data-lado='3'] { grid-area: 1 / 3 / 3 / 4; }
+
+/* Ações */
+.mb-base { min-height: 47px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; text-align: center; }
+.mb-lance { font-weight: 600; text-wrap: balance; }
+.mb-btn { box-sizing: border-box; min-height: 44px; padding: 6px 16px; border: 2px solid var(--azul); border-radius: 12px; background: var(--azul); color: #fff; font: 700 15px/1.15 'DM Sans', sans-serif; cursor: pointer; box-shadow: 0 3px 0 #0d1130; touch-action: manipulation; transition: transform .12s, box-shadow .12s, background .15s; }
+.mb-btn--jogar { background: var(--verm-btn); box-shadow: 0 3px 0 var(--azul); }
+.mb-btn--ouro { background: var(--ouro); color: var(--azul); box-shadow: 0 3px 0 var(--azul); }
+.mb-btn--papel { background: var(--papel); color: var(--azul); box-shadow: 0 3px 0 var(--azul); }
+.mb-btn--sair { background: var(--papel); color: var(--verm-tx); box-shadow: 0 3px 0 var(--azul); }
+@media (hover: hover) { .mb-btn:hover:not(:disabled) { transform: translateY(-1px); } .mb-btn--papel:hover:not(:disabled), .mb-btn--sair:hover:not(:disabled) { background: var(--ouro-claro); } }
+.mb-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--azul); }
+.mb-btn:disabled { background: #e9e2d1; color: #5d6280; border-style: dashed; box-shadow: none; cursor: not-allowed; }
+.mb-btn:focus-visible, .mb-ordenar:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+.mb-ordenar { position: relative; flex: none; min-height: 32px; padding: 2px 10px; border: 2px solid var(--azul); border-radius: 10px; background: var(--papel); color: var(--azul); font: 700 12.5px 'DM Sans', sans-serif; cursor: pointer; }
+.mb-ordenar::after { content: ''; position: absolute; inset: -7px 0; }
+
+/* Quadro de resultado */
+.mb-fim { display: grid; gap: 8px; justify-items: center; }
+.mb-fim h2 { font: 600 1.2rem/1.2 'Fraunces', Georgia, serif; text-align: center; text-wrap: balance; }
+.mb-tabela { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.mb-tabela th, .mb-tabela td { padding: 3px 10px; text-align: right; border-bottom: 1px solid #1b225033; }
+.mb-tabela :is(th, td):first-child { text-align: left; }
+.mb-tabela tr:last-child td { border: 0; }
+.mb-tabela--total tr:last-child td { font-weight: 800; }
+.mb-maos { display: grid; gap: 6px; width: 100%; }
+.mb-maos > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 3px; }
+.mb-maos b { width: 100%; text-align: center; font-size: 13px; }
+
+.voo-carta { position: fixed; z-index: 45; border-radius: 6px; background: #fff; box-shadow: 0 6px 14px #1b225055; pointer-events: none; will-change: transform; }
+
+/* Zoom */
+@media (max-height: 820px), (max-width: 820px) { .mb { --z: .88; } }
+@media (max-width: 480px) { .mb { --z: .75; } .mb-papel { padding: 6px 10px; } }
+@media (max-height: 480px) { .mb { --z: .64; gap: 6px; } }
+
+/* Telas largas e celular deitado: ações na faixa entre Voz (esquerda) e Chat (direita) */
+@media (min-width: 760px), (min-width: 600px) and (max-height: 480px) {
+  .mb { --fixo-base: 10px; }
+  .mb-base { padding-inline: 236px 148px; }
+}
+@media (min-width: 1100px) { .mb-base { padding-inline: 236px; } }
+
+/* Deitado: adversários ao lado do centro */
+@media (min-width: 600px) and (max-height: 480px) {
+  .mb-area { flex-direction: row; align-items: flex-start; }
+  .mb-area > .mb-adv { flex: none; margin: auto 0 auto auto; width: min(38%, 340px); grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  .mb-area > .mb-centro { flex: 0 1 auto; min-width: 0; margin: auto auto auto 0; }
+  .mb-area > .mb-centro:first-child { margin-left: auto; }
+  .mb-papel { padding: 4px 12px; }
+  .mb-cruz { --cw: 64px; }
+  .mao__topo { min-height: 32px; }
+  .mao__leque { margin-top: 12px; }
+}
+
+/* Topo na mesma linha dos botões fixos, quando sobra largura e não há a barra do grupo à esquerda.
+   320px = 5 botões + a pílula "até 00:00" da sala pausada. */
+@media (min-width: 600px) and (max-height: 480px) {
+  :root:not(:has(.grupo-barra)) .mb { --fixo-topo: max(6px, env(safe-area-inset-top)); }
+  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 40px; padding-right: 304px; }
+}
+@media (min-width: 1100px) and (min-height: 481px) {
+  :root:not(:has(.grupo-barra)) .mb { --fixo-topo: 10px; }
+  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 48px; padding-inline: 326px; }
+}
+/* Fim de partida: a faixa de revanche (.fim) flutua logo acima de Voz e Chat; some do lugar ao ser fechada */
+:root:has(.fim) .mb { --fixo-base: 144px; }
+:root:has(.fim) .mb-base { display: none; }
+@media (max-height: 480px) { :root:has(.fim) .mb-eu { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mb *, .mb *::before, .mb *::after { animation: none !important; transition: none !important; }
+}

@@ -3,7 +3,7 @@ import { animate, motion, useAnimate, useMotionValue, useReducedMotion, useTrans
 
 // Efeitos visuais do Skull: apenas reagem a mudancas de G; nunca alteram o jogo.
 export const mola = { type: 'spring', bounce: 0, duration: 0.35 } as const;
-export const molaViva = { type: 'spring', bounce: 0.25, duration: 0.4 } as const;
+export const molaViva = { type: 'spring', bounce: 0, duration: 0.35 } as const;
 
 /** Origem do disco que acabou de sair da minha mao (rect em px de viewport). */
 export type Origem = { r: DOMRect; t: number } | null;

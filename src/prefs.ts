@@ -32,7 +32,7 @@ export function mudarPrefs(p: Partial<Prefs>) {
   aplicar();
   ouvintes.forEach((f) => f());
 }
-export const usePrefs = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; }, prefs);
+export const usePrefs = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; }, prefs, prefs);
 
 /** Dados do assento enviados ao entrar na sala (os outros veem em matchData[].data). */
 export const dadosJogador = () => (atual.cor ? { cor: atual.cor } : undefined);

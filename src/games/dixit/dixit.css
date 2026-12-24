@@ -1,35 +1,64 @@
-.dx-mesa{min-height:100dvh;padding:56px 14px 64px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
-.dx-topo{text-align:center}.dx-topo h2{margin:0;font-family:'Fraunces',serif;font-size:1.6rem}
-.dx-status{margin:4px 0;font-weight:600}.dx-rodada{margin:0;opacity:.7;font-size:.85rem}
-.dx-placar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.dx-placar li{display:flex;gap:10px;padding:4px 12px;border-radius:999px;border:2px solid #1b2250;background:#fff}
-.dx-placar li[data-narr]{background:#f2b632}.dx-placar li[data-eu]{outline:2px dashed #d8432a;outline-offset:2px}
-.dx-placar small{color:#d8432a}
-.dx-pista{margin:0;font:italic 600 1.5rem 'Fraunces',serif;text-align:center}
-.dx-cartas,.dx-mao{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.dx-carta{position:relative;width:clamp(92px,15vw,170px);aspect-ratio:479/722;padding:0;border:3px solid #1b2250;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+/* Mesa do Dixit. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas.
+   --mesa/--mao = largura das cartas; sao calculadas por colunas no celular. */
+.dx-mesa{--mesa:clamp(92px,min(15vw,21dvh),170px);--mao:clamp(80px,min(12vw,18dvh),140px);height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.dx-mesa>*{flex:none}
+html[data-pano] .dx-mesa{background-origin:border-box!important}
+.dx-topo{text-align:center;max-width:100%}.dx-topo h2{margin:0 0 4px;font:600 1.5rem/1.1 'Fraunces',Georgia,serif}
+.dx-status{margin:0;padding:5px 14px;border:2px solid #1b2250;border-radius:999px;background:#fffdf7;box-shadow:0 2px 0 #1b2250;font-weight:700}.dx-rodada{margin:6px 0 0;color:#4a5076;font-size:.85rem}
+.dx-status[data-minha]{background:#f2b632}
+.dx-placar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dx-placar li{display:flex;gap:10px;padding:3px 12px;border-radius:999px;border:2px solid #1b2250;background:#fffdf7}
+.dx-placar li[data-narr]{background:#f2b632}.dx-placar li[data-eu] span{font-weight:700}.dx-placar em{font-style:normal;font-size:.8rem;font-weight:500}
+.dx-placar b{display:inline-flex;gap:3px;font-variant-numeric:tabular-nums}.dx-placar small{display:inline-block;color:#b0331c}.dx-placar li[data-narr] small{color:#1b2250}
+.dx-pista{margin:0;max-width:100%;font:italic 600 clamp(1.2rem,4.6vmin,1.6rem)/1.2 'Fraunces',Georgia,serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.dx-cartas,.dx-mao{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;max-width:100%}
+.dx-wrap{position:relative;display:block}
+.dx-carta{position:relative;display:block;width:var(--mesa);aspect-ratio:479/722;padding:0;border:3px solid #1b2250;border-radius:10px;overflow:hidden;background:#fffdf7;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;transition:border-color .15s,box-shadow .15s}
 .dx-carta img{width:100%;height:100%;object-fit:cover;display:block}
 .dx-carta:disabled{cursor:default}
-.dx-carta[data-sel]{border-color:#d8432a;box-shadow:0 6px 0 #d8432a}
+.dx-carta[data-sel]{border-color:#d8432a;box-shadow:0 5px 0 #d8432a}
 .dx-carta[data-voto]{border-color:#d8432a;box-shadow:0 0 0 3px #d8432a}
-.dx-carta[data-certa]{border-color:#2f9e44;box-shadow:0 0 0 4px #2f9e44}
-.dx-carta em{position:absolute;top:4px;left:4px;padding:1px 8px;border-radius:999px;background:#f2b632;font-style:normal;font-weight:700;font-size:.75rem}
-.dx-carta small{position:absolute;inset:auto 0 0;padding:4px;background:rgba(27,34,80,.85);color:#fff;font-size:.72rem}
-.dx-mao{margin-top:auto}.dx-carta--mao{width:clamp(80px,12vw,140px)}
-.dx-acao form{display:flex;gap:8px}.dx-acao input{min-width:min(70vw,360px);padding:8px 12px;border-radius:10px;border:2px solid #1b2250;font:inherit}
-.dx-btn{font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #1b2250}
-.dx-btn:disabled{opacity:.5}
-.dx-pilha{display:flex}.dx-pilha img{width:44px;margin-left:-26px;border-radius:5px;border:2px solid #1b2250}
-.dx-fim{position:fixed;inset:0;display:grid;place-items:center;background:rgba(27,34,80,.7);z-index:60}
-.dx-fim>div{background:#f7f0df;padding:28px 36px;border-radius:16px;border:3px solid #1b2250;text-align:center}
-.dx-fim ul{list-style:none;padding:0}
-.dx-carta--mesa{overflow:visible;background:transparent}
-.dx-face{position:absolute;inset:0;display:block;transform-style:preserve-3d;transform:perspective(900px)}
+.dx-carta[data-certa]{border-color:#2f7a45;box-shadow:0 0 0 4px #2f7a45}
+.dx-carta em{position:absolute;top:4px;left:4px;z-index:1;min-width:24px;padding:1px 7px;border-radius:999px;border:1.5px solid #1b2250;background:#f2b632;color:#1b2250;font-style:normal;font-weight:700;font-size:.78rem;text-align:center}
+.dx-carta small{position:absolute;inset:auto 0 0;z-index:1;display:flex;flex-wrap:wrap;gap:3px;align-items:center;padding:4px 5px;border-radius:0 0 7px 7px;background:#1b2250e6;color:#fff;font-size:.78rem;overflow-wrap:anywhere;text-align:left}
+.dx-carta--mesa{overflow:visible;background:transparent;perspective:900px}
+.dx-face{position:absolute;inset:0;display:block;transform-style:preserve-3d}
 .dx-face img{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .dx-face .dx-verso{transform:rotateY(180deg)}
-.dx-carta--mesa small{z-index:1;border-radius:0 0 7px 7px;display:flex;flex-wrap:wrap;gap:3px;align-items:center}
-.dx-voto{display:inline-block;padding:0 6px;border-radius:999px;background:#f2b632;color:#1b2250;font-weight:700}
-.dx-placar b{display:inline-flex;gap:2px;font-variant-numeric:tabular-nums}.dx-placar small{display:inline-block}
-@media (prefers-reduced-motion:reduce){.dx-carta{transition:none}.dx-face{transform:none}.dx-face .dx-verso{display:none}}
+.dx-voto{display:inline-block;padding:0 7px;border-radius:999px;background:#f2b632;color:#1b2250;font-weight:700}
+.dx-mao{margin-top:auto;padding-top:14px}.dx-carta--mao{width:var(--mao)}
+/* Sem nada a fazer com a mao: ela recua para as cartas da mesa ficarem grandes */
+.dx-mao[data-calma]{--mao:clamp(46px,min(9vw,12dvh),96px);gap:6px;padding-top:0}
+.dx-acao{max-width:100%}.dx-acao form{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.dx-acao input{flex:1 1 200px;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid #1b2250;background:#fff;color:inherit;font:inherit}
+.dx-btn{display:inline-flex;align-items:center;min-height:44px;font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;text-decoration:none;box-shadow:0 3px 0 #1b2250}
+.dx-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1b2250}
+.dx-btn:disabled{opacity:.5}
+.dx-mesa :is(button,input,a):focus-visible{outline:3px solid #d8432a;outline-offset:2px}
+.dx-pilha{display:flex;padding-left:26px}.dx-pilha img{width:44px;margin-left:-26px;border-radius:5px;border:2px solid #1b2250}
+.dx-fim{position:fixed;inset:0;display:grid;place-items:center;background:#1b2250b3;z-index:40}
+.dx-fim>div{max-width:92vw;max-height:92dvh;overflow:auto;background:#f7f0df;padding:24px 32px;border-radius:16px;border:3px solid #1b2250;box-shadow:0 6px 0 #1b2250;text-align:center}
+.dx-fim h2{margin:0;font-family:'Fraunces',Georgia,serif}.dx-fim ul{list-style:none;padding:0}
 
-.dx-wrap{position:relative;display:inline-block}
+@media (max-width:640px),(max-height:520px){
+  .dx-mesa{gap:9px;padding-inline:8px}
+  .dx-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .dx-status{padding:4px 12px}.dx-placar li{padding:2px 10px;font-size:.88rem}
+  .dx-mao[data-calma] .ampliar-btn{display:none}
+}
+/* Em pe: 3 cartas por linha (4 quando sao 7 ou mais) */
+@media (max-width:640px) and (max-aspect-ratio:4/3){
+  .dx-mesa{--mesa:min(calc((100vw - 36px) / 3),150px);--mao:min(calc((100vw - 36px) / 3),150px)}
+  .dx-mao[data-n="7"]{--mao:calc((100vw - 46px) / 4)}
+  .dx-mao[data-calma]{--mao:calc((100vw - 52px) / 7)}
+}
+/* Deitado: as cartas cabem numa fileira so */
+@media (max-height:520px) and (min-aspect-ratio:4/3){
+  .dx-mesa{--mesa:min(calc((100vw - 80px) / 7),118px);--mao:min(calc((100vw - 80px) / 7),118px)}
+  .dx-mao[data-calma]{--mao:44px}
+}
+@media (prefers-reduced-motion:reduce){.dx-carta{transition:none}}
+.dx-ok{align-self:center;width:14px;height:14px;margin-right:-4px;color:#2f7a45}
+
+/* Fim: abaixo dos botoes fixos (50) e da faixa de revanche (.fim, 49), que ficam com espaco proprio em cima e embaixo */
+.dx-fim{grid-template-rows:minmax(0,1fr);padding:54px 8px 126px}.dx-fim>div{max-height:100%;overflow:auto}
+@media (max-height:520px){.dx-fim{padding-bottom:112px}.dx-fim>div{padding-block:12px}}

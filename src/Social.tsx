@@ -24,7 +24,7 @@ export function Social({ nomeJogo }: { nomeJogo: (id: string) => string }) {
         {!d.placar.length && <p className="ui-mudo">Nenhuma partida entre amigos neste mês.</p>}
         {d.placar.map((p) => (
           <div key={p.jogo} style={{ width: '100%' }}>
-            <p className="ui-pre">{nomeJogo(p.jogo)}</p>
+            <p className="ui-sub">{nomeJogo(p.jogo)}</p>
             <ol style={{ margin: 0, textAlign: 'left' }}>
               {p.linhas.map((l, i) => <li key={i}>{l.nome}: {l.v} vitória{l.v === 1 ? '' : 's'} em {l.n}</li>)}
             </ol>

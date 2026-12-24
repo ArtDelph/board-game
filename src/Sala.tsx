@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { LobbyClient } from 'boardgame.io/client';
 import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
 import { tokenConta } from './Conta';
@@ -7,22 +6,12 @@ import { API } from './grupoApi';
 import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
-import { games } from '../games';
+import { catalogo as games } from '../games/metas';
 import { TelaCarregando } from './TelaCarregando';
-import { dadosJogador } from './prefs';
+import { chaveSala, lerCred, lobby, semSala, sentar, type Cred } from './assento';
 
-const lobby = new LobbyClient({ server: API });
-type Cred = { playerID: string; credentials: string };
 type Fase = 'carregando' | 'ok' | 'inexistente' | 'erro';
 
-/** 404 da partida (nao confundir com "Game not found" = servidor desatualizado). */
-const semSala = (e: unknown) => {
-  const s = `${(e as Error)?.message ?? e} ${String((e as { details?: unknown })?.details ?? '')}`;
-  return /404|not found/i.test(s) && !/Game .* not found/i.test(s);
-};
-const lerCred = (chave: string): Cred | null => {
-  try { const c = JSON.parse(localStorage.getItem(chave) ?? 'null'); return c?.credentials ? c : null; } catch { return null; }
-};
 
 type Pausa = { pausadaEm: number | null; expiraEm: number | null; max?: number };
 const hora = (t: number) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -44,17 +33,18 @@ function usePausa(matchID: string) {
 function PausaBtn({ matchID, cred }: { matchID: string; cred: Cred }) {
   const [p, setP] = usePausa(matchID);
   const [busy, setBusy] = useState(false);
+  const [falhou, setFalhou] = useState(false);
   const pausada = !!p?.pausadaEm && !!p.expiraEm && p.expiraEm > Date.now();
   async function alternar() {
-    setBusy(true);
+    setBusy(true); setFalhou(false);
     try {
       const r = await fetch(`${API}/partida/${matchID}/pausa`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...cred, pausar: !pausada }) });
-      if (r.ok) setP(await r.json());
-    } catch { /* rede: o proximo GET corrige */ } finally { setBusy(false); }
+      if (r.ok) setP(await r.json()); else setFalhou(true);
+    } catch { setFalhou(true); } finally { setBusy(false); }
   }
-  const dica = pausada ? `Sala pausada: guardada até ${hora(p!.expiraEm!)}. Clique para retomar (qualquer jogada também retoma).` : 'Pausar sala: guarda a partida por até 3 h sem jogadas (sem pausa, sala parada expira em 30 min).';
+  const dica = falhou ? 'Não consegui mudar a pausa. Toque para tentar de novo.' : pausada ? `Sala pausada: guardada até ${hora(p!.expiraEm!)}. Clique para retomar (qualquer jogada também retoma).` : 'Pausar sala: guarda a partida por até 3 h sem jogadas (sem pausa, sala parada expira em 30 min).';
   return (
-    <button type="button" className={`fs-btn pausa-btn${pausada ? ' is-pausada' : ''}`} onClick={alternar} disabled={busy} aria-label={dica} title={dica} aria-pressed={pausada}>
+    <button type="button" className={`fs-btn pausa-btn${pausada ? ' is-pausada' : ''}${falhou ? ' is-falha' : ''}`} onClick={alternar} disabled={busy} aria-label={dica} title={dica} aria-pressed={pausada}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
         {pausada ? <path d="M7 5l12 7-12 7z" /> : <path d="M6 5h4v14H6zM14 5h4v14h-4z" />}
       </svg>
@@ -65,8 +55,8 @@ function PausaBtn({ matchID, cred }: { matchID: string; cred: Cred }) {
 
 /** Sala por link: ?game=coup&match=ID. Credenciais guardadas em localStorage. */
 export function Sala({ game, matchID }: { game: string; matchID: string }) {
-  const chave = `bg:${game}:${matchID}`;
-  const [cred, setCred] = useState<Cred | null>(() => lerCred(chave));
+  const chave = chaveSala(game, matchID);
+  const [cred, setCred] = useState<Cred | null>(() => lerCred(game, matchID));
   const [match, setMatch] = useState<LobbyAPI.Match | null>(null);
   const [fase, setFase] = useState<Fase>('carregando');
   const [nome, setNome] = useState('');
@@ -128,15 +118,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
         if (!m || !livre) { setErro(m ? 'Sala lotada.' : 'Não consegui ler a sala. Tente de novo.'); setLogado(false); return; }
         const playerID = String(livre.id);
         try {
-          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, matchID, { playerID, playerName: nomeJogador || `Jogador ${livre.id + 1}`, data: dadosJogador() }));
-          const tk = tokenConta();
-          if (tk) {
-            const q = new URLSearchParams({ matchID, playerID, credentials: playerCredentials });
-            fetch(`${API}/conta/assento?${q}`, { method: 'POST', headers: { authorization: `Bearer ${tk}` } }).catch(() => {});
-          }
-          const c = { playerID, credentials: playerCredentials };
-          localStorage.setItem(chave, JSON.stringify({ ...c, t: Date.now() }));
-          setCred(c);
+          setCred(await sentar(game, matchID, playerID, nomeJogador || `Jogador ${livre.id + 1}`));
           return;
         } catch (e) {
           if (semSala(e)) { setFase('inexistente'); return; }
@@ -148,18 +130,18 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
 
   if (!Cliente) {
     return <Estado titulo="Jogo desconhecido" erro texto={`O link aponta para "${game}", que não existe aqui. Confira o link com quem convidou.`}>
-      <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao lobby</button>
+      <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao início</button>
     </Estado>;
   }
   if (cred) return <><Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} /><PausaBtn matchID={matchID} cred={cred} /></>;
 
-  const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao lobby</button>;
+  const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao início</button>;
   if (fase === 'carregando' && !match) {
     return <TelaCarregando texto="Carregando sala…">{voltar}</TelaCarregando>;
   }
   if (fase === 'inexistente') {
     return <Estado titulo="Sala encerrada por inatividade" erro texto="Salas sem jogadas expiram em 30 min (pausadas, em até 3 h). Também pode ser um link errado.">
-      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#mesa`}>Criar nova sala</a>{voltar}
+      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#jogos`}>Criar nova sala</a>{voltar}
     </Estado>;
   }
   if (fase === 'erro' && !match) {
@@ -169,7 +151,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   }
   if (match?.gameover) {
     return <Estado titulo="Partida encerrada" texto="Esta partida já terminou. Crie uma nova sala para jogar de novo.">
-      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#mesa`}>Criar nova sala</a>{voltar}
+      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#jogos`}>Criar nova sala</a>{voltar}
     </Estado>;
   }
 
@@ -179,8 +161,8 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   return (
     <main className="ui-pagina">
       <header className="ui-cab">
-        <p className="ui-pre">{nomeJogo} · {players.length} jogadores</p>
-        <h1>Entrar na <em>mesa</em></h1>
+        <h1>Mesa de <em>{nomeJogo}</em></h1>
+        <p className="ui-sub">{livres === 0 ? 'Sem lugar livre' : livres === 1 ? 'Falta só você' : `${livres} lugares livres`}</p>
       </header>
       <section className="ui-card" aria-labelledby="sala-jogadores">
         <h2 id="sala-jogadores">Quem já entrou <small className="ui-mudo">({players.length - livres}/{players.length})</small></h2>

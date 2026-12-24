@@ -166,7 +166,8 @@ export const SkullGame: Game<SkullState> = {
     return G;
   },
 
-  moves: { colocar: colocar as any, apostar: apostar as any, passar: passar as any, revelar: revelar as any, descartar: descartar as any, continuar: continuar as any },
+  // redact: o tipo do disco nao vai no historico que os outros recebem.
+  moves: { colocar: { move: colocar as any, redact: true }, apostar: apostar as any, passar: passar as any, revelar: revelar as any, descartar: { move: descartar as any, redact: true }, continuar: continuar as any },
 
   endIf: ({ G, ctx }) => {
     const vencedor = ctx.playOrder.find((p) => G.pontos[p] >= 2) ?? (vivos(G, ctx).length === 1 && G.etapa === 'fim' ? vivos(G, ctx)[0] : undefined);

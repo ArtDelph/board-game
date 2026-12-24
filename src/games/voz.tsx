@@ -65,7 +65,7 @@ export function Voz({ game, match, playerID, nome, slotDe }: { game: string; mat
   }
   function desligar() { videos.current.clear(); sala.current?.disconnect(); sala.current = null; setEstado('off'); }
 
-  const b = { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, padding: '8px 14px', cursor: 'pointer', font: '14px "DM Sans", sans-serif' } as const;
+  const b = { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, minHeight: 40, whiteSpace: 'nowrap', padding: '8px clamp(8px, 2.6vw, 14px)', cursor: 'pointer', font: '14px "DM Sans", sans-serif' } as const;
   return (
     <div style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 50, display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
       <div ref={area} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', maxWidth: 380 }} />

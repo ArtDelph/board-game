@@ -126,7 +126,7 @@ const somar = ({ G, ctx, playerID: eu, events }: Ctxt, indice: number, k: string
 };
 
 const pegar = ({ G, ctx, playerID: eu, events }: Ctxt, k: string) => {
-  if (!vale(G, eu) || donoDe(k) === eu || !G.mesa[k]?.length) return INVALID_MOVE;
+  if (!vale(G, eu) || typeof k !== 'string' || donoDe(k) === eu || !G.mesa[k]?.length) return INVALID_MOVE;
   G.mao[eu].push(...G.mesa[k].map(inverter));
   anotar(G, `{${eu}} pegou o conjunto de {${donoDe(k)}}.`);
   G.mesa[k] = [];

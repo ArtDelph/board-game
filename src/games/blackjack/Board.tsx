@@ -1,87 +1,97 @@
 import { useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { total, natural, podeDobrar, podeDividir, type BlackjackState, type Mao } from '../../../games/blackjack/game';
-import { Carta, type Naipe, type Valor } from '../baralho/Carta';
+import { faceDe } from '../baralho/Carta';
+import { CartaMesa, Mini } from '../baralho/CartaMesa';
+import { Assento, Eu, Mesa, nomeDe } from '../baralho/Mesa';
 import './blackjack.css';
 
-const cartaDe = (c: string) => { const [n, v] = c.split('_'); return { naipe: n as Naipe, valor: v as Valor }; };
 const ROT: Record<string, string> = { blackjack: 'Blackjack 3:2', ganha: 'Ganhou', perde: 'Perdeu', empate: 'Empate', estourou: 'Estourou' };
+const sinal = (d = 0) => (d > 0 ? `+${d}` : `${d}`);
+const Resultado = ({ h }: { h: Mao }) => (h.res ? <span className="bj-tag" data-r={h.delta! > 0 ? 'bom' : h.delta! < 0 ? 'ruim' : undefined}>{ROT[h.res]} {sinal(h.delta)}</span> : null);
+const soma = (h: Mao) => `${total(h.c)}${total(h.c) > 21 ? ' (estourou)' : natural(h) ? ' (blackjack)' : ''}`;
 
 export function BlackjackBoard({ G, ctx, moves, playerID, matchData }: BoardProps<BlackjackState>) {
-  const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
+  const nome = nomeDe(matchData);
   const [val, setVal] = useState(0);
   const eu = playerID ?? '';
   const sou = ctx.playOrder.includes(eu);
   const ativo = G.ativos.includes(eu);
-  const minhaVez = G.fase === 'jogando' && G.vez === eu;
+  const minhaVez = !ctx.gameover && G.fase === 'jogando' && G.vez === eu;
   const mh: Mao | undefined = minhaVez ? G.maos[eu]?.[G.vezMao] : undefined;
   const fichas = G.fichas[eu] ?? 0;
-  const tot = (cs: string[]) => (cs.includes('x') ? '?' : String(total(cs)));
-
-  const Maos = ({ p }: { p: string }) => (
-    <div className="bj-maos">
-      {(G.maos[p] ?? []).map((h, i) => (
-        <div key={i} className={`bj-mao ${G.fase === 'jogando' && G.vez === p && G.vezMao === i ? 'ativa' : ''}`}>
-          <div className="bj-leque">{h.c.map((c, k) => (c === 'x' ? <Carta key={k} verso /> : <Carta key={k} {...cartaDe(c)} />))}</div>
-          <span>{total(h.c)}{total(h.c) > 21 ? ' (estourou)' : natural(h) ? ' (blackjack)' : ''} · aposta {h.b}</span>
-          {h.res && <span className={`bj-tag ${h.delta! > 0 ? 'bom' : h.delta! < 0 ? 'ruim' : ''}`}>{ROT[h.res]} {h.delta! > 0 ? '+' : ''}{h.delta}</span>}
-        </div>
-      ))}
-    </div>
-  );
-  const Cx = ({ p }: { p: string }) => (
-    <div data-assento={p} className={`bj-cx ${p === eu ? 'eu' : ''} ${G.vez === p ? 'vez' : ''}`}>
-      <span className="bj-nome">{nome(p)}{p === eu ? ' (você)' : ''}</span>
-      <span className="bj-fichas">Fichas: {G.fichas[p]}{G.fase === 'apostas' && G.ativos.includes(p) ? (G.aposta[p] > 0 ? ' · apostou' : ' · apostando...') : ''}{!G.ativos.includes(p) ? ' · fora' : ''}</span>
-      <Maos p={p} />
-    </div>
-  );
-
-  const status = G.fase === 'apostas' ? (ativo && !G.aposta[eu] ? 'Faça sua aposta' : 'Aguardando apostas')
-    : G.fase === 'jogando' ? (minhaVez ? 'Sua vez' : `Vez de ${nome(G.vez)}`) : 'Fim da rodada';
+  const apostando = !ctx.gameover && G.fase === 'apostas' && ativo && !G.aposta[eu];
   const outros = ctx.playOrder.filter((p) => p !== eu);
+  const faltam = G.ativos.filter((p) => !G.aposta[p]);
   const add = (n: number) => setVal((v) => Math.min(fichas, v + n));
 
+  const status = ctx.gameover ? `Fim de jogo: ${nome(ctx.gameover.winner)} terminou com mais fichas`
+    : G.fase === 'apostas' ? (apostando ? 'Faça sua aposta' : `Aguardando: ${faltam.map(nome).join(', ')}`)
+    : G.fase === 'jogando' ? (minhaVez ? (G.maos[eu].length > 1 ? `Sua vez: mão ${G.vezMao + 1} de ${G.maos[eu].length}` : 'Sua vez') : `Vez de ${nome(G.vez)}`)
+    : total(G.banca) > 21 ? `A banca estourou com ${total(G.banca)}` : `Fim da rodada: a banca fez ${total(G.banca)}`;
+
   return (
-    <div className="bj">
-      <div className="bj-topo">
-        <b>{status}</b>
-        <small>Rodada {G.rodada}{G.rodadasMax ? `/${G.rodadasMax}` : ''} · aposta mínima {G.minAposta} · sapato: {G.sapatoN} cartas</small>
-      </div>
-      <div className="bj-banca">
-        <div className="bj-cx">
-          <span className="bj-nome">Banca</span>
-          {G.banca.length > 0 && (
-            <div className="bj-mao">
-              <div className="bj-leque">{G.banca.map((c, k) => (c === 'x' ? <Carta key={k} verso /> : <Carta key={k} {...cartaDe(c)} />))}</div>
-              <span>{tot(G.banca)}</span>
-            </div>
-          )}
-        </div>
-      </div>
-      {outros.length > 0 && <div className="bj-mesa">{outros.map((p) => <Cx key={p} p={p} />)}</div>}
-      {sou && <div className="bj-mesa"><Cx p={eu} /></div>}
-      <div className="bj-base">
-        {G.fase === 'apostas' && ativo && !G.aposta[eu] && (
-          <div className="bj-aposta">
-            {[G.minAposta, 50, 100, 500].map((n, i) => <button key={i} className="bj-btn ghost" title={`Somar ${n} fichas`} onClick={() => add(n)}>+{n}</button>)}
-            <button className="bj-btn ghost" title="Todas as fichas" onClick={() => setVal(fichas)}>Tudo</button>
-            <button className="bj-btn ghost" title="Zerar a aposta" onClick={() => setVal(0)}>Limpar</button>
-            <b>{val}</b>
-            <button className="bj-btn alt" title="Confirmar a aposta" disabled={val < G.minAposta || val > fichas} onClick={() => { moves.apostar(val); setVal(0); }}>Apostar</button>
+    <Mesa classe="bj" titulo="Blackjack" status={status} minha={minhaVez || apostando}
+      info={<><span>Rodada {G.rodada}{G.rodadasMax ? `/${G.rodadasMax}` : ''}</span><span>Mínimo {G.minAposta}</span><span>Sapato: {G.sapatoN}</span></>}
+      nAdv={outros.length}
+      adv={outros.length > 0 && outros.map((p) => (
+        <Assento key={p} p={p} nome={nome(p)} vez={G.fase === 'jogando' && G.vez === p} fora={!G.ativos.includes(p)}
+          sub={<><b>{G.fichas[p]}</b> fichas{!G.ativos.includes(p) ? ' · fora' : ''}</>}>
+          {G.fase === 'apostas' && G.ativos.includes(p) && <span>{G.aposta[p] > 0 ? 'apostou' : 'apostando…'}</span>}
+          {(G.maos[p] ?? []).map((h, i) => (
+            <span key={i} className="bj-alheia" data-ativa={(G.fase === 'jogando' && G.vez === p && G.vezMao === i) || undefined}>
+              <span className="bj-minis">{h.c.map((c, k) => <Mini key={k} face={faceDe(c)} />)}</span>
+              <span><b>{soma(h)}</b> · {h.b}</span><Resultado h={h} />
+            </span>
+          ))}
+        </Assento>
+      ))}
+      centro={(
+        <div className="mb-papel bj-banca">
+          <b>Banca</b>
+          <div className="bj-leque" data-pilha="monte">
+            {G.banca.length ? G.banca.map((c, k) => <CartaMesa key={`${G.rodada}-${k}`} face={faceDe(c)} vira atraso={k * 60} />) : <><span className="mb-vaga" /><span className="mb-vaga" /></>}
           </div>
-        )}
-        {mh && (
-          <>
-            <button className="bj-btn" title="Pedir: recebe mais uma carta" onClick={() => moves.pedir()}>＋ Pedir</button>
-            <button className="bj-btn" title="Parar: mantém a mão como está" onClick={() => moves.parar()}>■ Parar</button>
-            <button className="bj-btn" title="Dobrar: dobra a aposta e recebe só 1 carta" disabled={!podeDobrar(G, eu, mh)} onClick={() => moves.dobrar()}>×2 Dobrar</button>
-            <button className="bj-btn" title="Dividir: 2 cartas iguais viram 2 mãos" disabled={!podeDividir(G, eu)} onClick={() => moves.dividir()}>⇔ Dividir</button>
-          </>
-        )}
-        {G.fase === 'fim' && sou && <button className="bj-btn alt" title="Começa nova rodada de apostas" onClick={() => moves.proxima()}>Próxima rodada</button>}
-        {sou && <button className="bj-btn ghost" title="Encerra a partida e mostra o resultado" onClick={() => { if (window.confirm('Encerrar a partida?')) moves.encerrar(); }}>Encerrar</button>}
-      </div>
-    </div>
+          {G.banca.length > 0 && <span>{G.banca.includes('x') ? `Mostra ${total(G.banca)}` : `Total ${total(G.banca)}`}</span>}
+        </div>
+      )}
+      mao={sou && (
+        <div className="bj-eu">
+          <div className="bj-dados"><Eu p={eu} nome={nome(eu)} vez={minhaVez || apostando} /><span>Fichas <b>{fichas}</b>{!ativo && ' · fora da rodada'}</span></div>
+          <div className="bj-maos">
+            {(G.maos[eu] ?? []).map((h, i) => (
+              <div key={i} className="bj-mao" data-ativa={(minhaVez && G.vezMao === i) || undefined}>
+                <div className="bj-leque">{h.c.map((c, k) => <CartaMesa key={`${G.rodada}-${k}`} face={faceDe(c)} de=".bj-banca" atraso={k * 60} />)}</div>
+                <span><b className="bj-soma">{soma(h)}</b> · aposta {h.b}</span>
+                <Resultado h={h} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      base={(
+        <>
+          {apostando && (
+            <>
+              <div className="bj-fichas">
+                {[...new Set([G.minAposta, 50, 100, 500])].map((n) => <button key={n} type="button" className="mb-btn mb-btn--papel" title={`Somar ${n} fichas`} disabled={val >= fichas} onClick={() => add(n)}>+{n}</button>)}
+                <button type="button" className="mb-btn mb-btn--papel" title="Todas as fichas" onClick={() => setVal(fichas)}>Tudo</button>
+              </div>
+              <button type="button" className="mb-btn mb-btn--papel" title="Zerar a aposta" disabled={!val} onClick={() => setVal(0)}>Limpar</button>
+              <button type="button" className="mb-btn mb-btn--jogar" title="Confirmar a aposta" disabled={val < G.minAposta || val > fichas} onClick={() => { moves.apostar(val); setVal(0); }}>Apostar {val}</button>
+            </>
+          )}
+          {mh && (
+            <>
+              <button type="button" className="mb-btn mb-btn--jogar" title="Recebe mais uma carta" onClick={() => moves.pedir()}>Pedir</button>
+              <button type="button" className="mb-btn" title="Mantém a mão como está" onClick={() => moves.parar()}>Parar</button>
+              {podeDobrar(G, eu, mh) && <button type="button" className="mb-btn mb-btn--ouro" title="Dobra a aposta e recebe só 1 carta" onClick={() => moves.dobrar()}>Dobrar</button>}
+              {podeDividir(G, eu) && <button type="button" className="mb-btn mb-btn--ouro" title="2 cartas iguais viram 2 mãos" onClick={() => moves.dividir()}>Dividir</button>}
+            </>
+          )}
+          {G.fase === 'fim' && sou && !ctx.gameover && <button type="button" className="mb-btn mb-btn--jogar" title="Começa nova rodada de apostas" onClick={() => moves.proxima()}>Próxima rodada</button>}
+          {sou && !mh && !ctx.gameover && <button type="button" className="mb-btn mb-btn--sair" title="Encerra a partida e mostra o resultado" onClick={() => { if (window.confirm('Encerrar a partida?')) moves.encerrar(); }}>Encerrar</button>}
+        </>
+      )} />
   );
 }

@@ -3,7 +3,7 @@ import { API } from './grupoApi';
 import { tokenConta, Avatar, type Eu } from './Conta';
 import { Social } from './Social';
 import { Aparencia } from './Aparencia';
-import { games } from '../games';
+import { catalogo as games } from '../games/metas';
 
 type Partida = { jogo: string; matchID: string; fim: number; resultado: 'vitoria' | 'derrota' | 'empate' };
 type Stat = { jogo: string; resultado: Partida['resultado']; n: number };
@@ -80,7 +80,7 @@ export function Perfil() {
   return (
     <main className="ui-pagina">
       <header className="ui-cab">
-        <p className="ui-pre"><a href="/">← Lobby</a></p>
+        <p className="ui-sub"><a href="/">Voltar ao início</a></p>
         <h1>Sua <em>conta</em></h1>
         <div><Aparencia className="ui-btn" /></div>
       </header>

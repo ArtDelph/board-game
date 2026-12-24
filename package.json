@@ -6,6 +6,7 @@
     "dev": "vite",
     "server": "tsx --env-file-if-exists=.env server/index.ts",
     "test": "vitest",
+    "verificar": "vitest run",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {

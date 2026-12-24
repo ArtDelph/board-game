@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type Router from '@koa/router';
+import { vencedoresDe } from './vencedores';
 
 // Grupos (party) em memoria: um lider escolhe o jogo e todos vao juntos para a sala.
 // Parametros via query string (POST sem corpo) para nao depender do body parser.
@@ -11,14 +12,27 @@ interface Grupo {
   jogo: { game: string; match: string; tema: string; n: number } | null;
   prox: number;
   v: number;
+  /** Placar da noite: vitorias por pid e quantas partidas ja terminaram. */
+  vitorias: Record<number, number>;
+  partidas: number;
+  /** Quem ocupou cada assento da partida atual (null = ja contada). */
+  lugares: number[] | null;
 }
 const grupos = new Map<string, Grupo>();
 const nomeLimpo = (s: unknown) => String(s ?? '').trim().slice(0, 20) || 'Jogador';
-const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo, v: g.v, membros: g.membros.map(({ pid, nome }) => ({ pid, nome })) });
+const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo, v: g.v, partidas: g.partidas, membros: g.membros.map(({ pid, nome }) => ({ pid, nome, vitorias: g.vitorias[pid] ?? 0 })) });
 
 export const grupoExiste = (id: string) => grupos.has(id);
 
-export function rotasGrupos(router: Router<any, any>) {
+export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => unknown = () => undefined) {
+  /** Soma a partida atual ao placar assim que ela termina (uma vez so). */
+  const contar = (g: Grupo) => {
+    if (!g.jogo || !g.lugares) return;
+    const go = fimDe(g.jogo.match);
+    if (go === undefined) return;
+    for (const a of vencedoresDe(go)) { const pid = g.lugares[Number(a)]; if (pid !== undefined) g.vitorias[pid] = (g.vitorias[pid] ?? 0) + 1; }
+    g.partidas++; g.lugares = null; g.v++;
+  };
   const q = (ctx: any, k: string) => String(ctx.query[k] ?? '');
   const achar = (ctx: any) => {
     const g = grupos.get(ctx.params.id);
@@ -43,11 +57,11 @@ export function rotasGrupos(router: Router<any, any>) {
   };
 
   router.post('/grupo/criar', (ctx) => {
-    const g: Grupo = { id: randomBytes(4).toString('hex'), lider: 0, membros: [], jogo: null, prox: 0, v: 0 };
+    const g: Grupo = { id: randomBytes(4).toString('hex'), lider: 0, membros: [], jogo: null, prox: 0, v: 0, vitorias: {}, partidas: 0, lugares: null };
     grupos.set(g.id, g);
     ctx.body = { id: g.id, ...entrar(g, nomeLimpo(ctx.query.nome)) };
   });
-  router.get('/grupo/:id', (ctx) => { ctx.body = publico(achar(ctx)); });
+  router.get('/grupo/:id', (ctx) => { const g = achar(ctx); contar(g); ctx.body = publico(g); });
   router.post('/grupo/:id/entrar', (ctx) => {
     const g = achar(ctx);
     if (g.membros.length >= 8) ctx.throw(400, 'Grupo cheio');
@@ -65,6 +79,8 @@ export function rotasGrupos(router: Router<any, any>) {
   router.post('/grupo/:id/jogo', (ctx) => {
     const g = achar(ctx);
     souLider(ctx, g);
+    contar(g);
+    g.lugares = g.membros.map((m) => m.pid);
     g.jogo = { game: q(ctx, 'game'), match: q(ctx, 'match'), tema: q(ctx, 'tema') || 'funbox', n: g.membros.length };
     g.v++;
     ctx.body = publico(g);
@@ -72,7 +88,8 @@ export function rotasGrupos(router: Router<any, any>) {
   router.post('/grupo/:id/limpar', (ctx) => {
     const g = achar(ctx);
     souLider(ctx, g);
-    g.jogo = null;
+    contar(g);
+    g.jogo = null; g.lugares = null;
     g.v++;
     ctx.body = publico(g);
   });

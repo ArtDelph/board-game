@@ -11,7 +11,7 @@ const LOOP = { duration: CICLO, repeat: Infinity, ease: 'easeInOut' as const };
 export function Aparece({ de, ate = 0.92, x, children }: { de: number; ate?: number; x: number; children: ReactNode }) {
   const red = useReducedMotion();
   return (
-    <motion.span className="dx-item" style={{ left: `${x}%` }}
+    <motion.span className="dxd-item" style={{ left: `${x}%` }}
       initial={{ opacity: red ? 1 : 0 }}
       animate={red ? undefined : { opacity: [0, 0, 1, 1, 0], scale: [0.6, 0.6, 1, 1, 0.8], y: [-14, -14, 0, 0, 0] }}
       transition={{ ...LOOP, times: [0, de, Math.min(de + 0.08, ate), ate, 1] }}>
@@ -19,8 +19,8 @@ export function Aparece({ de, ate = 0.92, x, children }: { de: number; ate?: num
     </motion.span>
   );
 }
-const C = ({ n }: { n: number }) => <span className="dx-carta" style={{ backgroundImage: `url(${img(n)})` }} />;
-const Pt = ({ t }: { t: string }) => <span className="ps-balao dx-pt">{t}</span>;
+const C = ({ n }: { n: number }) => <span className="dxd-carta" style={{ backgroundImage: `url(${img(n)})` }} />;
+const Pt = ({ t }: { t: string }) => <span className="ps-balao dxd-pt">{t}</span>;
 
 const PASSOS: { titulo: string; sub: string; texto: string; palco: ReactNode }[] = [
   { titulo: 'Sua mão', sub: 'passo 1', texto: 'Cada jogador recebe 6 cartas ilustradas. Uma pessoa é a narradora da rodada.',
@@ -41,7 +41,7 @@ export function DixitAnimado() {
       {PASSOS.map((p, i) => (
         <motion.article key={p.titulo} className="pp-card" initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 }}>
           <div className="pp-topo"><div><h4>{p.titulo}</h4><small>{p.sub}</small></div></div>
-          <div className="pp-palco dx-palco" aria-hidden="true">{p.palco}</div>
+          <div className="pp-palco dxd-palco" aria-hidden="true">{p.palco}</div>
           <p>{p.texto}</p>
         </motion.article>
       ))}

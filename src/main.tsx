@@ -1,21 +1,26 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Lobby } from './Lobby';
 import { Sala } from './Sala';
 import { FullscreenBtn } from './FullscreenBtn';
 import { SairBtn } from './SairBtn';
 import { CopiarLinkBtn } from './CopiarLinkBtn';
-import { Grupo } from './Grupo';
-import { Perfil } from './Perfil';
-import { Redefinir } from './Redefinir';
 import { AvisoServidor } from './conexao';
 import { GrupoBarra } from './GrupoBarra';
 import { ComoJogar } from './ComoJogar';
-import { VozGrupo } from './games/voz';
-import { games } from '../games';
+import { importar } from './importar';
+import { Opcional } from './Opcional';
+import { TelaCarregando } from './TelaCarregando';
+import { TelaErro } from './TelaErro';
+import { catalogo as games } from '../games/metas';
 import './index.css';
 import './aparencia.css';
 import './prefs';
+
+const Grupo = lazy(() => importar(() => import('./Grupo')).then((m) => ({ default: m.Grupo })));
+const Perfil = lazy(() => importar(() => import('./Perfil')).then((m) => ({ default: m.Perfil })));
+const Redefinir = lazy(() => importar(() => import('./Redefinir')).then((m) => ({ default: m.Redefinir })));
+const VozGrupo = lazy(() => import('./games/voz').then((m) => ({ default: m.VozGrupo })));
 
 function App() {
   const [busca, setBusca] = useState(location.search);
@@ -32,8 +37,12 @@ function App() {
   return (
     <>
       {!match && <AvisoServidor />}
-      {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : match ? <Sala key={match} game={q.get('game') ?? 'coup'} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
-      {grupo && <VozGrupo id={grupo} />}
+      <TelaErro key={busca}>
+        <Suspense fallback={<TelaCarregando />}>
+          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : match ? <Sala key={match} game={q.get('game') ?? 'coup'} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
+        </Suspense>
+      </TelaErro>
+      {grupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={match ? grupo : null} />}
       {match && <CopiarLinkBtn />}

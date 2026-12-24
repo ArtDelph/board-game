@@ -1,0 +1,34 @@
+// Capas do catálogo em papel recortado (320x200, assunto na área segura x 27-293, y 20-180).
+import truco from './truco.svg';
+import trucomineiro from './trucomineiro.svg';
+import buraco from './buraco.svg';
+import sueca from './sueca.svg';
+import cacheta from './cacheta.svg';
+import poquer from './poquer.svg';
+import copas from './copas.svg';
+import maumau from './maumau.svg';
+import blackjack from './blackjack.svg';
+import escopa from './escopa.svg';
+import fodinha from './fodinha.svg';
+import pife from './pife.svg';
+import xadrez from './xadrez.svg';
+import dama from './dama.svg';
+import livre from './livre.svg';
+
+export const CAPAS_NOVAS: Record<string, string> = {
+  truco,
+  trucomineiro,
+  buraco,
+  sueca,
+  cacheta,
+  poquer,
+  copas,
+  maumau,
+  blackjack,
+  escopa,
+  fodinha,
+  pife,
+  xadrez,
+  dama,
+  livre,
+};

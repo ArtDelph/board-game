@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { areas, chave, donoDe, objetivo, podeBaixar, podeSomar, type ViraState } from '../../../games/viravira/game';
 import { Face, Verso } from '../duasfaces/Carta';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
-import { Chega, Giro, Pulo } from '../duasfaces/Anim';
+import { Chega, Giro, Pulo, Voa, mola, useMontou } from '../duasfaces/Anim';
 
 export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps<ViraState>) {
   const eu = playerID ?? undefined;
@@ -12,6 +12,10 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   const frase = (t: string) => t.replace(/\{(\d+)\}/g, (_, id) => nome(id));
   const dois = ctx.numPlayers === 2;
   useSomDuasFaces(G, eu, !!ctx.gameover);
+  const montou = useMontou();
+  // Quem fez a ultima jogada = quem tinha a vez no estado anterior (so para saber de onde a carta sai).
+  const [hist, setHist] = useState({ seq: G.seq, vez: G.vez, autor: G.vez });
+  if (hist.seq !== G.seq) setHist({ seq: G.seq, vez: G.vez, autor: hist.vez });
   const mao = eu ? G.mao[eu] ?? [] : [];
   const minhaVez = !!eu && G.vez === eu && G.etapa === 'jogar' && !ctx.gameover;
   const minhaArea = eu ? chave(eu, G.area) : '';
@@ -33,7 +37,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   const status = ctx.gameover ? `${nome(G.vencedor!)} venceu!`
     : G.etapa === 'fim' ? `Fim da rodada ${G.rodada}`
-    : minhaVez ? `Sua vez${dois ? ` (área ${G.area + 1})` : ''}: escolha uma ação`
+    : minhaVez ? `Sua vez${dois ? ` (área ${G.area + 1})` : ''}: ${sel.length ? 'baixe ou some a um conjunto' : 'toque numa carta, pegue um conjunto ou vire a mão'}`
     : `Vez de ${nome(G.vez)}${dois ? ` (área ${G.area + 1})` : ''}…`;
 
   const area = (k: string) => {
@@ -43,13 +47,19 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
       <div key={k} className="df-area" data-ativa={(G.etapa === 'jogar' && k === chave(G.vez, G.area)) || undefined}>
         {dois && <small>Área {k.includes(':') ? 2 : 1}</small>}
         <div className="df-fila">
-          {c.map((x, i) => <Chega key={`${G.rodada}-${x[0]}-${x[1]}-${i}`} i={i} de={donoDe(k) === eu ? 60 : -60} className="df-mini"><Face a={x[0]} b={x[1]} estrela={x[2] === 1} /></Chega>)}
+          <AnimatePresence mode="popLayout" initial={false}>
+            {c.map((x, i) => (
+              <motion.span key={`${G.rodada}-${x[0]}-${x[1]}-${i}`} layout="position" className="df-mini" exit={{ opacity: 0, y: donoDe(k) === eu ? 20 : -20, scale: 0.85, transition: { duration: 0.18 } }} transition={mola}>
+                <Voa i={i} parado={!montou.current} className="df-voa" de={hist.autor === eu ? '.df-mao' : `.df-adv [data-assento="${hist.autor}"]`}><Face a={x[0]} b={x[1]} estrela={x[2] === 1} /></Voa>
+              </motion.span>
+            ))}
+          </AnimatePresence>
           {!c.length && <small className="df-dica">vazia</small>}
         </div>
         {minhaVez && alheio && c.length > 0 && (
           <div className="df-acoes">
-            <button type="button" className="df-btn" title="Ponha 1 carta igual neste conjunto" disabled={sel.length !== 1 || !podeSomar(G.mesa, k, valor!)} onClick={() => moves.somar(sel[0], k)}>＋ Somar</button>
-            <button type="button" className="df-btn df-btn--sec" title="Leve o conjunto para a mão (as cartas viram)" onClick={() => moves.pegar(k)}>✋ Pegar</button>
+            <button type="button" className="df-btn" title="Ponha 1 carta igual neste conjunto" disabled={sel.length !== 1 || !podeSomar(G.mesa, k, valor!)} onClick={() => moves.somar(sel[0], k)}>Somar</button>
+            <button type="button" className="df-btn df-btn--sec" title="Leve o conjunto para a mão (as cartas viram)" onClick={() => moves.pegar(k)}>Pegar</button>
           </div>
         )}
       </div>
@@ -60,7 +70,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
     <article key={p} data-assento={p} className="df-assento" data-vez={(G.etapa === 'jogar' && G.vez === p) || undefined}>
       <header><strong>{p === eu ? 'Você' : nome(p)}</strong><Pulo v={G.fichas[p]} title={`${G.fichas[p]} de ${objetivo(ctx.numPlayers)}`}>● {G.fichas[p]}/{objetivo(ctx.numPlayers)}</Pulo></header>
       <small>{G.saiu === p ? 'Saiu da rodada' : `${G.mao[p].length} cartas`}</small>
-      {p !== eu && <div style={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 190 }}>{G.mao[p].map((_, i) => <span key={i} className="df-baralho" style={{ width: 9 }}><Verso /></span>)}</div>}
+      {p !== eu && <div className="df-leque">{G.mao[p].map((_, i) => <span key={i} className="df-baralho" style={{ width: 9 }}><Verso /></span>)}</div>}
       <div className="df-areas">{areas(ctx).filter((k) => donoDe(k) === p).map(area)}</div>
     </article>
   );
@@ -84,7 +94,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
               <ul className="df-placar">{Object.entries(G.ganhos).map(([p, n]) => <li key={p}><span>{nome(p)}</span><b>+{n}</b></li>)}</ul>
             )}
             {G.etapa === 'fim' && !ctx.gameover && (eu === G.vez
-              ? <button type="button" className="df-btn" onClick={() => moves.continuar()}>Próxima rodada ▸</button>
+              ? <button type="button" className="df-btn" onClick={() => moves.continuar()}>Próxima rodada</button>
               : <p className="df-dica">Aguardando {nome(G.vez)} começar a próxima rodada…</p>)}
           </div>
         </section>
@@ -98,8 +108,8 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             </div>
             {minhaVez && (
               <div className="df-acoes">
-                <button type="button" className="df-btn" title="Baixe cartas do mesmo número na sua área" disabled={!sel.length || !podeBaixar(G.mesa, minhaArea, valor!, sel.length)} onClick={() => moves.baixar(sel)}>▲ Baixar{sel.length ? ` ${sel.length}× ${valor}` : ''}</button>
-                <button type="button" className="df-btn df-btn--sec" title="Troca o número de todas as suas cartas; gasta a vez" onClick={() => moves.virarMao()}>↻ Virar a mão</button>
+                <button type="button" className="df-btn" title="Baixe cartas do mesmo número na sua área" disabled={!sel.length || !podeBaixar(G.mesa, minhaArea, valor!, sel.length)} onClick={() => moves.baixar(sel)}>Baixar{sel.length ? ` ${sel.length}× ${valor}` : ''}</button>
+                <button type="button" className="df-btn df-btn--sec" title="Troca o número de todas as suas cartas; gasta a vez" onClick={() => moves.virarMao()}>Virar a mão</button>
               </div>
             )}
           </section>
@@ -109,7 +119,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             <div className="df-cartao">
               <h2>{nome(G.vencedor!)} venceu!</h2>
               <ul className="df-placar">{ctx.playOrder.map((p) => <li key={p}><span>{nome(p)}</span><b>● {G.fichas[p]}</b></li>)}</ul>
-              <a className="df-btn" href={location.pathname}>Voltar ao lobby</a>
+              <a className="df-btn" href={location.pathname}>Voltar ao início</a>
             </div>
           </div>
         )}

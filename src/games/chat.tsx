@@ -1,10 +1,11 @@
-import { Voz } from './voz';
-import { FimDeJogo } from '../GrupoBarra';
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { FimDeJogo, Revanche, SalaDeEspera, SuaVez, TelaAcesa, type Jogador } from './mesa';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { corValida } from '../prefs';
+import { Opcional } from '../Opcional';
+
+const Voz = lazy(() => import('./voz').then((m) => ({ default: m.Voz })));
 
 type ChatMsg = { id: string; sender: string; payload: unknown };
-type Jogador = { id: number | string; name?: string; data?: { cor?: unknown } };
 const REACOES = ['👏', '😂', '🤨', '😱', '🔥', '😭', 'Blefe!', 'Boa!', 'Anda logo!'];
 /** Reacao viaja pelo chat como { r }; nao entra na lista de mensagens. */
 const reacaoDe = (m: ChatMsg) => {
@@ -60,7 +61,7 @@ type ChatProps = {
 };
 
 function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatProps) {
-  const mensagens = chatMessages.filter((m) => !reacaoDe(m));
+  const mensagens = chatMessages.filter((m) => typeof m.payload === 'string');
   const [aberto, setAberto] = useState(false);
   const [menu, setMenu] = useState(false);
   const ultima = useRef(0);
@@ -90,7 +91,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatP
 
   const estilo = {
     box: { position: 'fixed', right: 12, bottom: 12, zIndex: 50, font: '14px "DM Sans", sans-serif' },
-    btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, padding: '10px 16px', cursor: 'pointer' },
+    btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, padding: '10px clamp(9px, 2.6vw, 16px)', whiteSpace: 'nowrap', cursor: 'pointer' },
     painel: { width: 260, background: '#f7f0df', border: '2px solid #1b2250', borderRadius: 12, display: 'flex', flexDirection: 'column', marginBottom: 8, color: '#1b2250' },
     lista: { height: 200, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 },
     form: { display: 'flex', borderTop: '1px solid #1b2250' },
@@ -103,12 +104,12 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatP
         <div style={estilo.painel}>
           <div style={estilo.lista} aria-live="polite">
             {mensagens.map((m) => (
-              <div key={m.id}><b style={{ color: corDe(jogadores, m.sender) ?? (m.sender === playerID ? '#d8432a' : undefined) }}>{jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`}:</b> {String(m.payload)}</div>
+              <div key={m.id} style={{ overflowWrap: 'anywhere' }}><b style={{ color: corDe(jogadores, m.sender) ?? (m.sender === playerID ? '#d8432a' : undefined) }}>{jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`}:</b> {String(m.payload)}</div>
             ))}
             <div ref={fim} />
           </div>
           <form style={estilo.form} onSubmit={enviar}>
-            <input style={estilo.input} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Mensagem…" maxLength={300} />
+            <input style={estilo.input} value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Mensagem" placeholder="Mensagem…" maxLength={300} />
           </form>
         </div>
       )}
@@ -132,6 +133,12 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatP
 export function comChat<P extends object>(Board: ComponentType<P>): ComponentType<any> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return function BoardComChat(props: any) {
+    const q = new URLSearchParams(location.search);
+    const grupo = q.get('grupo');
+    const jogo: string = props.gameName ?? q.get('game') ?? '';
+    const eu: string | null = props.playerID ?? null;
+    const jogadores: Jogador[] = props.matchData ?? [];
+    const acabou = props.ctx?.gameover !== undefined;
     return (
       <>
         <Board {...props} />
@@ -140,8 +147,13 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
             Reconectando… sua partida está salva
           </div>
         )}
-        {props.ctx?.gameover && new URLSearchParams(location.search).get('grupo') && <FimDeJogo id={new URLSearchParams(location.search).get('grupo')!} />}
-        {props.playerID != null && props.matchID && !new URLSearchParams(location.search).get('grupo') && <Voz game={props.gameName ?? new URLSearchParams(location.search).get('game') ?? ''} match={props.matchID} playerID={props.playerID} />}
+        {eu !== null && <SuaVez minha={!acabou && !!props.isActive} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
+        {!acabou && <TelaAcesa />}
+        {eu !== null && props.matchID && !grupo && !acabou && <SalaDeEspera jogadores={jogadores} jogo={jogo} match={props.matchID} eu={eu} />}
+        {acabou && eu !== null && props.matchID && (grupo
+          ? <FimDeJogo id={grupo} jogo={jogo} match={props.matchID} eu={eu} n={jogadores.length} />
+          : <Revanche key={props.matchID} jogo={jogo} match={props.matchID} eu={eu} jogadores={jogadores} />)}
+        {eu !== null && props.matchID && !grupo && <Opcional><Suspense fallback={null}><Voz game={jogo} match={props.matchID} playerID={props.playerID} /></Suspense></Opcional>}
         <CoresDosAssentos jogadores={props.matchData} />
         <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
         {props.playerID != null && <Chat jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}

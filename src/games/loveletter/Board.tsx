@@ -6,9 +6,10 @@ import { CARTAS, cartasDoBaralho, copias, fichasParaVencer, numeros, type CartaI
 import { arte, verso } from './arte';
 import { Ampliar } from '../../Ampliar';
 import { useSomLoveLetter } from './useSomLoveLetter';
+import { Voa, useMontou } from '../duasfaces/Anim';
 import './loveletter.css';
 
-const mola = { type: 'spring', stiffness: 380, damping: 30 } as const;
+const mola = { type: 'spring', bounce: 0, duration: 0.4 } as const;
 
 export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardProps<LoveState>) {
   const eu = playerID ?? undefined;
@@ -18,6 +19,8 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
   const meta = fichasParaVencer(ctx.numPlayers);
   const minhaVez = !!eu && G.vez === eu && G.etapa === 'jogar' && !ctx.gameover;
   useSomLoveLetter(G, eu);
+  const montou = useMontou();
+  const escolha = useRef<HTMLDivElement>(null);
 
   const [sel, setSel] = useState<number | null>(null);
   const [alvos, setAlvos] = useState<string[]>([]);
@@ -48,6 +51,12 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
     limpar();
   };
 
+  // No celular o painel de escolha nasce abaixo da mao: traz para a tela.
+  useEffect(() => {
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (carta || G.etapa === 'bispo') escolha.current?.scrollIntoView({ block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
+  }, [carta, G.etapa]);
+
   const status = ctx.gameover ? `${nome(G.vencedor!)} conquistou a Princesa!`
     : G.etapa === 'fim' ? `${G.ganhadores.map(nome).join(' e ')} ${G.ganhadores.length > 1 ? 'venceram' : 'venceu'} a rodada`
     : G.etapa === 'bispo' ? (G.bispoAlvo === eu ? 'O Bispo acertou sua carta: quer trocá-la?' : `${nome(G.bispoAlvo!)} decide se troca a carta…`)
@@ -63,7 +72,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
     );
 
   const assento = (p: string) => (
-    <article key={p} className="ll-assento" data-vez={(G.vez === p && G.etapa !== 'fim') || undefined} data-fora={G.fora[p] || undefined} data-vence={(G.etapa === 'fim' && G.ganhadores.includes(p)) || undefined}>
+    <article key={p} data-assento={p} className="ll-assento" data-eu={p === eu || undefined} data-vez={(G.vez === p && G.etapa !== 'fim') || undefined} data-fora={G.fora[p] || undefined} data-vence={(G.etapa === 'fim' && G.ganhadores.includes(p)) || undefined}>
       <header>
         <strong>{p === eu ? 'Você' : nome(p)}</strong>
         <span className="ll-fichas" title={`${G.fichas[p]} de ${meta} fichas de afeto`}>♥ {G.fichas[p]}<small>/{meta}</small></span>
@@ -82,7 +91,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
       <div className="ll-descarte" aria-label="Descarte">
         <AnimatePresence initial={false}>
           {(G.descarte[p] ?? []).map((c, i) => (
-            <motion.span key={`${G.rodada}-${i}`} initial={{ opacity: 0, y: -18, rotate: -8 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={mola}>{figura(c, 'll-mini')}</motion.span>
+            <motion.span key={`${G.rodada}-${i}`} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={mola}>{figura(c, 'll-mini')}</motion.span>
           ))}
         </AnimatePresence>
       </div>
@@ -115,7 +124,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
               {G.queimada && <figure><img className="ll-carta ll-carta--fora" src={verso} alt="Carta removida" /><figcaption>Removida</figcaption></figure>}
               {G.ultima && (
                 <figure>
-                  <motion.div key={G.ultima.n} initial={{ scale: 0.6, opacity: 0, rotate: -12 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} transition={mola}>{figura(G.ultima.carta, 'll-carta')}</motion.div>
+                  <Voa key={G.ultima.n} parado={!montou.current} de={G.ultima.de === eu ? '.ll-mao' : `.ll-adv [data-assento="${G.ultima.de}"]`}>{figura(G.ultima.carta, 'll-carta')}</Voa>
                   <figcaption>{G.ultima.de === eu ? 'Você jogou' : `${nome(G.ultima.de)} jogou`}</figcaption>
                 </figure>
               )}
@@ -128,7 +137,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
             </ul>
             <button type="button" className="ll-btn ll-btn--sec" onClick={() => setLista(true)}>Ver cartas</button>
             {G.etapa === 'fim' && !ctx.gameover && (eu === G.vez
-              ? <button type="button" className="ll-btn" onClick={() => moves.continuar()}>Próxima rodada ▸</button>
+              ? <button type="button" className="ll-btn" onClick={() => moves.continuar()}>Próxima rodada</button>
               : <p className="ll-dica">Aguardando {nome(G.vez)} começar a próxima rodada…</p>)}
           </div>
         </section>
@@ -139,7 +148,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
             <div className="ll-minha">
               <div className="ll-mao">
                 {minhaMao.map((c, i) => c !== 'x' && (
-                  <motion.div key={`${G.rodada}-${c}-${i}`} layout className="ll-slot" initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: sel === i ? -10 : 0 }} transition={mola}>
+                  <motion.div key={`${G.rodada}-${c}-${minhaMao.slice(0, i).filter((x) => x === c).length}`} layout="position" className="ll-slot" initial={{ opacity: 0, y: -60 }} animate={{ opacity: 1, y: sel === i ? -10 : 0 }} transition={mola}>
                     <button type="button" className="ll-fig ll-grande" data-sel={sel === i || undefined}
                       disabled={minhaVez && forcada && c !== 'condessa'}
                       onClick={() => { if (!minhaVez) { setZoom(c); return; } setSel(sel === i ? null : i); setAlvos([]); setNumero(null); setVer(null); }}
@@ -155,7 +164,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
               </div>
               {forcada && <p className="ll-dica">Com Rei ou Príncipe na mão, a Condessa é obrigatória.</p>}
               {carta && ex && (
-                <div className="ll-escolha">
+                <div className="ll-escolha" ref={escolha}>
                   <p>{CARTAS[carta].texto}</p>
                   {ex.max > 0 && (
                     <div role="group" aria-label="Alvo">
@@ -184,7 +193,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
                 </div>
               )}
               {G.etapa === 'bispo' && G.bispoAlvo === eu && (
-                <div className="ll-escolha">
+                <div className="ll-escolha" ref={escolha}>
                   {minhaMao[0] === 'princesa' && <small className="ll-alerta">Sua carta é a Princesa: descartá-la tira você da rodada!</small>}
                   <div role="group" aria-label="Bispo">
                     <button type="button" className="ll-btn" onClick={() => moves.responderBispo(true)}>Descartar e comprar outra</button>
@@ -219,7 +228,7 @@ export function LoveLetterBoard({ G, ctx, moves, playerID, matchData }: BoardPro
               <img className="ll-carta" src={arte('princesa')} alt="" />
               <h2>{nome(G.vencedor!)} venceu!</h2>
               <ul className="ll-placar">{ordem.map((p) => <li key={p}><span>{nome(p)}</span><b>♥ {G.fichas[p]}</b></li>)}</ul>
-              <a className="ll-btn" href={location.pathname}>Voltar ao lobby</a>
+              <a className="ll-btn" href={location.pathname}>Voltar ao início</a>
             </div>
           </motion.div>
         )}

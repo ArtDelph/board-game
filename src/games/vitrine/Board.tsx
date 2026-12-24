@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import type { VitrineState } from '../../../games/vitrine/game';
 import { podeContratarEMostrar, vence, virarMao, type Carta } from '../../../games/vitrine/regras';
 import { Face, Verso } from '../duasfaces/Carta';
 import { useSomDuasFaces } from '../duasfaces/useSomDuasFaces';
-import { Chega, Giro, Pulo } from '../duasfaces/Anim';
+import { Chega, Giro, Pulo, Voa, mola, useMontou } from '../duasfaces/Anim';
 
 export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<VitrineState>) {
   const eu = playerID ?? undefined;
@@ -13,6 +13,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
   const frase = (t: string) => t.replace(/\{(\d+)\}/g, (_, id) => nome(id));
   const dois = ctx.numPlayers === 2;
   useSomDuasFaces(G, eu, !!ctx.gameover);
+  const montou = useMontou();
   const mao = eu ? G.mao[eu] ?? [] : [];
   const minhaVez = !!eu && G.vez === eu && (G.etapa === 'jogar' || G.etapa === 'mostrar') && !ctx.gameover;
   const escolhendo = G.etapa === 'virar' && !!eu && !G.pronto[eu];
@@ -39,7 +40,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
     : G.etapa === 'virar' ? (escolhendo ? 'Escolha o lado da sua mão' : 'Aguardando os outros escolherem…')
     : G.etapa === 'fim' ? `Fim da rodada ${G.rodada}`
     : pega ? 'Escolha onde encaixar a carta'
-    : minhaVez ? (G.etapa === 'mostrar' ? 'Agora mostre cartas que superem a vitrine' : 'Sua vez: mostre ou contrate')
+    : minhaVez ? (G.etapa === 'mostrar' ? 'Agora mostre cartas que superem a vitrine' : !sel ? 'Sua vez: toque nas cartas para mostrar, ou contrate' : vence(selecionadas, G.mesa) ? 'Essas cartas superam a vitrine: pode mostrar' : 'Essas cartas não superam a vitrine')
     : `Vez de ${nome(G.vez)}…`;
 
   const assento = (p: string) => (
@@ -49,14 +50,18 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
         {G.mao[p].length} na mão · {G.capturas[p] + G.fichas[p]} na rodada
         {dois ? ` · ${G.passes[p]} contratações` : G.dupla[p] ? ' · contrata+mostra livre' : ''}
       </small>
-      {p !== eu && <div className="df-mini" style={{ width: 'auto', height: 31, display: 'flex', gap: 1 }}>{G.mao[p].map((_, i) => <span key={i} className="df-baralho" style={{ width: 9 }}><Verso /></span>)}</div>}
+      {p !== eu && <div className="df-leque">{G.mao[p].map((_, i) => <span key={i} className="df-baralho" style={{ width: 9 }}><Verso /></span>)}</div>}
     </article>
   );
 
   const base = eu ? ctx.playOrder.indexOf(eu) : 0;
   const outros = [...ctx.playOrder.slice(base), ...ctx.playOrder.slice(0, base)].filter((p) => p !== eu);
-  // A carta vem de baixo se fui eu que joguei, de cima se foi um adversario.
-  const fila = (cartas: Carta[]) => cartas.map((c, i) => <Chega key={`${G.rodada}-${c[0]}-${c[1]}`} i={i} de={G.dono === eu ? 90 : -90} className="df-carta"><Face a={c[0]} b={c[1]} /></Chega>);
+  // A carta sai da mao (ou do assento) de quem mostrou; contratada, sobe e some.
+  const fila = (cartas: Carta[]) => cartas.map((c, i) => (
+    <motion.span key={`${G.rodada}-${c[0]}-${c[1]}`} layout="position" className="df-carta" exit={{ opacity: 0, y: -24, scale: 0.85, transition: { duration: 0.18 } }} transition={mola}>
+      <Voa i={i} parado={!montou.current} className="df-voa" de={G.dono === eu ? '.df-mao' : `.df-adv [data-assento="${G.dono}"]`}><Face a={c[0]} b={c[1]} /></Voa>
+    </motion.span>
+  ));
 
   return (
     <MotionConfig reducedMotion="user">
@@ -69,15 +74,16 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
         <section className="df-centro" aria-label="Mesa">
           <div className="df-cartao">
             <small>Rodada {G.rodada} de {ctx.numPlayers}{G.dono ? ` · vitrine de ${G.dono === eu ? 'você' : nome(G.dono)}` : ''}</small>
-            <div className="df-fila" style={{ minHeight: 96 }}>
-              {G.mesa.length ? fila(G.mesa) : <p className="df-dica">Vitrine vazia</p>}
+            <div className="df-fila df-vitrine">
+              <AnimatePresence mode="popLayout" initial={false}>{fila(G.mesa)}</AnimatePresence>
+              {!G.mesa.length && <p className="df-dica">Vitrine vazia</p>}
             </div>
             <ul className="df-log" aria-label="Histórico">{G.log.slice(-3).map((l) => <li key={l.n}>{frase(l.t)}</li>)}</ul>
             {G.etapa === 'fim' && G.ultimaRodada && (
               <ul className="df-placar">{ctx.playOrder.map((p) => <li key={p}><span>{nome(p)}</span><b>{G.ultimaRodada![p] > 0 ? '+' : ''}{G.ultimaRodada![p]}</b></li>)}</ul>
             )}
             {G.etapa === 'fim' && !ctx.gameover && (eu === G.vez
-              ? <button type="button" className="df-btn" onClick={() => moves.continuar()}>Próxima rodada ▸</button>
+              ? <button type="button" className="df-btn" onClick={() => moves.continuar()}>Próxima rodada</button>
               : <p className="df-dica">Aguardando {nome(G.vez)} começar a próxima rodada…</p>)}
           </div>
         </section>
@@ -99,13 +105,13 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
                 <div className="df-fila">{virarMao(mao).map((c, i) => <span key={i} className="df-mini"><Face a={c[0]} b={c[1]} /></span>)}</div>
                 <div className="df-acoes">
                   <button type="button" className="df-btn" onClick={() => moves.virar(false)}>Manter assim</button>
-                  <button type="button" className="df-btn df-btn--sec" onClick={() => moves.virar(true)}>↻ Virar a mão</button>
+                  <button type="button" className="df-btn df-btn--sec" onClick={() => moves.virar(true)}>Virar a mão</button>
                 </div>
               </>
             )}
             {minhaVez && !pega && (
               <div className="df-acoes">
-                <button type="button" className="df-btn" title="Baixe cartas vizinhas (grupo ou sequência) que superem a vitrine" disabled={!sel || !vence(selecionadas, G.mesa)} onClick={() => moves.mostrar(sel![0], sel![1])}>▲ Mostrar</button>
+                <button type="button" className="df-btn" title="Baixe cartas vizinhas (grupo ou sequência) que superem a vitrine" disabled={!sel || !vence(selecionadas, G.mesa)} onClick={() => moves.mostrar(sel![0], sel![1])}>Mostrar</button>
                 {(['esq', 'dir'] as const).map((lado) => (
                   <button key={lado} type="button" className="df-btn df-btn--sec" title="Pegue uma ponta da vitrine e encaixe na sua mão" disabled={!podeContratar} onClick={() => { setSel(null); setPega({ lado, virar: false, dobro: false }); }}>{lado === 'esq' ? '◀ Contratar esquerda' : 'Contratar direita ▶'}</button>
                 ))}
@@ -114,7 +120,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
             {pega && (
               <div className="df-acoes">
                 <span className="df-carta">{(() => { const c = G.mesa[pega.lado === 'esq' ? 0 : G.mesa.length - 1]; return <Face a={c[pega.virar ? 1 : 0]} b={c[pega.virar ? 0 : 1]} />; })()}</span>
-                <button type="button" className="df-btn df-btn--sec" onClick={() => setPega({ ...pega, virar: !pega.virar })}>↻ Virar carta</button>
+                <button type="button" className="df-btn df-btn--sec" onClick={() => setPega({ ...pega, virar: !pega.virar })}>Virar carta</button>
                 {!dois && <button type="button" className="df-btn df-btn--sec" aria-pressed={pega.dobro} title="Uma vez por rodada: contrata e já mostra" disabled={!podeDobro} onClick={() => setPega({ ...pega, dobro: !pega.dobro })}>{pega.dobro ? '☑' : '☐'} e mostrar em seguida</button>}
                 <button type="button" className="df-btn df-btn--sec" onClick={() => setPega(null)}>Cancelar</button>
               </div>
@@ -126,7 +132,7 @@ export function VitrineBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
             <div className="df-cartao">
               <h2>{G.vencedores!.map(nome).join(' e ')} venceu!</h2>
               <ul className="df-placar">{ctx.playOrder.map((p) => <li key={p}><span>{nome(p)}</span><b>★ {G.pontos[p]}</b></li>)}</ul>
-              <a className="df-btn" href={location.pathname}>Voltar ao lobby</a>
+              <a className="df-btn" href={location.pathname}>Voltar ao início</a>
             </div>
           </div>
         )}

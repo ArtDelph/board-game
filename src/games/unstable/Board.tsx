@@ -42,7 +42,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
     : G.fase === 'preparo' ? (eu && !G.estabulos[eu].length ? 'Escolha seu Filhote no Berçário' : 'Aguardando os outros escolherem o Filhote…')
     : G.resposta ? (eu && G.resposta.aguardando.includes(eu) ? 'Responder com uma Instantânea ou passar?' : 'Janela de resposta aberta…')
     : G.pendente ? (G.pendente.jogador === eu ? G.pendente.texto : `${nome(G.pendente.jogador)} está escolhendo…`)
-    : minhaVez ? (G.fase === 'inicio' ? 'Sua vez: use efeitos de início ou compre uma carta' : G.fase === 'acao' ? `Sua vez: jogue uma carta ou compre (${G.acoes} ação${G.acoes === 1 ? '' : 'ões'})` : 'Fim do seu turno…')
+    : minhaVez ? (G.fase === 'inicio' ? 'Sua vez: use efeitos de início ou compre uma carta' : G.fase === 'acao' ? `Sua vez: jogue uma carta ou compre (${G.acoes} ${G.acoes === 1 ? 'ação' : 'ações'})` : 'Fim do seu turno…')
     : `Vez de ${nome(vez)} · ${FASE[G.fase]}`;
 
   const opcoesCarta = G.pendente && G.pendente.jogador === eu && G.pendente.tipo === 'carta' ? G.pendente.opcoes : [];
@@ -86,7 +86,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           <small>Baralho · {G.baralho.length}</small>
         </div>
         <div className="un-pilha" data-pilha="descarte" data-n={G.descarte.length}>
-          {topoDescarte ? <Carta id={topoDescarte} zona="descarte" /> : <div className="un-bloco un-bloco--vazio">vazio</div>}
+          {topoDescarte ? <Carta key={`${topoDescarte}-${G.descarte.length}`} id={topoDescarte} zona="descarte" /> : <div className="un-bloco un-bloco--vazio">vazio</div>}
           <small>Descarte · {G.descarte.length}</small>
         </div>
         <div className="un-pilha" data-pilha="bercario" data-n={G.bercario.length}>
@@ -96,7 +96,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         <div className="un-cartao" data-fase={G.fase}>
           <span className="un-cartao__fase">{FASE[G.fase]}</span>
           <strong>{G.fase === 'preparo' ? 'Escolha dos filhotes' : vez === eu ? 'Sua vez' : `Vez de ${nome(vez)}`}</strong>
-          {G.fase === 'acao' && <small>{G.acoes} ação{G.acoes === 1 ? '' : 'ões'} restante{G.acoes === 1 ? '' : 's'}</small>}
+          {G.fase === 'acao' && <small>{G.acoes} {G.acoes === 1 ? 'ação' : 'ações'} restante{G.acoes === 1 ? '' : 's'}</small>}
           <small>Meta: {G.meta} criaturas</small>
         </div>
       </section>
@@ -107,7 +107,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           <div className="un-mao-box">
             <span className="un-mao__rot">
               {selAtual && precisaDestino(selAtual) ? 'Escolha o estábulo de destino (ou arraste a carta)'
-                : podeAcao ? 'Clique ou arraste uma carta para jogar' : G.resposta && eu && G.resposta.aguardando.includes(eu) ? 'Clique numa Instantânea para responder' : 'Sua mão'}
+                : podeAcao ? 'Toque ou arraste uma carta para jogar' : G.resposta && eu && G.resposta.aguardando.includes(eu) ? 'Toque numa Instantânea para responder' : 'Sua mão'}
             </span>
             <div className="un-mao" aria-label="Sua mão">
               {mao.length ? mao.map((id, i) => {
@@ -183,7 +183,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
                 </li>
               ))}
             </ul>
-            <a className="un-btn" href={location.pathname}>Voltar ao lobby</a>
+            <a className="un-btn" href={location.pathname}>Voltar ao início</a>
           </div>
         </div>
       )}

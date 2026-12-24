@@ -1,24 +1,4 @@
-.sueca { --z: 1; --cw: 72px; min-height: 100vh; box-sizing: border-box; padding: 12px 12px 90px; background: #f7f0df; color: #1b2250; font-family: 'DM Sans', sans-serif; display: flex; flex-direction: column; gap: 10px; }
-@media (max-height: 820px), (max-width: 820px) { .sueca { --z: .85; } }
-@media (max-height: 640px), (max-width: 560px) { .sueca { --z: .66; } }
-.sueca-topo { text-align: center; font-family: 'Fraunces', serif; display: flex; flex-direction: column; gap: 4px; align-items: center; }
-.sueca-trunfo { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.sueca-area { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; gap: 8px; align-items: center; justify-items: center; }
-.sueca-parceiro { grid-column: 1 / 4; }
-.sueca-lado { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.sueca-nome { font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
-.sueca-nome.vez { background: #f2b632; }
-.sueca-leque { display: flex; }
-.sueca-leque > * { margin-left: calc(var(--cw) * var(--z) * -0.62); }
-.sueca-leque > *:first-child { margin-left: 0; }
-.sueca-lado.v .sueca-leque { --cw: 40px; }
-.sueca-centro { display: grid; grid-template-columns: repeat(3, auto); grid-template-rows: repeat(3, auto); gap: 4px; padding: 10px; background: #fffaf0; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 0 3px 0 #1b2250; justify-items: center; align-items: center; min-width: calc(var(--cw) * var(--z) * 3.2); }
-.sueca-centro > div { min-height: calc(var(--cw) * var(--z) * 1.4); min-width: calc(var(--cw) * var(--z)); display: flex; align-items: center; justify-content: center; }
-.sueca-centro .c-0 { grid-area: 3 / 2; } .sueca-centro .c-1 { grid-area: 2 / 1; } .sueca-centro .c-2 { grid-area: 1 / 2; } .sueca-centro .c-3 { grid-area: 2 / 3; }
-.sueca-centro .win { filter: drop-shadow(0 0 6px #f2b632); }
-.sueca-mao { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; padding-top: 14px; }
-.sueca-mao .jog { outline: 3px solid #f2b632; }
-.sueca-base { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; font-size: 13px; }
-.sueca-placar { display: flex; gap: 12px; }
-.sueca-placar b { color: #d8432a; }
-.sueca-btn { background: #1b2250; color: #f7f0df; border: 0; border-radius: 10px; padding: 8px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+/* Sueca. Base: ../baralho/mesa.css */
+.sueca-trunfo { display: inline-flex; align-items: center; gap: 6px; }
+.sueca .sueca-placar { border-radius: 14px; border-collapse: separate; border-spacing: 0; padding: 4px 6px; }
+@media (max-width: 480px) { .mb.sueca { --cw: 62px; } .sueca .sueca-placar { padding: 2px; } .sueca .sueca-placar :is(th, td) { padding: 3px 5px; font-size: 12.5px; } }

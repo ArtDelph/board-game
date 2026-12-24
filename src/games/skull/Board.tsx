@@ -67,7 +67,6 @@ export function SkullBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Sk
               <motion.span key={status} style={{ display: 'inline-block' }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>{status}</motion.span>
             </p>
           </div>
-          <div className="sk-topo__lado" aria-hidden="true" />
         </header>
 
         <section className="sk-adv" aria-label="Adversários">
@@ -130,7 +129,7 @@ export function SkullBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Sk
             {assento(eu, true)}
             <div className="sk-mao-box">
               <span className="sk-mao__rot">
-                {G.etapa === 'perda' && souDesafiante ? <><Icone id="perder" />Escolha o disco a perder</> : podeColocar ? <><Icone id="colocar" />Clique num disco para colocar</> : 'Sua mão'}
+                {G.etapa === 'perda' && souDesafiante ? <><Icone id="perder" />Escolha o disco a perder</> : podeColocar ? <><Icone id="colocar" />Toque num disco</> : 'Sua mão'}
               </span>
               <div className="sk-mao" aria-label="Sua mão">
                 {G.etapa === 'perda' && souDesafiante ? (
@@ -156,12 +155,12 @@ export function SkullBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Sk
         {vencedor !== undefined && (
           <motion.div className="sk-fim" role="alertdialog" aria-modal="true" aria-labelledby="sk-fim-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.6 }}>
             <motion.div className="sk-fim__cartao" initial={{ opacity: 0, scale: 0.85, y: 24 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ ...molaViva, delay: 0.7 }}>
-              <motion.span style={{ display: 'inline-block' }} initial={{ rotate: -180, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0.3, duration: 0.7, delay: 0.85 }}>
+              <motion.span style={{ display: 'inline-block' }} initial={{ rotate: -180, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', bounce: 0, duration: 0.6, delay: 0.85 }}>
                 <Disco tipo="r" className="sk-fim__disco" />
               </motion.span>
               <h2 id="sk-fim-t">{nome(vencedor)} venceu!</h2>
               <ul>{ctx.playOrder.map((p, i) => <motion.li key={p} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 1 + i * 0.07 }} data-vencedor={p === vencedor || undefined}><span>{nome(p)}</span><Placar pontos={G.pontos[p]} /></motion.li>)}</ul>
-              <a className="sk-btn sk-btn--ico" href={location.pathname}><Icone id="voltar" /><span>Voltar ao lobby</span></a>
+              <a className="sk-btn sk-btn--ico" href={location.pathname}><Icone id="voltar" /><span>Voltar ao início</span></a>
             </motion.div>
           </motion.div>
         )}

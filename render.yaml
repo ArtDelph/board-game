@@ -3,7 +3,7 @@ services:
     name: board-game-server
     runtime: node
     plan: free
-    buildCommand: npm install
+    buildCommand: npm install && npm run verificar # teste que falha impede a publicação
     startCommand: npm run server
     healthCheckPath: /health
     envVars:

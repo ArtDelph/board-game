@@ -169,7 +169,7 @@ export function ExplodingKittensBoard({ G, ctx, moves, playerID, matchData }: Bo
           <div className="ek-fim__cartao">
             <h2 id="ek-fim-t">{status}</h2>
             <ul>{G.ordem.map((p) => <li key={p} data-vencedor={p === fim.winner || undefined}><span>{nome(p)}</span><span>{G.vivos[p] ? 'Sobreviveu' : 'Explodiu'}</span></li>)}</ul>
-            <a className="ek-btn" href={location.pathname}>Voltar ao lobby</a>
+            <a className="ek-btn" href={location.pathname}>Voltar ao início</a>
           </div>
         </div>
       )}

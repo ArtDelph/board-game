@@ -1,5 +1,5 @@
 /* Exploding Kittens: efeitos (so transform/opacity). Disparados por data-fx (useEkFx) ou ao montar. */
-.ek-mesa{--ek-mola:cubic-bezier(.34,1.45,.64,1);--ek-suave:cubic-bezier(.22,1,.36,1)}
+.ek-mesa{--ek-mola:cubic-bezier(.22,1,.36,1);--ek-suave:cubic-bezier(.22,1,.36,1)}
 .ek-mesa :is(.ek-assento,.ek-eu,.ek-pilha,[aria-label="Janela de Nope"])[data-fx]{position:relative}
 .ek-mesa [data-fx]::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
 

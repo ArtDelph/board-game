@@ -142,6 +142,51 @@ function pegarMorto(G: BuracoState, p: string) {
   G.mortoTomado[t] = true;
 }
 
+/**
+ * Existe um jeito de usar a carta obrigada (topo do lixo) e ainda terminar a vez? Sem isso a partida travaria:
+ * ela nao pode ser descartada, e baixar pode ser recusado por deixar 0 ou 1 carta sem morto e sem canastra.
+ */
+export function temSaida(jogos: Jogo[], mao: Carta[], obrigada: number, mortoTomado: boolean): boolean {
+  const pequena = mao.length <= 7;
+  const conjuntos: Carta[][] = [];
+  if (pequena) {
+    for (let b = 1; b < 1 << mao.length; b++) conjuntos.push(mao.filter((_, i) => b & (1 << i)));
+  } else {
+    // Mao grande: ate 3 cartas bastam para usar o topo, e sobra carta de folga para descartar.
+    const topo = mao.find((c) => c.id === obrigada)!;
+    const r = mao.filter((c) => c.id !== obrigada);
+    conjuntos.push([topo]);
+    for (let a = 0; a < r.length; a++) { conjuntos.push([topo, r[a]]); for (let b = a + 1; b < r.length; b++) conjuntos.push([topo, r[a], r[b]]); }
+  }
+  const depois: [Jogo[], Carta[]][] = [];
+  for (const cs of conjuntos) {
+    const novos: Jogo[][] = [];
+    const an = analisar(cs);
+    if (an.ok) novos.push([...jogos, { cartas: an.ordem!, tipo: an.tipo!, limpo: !!an.limpo, naipe: an.naipe }]);
+    jogos.forEach((j, i) => { const x = anexo(j, cs); if (x) novos.push(jogos.map((y, k) => (k === i ? { ...j, cartas: x.ordem!, limpo: !!x.limpo } : y))); });
+    if (!novos.length) continue;
+    const resto = mao.filter((c) => !cs.includes(c));
+    for (const js of novos) {
+      if (resto.length <= 1 && mortoTomado && !js.some((j) => tipoCanastra(j))) continue;
+      if (resto.length === mao.length || !resto.some((c) => c.id === obrigada)) return true;
+      if (pequena) depois.push([js, resto]);
+    }
+  }
+  return depois.some(([js, r]) => temSaida(js, r, obrigada, mortoTomado));
+}
+/** A carta obrigada ainda esta na mao e ficou sem uso possivel? */
+function preso(G: BuracoState, p: string): boolean {
+  if (G.obrigada === null || !G.maos[p].some((c) => c.id === G.obrigada)) return false;
+  const { jogos, mao } = JSON.parse(JSON.stringify({ jogos: G.jogos[equipe(p)], mao: G.maos[p] })) as { jogos: Jogo[]; mao: Carta[] };
+  return !temSaida(jogos, mao, G.obrigada, G.mortoTomado[equipe(p)]);
+}
+/** A vez permite pegar o lixo: o topo serve com a mao atual e da para terminar a jogada. */
+export function podePegarLixo(G: BuracoState, p: string): boolean {
+  const topo = G.lixo[G.lixo.length - 1];
+  if (G.etapa !== 'comprar' || !topo || !podeUsar(G, p, topo)) return false;
+  return !preso({ ...G, maos: { ...G.maos, [p]: [...G.maos[p], ...G.lixo] }, obrigada: topo.id }, p);
+}
+
 /** Apos baixar/anexar: trata mao vazia (morto/bater) e impede ficar sem carta para descartar. */
 function fechar(G: BuracoState, ctx: Ctx, p: string): typeof INVALID_MOVE | undefined {
   const t = equipe(p);
@@ -153,6 +198,7 @@ function fechar(G: BuracoState, ctx: Ctx, p: string): typeof INVALID_MOVE | unde
     return;
   }
   if (h === 1 && G.mortoTomado[t] && !temCanastra(G, t)) return INVALID_MOVE;
+  if (preso(G, p)) return INVALID_MOVE;
 }
 
 function tirar(mao: Carta[], ids: number[]): Carta[] | null {
@@ -178,9 +224,8 @@ const comprar = ({ G, ctx, playerID }: Ctxt) => {
 };
 
 const pegarLixo = ({ G, playerID }: Ctxt) => {
-  if (G.etapa !== 'comprar' || G.lixo.length === 0) return INVALID_MOVE;
+  if (!podePegarLixo(G, playerID)) return INVALID_MOVE;
   const topo = G.lixo[G.lixo.length - 1];
-  if (!podeUsar(G, playerID, topo)) return INVALID_MOVE;
   G.maos[playerID].push(...G.lixo);
   G.lixo = [];
   G.obrigada = topo.id;

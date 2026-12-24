@@ -4,7 +4,7 @@ import { Client } from 'boardgame.io/react';
 import { SocketIO } from 'boardgame.io/multiplayer';
 import { TrucoMineiroGame } from '../../../games/trucomineiro/game';
 import { TrucoMineiroBoard } from './Board';
-import { SERVER } from '../coup/Cliente';
+import { API as SERVER } from '../../grupoApi';
 import { SOCKET_OPTS } from '../../conexao';
 
 export { TrucoMineiroBoard, TrucoMineiroGame };

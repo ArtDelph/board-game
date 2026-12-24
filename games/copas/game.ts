@@ -142,7 +142,8 @@ export const CopasGame: Game<CopasState> = {
     return G;
   },
 
-  moves: { passar: passar as any, jogar: jogar as any, continuar: continuar as any },
+  // redact: as cartas do passe nao vao no historico que os outros recebem.
+  moves: { passar: { move: passar as any, redact: true }, jogar: jogar as any, continuar: continuar as any },
 
   turn: { order: { first: ({ G, ctx }) => ctx.playOrder.indexOf(G.lider), next: ({ ctx }) => (ctx.playOrderPos + 1) % ctx.numPlayers } },
 

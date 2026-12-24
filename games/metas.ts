@@ -1,0 +1,59 @@
+import type { GameMeta } from './types';
+import { meta as coupMeta } from './coup/meta';
+import { meta as xadrezMeta } from './xadrez/meta';
+import { meta as damaMeta } from './dama/meta';
+import { meta as dixitMeta } from './dixit/meta';
+import { meta as skullMeta } from './skull/meta';
+import { meta as saboteurMeta } from './saboteur/meta';
+import { meta as unstableMeta } from './unstable/meta';
+import { meta as unstableOficialMeta } from './unstable-oficial/meta';
+import { meta as unstableSoloMeta } from './unstable-solo/meta';
+import { meta as ekMeta } from './exploding-kittens/meta';
+import { meta as itoMeta } from './ito/meta';
+import { meta as trucoMeta } from './truco/meta';
+import { meta as buracoMeta } from './buraco/meta';
+import { meta as suecaMeta } from './sueca/meta';
+import { meta as cachetaMeta } from './cacheta/meta';
+import { meta as poquerMeta } from './poquer/meta';
+import { meta as copasMeta } from './copas/meta';
+import { meta as maumauMeta } from './maumau/meta';
+import { meta as blackjackMeta } from './blackjack/meta';
+import { meta as escopaMeta } from './escopa/meta';
+import { meta as fodinhaMeta } from './fodinha/meta';
+import { meta as pifeMeta } from './pife/meta';
+import { meta as trucomineiroMeta } from './trucomineiro/meta';
+import { meta as loveletterMeta } from './loveletter/meta';
+import { meta as livreMeta } from './livre/meta';
+import { meta as vitrineMeta } from './vitrine/meta';
+import { meta as viraviraMeta } from './viravira/meta';
+
+/** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor dos 27 jogos no primeiro carregamento. */
+export const catalogo: { meta: GameMeta }[] = [
+  { meta: coupMeta },
+  { meta: xadrezMeta },
+  { meta: damaMeta },
+  { meta: dixitMeta },
+  { meta: skullMeta },
+  { meta: loveletterMeta },
+  { meta: vitrineMeta },
+  { meta: viraviraMeta },
+  { meta: saboteurMeta },
+  { meta: unstableMeta },
+  { meta: unstableOficialMeta },
+  { meta: unstableSoloMeta },
+  { meta: ekMeta },
+  { meta: itoMeta },
+  { meta: trucoMeta },
+  { meta: buracoMeta },
+  { meta: suecaMeta },
+  { meta: poquerMeta },
+  { meta: copasMeta },
+  { meta: maumauMeta },
+  { meta: escopaMeta },
+  { meta: fodinhaMeta },
+  { meta: pifeMeta },
+  { meta: trucomineiroMeta },
+  { meta: blackjackMeta },
+  { meta: cachetaMeta },
+  { meta: livreMeta },
+];

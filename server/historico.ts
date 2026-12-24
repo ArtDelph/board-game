@@ -1,10 +1,11 @@
 import type Router from '@koa/router';
 import { sb, ok, lista } from './db';
 import { usuarioDe } from './contas';
+import { vencedoresDe } from './vencedores';
 
 /** Chamado pelo storage quando ctx.gameover aparece. Idempotente por match_id (UNIQUE). */
 export async function registrarFim(matchID: string, jogo: string, go: any, blefes?: Record<string, number>) {
-  const vencedores = new Set<string>((go?.vencedores ?? (go?.winner !== undefined ? [go.winner] : [])).map(String));
+  const vencedores = vencedoresDe(go);
   const empate = !!go?.draw;
   const p = await lista(
     sb.from('partida')

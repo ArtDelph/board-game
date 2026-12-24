@@ -1,19 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
-import { motion, MotionConfig } from 'motion/react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { FERRAMENTAS, TIPOS, LIMX, LIMY, RODADAS, bordas, chave, podeColocar, type Ferramenta, type SaboteurState } from '../../../games/saboteur/game';
 import { camImg, imgAcao, imgInicio, imgMeta, imgOuro, IconeFerr, papelS2, papelMinerador, papelSaboteiro, versoCaminho, versoPapel } from '../../../assets/saboteur';
 import './saboteur.css';
 
-const FERR: Record<Ferramenta, { ico: string; nome: string }> = {
-  pica: { ico: '⛏', nome: 'Picareta' },
-  lanterna: { ico: '🔦', nome: 'Lanterna' },
-  carrinho: { ico: '🛒', nome: 'Carrinho' },
+const FERR: Record<Ferramenta, { nome: string }> = {
+  pica: { nome: 'Picareta' },
+  lanterna: { nome: 'Lanterna' },
+  carrinho: { nome: 'Carrinho' },
 };
+const mola = { type: 'spring', bounce: 0, duration: 0.4 } as const;
 
 /** Carta de caminho (scan); girada = 180 graus. */
 function Caminho({ tipo, girada }: { tipo: string; girada: boolean }) {
   return <img src={camImg[tipo]} alt="" draggable={false} className="sb-caminho" data-girada={girada || undefined} />;
+}
+
+/** Carta de destino: vira quando o conteudo aparece para mim (tunel chegou ou li o Mapa). */
+function Destino({ ouro }: { ouro: boolean | null }) {
+  return (
+    <motion.span className="sb-destino" initial={false} animate={{ rotateY: ouro === null ? 0 : 180 }} transition={{ type: 'spring', bounce: 0, duration: 0.6, delay: ouro === null ? 0 : 0.2 }}>
+      <img src={versoCaminho} alt="" draggable={false} className="sb-caminho" />
+      <span className="sb-destino__frente">{ouro !== null && <img src={ouro ? imgMeta.ouro : imgMeta.carvao} alt="" draggable={false} className="sb-caminho" />}</span>
+    </motion.span>
+  );
 }
 
 const PAPEIS: Record<string, { nome: string; img: string }> = {
@@ -45,13 +56,13 @@ const ALVO: Record<string, (p: string, eu: string, G: SaboteurState) => boolean>
   chapeus: (_p, _e, G) => G.sobra.length > 0,
 };
 
-function rotuloCarta(k: string): { ico: string; t: string; dica: string } {
-  if (EXTRA[k]) return { ico: '', ...EXTRA[k] };
-  if (k.startsWith('q:')) { const f = FERR[k.slice(2) as Ferramenta]; return { ico: f.ico, t: 'Quebrar', dica: `Quebra a ${f.nome.toLowerCase()} de um jogador` }; }
-  if (k.startsWith('c2:')) { const [a, b] = k.slice(3).split('+') as Ferramenta[]; return { ico: FERR[a].ico + FERR[b].ico, t: 'Consertar', dica: `Conserta ${FERR[a].nome.toLowerCase()} ou ${FERR[b].nome.toLowerCase()}` }; }
-  if (k.startsWith('c:')) { const f = FERR[k.slice(2) as Ferramenta]; return { ico: f.ico, t: 'Consertar', dica: `Conserta a ${f.nome.toLowerCase()} de um jogador` }; }
-  if (k === 'desaba') return { ico: '🪨', t: 'Desabamento', dica: 'Remove uma carta de caminho do mapa' };
-  return { ico: '🗺', t: 'Mapa', dica: 'Espie uma carta de destino' };
+function rotuloCarta(k: string): { t: string; dica: string } {
+  if (EXTRA[k]) return EXTRA[k];
+  if (k.startsWith('q:')) return { t: 'Quebrar', dica: `Quebre a ${FERR[k.slice(2) as Ferramenta].nome.toLowerCase()} de um jogador` };
+  if (k.startsWith('c2:')) { const [a, b] = k.slice(3).split('+') as Ferramenta[]; return { t: 'Consertar', dica: `Conserte ${FERR[a].nome.toLowerCase()} ou ${FERR[b].nome.toLowerCase()}` }; }
+  if (k.startsWith('c:')) return { t: 'Consertar', dica: `Conserte a ${FERR[k.slice(2) as Ferramenta].nome.toLowerCase()} de um jogador` };
+  if (k === 'desaba') return { t: 'Desabamento', dica: 'Remova uma carta de caminho do mapa' };
+  return { t: 'Mapa', dica: 'Espie uma carta de destino' };
 }
 
 export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps<SaboteurState>) {
@@ -60,6 +71,13 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   const minhaVez = !!eu && ctx.currentPlayer === eu && G.etapa === 'jogo';
   const [sel, setSel] = useState<number | null>(null);
   const [girada, setGirada] = useState(false);
+  const [perto, setPerto] = useState(false);
+  // Ultimo tunel colocado: so para marcar no mapa.
+  const [marca, setMarca] = useState<{ tab: SaboteurState['tab']; nova: string | null }>({ tab: G.tab, nova: null });
+  if (marca.tab !== G.tab) {
+    const novas = Object.keys(G.tab).filter((c) => !marca.tab[c]);
+    setMarca({ tab: G.tab, nova: novas.length === 1 ? novas[0] : marca.nova && G.tab[marca.nova] ? marca.nova : null });
+  }
   const [multi, setMulti] = useState<number[] | null>(null);
   const mao = eu ? G.mao[eu] : [];
   const k = minhaVez && sel !== null ? mao[sel] ?? null : null;
@@ -95,24 +113,25 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         celulas.push(
           <button key={`${x},${y}`} type="button" className="sb-cel sb-meta" style={gridPos} data-ouro={m.ouro === true || undefined} data-alvo={alvoMapa || undefined}
             disabled={!alvoMapa} onClick={() => agir(() => moves.mapa(sel, mi))} aria-label={m.ouro === null ? 'Carta de destino oculta' : m.ouro ? 'Ouro' : 'Carvão'}>
-            <img src={m.ouro === null ? versoCaminho : m.ouro ? imgMeta.ouro : imgMeta.carvao} alt="" draggable={false} className="sb-caminho" />
+            <Destino ouro={m.ouro} />
           </button>,
         );
       } else if (c) {
         const alvoDesaba = k === 'desaba' && !(x === 0 && y === 0);
         celulas.push(
-          <button key={`${x},${y}`} type="button" className="sb-cel" style={gridPos} data-inicio={(x === 0 && y === 0) || undefined} data-alvo={alvoDesaba || undefined}
+          <motion.button key={`c${x},${y}`} type="button" className="sb-cel" style={gridPos} data-nova={marca.nova === chave(x, y) || undefined}
+            initial={{ opacity: 0, scale: 1.4, y: -16 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.7, y: 18, rotate: 14, transition: { duration: 0.35, ease: 'easeIn' } }} transition={mola} data-inicio={(x === 0 && y === 0) || undefined} data-alvo={alvoDesaba || undefined}
             disabled={!alvoDesaba} onClick={() => agir(() => moves.desabar(sel, x, y))} aria-label={alvoDesaba ? 'Remover este caminho' : 'Caminho'}>
-            (x === 0 && y === 0) ? <img src={imgInicio} alt="" draggable={false} className="sb-caminho" /> : <Caminho tipo={c.tipo} girada={c.girada} />
-          </button>,
+            {x === 0 && y === 0 ? <img src={imgInicio} alt="" draggable={false} className="sb-caminho" /> : <Caminho tipo={c.tipo} girada={c.girada} />}
+          </motion.button>,
         );
       } else if (ok) {
         celulas.push(
-          <button key={`${x},${y}`} type="button" className="sb-cel sb-cel--livre" style={gridPos} data-alvo onClick={() => agir(() => moves.jogarCaminho(sel, x, y, girada))} aria-label="Colocar aqui">
+          <button key={`l${x},${y}`} type="button" className="sb-cel sb-cel--livre" style={gridPos} data-alvo="" onClick={() => agir(() => moves.jogarCaminho(sel, x, y, girada))} aria-label="Colocar aqui">
             <Caminho tipo={caminho!} girada={girada} />
           </button>,
         );
-      } else celulas.push(<span key={`${x},${y}`} className="sb-cel sb-cel--vazia" style={gridPos} />);
+      } else celulas.push(<span key={`v${x},${y}`} className="sb-cel sb-cel--vazia" style={gridPos} />);
     }
   }
 
@@ -122,9 +141,9 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
     const conserta = !!k && q && (k === `c:${f}` || (k.startsWith('c2:') && k.slice(3).split('+').includes(f)));
     return (
       <button key={f} type="button" className="sb-ferr" data-quebrada={q || undefined} data-alvo={quebra || conserta || undefined} disabled={!(quebra || conserta)}
-        data-dica={`${FERR[f].nome}${q ? ' quebrada' : ''}`} aria-label={`${FERR[f].nome}${q ? ' quebrada' : ''}`}
+        title={`${FERR[f].nome}${q ? ' quebrada' : ''}`} aria-label={`${FERR[f].nome}${q ? ' quebrada' : ''}`}
         onClick={() => agir(() => (quebra ? moves.quebrar(sel, p) : moves.consertar(sel, p, f)))}>
-        <IconeFerr f={f} className="sb-ferr__ico" />{q && <i aria-hidden="true">✕</i>}
+        <IconeFerr f={f} className="sb-ferr__ico" /><AnimatePresence initial={false}>{q && <motion.i aria-hidden="true" initial={{ opacity: 0, scale: 1.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={mola}>✕</motion.i>}</AnimatePresence>
       </button>
     );
   });
@@ -149,7 +168,8 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   const status = G.etapa === 'fimRodada' ? 'Fim da rodada'
     : G.etapa === 'roubo' ? `${nome(G.fila[0])} vai roubar uma pepita…`
     : minhaVez && multi ? 'Escolha de 1 a 3 cartas para descartar'
-    : minhaVez && k && ALVO[k] ? 'Escolha o jogador alvo'
+    : minhaVez && caminho && !quebrado ? (validas.size ? 'Toque numa casa marcada do mapa, ou gire a carta' : 'Não encaixa assim: gire a carta, troque ou descarte')
+    : minhaVez && k && !caminho ? `${rotuloCarta(k).t}: ${rotuloCarta(k).dica}`
     : minhaVez ? (quebrado ? 'Sua vez: conserte suas ferramentas ou use outra carta' : k ? 'Escolha o destino da carta' : 'Sua vez: jogue ou descarte uma carta')
     : `${nome(ctx.currentPlayer)} está jogando…`;
   const rot = (l: { p: string; t: string; alvo?: string; ferr?: string }) => {
@@ -178,7 +198,7 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="sb-mesa" data-jogadores={ctx.playOrder.length}>
+      <div className="sb-mesa" data-jogadores={ctx.playOrder.length} data-perto={perto || undefined} style={{ '--cols': caixa.x1 - caixa.x0 + 1, '--lins': caixa.y1 - caixa.y0 + 1 } as CSSProperties}>
         <header className="sb-topo">
           <h2>Saboteur</h2>
           <p className="sb-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
@@ -188,7 +208,8 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         <section className="sb-adv" aria-label="Jogadores">{ctx.playOrder.filter((p) => p !== eu).map((p) => seat(p))}</section>
 
         <section className="sb-centro" aria-label="Mapa da mina">
-          <div className="sb-grade" style={{ gridTemplateColumns: `repeat(${caixa.x1 - caixa.x0 + 1}, var(--cel))`, gridTemplateRows: `repeat(${caixa.y1 - caixa.y0 + 1}, var(--celh))` }}>{celulas}</div>
+          <div className="sb-rolo"><div className="sb-grade"><AnimatePresence initial={false}>{celulas}</AnimatePresence></div></div>
+          <button type="button" className="sb-btn sb-btn--sec sb-perto" aria-pressed={perto} onClick={() => setPerto(!perto)}>{perto ? 'Ver o mapa inteiro' : 'Aproximar o mapa'}</button>
         </section>
 
         {eu && (
@@ -202,7 +223,7 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
                   const info = ehCam ? null : rotuloCarta(c);
                   return (
                     <motion.button key={`${c}-${i}`} layout type="button" className="sb-carta" data-sel={sel === i || multi?.includes(i) || undefined} disabled={!minhaVez}
-                      data-dica={info?.dica ?? 'Caminho: escolha onde colocar'} onClick={() => (multi ? setMulti(multi.includes(i) ? multi.filter((x) => x !== i) : multi.length < 3 ? [...multi, i] : multi) : setSel(sel === i ? null : i))} whileHover={minhaVez ? { y: -6 } : undefined}>
+                      aria-pressed={sel === i || !!multi?.includes(i)} title={info?.dica ?? 'Caminho: escolha onde colocar'} onClick={() => (multi ? setMulti(multi.includes(i) ? multi.filter((x) => x !== i) : multi.length < 3 ? [...multi, i] : multi) : setSel(sel === i ? null : i))} whileHover={minhaVez ? { y: -6 } : undefined}>
                       {ehCam ? <Caminho tipo={c.slice(2)} girada={sel === i && girada} /> : <img src={imgAcao[c]} alt={info!.t} draggable={false} />}
                     </motion.button>
                   );
@@ -210,9 +231,9 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
               </div>
               {minhaVez && (
                 <div className="sb-acoes">
-                  {caminho && <button type="button" className="sb-btn sb-btn--sec" onClick={() => setGirada(!girada)}>↻ Girar</button>}
+                  {caminho && <button type="button" className="sb-btn sb-btn--sec" onClick={() => setGirada(!girada)}>Girar</button>}
                   {k === 'roubo' && <button type="button" className="sb-btn" onClick={() => agir(() => moves.roubo(sel))}>Jogar Roubo</button>}
-                  {sel !== null && !multi && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.descartar(sel))}>🗑 Descartar</button>}
+                  {sel !== null && !multi && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.descartar(sel))}>Descartar</button>}
                   {G.exp && !multi && sel === null && <button type="button" className="sb-btn sb-btn--sec" onClick={() => setMulti([])}>Descartar várias</button>}
                   {multi && multi.length > 0 && <button type="button" className="sb-btn" onClick={() => agir(() => moves.descartarVarias(multi))}>Descartar {multi.length}</button>}
                   {multi && multi.length === 2 && eu && G.preso[eu] && <button type="button" className="sb-btn sb-btn--sec" onClick={() => agir(() => moves.removerComDois(multi[0], multi[1], 'preso'))}>2 cartas: sair da prisão</button>}
@@ -243,7 +264,7 @@ export function SaboteurBoard({ G, ctx, moves, playerID, matchData }: BoardProps
                   <button type="button" className="sb-btn sb-btn--sec" onClick={() => moves.roubar(null)}>Desistir</button>
                 </div>
               ) : <p>Aguardando {nome(G.fila[0])} roubar…</p>)
-                : fim ? <a className="sb-btn" href={location.pathname}>Voltar ao lobby</a>
+                : fim ? <a className="sb-btn" href={location.pathname}>Voltar ao início</a>
                 : eu === ctx.currentPlayer ? <button type="button" className="sb-btn" onClick={() => moves.proxima()}>Próxima rodada</button>
                 : <p>Aguardando {nome(ctx.currentPlayer)}…</p>}
             </div>

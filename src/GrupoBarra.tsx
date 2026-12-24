@@ -20,18 +20,3 @@ export function GrupoBarra({ id, match }: { id: string; match: string }) {
     </div>
   );
 }
-
-/** Fim de jogo num grupo: o lider leva todos de volta a sala do grupo (a chamada de voz continua ligada). */
-export function FimDeJogo({ id }: { id: string }) {
-  const { g } = useGrupo(id);
-  const eu = lerId(id);
-  if (!g || !eu) return null;
-  const lider = g.lider === eu.pid;
-  return (
-    <div className="fim-grupo" role="status">
-      {lider
-        ? <button type="button" className="hp-btn hp-btn--azul" onClick={() => chamar(`/grupo/${id}/limpar`, { token: eu.token }).then(() => navegar(`?grupo=${id}`))}>Continuar em grupo</button>
-        : <span>Aguardando o líder ({g.membros.find((m) => m.pid === g.lider)?.nome}) continuar o grupo…</span>}
-    </div>
-  );
-}

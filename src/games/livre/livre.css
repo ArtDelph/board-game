@@ -1,34 +1,52 @@
-.livre { --z: 1; --cw: 72px; min-height: 100vh; box-sizing: border-box; padding: 56px 12px 90px; background: #f7f0df; color: #1b2250; font-family: 'DM Sans', sans-serif; display: flex; flex-direction: column; gap: 10px; }
-@media (max-height: 820px), (max-width: 820px) { .livre { --z: .85; } }
-@media (max-height: 640px), (max-width: 560px) { .livre { --z: .66; } }
-.livre-topo { text-align: center; display: flex; flex-direction: column; font-size: 13px; }
-.livre-topo b { font-family: 'Fraunces', serif; font-size: 20px; }
-.livre-jogadores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.livre-jog { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: #fffaf0; border: 2px solid #1b2250; border-radius: 10px; font-size: 13px; }
-.livre-nome { font-weight: 700; }
-.livre-pontos { display: flex; align-items: center; gap: 4px; }
-.livre-pontos b { min-width: 24px; text-align: center; font-size: 15px; }
-.livre-pontos button { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #1b2250; background: #f7f0df; color: #1b2250; font: inherit; font-weight: 700; cursor: pointer; }
-.livre-barra { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; align-items: center; }
-.livre-monte { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; --cw: 52px; }
-.livre-grupo { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; max-width: 720px; }
+/* Modo livre. Base: ../baralho/mesa.css (vem por Mesa.tsx) */
+.livre-area { min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: 8px; }
+.livre-jogadores, .livre-barra { min-width: 0; display: flex; align-items: center; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 3px 6px; scrollbar-width: thin; }
+.livre-jogadores > *, .livre-barra > * { flex: none; }
+/* Centraliza quando cabe; quando nao cabe, rola desde o primeiro item */
+.livre-jogadores > :first-child, .livre-barra > :first-child { margin-left: auto; }
+.livre-jogadores > :last-child, .livre-barra > :last-child { margin-right: auto; }
+.livre-jog { display: flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 2px solid var(--azul); border-radius: 12px; background: var(--papel); }
+.livre-jog .mb-cam { width: 44px; }
+.livre-quem { display: grid; max-width: 104px; margin-right: 4px; line-height: 1.15; }
+.livre-quem strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.livre-quem small { font-size: 12px; }
+.livre-jog > b { min-width: 24px; text-align: center; font: 700 1.1rem/1 'Fraunces', Georgia, serif; font-variant-numeric: tabular-nums; }
+.livre-jog > button { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 9px; background: var(--ouro-claro); color: var(--azul); font: 700 20px/1 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.livre-jog > button:active { background: var(--ouro); }
+.livre-jog > button:disabled { opacity: .5; cursor: default; }
+.livre-monte { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 12px 2px 6px; border: 2px solid var(--azul); border-radius: 12px; background: var(--ouro); color: var(--azul); font: 700 15px/1.1 'DM Sans', sans-serif; text-align: left; cursor: pointer; box-shadow: 0 3px 0 var(--azul); }
+.livre-monte .carta-fr { --cw: 27px; --z: 1; border-radius: 3px !important; }
+.livre-monte small { display: block; font-size: 12px; font-weight: 600; }
+.livre-monte:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--azul); }
+.livre-monte:disabled { background: #e9e2d1; border-style: dashed; box-shadow: none; cursor: default; }
 .livre-dist { display: flex; gap: 4px; }
-.livre-dist select { border: 2px solid #1b2250; border-radius: 8px; background: #fffaf0; color: #1b2250; font: inherit; }
-.livre-btn { background: #1b2250; color: #f7f0df; border: 0; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.livre-btn:disabled { opacity: .45; cursor: default; }
-.livre-nova { width: 30px; height: 30px; border-radius: 50%; border: 3px dashed #fffaf0; outline: 2px solid #1b2250; cursor: pointer; }
-/* Superfície livre: só aqui as peças são posicionadas em absoluto e podem ser empilhadas pelos jogadores. */
-.livre-mesa { position: relative; isolation: isolate; align-self: center; width: min(100%, 1000px); height: clamp(280px, 52vh, 560px); background: #fffaf0; border: 2px solid #1b2250; border-radius: 16px; box-shadow: 0 3px 0 #1b2250; overflow: hidden; }
-.livre-peca { position: absolute; padding: 0; border: 0; background: none; line-height: 0; touch-action: none; user-select: none; cursor: grab; }
+.livre-dist select { min-height: 44px; min-width: 52px; padding: 0 6px; border: 2px solid var(--azul); border-radius: 10px; background: #fff; color: var(--azul); font: 700 16px 'DM Sans', sans-serif; }
+.livre .livre-novodado { padding: 6px; line-height: 0; }
+.livre-novodado .livre-dado { width: 28px; height: 28px; }
+.livre-nova { width: 44px; height: 44px; border: 5px dashed var(--papel); border-radius: 50%; box-shadow: inset 0 0 0 2px #1b225033, 0 0 0 2px var(--azul); cursor: pointer; }
+.livre :is(button, select):focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+
+/* Superficie livre: so aqui as pecas sao posicionadas em absoluto e podem ser empilhadas pelos jogadores. */
+.livre-mesa { position: relative; isolation: isolate; justify-self: center; box-sizing: border-box; width: min(100%, 1100px); min-height: 0; border: 2px solid var(--azul); border-radius: 16px; background: var(--papel); box-shadow: 0 4px 0 var(--azul); overflow: hidden; }
+.livre-peca { position: absolute; padding: 0; border: 0; border-radius: 8px; background: none; line-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .livre-peca:active { cursor: grabbing; }
-.livre-peca.sel { outline: 3px solid #f2b632; outline-offset: 2px; }
-.livre-peca .carta-fr { pointer-events: none; }
-.livre-peca.ficha { width: calc(38px * var(--z)); height: calc(38px * var(--z)); border-radius: 50%; border: 4px dashed #fffaf0; box-shadow: 0 0 0 2px #1b2250; }
-.livre .vermelha { background: #d8432a; }
-.livre .azul { background: #1b2250; }
-.livre .ouro { background: #f2b632; }
+.livre-peca.sel { outline: 3px solid var(--verm); outline-offset: 2px; }
+.livre-peca :is(.cm, .carta-fr) { pointer-events: none; }
+.livre-peca.ficha { width: calc(44px * var(--z)); min-width: 36px; aspect-ratio: 1; border-radius: 50%; border: 4px dashed var(--papel); box-shadow: 0 0 0 2px var(--azul); }
+.livre .vermelha { background: var(--verm); }
+.livre .azul { background: var(--azul); }
+.livre .ouro { background: var(--ouro); }
 .livre .verde { background: #2f7d4f; }
-.livre-peca.dado { font-size: calc(52px * var(--z)); line-height: 1; color: #1b2250; }
-.livre-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; min-height: 34px; font-size: 13px; }
-.livre-mao { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding-top: 14px; font-size: 13px; }
-.livre-log { list-style: none; margin: 0; padding: 0; text-align: center; font-size: 12px; opacity: .75; }
+.livre-peca .livre-dado { display: block; width: calc(54px * var(--z)); min-width: 40px; aspect-ratio: 1; }
+
+@media (max-width: 480px) { .livre .mb-status { display: none; } }
+
+/* Deitado: mesa grande a esquerda; jogadores e pecas em duas colunas com rolagem propria */
+@media (min-width: 600px) and (max-height: 480px) {
+  .livre-area { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 196px 196px; }
+  .livre-mesa { order: -1; }
+  .livre-jogadores, .livre-barra { flex-wrap: wrap; align-content: flex-start; overflow: hidden auto; gap: 6px; }
+  .livre-jog { width: 100%; box-sizing: border-box; } .livre-quem { flex: 1; min-width: 0; }
+  .livre-jogadores > :first-child, .livre-barra > :first-child { margin-left: 0; }
+  .livre-jogadores > :last-child, .livre-barra > :last-child { margin-right: 0; }
+}

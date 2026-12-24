@@ -1,14 +1,19 @@
 ﻿# Board Game
 
+## Economia de token
+- Modelo padrao Sonnet; Opus so sob pedido ou arquitetura/revisao dificil.
+- Sessao curta: /clear ao concluir e a cada ~25 turnos ou ~80k tokens; tarefa longa -> resumo/handoff em chat novo.
+- Read sempre com offset/limit (<=150 linhas); nunca ler PDF/imagem inteiro; usar Grep/Glob.
+
 Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Dama, Dixit, Skull, Saboteur, Unstable Unicorns (+ solo) e Exploding Kittens, Ito, Love Letter Premium (2-8, docs/loveletter.md), Vitrine e Vira-Vira (2-5, docs/vitrine-viravira.md) prontos; regras das extras em docs/expansoes-coup.md). React+Vite+TS, boardgame.io (servidor Koa), motion. Plano em PLANO.md.
-- Comandos: `npm run dev` (front), `npm run server` (porta 8000), `npm test` (vitest), `npm run build`.
-- Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas).
+- Comandos: `npm run dev` (front), `npm run server` (porta 8000), `npm test` (vitest), `npm run build`. `npm run verificar` roda os testes 1x e barra o deploy se falhar.
+- Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas). Front usa `games/metas.ts` (leve; jogo carrega sob demanda em `src/games/clientes.ts`); início em `src/inicio/`; avisos/espera/revanche em `src/games/mesa.tsx`; cartas em `src/games/baralho/Mesa.tsx`.
 - Design: estilo papelaria (creme #f7f0df, azul #1b2250, vermelho #d8432a, ouro #f2b632; Fraunces + DM Sans). Fonte: `src/home.css`; mesa em `src/games/coup/coup.css`.
 - Sala por link: `?game=&match=&tema=` (tema funbox|classico).
 - Jogo novo: seguir a skill `novo-jogo` (`.claude/skills/novo-jogo/SKILL.md`).
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
-- Baralho francês (arte `assets/baralho/`, LGPL; componente `src/games/baralho/Carta.tsx`): Truco, Buraco, Sueca, Cacheta, Pôquer, Copas, Mau-Mau, Blackjack, Escopa (2 ou 4 jogadores), Fodinha, Pife, Truco Mineiro prontos (regras em docs/<jogo>.md; opções de sala em `OPC_BARALHO` no Lobby). Sem testes de regras ainda.
+- Baralho francês (arte `assets/baralho/`, LGPL; componente `src/games/baralho/Carta.tsx`): Truco, Buraco, Sueca, Cacheta, Pôquer, Copas, Mau-Mau, Blackjack, Escopa (2 ou 4 jogadores), Fodinha, Pife, Truco Mineiro prontos (regras em docs/<jogo>.md; opções de sala em `OPC_BARALHO` no Lobby). Testes de partida em `games/<jogo>/partida.test.ts` (apoio `games/_teste/`); regras em aberto em docs/relatorio-2026-12-24.md.
 - Personalização: `src/prefs.ts` (favoritos, cor, noturno, pano, verso); cor nos assentos via `data-assento` (jogo novo precisa marcar); ranking/conquistas/fotos em `server/social.ts` (rodar `server/migracao-social.sql`).
 - Modo livre (sandbox, `games/livre`) pronto, sem teste em navegador. Próximo: jogo novo. Dúvidas de Coup conferidas (docs/duvidas.md); Coup tem opção `setup2p`.
 - Unstable oficial (`games/unstable-oficial`, dúvidas em docs/duvidas.md): sala com `edicao` (2ª padrão | 1ª; variantes de texto da 2ª via `ed2`/`~2`, 1ª = texto antigo) e pacotes base, dragons, adventures, legends, xmas, rainbow, apocalypse, chaos, control prontos (Ultimate = `ultimate`). Faltam chaos-control, nsfw (padrão ligado) e extras; Trapped Chest fora. Textos das cartas traduzidos p/ PT em `catalogo/pt.json` (chave = texto em inglês; mostrado na ampliação/bloco; nomes e JPGs ficam em inglês). Quantidades = inventário oficial 2ª ed. Reiniciar `npm run server` antes de jogar.

@@ -76,7 +76,7 @@ export function setSom(p: Partial<Config>) {
   ouvintes.forEach((f) => f());
 }
 export function useSom(): Config {
-  return useSyncExternalStore((f) => (ouvintes.add(f), () => ouvintes.delete(f)), () => config);
+  return useSyncExternalStore((f) => (ouvintes.add(f), () => ouvintes.delete(f)), () => config, () => config);
 }
 
 // ---------- audio ----------

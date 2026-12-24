@@ -1,38 +1,58 @@
-.ito-mesa{--z:1;min-height:100dvh;padding:56px 14px 72px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
-@media (max-height:760px),(max-width:700px){.ito-mesa{--z:.82}}
-.ito-topo{text-align:center}.ito-topo h2{margin:0;font-family:'Fraunces',serif;font-size:1.6rem}
-.ito-status{margin:4px 0;font-weight:600}.ito-rodada{margin:0;opacity:.7;font-size:.85rem}
-.ito-jogadores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.ito-jogadores li{padding:4px 12px;border-radius:999px;border:2px solid #1b2250;background:#fff;font-size:.85rem}
-.ito-jogadores li[data-eu]{outline:2px dashed #d8432a;outline-offset:2px}.ito-jogadores li[data-pronto]{background:#f2b632}
-.ito-tema{width:min(760px,100%);padding:12px 14px;border:3px solid #1b2250;border-radius:12px;background:#fff;box-shadow:0 4px 0 #1b2250;text-align:center}
-.ito-topo-num{margin:0 0 8px;font-size:.85rem;opacity:.75}
+/* Mesa do Ito. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas. */
+.ito-mesa{--c:84px;--slot:38px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.ito-mesa>*{flex:none}
+html[data-pano] .ito-mesa{background-origin:border-box!important}
+@media (max-height:760px),(max-width:700px){.ito-mesa{--c:66px}}
+.ito-topo{text-align:center;max-width:100%}.ito-topo h2{margin:0;font:600 1.5rem/1.1 'Fraunces',Georgia,serif}
+.ito-status{margin:4px 0;padding:5px 14px;border:2px solid #1b2250;border-radius:999px;background:#fffdf7;box-shadow:0 2px 0 #1b2250;font-weight:700}.ito-rodada{margin:6px 0 0;color:#4a5076;font-size:.85rem}
+.ito-jogadores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ito-jogadores li{padding:3px 12px;border-radius:999px;border:2px solid #1b2250;background:#fffdf7;font-size:.85rem}
+.ito-jogadores li[data-eu]{font-weight:700}.ito-jogadores li[data-pronto]{background:#f2b632}
+.ito-tema{width:min(760px,100%);padding:10px 14px;border:3px solid #1b2250;border-radius:14px;background:#fffdf7;box-shadow:0 4px 0 #1b2250;text-align:center}
+.ito-topo-num{margin:0 0 8px;font-size:.85rem;color:#4a5076}
+.ito-tema-atual{margin:0;font:600 1.1rem/1.25 'Fraunces',Georgia,serif;text-wrap:balance}.ito-tema-atual .ito-link{margin-left:8px}
 .ito-temas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.ito-tbtn{font:600 .9rem 'DM Sans',sans-serif;padding:6px 12px;border-radius:10px;border:2px solid #1b2250;background:#f7f0df;color:#1b2250;cursor:pointer;max-width:260px}
-.ito-tbtn[data-ativo]{background:#f2b632;box-shadow:0 3px 0 #1b2250}.ito-tbtn:disabled{cursor:default;opacity:.6}.ito-tbtn[data-ativo]:disabled{opacity:1}
-.ito-escala{display:flex;justify-content:space-between;gap:12px;margin:10px 0 0;font-weight:700;font-size:.9rem}.ito-escala span:first-child{color:#d8432a}
-.ito-linha-area{width:min(1100px,100%)}
-.ito-linha-rot{display:flex;align-items:center;gap:8px;font:700 .85rem 'DM Sans',sans-serif;margin-bottom:4px}.ito-linha-rot i{flex:1;height:2px;background:#1b2250}
-.ito-linha{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;justify-content:center}
-.ito-item{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:calc(110px*var(--z))}
-.ito-item small{font-size:.72rem;opacity:.7}.ito-item em{font-size:.72rem;font-style:normal;text-align:center;line-height:1.15;overflow-wrap:anywhere}
-.ito-carta{display:block;width:calc(84px*var(--z));aspect-ratio:512/768;border:3px solid #1b2250;border-radius:8px;box-sizing:border-box;object-fit:cover;background:#fffaf0}
-.ito-num{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:512/768}
-.ito-num b{font:700 calc(1.9rem*var(--z)) 'Fraunces',serif}.ito-num svg{width:70%}
-.ito-cbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:10px}.ito-cbtn:disabled{cursor:default}
-.ito-item[data-sel] .ito-carta,.ito-minhas li[data-sel] .ito-carta{border-color:#d8432a;box-shadow:0 5px 0 #d8432a}
-.ito-item[data-eu] .ito-carta{outline:2px dashed #d8432a;outline-offset:2px}
-.ito-slot-li{align-self:center}.ito-slot{width:calc(26px*var(--z));height:calc(70px*var(--z));border:2px dashed #1b2250;border-radius:8px;background:transparent;color:#1b2250;font-weight:700;cursor:pointer;opacity:.35}
-.ito-slot:not(:disabled){opacity:1;background:#f2b632}
-.ito-minhas{width:min(760px,100%);text-align:center}.ito-minhas h3{margin:0 0 6px;font-family:'Fraunces',serif}
-.ito-minhas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-.ito-minhas li{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:200px}
-.ito-minhas input{width:100%;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:2px solid #1b2250;font:inherit}
-.ito-estado{font-size:.75rem;opacity:.7}.ito-link{border:0;background:none;color:#d8432a;text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem}
-.ito-resultado{width:min(760px,100%);padding:12px 16px;border-radius:12px;border:3px solid #1b2250;text-align:center;background:#fff}
+.ito-tbtn{min-height:44px;font:600 .9rem/1.2 'DM Sans',sans-serif;padding:6px 12px;border-radius:12px;border:2px solid #1b2250;background:#f7f0df;color:#1b2250;cursor:pointer;max-width:260px;box-shadow:0 2px 0 #1b2250}
+.ito-tbtn[data-ativo]{background:#f2b632}.ito-tbtn:disabled{cursor:default;opacity:.65}.ito-tbtn[data-ativo]:disabled{opacity:1}
+.ito-escala{display:flex;justify-content:space-between;gap:12px;margin:8px 0 0;font-weight:700;font-size:.9rem;text-align:left}.ito-escala span:first-child{color:#b0331c}.ito-escala span:last-child{text-align:right}
+.ito-meio{width:min(1100px,100%);display:flex;flex-direction:column;align-items:center;gap:12px}
+.ito-linha-area{width:100%}
+.ito-linha-rot{display:flex;align-items:center;gap:8px;font:700 .85rem 'DM Sans',sans-serif;margin-bottom:6px}.ito-linha-rot i{flex:1;height:2px;background:#1b2250}
+.ito-linha{position:relative;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 4px;align-items:flex-start;justify-content:center}
+.ito-item{display:flex;flex-direction:column;align-items:center;gap:3px;width:var(--c)}
+.ito-item small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem;color:#4a5076}.ito-item em{font-size:.75rem;font-style:normal;font-weight:600;text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.ito-item strong{font-size:.72rem;line-height:1.1;text-align:center}
+.ito-carta{display:block;width:var(--c);aspect-ratio:2/3;border:3px solid #1b2250;border-radius:8px;box-sizing:border-box;object-fit:cover;background:#fffaf0}
+.ito-giro{display:block;perspective:500px}.ito-giro__in{position:relative;display:block;width:var(--c);aspect-ratio:2/3;transform-style:preserve-3d}
+.ito-frente,.ito-verso{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.ito-verso{transform:rotateY(180deg)}
+.ito-num{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ito-num b{font:700 calc(var(--c)*.4)/1 'Fraunces',serif}.ito-num svg{width:70%}
+.ito-cbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:10px;color:inherit;touch-action:manipulation}.ito-cbtn:disabled{cursor:default}
+.ito-item[data-eu] .ito-carta{background:#fbe7b0}
+.ito-item[data-sel] .ito-carta,.ito-minhas li[data-sel] .ito-carta{border-color:#d8432a;box-shadow:0 4px 0 #d8432a}
+.ito-item[data-rev=ok] .ito-num{border-color:#2f7a45}.ito-item[data-rev=ok] strong{color:#2a6b3d}
+.ito-item[data-rev=fora] .ito-num{border-color:#d8432a;background:#fbe0da}.ito-item[data-rev=fora] strong{color:#b0331c}
+.ito-slot-li{width:var(--slot);height:calc(var(--c)*1.5);display:grid;place-items:center}.ito-slot{width:100%;height:64px;border:2px dashed #1b2250;border-radius:10px;background:transparent;color:#1b2250;font:700 1.2rem 'DM Sans',sans-serif;cursor:pointer;opacity:.3;transition:opacity .15s}
+.ito-slot:not(:disabled){opacity:1;background:#f2b632;border-style:solid}.ito-slot:active{transform:scale(.96)}
+.ito-minhas{width:min(760px,100%);text-align:center}.ito-minhas h3{margin:0 0 6px;font:600 1.05rem 'Fraunces',serif}
+.ito-minhas ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.ito-minhas li{flex:0 1 340px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:min-content;align-content:center;align-items:center;gap:4px 12px;padding:8px;border:2px solid #1b2250;border-radius:14px;background:#fffdf7;text-align:left}
+.ito-minhas .ito-cbtn{grid-row:1/span 3;--c:58px}
+.ito-minhas input{width:100%;min-height:42px;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:2px solid #1b2250;background:#fff;color:inherit;font:inherit}
+.ito-minhas input:disabled{opacity:.6}
+.ito-estado{font-size:.82rem;color:#4a5076}.ito-link{min-height:32px;padding:4px 0;border:0;background:none;color:#b0331c;text-decoration:underline;cursor:pointer;font:600 .85rem 'DM Sans',sans-serif;text-align:left}
+.ito-resultado{width:min(760px,100%);padding:12px 16px;border-radius:14px;border:3px solid #1b2250;text-align:center;background:#fffdf7;box-shadow:0 4px 0 #1b2250}
 .ito-resultado--vitoria{background:#dff3e3}.ito-resultado--derrota{background:#fbe0da}.ito-resultado p{margin:0 0 8px;font-weight:600}
-.ito-base{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-.ito-btn{font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;box-shadow:0 3px 0 #1b2250}
-.ito-btn:disabled{opacity:.5;cursor:default}.ito-btn--sec{background:#fff}
-.ito-extremo{margin:4px 0 0;padding:4px 10px;border-radius:8px;background:#d8432a;color:#fff;font-size:.8rem;font-weight:600;max-width:560px}
-.ito-dica-uso{margin:0;font-size:.85rem;font-weight:600}
+.ito-base{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.ito-base:empty{display:none}
+.ito-btn{min-height:44px;font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;box-shadow:0 3px 0 #1b2250}
+.ito-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1b2250}
+.ito-btn:disabled{opacity:.5;cursor:default}.ito-btn--sec{background:#fffdf7}
+.ito-mesa :is(button,input):focus-visible{outline:3px solid #d8432a;outline-offset:2px}
+.ito-extremo{margin:6px auto 0;padding:4px 10px;border-radius:8px;background:#b0331c;color:#fff;font-size:.85rem;font-weight:600;max-width:560px}
+@media (max-width:520px),(max-height:520px){.ito-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ito-mesa{--slot:32px;gap:10px;padding-inline:8px}}
+/* Celular deitado: tema e minhas cartas a esquerda, linha a direita */
+@media (max-height:520px) and (min-aspect-ratio:4/3){
+  .ito-mesa{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-auto-rows:min-content;align-items:start}
+  .ito-mesa>*{grid-column:1;width:100%}.ito-meio{grid-column:2;grid-row:1/span 6}
+}
+@media (prefers-reduced-motion:reduce){.ito-slot{transition:none}}

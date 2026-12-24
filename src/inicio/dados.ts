@@ -1,0 +1,53 @@
+import capaCoup from '../../assets/originais/coup/capa.jpg';
+import capaDixit from '../../assets/dixit/01.jpeg';
+import capaSkull from '../../assets/skull/capa.svg';
+import capaVitrine from '../../assets/vitrine/capa.webp';
+import capaViraVira from '../../assets/viravira/capa.webp';
+import capaLoveLetter from '../../assets/loveletter/princesa.jpg';
+import capaIto from '../../assets/ito/capa.jpg';
+import capaSaboteur from '../../assets/saboteur/capa.jpg';
+import capaUnstable from '../../assets/unstable/capa.png';
+import capaEk from '../../assets/exploding-kittens/capa.png';
+import { CAPAS_NOVAS } from '../../assets/capas';
+
+export const CAPAS: Record<string, string> = {
+  coup: capaCoup, dixit: capaDixit, skull: capaSkull, loveletter: capaLoveLetter, vitrine: capaVitrine, viravira: capaViraVira,
+  saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,
+  'exploding-kittens': capaEk, ito: capaIto, ...CAPAS_NOVAS,
+};
+
+export type Tipo = 'blefe' | 'caos' | 'baralho' | 'tabuleiro';
+export const TIPOS: { id: Tipo; nome: string }[] = [
+  { id: 'blefe', nome: 'Blefe e conversa' }, { id: 'caos', nome: 'Cartas malucas' }, { id: 'baralho', nome: 'Baralho' }, { id: 'tabuleiro', nome: 'Tabuleiro' },
+];
+
+/** Tipo e uma frase que diz como é jogar. */
+export const SOBRE: Record<string, [Tipo, string]> = {
+  coup: ['blefe', 'Minta sobre suas cartas e derrube a corte.'],
+  skull: ['blefe', 'Aposte quantas flores vira sem achar a caveira.'],
+  loveletter: ['blefe', 'Uma carta na mão, uma jogada e muita dedução.'],
+  saboteur: ['blefe', 'Cavem até o ouro. Alguém está sabotando.'],
+  dixit: ['blefe', 'Dê uma pista que só parte da mesa entenda.'],
+  ito: ['blefe', 'Ponham números secretos em ordem só conversando.'],
+  'exploding-kittens': ['caos', 'Compre cartas e torça para não explodir.'],
+  unstable: ['caos', 'Versão da casa: modos próprios e pacotes em português.'],
+  'unstable-oficial': ['caos', 'Cartas oficiais, com escolha de edição e expansões.'],
+  'unstable-solo': ['caos', 'O estábulo contra você, sozinho na mesa.'],
+  vitrine: ['caos', 'Sem trocar a ordem da mão: bata a jogada da mesa.'],
+  viravira: ['caos', 'Cartas de duas faces: vire a mão na hora certa.'],
+  truco: ['baralho', 'Manilha, grito e coragem até 12 pontos.'],
+  trucomineiro: ['baralho', 'Truco de manilha fixa, com mão de dez.'],
+  buraco: ['baralho', 'Canastras, morto e lixo cheio.'],
+  sueca: ['baralho', 'Vazas em dupla, com trunfo.'],
+  cacheta: ['baralho', 'Nove cartas para fechar em trincas e sequências.'],
+  poquer: ['baralho', 'Texas Hold’em com fichas de mentira.'],
+  copas: ['baralho', 'Fuja das copas e da dama de espadas.'],
+  maumau: ['baralho', 'Livre-se da mão e não esqueça de avisar.'],
+  blackjack: ['baralho', 'Chegue perto de 21 antes da banca.'],
+  escopa: ['baralho', 'Some 15 e limpe a mesa.'],
+  fodinha: ['baralho', 'Acerte quantas vazas faz ou perca vidas.'],
+  pife: ['baralho', 'Três jogos de três e a mão está batida.'],
+  xadrez: ['tabuleiro', 'O clássico, um contra um.'],
+  dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],
+  livre: ['tabuleiro', 'Mesa aberta com cartas, dados e fichas. A regra é de vocês.'],
+};

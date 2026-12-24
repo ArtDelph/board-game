@@ -57,7 +57,7 @@ export function UnstableSoloBoard({ G, moves, ctx }: BoardProps<SoloState>) {
       case 'fileira': aviso = 'Grande Narval: escolha uma fileira para ficar virada para cima.'; break;
       default: aviso = 'Resolvendo...';
     }
-  } else if (G.fase === 'acao') aviso = 'Ação: escolha REVELAR ou DESTRUIR e toque numa carta do Campo.';
+  } else if (G.fase === 'acao') aviso = modo === 'revelar' ? 'Revelar: toque numa carta do Campo.' : 'Destruir: toque numa carta do Campo.';
   else if (G.fase === 'compra') aviso = 'Compre uma carta mágica.';
 
   const podeOpc = !p && (G.fase === 'acao' || G.fase === 'compra') && !!G.camara && G.cemiterio.filter((c) => c.tipo === 'basico').length >= 4;
@@ -74,10 +74,11 @@ export function UnstableSoloBoard({ G, moves, ctx }: BoardProps<SoloState>) {
           {Array.from({ length: LINHAS * COLUNAS }, (_, i) => {
             const c = G.campo[i];
             const t = c ? (c.tipo !== 'x' ? c.tipo : G.conhecidas[i]) : undefined;
+            const alvoOk = !fim && (c ? p?.t === 'revelar' || p?.t === 'destruir' || (!p && G.fase === 'acao') : p?.t === 'devolver');
             const sel = p && 'sel' in p && p.sel?.includes(i);
             return (
-              <button key={i} type="button" className="sl-tile" data-t={c ? (t ?? 'x') : 'vazio'} data-sel={sel || undefined}
-                onClick={() => alvo(i)} aria-label={c ? (t === 'basico' ? 'Básico' : t === 'nitrido' ? 'Nitrido' : 'Carta virada') : 'Espaço vazio'}>
+              <button key={i} type="button" className="sl-tile" data-t={c ? (t ?? 'x') : 'vazio'} data-sel={sel || undefined} data-alvo={alvoOk || undefined} disabled={!alvoOk}
+                onClick={() => alvo(i)} aria-label={`Fileira ${Math.floor(i / COLUNAS) + 1}, coluna ${(i % COLUNAS) + 1}: ${c ? (t === 'basico' ? 'Básico' : t === 'nitrido' ? 'Nitrido' : 'carta virada') : 'espaço vazio'}`}>
                 {c ? (t === 'basico' ? 'B' : t === 'nitrido' ? 'N' : '?') : ''}
               </button>
             );
@@ -85,8 +86,8 @@ export function UnstableSoloBoard({ G, moves, ctx }: BoardProps<SoloState>) {
         </section>
 
         <aside className="sl-lado">
-          <div className="sl-slot"><span>Câmara</span>{G.camara ? <Carta id={G.camara} /> : <div className="sl-vazio" />}</div>
-          <div className="sl-slot"><span>Em jogo</span>{G.resolvendo ? <Carta id={G.resolvendo} /> : <div className="sl-vazio" />}</div>
+          <div className="sl-slot"><span>Câmara</span>{G.camara ? <Carta key={G.camara} id={G.camara} /> : <div className="sl-vazio" />}</div>
+          <div className="sl-slot"><span>Em jogo</span>{G.resolvendo ? <Carta key={G.resolvendo} id={G.resolvendo} /> : <div className="sl-vazio" />}</div>
           <div className="sl-slot"><span>Baralho: {G.baralho.length}</span><div className="sl-verso" /></div>
           <p className="sl-cont">Descarte: {G.descarte.length}<br />Cemitério: {G.cemiterio.filter((c) => c.tipo === 'basico').length} B · {G.cemiterio.filter((c) => c.tipo === 'nitrido').length} N</p>
         </aside>
@@ -96,8 +97,8 @@ export function UnstableSoloBoard({ G, moves, ctx }: BoardProps<SoloState>) {
         <p className="sl-aviso" role="status">{aviso}</p>
         {!p && G.fase === 'acao' && !fim && (
           <div className="sl-btns">
-            <button type="button" data-on={modo === 'revelar' || undefined} onClick={() => setModo('revelar')}>Revelar</button>
-            <button type="button" data-on={modo === 'destruir' || undefined} onClick={() => setModo('destruir')}>Destruir</button>
+            <button type="button" aria-pressed={modo === 'revelar'} onClick={() => setModo('revelar')}>Revelar</button>
+            <button type="button" aria-pressed={modo === 'destruir'} onClick={() => setModo('destruir')}>Destruir</button>
           </div>
         )}
         {!p && G.fase === 'compra' && <div className="sl-btns"><button type="button" onClick={() => moves.comprar()}>Comprar</button></div>}
@@ -126,6 +127,7 @@ export function UnstableSoloBoard({ G, moves, ctx }: BoardProps<SoloState>) {
         )}
         {podeOpc && <div className="sl-btns"><button type="button" onClick={() => moves.regraOpcional()}>Regra opcional: devolver 4 Básicos e descartar a Câmara</button></div>}
         {fim && over && <p className="sl-fim">{over.pontos} pontos · {over.nivel ?? 'Abaixo de Potro'} · {over.venceu ? 'Vitória!' : 'Derrota'}</p>}
+        {fim && over && <a className="sl-link" href={location.pathname}>Voltar ao início</a>}
         <ul className="sl-log">{G.log.slice(-4).map((l, i) => <li key={i}>{l}</li>)}</ul>
       </section>
     </div>

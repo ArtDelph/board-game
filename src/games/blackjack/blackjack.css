@@ -1,27 +1,28 @@
-.bj { --z: 1; --cw: 64px; min-height: 100vh; box-sizing: border-box; padding: 12px 12px 90px; background: #f7f0df; color: #1b2250; font-family: 'DM Sans', sans-serif; display: flex; flex-direction: column; gap: 10px; }
-@media (max-height: 820px), (max-width: 820px) { .bj { --z: .85; } }
-@media (max-height: 640px), (max-width: 560px) { .bj { --z: .66; } }
-.bj-topo { text-align: center; font-family: 'Fraunces', serif; display: flex; flex-direction: column; gap: 2px; align-items: center; }
-.bj-topo small { font-family: 'DM Sans', sans-serif; font-size: 12px; opacity: .8; }
-.bj-banca { display: flex; justify-content: center; }
-.bj-mesa { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: flex-start; }
-.bj-cx { background: #fffaf0; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 0 3px 0 #1b2250; padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: calc(var(--cw) * var(--z) * 1.8); }
-.bj-cx.vez { border-color: #d8432a; box-shadow: 0 3px 0 #d8432a; }
-.bj-cx.eu { background: #fff4d2; }
-.bj-nome { font-size: 13px; font-weight: 700; }
-.bj-fichas { font-size: 12px; }
-.bj-maos { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.bj-mao { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 3px; border-radius: 8px; }
-.bj-mao.ativa { outline: 3px solid #f2b632; }
-.bj-leque { display: flex; }
-.bj-leque > * { margin-left: calc(var(--cw) * var(--z) * -0.5); }
-.bj-leque > *:first-child { margin-left: 0; }
-.bj-tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: #f7f0df; }
-.bj-tag.bom { background: #f2b632; } .bj-tag.ruim { background: #d8432a; color: #fff; }
-.bj-base { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; align-items: center; font-size: 13px; }
-.bj-btn { background: #1b2250; color: #f7f0df; border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.bj-btn:disabled { opacity: .4; cursor: default; }
-.bj-btn.alt { background: #f2b632; color: #1b2250; }
-.bj-btn.ghost { background: transparent; color: #1b2250; border: 2px solid #1b2250; }
-.bj-aposta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
-.bj-aposta b { min-width: 60px; text-align: center; }
+/* Blackjack. Base: ../baralho/mesa.css */
+.bj-banca { display: grid; justify-items: center; gap: 6px; min-width: 150px; }
+.bj-banca > b { font: 600 1.05rem/1 'Fraunces', Georgia, serif; }
+.bj-banca .bj-leque { gap: 6px; }
+.bj-leque { display: flex; max-width: 100%; }
+/* As minhas cartas se sobrepoem; o indice de cada uma continua a vista */
+.bj-mao .bj-leque .cm + .cm { margin-left: calc(var(--cw) * var(--z) * -.55); }
+.bj-mao .bj-leque .cm:nth-child(n + 6) { margin-left: calc(var(--cw) * var(--z) * -.62); }
+.bj-banca .bj-leque .cm:nth-child(n + 4) { margin-left: calc(var(--cw) * var(--z) * -.5); }
+.bj-eu { display: grid; justify-items: center; gap: 6px; }
+.bj-dados { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.bj-maos { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px; min-height: calc(var(--cw) * var(--z) * 1.4 + 30px); }
+.bj-mao { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 5px; border-radius: 12px; font-size: 13px; }
+.bj-mao[data-ativa] { background: var(--ouro-claro); outline: 3px solid var(--ouro); }
+.bj-soma { font-size: 16px; }
+.bj-tag { padding: 1px 8px; border-radius: 999px; background: #e9e2d1; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.bj-tag[data-r=bom] { background: var(--verde); color: #fff; }
+.bj-tag[data-r=ruim] { background: var(--verm-btn); color: #fff; }
+.bj-alheia { display: grid; justify-items: center; gap: 2px; padding: 2px; border-radius: 8px; max-width: 100%; }
+.bj-alheia[data-ativa] { background: #fff; }
+.bj-minis { display: flex; max-width: 100%; }
+.bj-minis .mini + .mini { margin-left: -4px; }
+.bj-fichas { display: flex; gap: 6px; }
+/* A banca vem antes dos outros jogadores: e contra ela que se joga */
+@media (max-width: 480px) { .bj .mb-centro { order: -1; margin: 0 auto; } }
+@media (max-width: 480px) { .bj-fichas { width: 100%; justify-content: center; } .bj-fichas .mb-btn { padding-inline: 8px; min-width: 52px; } }
+@media (max-width: 480px) { .bj-minis .mini { width: 22px; height: 32px; } .bj-minis .mini:nth-child(n + 4) { margin-left: -10px; } }
+@media (min-width: 600px) and (max-height: 480px) { .bj-eu { display: flex; justify-content: center; align-items: center; gap: 16px; } .bj-dados { display: grid; } }

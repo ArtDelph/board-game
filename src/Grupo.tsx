@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { LobbyClient } from 'boardgame.io/client';
 import { comRetry, msgErro } from './conexao';
-import { games } from '../games';
+import { catalogo as games } from '../games/metas';
+import { cabe, faixa } from '../games/types';
+import { lobby, sentar } from './assento';
 import { ComoJogar } from './ComoJogar';
 import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
-import { dadosJogador } from './prefs';
 import { navegar } from './nav';
 import { API, chamar, lerId, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
 import { Convite, Estado, voltarLobby } from './salaUi';
+import { CAPAS } from './inicio/dados';
 import { TelaCarregando } from './TelaCarregando';
 
 /** Opcoes minimas para o setup aceitar o tamanho do grupo (Saboteur >10 exige S2; EK >5 exige Party Pack). */
 const setupGrupo = (jogo: string, n: number) =>
   jogo === 'saboteur' && n > 10 ? { expansao: 's2' } : jogo === 'exploding-kittens' ? { baralho: n > 5 ? 'party' : 'original', expansoes: [] } : undefined;
-
-const lobby = new LobbyClient({ server: API });
 
 /** Sala de espera do grupo: lider escolhe o jogo e todos entram juntos nos assentos. */
 export function Grupo({ id }: { id: string }) {
@@ -44,11 +43,7 @@ export function Grupo({ id }: { id: string }) {
       const chave = `bg:${game}:${match}`;
       if (!localStorage.getItem(chave) && pos >= 0 && pos < g.jogo!.n) {
         try {
-          const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, match, { playerID: String(pos), playerName: g.membros[pos].nome, data: dadosJogador() }));
-          localStorage.setItem(chave, JSON.stringify({ playerID: String(pos), credentials: playerCredentials }));
-          // Vincula o assento a conta (historico, ranking e conquistas).
-          const tk = tokenConta();
-          if (tk) fetch(`${API}/conta/assento?${new URLSearchParams({ matchID: match, playerID: String(pos), credentials: playerCredentials })}`, { method: 'POST', headers: { authorization: `Bearer ${tk}` } }).catch(() => {});
+          await sentar(game, match, String(pos), g.membros[pos].nome);
         } catch (e) { setMsg(`${msgErro(e)} Use "Tentar entrar de novo".`); return; }
       }
       navegar(`?game=${game}&match=${match}&tema=${t}&grupo=${id}`);
@@ -93,11 +88,11 @@ export function Grupo({ id }: { id: string }) {
   }
 
   const link = `${location.origin}${location.pathname}?grupo=${id}`;
-  const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao lobby</button>;
+  const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao início</button>;
   if (inexistente) {
     localStorage.removeItem(`bg:grupo:${id}`);
     return <Estado titulo="Grupo não encontrado" erro texto="O grupo acabou ou o servidor reiniciou. Crie um grupo novo e mande o link de novo.">
-      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#mesa`}>Criar grupo novo</a>{voltar}
+      <a className="ui-btn ui-btn--primario" href={`${location.pathname}#grupo`}>Criar grupo novo</a>{voltar}
     </Estado>;
   }
   if (erro && !g) {
@@ -108,7 +103,7 @@ export function Grupo({ id }: { id: string }) {
   if (!eu) {
     return (
       <main className="ui-pagina">
-        <header className="ui-cab"><p className="ui-pre">Grupo {id}</p><h1>Entrar no <em>grupo</em></h1></header>
+        <header className="ui-cab"><h1>Entrar no <em>grupo</em></h1><p className="ui-sub">A turma joga junta e troca de jogo sem sair.</p></header>
         <form className="ui-card" onSubmit={(e) => { e.preventDefault(); entrar(); }}>
           <label className="ui-campo"><span>Seu nome</span><input value={nome} maxLength={20} required autoFocus autoComplete="nickname" placeholder="Como os amigos te chamam" onChange={(e) => setNome(e.target.value)} /></label>
           {g && <p className="ui-mudo">No grupo: {g.membros.map((m) => m.nome).join(', ') || 'ninguém ainda'}</p>}
@@ -124,17 +119,20 @@ export function Grupo({ id }: { id: string }) {
   const lider = g.lider === eu.pid;
   const meta = games.find((x) => x.meta.id === jogoId)!.meta;
   const n = g.membros.length;
-  const cabe = n >= meta.minPlayers && n <= meta.maxPlayers;
+  const serve = cabe(meta, n);
+  const cabem = games.filter((x) => cabe(x.meta, n));
   return (
     <main className="ui-pagina">
-      <header className="ui-cab"><p className="ui-pre">Grupo {id}</p><h1>Jogar <em>juntos</em></h1></header>
+      <header className="ui-cab"><h1>Jogar <em>juntos</em></h1><p className="ui-sub">{n === 1 ? 'Só você por enquanto. Mande o link do grupo.' : `${n} pessoas no grupo`}</p></header>
       <section className="ui-card">
+        {!!g.partidas && <h2>Placar da noite <small className="ui-mudo">{g.partidas === 1 ? '1 partida' : `${g.partidas} partidas`}</small></h2>}
         <ul className="ui-assentos" aria-label="Membros do grupo">
           {g.membros.map((m) => (
             <li key={m.pid}>
-              <span className="ui-assento ui-assento--ocupado">
-                <small>{m.pid === g.lider ? '👑 Líder' : 'Membro'}{m.pid === eu.pid ? ' · você' : ''}</small>
+              <span className="ui-assento" data-frente={(!!m.vitorias && m.vitorias === Math.max(...g.membros.map((x) => x.vitorias ?? 0))) || undefined}>
+                <small>{m.pid === g.lider ? 'Líder' : 'Membro'}{m.pid === eu.pid ? ' · você' : ''}</small>
                 {m.nome}
+                {!!g.partidas && <small className="gr-vit">{m.vitorias === 1 ? '1 vitória' : `${m.vitorias ?? 0} vitórias`}</small>}
               </span>
               {lider && m.pid !== eu.pid && (
                 <button type="button" className="ui-btn" onClick={() => chamar(`/grupo/${id}/lider`, { token: eu.token, novo: String(m.pid) }).catch((e) => setMsg(textoErro(e)))}>Tornar líder</button>
@@ -164,10 +162,11 @@ export function Grupo({ id }: { id: string }) {
         {lider ? (
           <>
             <h2>Escolha o jogo</h2>
-            <div role="group" aria-label="Jogo">
-              {games.map((x) => (
-                <button key={x.meta.id} type="button" className="ui-btn" aria-pressed={x.meta.id === jogoId} style={x.meta.id === jogoId ? { background: '#f2b632' } : undefined} onClick={() => setJogoId(x.meta.id)}>
-                  {x.meta.nome} ({x.meta.minPlayers}–{x.meta.maxPlayers})
+            <p className="ui-mudo">{cabem.length} jogos cabem {n === 1 ? '1 pessoa' : `${n} pessoas`}</p>
+            <div className="gr-jogos" role="group" aria-label="Jogo">
+              {[...cabem, ...games.filter((x) => !cabem.includes(x))].map(({ meta: m }) => (
+                <button key={m.id} type="button" aria-pressed={m.id === jogoId} disabled={!cabe(m, n)} onClick={() => setJogoId(m.id)}>
+                  {CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" />}<strong>{m.nome}</strong><span>{faixa(m)}</span>
                 </button>
               ))}
             </div>
@@ -179,9 +178,9 @@ export function Grupo({ id }: { id: string }) {
             {jogoId === 'coup' && (
               <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />
             )}
-            {!cabe && <p className="ui-msg ui-msg--erro" role="alert">{meta.nome} precisa de {meta.minPlayers}–{meta.maxPlayers} jogadores; o grupo tem {n}.</p>}
+            {!serve && <p className="ui-msg ui-msg--erro" role="alert">{meta.nome} é para {faixa(meta)}; o grupo tem {n}.</p>}
             <ComoJogar jogo={meta.id} nome={meta.nome} />
-            <button type="button" className="ui-btn ui-btn--primario" disabled={!cabe || busy} onClick={iniciar}>{busy ? 'Criando…' : `Jogar ${meta.nome} com o grupo`}</button>
+            <button type="button" className="ui-btn ui-btn--primario" disabled={!serve || busy} onClick={iniciar}>{busy ? 'Criando…' : `Jogar ${meta.nome} com o grupo`}</button>
           </>
         ) : (
           <><ComoJogar jogo={g.jogo?.game ?? jogoId} nome={games.find((x) => x.meta.id === (g.jogo?.game ?? jogoId))!.meta.nome} />

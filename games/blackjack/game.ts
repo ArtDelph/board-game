@@ -167,7 +167,8 @@ export const BlackjackGame: Game<BlackjackState> = {
     return G;
   },
 
-  moves: { apostar: apostar as any, pedir: pedir as any, parar: parar as any, dobrar: dobrar as any, dividir: dividir as any, proxima: proxima as any, encerrar: encerrar as any },
+  // client: false -> o sapato e oculto, so o servidor sabe a proxima carta.
+  moves: Object.fromEntries(Object.entries({ apostar, pedir, parar, dobrar, dividir, proxima, encerrar }).map(([k, move]) => [k, { move: move as any, client: false }])),
 
   turn: { activePlayers: ActivePlayers.ALL },
 

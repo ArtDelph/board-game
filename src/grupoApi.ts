@@ -5,7 +5,9 @@ export interface GrupoEstado {
   id: string;
   lider: number;
   v: number;
-  membros: { pid: number; nome: string }[];
+  membros: { pid: number; nome: string; vitorias?: number }[];
+  /** Partidas terminadas pelo grupo nesta noite. */
+  partidas?: number;
   jogo: { game: string; match: string; tema: string; n: number } | null;
 }
 export interface Identidade { pid: number; token: string }

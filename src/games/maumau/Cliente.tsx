@@ -4,7 +4,7 @@ import { Client } from 'boardgame.io/react';
 import { SocketIO } from 'boardgame.io/multiplayer';
 import { MauMauGame } from '../../../games/maumau/game';
 import { MauMauBoard } from './Board';
-import { SERVER } from '../coup/Cliente';
+import { API as SERVER } from '../../grupoApi';
 import { SOCKET_OPTS } from '../../conexao';
 
 export { MauMauBoard };

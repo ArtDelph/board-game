@@ -1,103 +1,118 @@
 import { useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { avaliar, potTotal, type PoquerState } from '../../../games/poquer/game';
-import { Carta, type Naipe, type Valor } from '../baralho/Carta';
+import { faceDe } from '../baralho/Carta';
+import { CartaMesa, Mini } from '../baralho/CartaMesa';
+import { Assento, Eu, Mesa, nomeDe } from '../baralho/Mesa';
 import './poquer.css';
 
-const cartaDe = (c: string) => { const [n, v] = c.split('_'); return { naipe: n as Naipe, valor: v as Valor }; };
 const RUAS = ['Pré-flop', 'Flop', 'Turn', 'River'];
 
-export function PoquerBoard({ G, ctx, moves, playerID, matchData }: BoardProps<PoquerState>) {
-  const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
-  const eu = playerID ?? ctx.playOrder[0];
-  const n = ctx.playOrder.length;
-  const outros = Array.from({ length: n - 1 }, (_, i) => ctx.playOrder[(ctx.playOrder.indexOf(eu) + 1 + i) % n]);
-  const minha = ctx.currentPlayer === playerID && G.etapa === 'apostas';
-  const fim = G.etapa === 'fim';
-  const pote = potTotal(G);
-  const falta = Math.max(0, G.atual - (G.ap[eu] ?? 0));
-  const meu = G.fichas[eu] ?? 0;
-  const minTotal = G.atual + G.minRaise;
-  const maxTotal = (G.ap[eu] ?? 0) + meu;
-  const podeSubir = maxTotal > G.atual;
-  const [v, setV] = useState(0);
-  const valor = Math.min(maxTotal, Math.max(Math.min(minTotal, maxTotal), v || minTotal));
-  const sel = (x: number) => setV(Math.min(maxTotal, Math.max(Math.min(minTotal, maxTotal), Math.round(x))));
-
-  const nomeMao = (p: string) => (G.revelar.includes(p) && G.maos[p]?.[0] !== 'x' ? avaliar([...G.maos[p], ...G.comunitarias]).nome : '');
-  const Selo = ({ p }: { p: string }) => (
+function Selo({ G, p }: { G: PoquerState; p: string }) {
+  return (
     <>
-      {G.dealer === p && <i className="pq-selo d" title="Botão (dealer)">D</i>}
+      {G.dealer === p && <i className="pq-selo pq-selo--d" title="Botão (dealer)">D</i>}
       {G.sb === p && <i className="pq-selo" title="Small blind">SB</i>}
       {G.bb === p && <i className="pq-selo" title="Big blind">BB</i>}
     </>
   );
-  const Jogador = ({ p, grande }: { p: string; grande?: boolean }) => {
-    const vivo = G.naMao.includes(p);
-    const maos = G.maos[p] ?? [];
-    const ganho = G.resultado?.ganhos[p];
-    return (
-      <div data-assento={p} className={`pq-jog ${grande ? 'eu' : ''} ${G.fold[p] ? 'fold' : ''} ${!vivo && !fim ? 'fora' : ''}`}>
-        <span className={`pq-nome ${!fim && ctx.currentPlayer === p ? 'vez' : ''}`}>{nome(p)} <Selo p={p} /></span>
-        <div className="pq-cartas">{vivo ? maos.map((c, i) => (c === 'x' ? <Carta key={i} verso /> : <Carta key={i} {...cartaDe(c)} />)) : null}</div>
-        <span className="pq-fichas">{G.fichas[p] === 0 ? (vivo ? 'All-in' : 'Eliminado') : `${G.fichas[p]} fichas`}{vivo && G.ap[p] > 0 && !fim ? ` · aposta ${G.ap[p]}` : ''}</span>
-        {G.fold[p] && <small>desistiu</small>}
-        {fim && nomeMao(p) && <small className="pq-mao">{nomeMao(p)}</small>}
-        {fim && ganho ? <b className="pq-ganho">+{ganho}</b> : null}
-      </div>
-    );
-  };
+}
 
-  const status = fim ? 'Fim da mão' : minha ? 'Sua vez' : `Vez de ${nome(ctx.currentPlayer)}`;
-  const vencedores = fim && G.resultado ? Object.entries(G.resultado.ganhos).filter(([, x]) => x > 0) : [];
-  const ult = G.acoes.slice(-4);
-
+/** Pagar, passar, aumentar. O valor do controle é o total da aposta na rodada. */
+function Apostas({ G, eu, pote, moves }: { G: PoquerState; eu: string; pote: number; moves: BoardProps<PoquerState>['moves'] }) {
+  const [v, setV] = useState(0);
+  const [digitando, setDigitando] = useState<string | null>(null);
+  const falta = Math.max(0, G.atual - (G.ap[eu] ?? 0));
+  const meu = G.fichas[eu] ?? 0;
+  const minTotal = G.atual + G.minRaise;
+  const maxTotal = (G.ap[eu] ?? 0) + meu;
+  const limitar = (x: number) => Math.min(maxTotal, Math.max(Math.min(minTotal, maxTotal), Math.round(x)));
+  const valor = limitar(v || minTotal);
+  const podeSubir = maxTotal > G.atual && maxTotal >= minTotal;
+  const passo = Math.max(1, G.blind / 2);
   return (
-    <div className="pq">
-      <div className="pq-topo">
-        <b>{status}</b>
-        <span>{RUAS[G.rua]} · Mão {G.numMao} · Blinds {G.blind / 2}/{G.blind}</span>
-      </div>
-      <div className="pq-area">
-        {outros.map((p) => <Jogador key={p} p={p} />)}
-      </div>
-      <div className="pq-centro">
-        <div className="pq-mesa">
-          {Array.from({ length: 5 }, (_, i) => G.comunitarias[i]
-            ? <Carta key={i} {...cartaDe(G.comunitarias[i])} />
-            : <span key={i} className="pq-vazio" />)}
+    <div className="pq-acoes">
+      {podeSubir && (
+        <div className="pq-sobe">
+          <input type="range" aria-label="Valor total da sua aposta nesta rodada" min={minTotal} max={maxTotal} step={passo} value={valor} onChange={(e) => setV(limitar(Number(e.target.value)))} />
+          <input type="number" inputMode="numeric" aria-label="Digitar o valor da aposta" min={minTotal} max={maxTotal} value={digitando ?? valor}
+            onChange={(e) => { setDigitando(e.target.value); setV(limitar(Number(e.target.value))); }} onBlur={() => setDigitando(null)} />
+          <button type="button" className="mb-btn mb-btn--papel" onClick={() => setV(limitar(G.atual + pote / 2))} title="Meio pote">½</button>
+          <button type="button" className="mb-btn mb-btn--papel" onClick={() => setV(limitar(G.atual + pote))} title="Pote inteiro">Pote</button>
         </div>
-        <b className="pq-pote">Pote: {pote}</b>
-      </div>
-      <Jogador p={eu} grande />
-      <div className="pq-base">
-        {ult.length > 0 && <div className="pq-log">{ult.map((a, i) => <span key={i}>{nome(a.p)} {a.t}</span>)}</div>}
-        {fim && (
-          <div className="pq-res">
-            {vencedores.map(([p, x]) => <span key={p}>{nome(p)} ganha {x}{G.resultado?.showdown && nomeMao(p) ? ` (${nomeMao(p)})` : ''}</span>)}
-            {playerID === ctx.currentPlayer && !ctx.gameover && <button className="pq-btn" onClick={() => moves.continuar()} title="Distribui a próxima mão">Próxima mão</button>}
-          </div>
-        )}
-        {ctx.gameover && <b>Fim de jogo: {nome(ctx.gameover.winner)} ficou com todas as fichas.</b>}
-        {minha && (
-          <div className="pq-acoes">
-            <button className="pq-btn ruim" onClick={() => moves.desistir()} title="Desistir da mão: perde o que já apostou">✕ Desistir</button>
-            {falta === 0
-              ? <button className="pq-btn" onClick={() => moves.passar()} title="Passar a vez sem apostar">✓ Passar</button>
-              : <button className="pq-btn" onClick={() => moves.pagar()} title="Igualar a maior aposta">✓ Pagar {Math.min(falta, meu)}</button>}
-            {podeSubir && maxTotal >= minTotal && (
-              <span className="pq-sobe">
-                <input type="range" min={minTotal} max={maxTotal} step={Math.max(1, G.blind / 2)} value={valor} onChange={(e) => sel(Number(e.target.value))} title="Valor total da sua aposta nesta rodada" />
-                <input type="number" min={minTotal} max={maxTotal} value={valor} onChange={(e) => sel(Number(e.target.value))} />
-                <button className="pq-btn" onClick={() => moves.apostar(valor)} title="Apostar ou aumentar até este valor total">＋ {G.atual === 0 ? 'Apostar' : 'Aumentar'}</button>
-                <button className="pq-mini" onClick={() => sel(G.atual + pote / 2)} title="Meio pote">½</button>
-                <button className="pq-mini" onClick={() => sel(G.atual + pote)} title="Pote inteiro">Pote</button>
-              </span>
-            )}
-            <button className="pq-btn ouro" onClick={() => moves.allin()} title="Apostar todas as fichas">♦ All-in {maxTotal}</button>
-          </div>
-        )}
+      )}
+      <div className="pq-botoes">
+        <button type="button" className="mb-btn mb-btn--sair" onClick={() => moves.desistir()} title="Desistir da mão: perde o que já apostou">Desistir</button>
+        {falta === 0
+          ? <button type="button" className="mb-btn" onClick={() => moves.passar()} title="Passar a vez sem apostar">Passar</button>
+          : <button type="button" className="mb-btn" onClick={() => moves.pagar()} title="Igualar a maior aposta">Pagar {Math.min(falta, meu)}</button>}
+        {podeSubir && <button type="button" className="mb-btn mb-btn--jogar" onClick={() => moves.apostar(valor)} title="Apostar ou aumentar até este valor total">{G.atual === 0 ? 'Apostar' : 'Subir a'} {valor}</button>}
+        <button type="button" className="mb-btn mb-btn--ouro" onClick={() => { if (window.confirm(`Apostar tudo (${maxTotal})?`)) moves.allin(); }} title={`Apostar todas as fichas: ${maxTotal}`}>All-in</button>
       </div>
     </div>
+  );
+}
+
+export function PoquerBoard({ G, ctx, moves, playerID, matchData }: BoardProps<PoquerState>) {
+  const nome = nomeDe(matchData);
+  const eu = playerID ?? ctx.playOrder[0];
+  const n = ctx.playOrder.length;
+  const outros = Array.from({ length: n - 1 }, (_, i) => ctx.playOrder[(ctx.playOrder.indexOf(eu) + 1 + i) % n]);
+  const fim = G.etapa === 'fim';
+  const minha = !!playerID && ctx.currentPlayer === playerID && !fim;
+  const pote = potTotal(G);
+  const vivo = (p: string) => G.naMao.includes(p);
+  const aberta = (p: string) => vivo(p) && !!G.maos[p]?.length && G.maos[p][0] !== 'x';
+  const nomeMao = (p: string) => (aberta(p) && G.comunitarias.length >= 3 ? avaliar([...G.maos[p], ...G.comunitarias]).nome : '');
+  const revelada = (p: string) => (G.revelar.includes(p) ? nomeMao(p) : '');
+  const ganho = (p: string) => (fim ? G.resultado?.ganhos[p] ?? 0 : 0);
+  const fichas = (p: string) => (G.fichas[p] === 0 ? (vivo(p) ? 'All-in' : 'Eliminado') : `${G.fichas[p]}`);
+
+  const vencedores = fim && G.resultado ? Object.entries(G.resultado.ganhos).filter(([, x]) => x > 0) : [];
+  const status = ctx.gameover ? `Fim de jogo: ${nome(ctx.gameover.winner)} ficou com todas as fichas`
+    : fim ? (vencedores.length === 1 ? `${nome(vencedores[0][0])} ganha ${vencedores[0][1]}` : 'Pote dividido')
+    : minha ? 'Sua vez' : `Vez de ${nome(ctx.currentPlayer)}`;
+  const minhaMao = vivo(eu) ? G.maos[eu] ?? [] : [];
+
+  return (
+    <Mesa classe="pq" titulo="Pôquer Texas Hold'em" status={status} minha={minha}
+      info={<><span>{RUAS[G.rua]}</span><span>Mão {G.numMao}</span><span>Blinds {G.blind / 2}/{G.blind}</span></>}
+      nAdv={outros.length}
+      adv={outros.map((p) => (
+        <Assento key={p} p={p} nome={nome(p)} vez={!fim && ctx.currentPlayer === p} fora={!vivo(p) || G.fold[p]} sub={<><Selo G={G} p={p} /> <b>{fichas(p)}</b></>}>
+          {G.fold[p] ? <span>desistiu</span>
+            : fim && aberta(p) ? <><span className="pq-abertas">{G.maos[p].map((c) => <Mini key={c} face={faceDe(c)} />)}</span><b>{revelada(p)}</b></>
+            : vivo(p) && G.ap[p] > 0 && !fim ? <span className="pq-aposta">aposta {G.ap[p]}</span> : null}
+          {ganho(p) > 0 && <b className="pq-ganho">+{ganho(p)}</b>}
+        </Assento>
+      ))}
+      centro={(
+        <div className="mb-papel pq-centro">
+          <div className="pq-mesa">
+            {Array.from({ length: 5 }, (_, i) => (G.comunitarias[i]
+              ? <CartaMesa key={`${G.numMao}-${i}`} face={faceDe(G.comunitarias[i])} vira atraso={G.comunitarias.length === 3 ? i * 90 : 0} />
+              : <span key={i} className="mb-vaga" />))}
+          </div>
+          <p className="pq-pote">Pote <b key={pote}>{pote}</b></p>
+          {vencedores.length > 1 && <p className="pq-divide">{vencedores.map(([p, x]) => `${nome(p)} ganha ${x}`).join(' · ')}</p>}
+        </div>
+      )}
+      mao={(
+        <div className="pq-eu" data-fora={G.fold[eu] || undefined}>
+          <div className="pq-minhas">{minhaMao.map((c, i) => <CartaMesa key={`${G.numMao}-${i}`} face={faceDe(c)} de=".pq-pote" atraso={i * 80} />)}</div>
+          <div className="pq-dados">
+            <Eu p={eu} nome={nome(eu)} vez={minha}><Selo G={G} p={eu} /></Eu>
+            <span>Fichas <b>{fichas(eu)}</b>{G.ap[eu] > 0 && !fim ? <> · aposta <b>{G.ap[eu]}</b></> : null}</span>
+            <span>{G.fold[eu] ? 'Você desistiu desta mão' : nomeMao(eu) && <>Você tem: <b>{nomeMao(eu)}</b></>}{ganho(eu) > 0 && <b className="pq-ganho"> +{ganho(eu)}</b>}</span>
+          </div>
+        </div>
+      )}
+      base={(
+        <>
+          {minha ? <Apostas key={`${G.numMao}-${G.rua}-${G.atual}`} G={G} eu={eu} pote={pote} moves={moves} />
+            : fim && !ctx.gameover && playerID === ctx.currentPlayer ? <button type="button" className="mb-btn mb-btn--jogar" onClick={() => moves.continuar()} title="Distribui a próxima mão">Próxima mão</button>
+            : <span className="mb-lance" aria-live="polite">{G.acoes.slice(-2).map((a) => `${nome(a.p)} ${a.t}`).join(' · ')}</span>}
+        </>
+      )} />
   );
 }

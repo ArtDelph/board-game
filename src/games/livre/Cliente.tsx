@@ -4,7 +4,7 @@ import { Client } from 'boardgame.io/react';
 import { SocketIO } from 'boardgame.io/multiplayer';
 import { LivreGame } from '../../../games/livre/game';
 import { LivreBoard } from './Board';
-import { SERVER } from '../coup/Cliente';
+import { API as SERVER } from '../../grupoApi';
 import { SOCKET_OPTS } from '../../conexao';
 
 export { LivreBoard };

@@ -1,60 +1,41 @@
-import type { ComponentType } from 'react';
-import { CoupClient } from './coup/Cliente';
-import { XadrezClient } from './xadrez/Cliente';
-import { DamaClient } from './dama/Cliente';
-import { DixitClient } from './dixit/Cliente';
-import { SkullClient } from './skull/Cliente';
-import { SaboteurClient } from './saboteur/Cliente';
-import { UnstableClient } from './unstable/Cliente';
-import { UnstableSoloClient } from './unstable-solo/Cliente';
-import { UnstableOficialClient } from './unstable-oficial/Cliente';
-import { ExplodingKittensClient } from './exploding-kittens/Cliente';
-import { ItoClient } from './ito/Cliente';
-import { TrucoClient } from './truco/Cliente';
-import { BuracoClient } from './buraco/Cliente';
-import { SuecaClient } from './sueca/Cliente';
-import { CachetaClient } from './cacheta/Cliente';
-import { PoquerClient } from './poquer/Cliente';
-import { CopasClient } from './copas/Cliente';
-import { MauMauClient } from './maumau/Cliente';
-import { LivreClient } from './livre/Cliente';
-import { BlackjackClient } from './blackjack/Cliente';
-import { EscopaClient } from './escopa/Cliente';
-import { FodinhaClient } from './fodinha/Cliente';
-import { PifeClient } from './pife/Cliente';
-import { TrucoMineiroClient } from './trucomineiro/Cliente';
-import { LoveLetterClient } from './loveletter/Cliente';
-import { VitrineClient } from './vitrine/Cliente';
-import { ViraViraClient } from './viravira/Cliente';
+import { lazy, type ComponentType } from 'react';
+import { importar } from '../importar';
 
 type ClienteProps = { matchID?: string; playerID?: string | null; credentials?: string };
-/** Cliente React por id de jogo (separado de games/index.ts, que o servidor tambem importa). */
-export const clientes: Record<string, ComponentType<ClienteProps>> = {
-  coup: CoupClient as ComponentType<ClienteProps>,
-  xadrez: XadrezClient as ComponentType<ClienteProps>,
-  dama: DamaClient as ComponentType<ClienteProps>,
-  dixit: DixitClient as ComponentType<ClienteProps>,
-  skull: SkullClient as ComponentType<ClienteProps>,
-  loveletter: LoveLetterClient as ComponentType<ClienteProps>,
-  vitrine: VitrineClient as ComponentType<ClienteProps>,
-  viravira: ViraViraClient as ComponentType<ClienteProps>,
-  saboteur: SaboteurClient as ComponentType<ClienteProps>,
-  unstable: UnstableClient as ComponentType<ClienteProps>,
-  'unstable-solo': UnstableSoloClient as ComponentType<ClienteProps>,
-  'unstable-oficial': UnstableOficialClient as ComponentType<ClienteProps>,
-  'exploding-kittens': ExplodingKittensClient as ComponentType<ClienteProps>,
-  ito: ItoClient as ComponentType<ClienteProps>,
-  truco: TrucoClient as ComponentType<ClienteProps>,
-  buraco: BuracoClient as ComponentType<ClienteProps>,
-  sueca: SuecaClient as ComponentType<ClienteProps>,
-  poquer: PoquerClient as ComponentType<ClienteProps>,
-  copas: CopasClient as ComponentType<ClienteProps>,
-  maumau: MauMauClient as ComponentType<ClienteProps>,
-  livre: LivreClient as ComponentType<ClienteProps>,
-  escopa: EscopaClient as ComponentType<ClienteProps>,
-  fodinha: FodinhaClient as ComponentType<ClienteProps>,
-  pife: PifeClient as ComponentType<ClienteProps>,
-  trucomineiro: TrucoMineiroClient as ComponentType<ClienteProps>,
-  blackjack: BlackjackClient as ComponentType<ClienteProps>,
-  cacheta: CachetaClient as ComponentType<ClienteProps>,
+type Cliente = ComponentType<ClienteProps>;
+const partes: Record<string, () => Promise<unknown>> = {
+  'coup': () => import('./coup/Cliente').then((m) => m.CoupClient),
+  'xadrez': () => import('./xadrez/Cliente').then((m) => m.XadrezClient),
+  'dama': () => import('./dama/Cliente').then((m) => m.DamaClient),
+  'dixit': () => import('./dixit/Cliente').then((m) => m.DixitClient),
+  'skull': () => import('./skull/Cliente').then((m) => m.SkullClient),
+  'loveletter': () => import('./loveletter/Cliente').then((m) => m.LoveLetterClient),
+  'vitrine': () => import('./vitrine/Cliente').then((m) => m.VitrineClient),
+  'viravira': () => import('./viravira/Cliente').then((m) => m.ViraViraClient),
+  'saboteur': () => import('./saboteur/Cliente').then((m) => m.SaboteurClient),
+  'unstable': () => import('./unstable/Cliente').then((m) => m.UnstableClient),
+  'unstable-solo': () => import('./unstable-solo/Cliente').then((m) => m.UnstableSoloClient),
+  'unstable-oficial': () => import('./unstable-oficial/Cliente').then((m) => m.UnstableOficialClient),
+  'exploding-kittens': () => import('./exploding-kittens/Cliente').then((m) => m.ExplodingKittensClient),
+  'ito': () => import('./ito/Cliente').then((m) => m.ItoClient),
+  'truco': () => import('./truco/Cliente').then((m) => m.TrucoClient),
+  'buraco': () => import('./buraco/Cliente').then((m) => m.BuracoClient),
+  'sueca': () => import('./sueca/Cliente').then((m) => m.SuecaClient),
+  'poquer': () => import('./poquer/Cliente').then((m) => m.PoquerClient),
+  'copas': () => import('./copas/Cliente').then((m) => m.CopasClient),
+  'maumau': () => import('./maumau/Cliente').then((m) => m.MauMauClient),
+  'livre': () => import('./livre/Cliente').then((m) => m.LivreClient),
+  'escopa': () => import('./escopa/Cliente').then((m) => m.EscopaClient),
+  'fodinha': () => import('./fodinha/Cliente').then((m) => m.FodinhaClient),
+  'pife': () => import('./pife/Cliente').then((m) => m.PifeClient),
+  'trucomineiro': () => import('./trucomineiro/Cliente').then((m) => m.TrucoMineiroClient),
+  'blackjack': () => import('./blackjack/Cliente').then((m) => m.BlackjackClient),
+  'cacheta': () => import('./cacheta/Cliente').then((m) => m.CachetaClient),
 };
+
+/** Cliente React por id de jogo. Cada um vira um arquivo próprio, baixado só ao abrir a sala. */
+export const clientes: Record<string, Cliente> = Object.fromEntries(
+  Object.entries(partes).map(([id, f]) => [id, lazy(() => importar(f).then((c) => ({ default: c as Cliente })))]),
+);
+/** Baixa o jogo antes de precisar (ao abrir a ficha dele). */
+export const precarregar = (id: string) => { partes[id]?.().catch(() => {}); };

@@ -355,3 +355,52 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-asilo small{font:700 clamp(.85rem,2vmin,1.05rem) 'Fraunces',Georgia,serif;letter-spacing:.02em;color:var(--azul)}
 .coup-asilo__n{font:600 clamp(.75rem,1.8vmin,.95rem) 'DM Sans',system-ui,sans-serif;color:var(--mudo)}
 .coup-centro-mesa{align-items:center;justify-content:center}
+
+/* === acabamento: sem barra lateral colorida, sem rotulo em maiusculas, selo de vez parado (o anel ja pulsa) === */
+html[data-pano] .coup-mesa{background-origin:border-box!important}
+.coup-acao,.coup-resp,.coup-acao[data-bluff=sim],.coup-resp--bloquear{border-left:2px solid var(--azul)}
+.coup-acao[data-bluff=sim]{border-left-style:dashed}
+.coup-log__item,.coup-log__item[data-tipo=turno]{border-left:0}
+.coup-vez,.coup-logbox__tit,.coup-resposta__pre,.coup-vitoria__pre,.coup-selo,.coup-espectador{text-transform:none;letter-spacing:0}
+.coup-logbox__tit,.coup-resposta__pre,.coup-vitoria__pre{font-size:.9rem}.coup-selo,.coup-espectador{font-size:.8rem}
+.coup-vez{animation:none}
+@media (hover:none){.coup-assento--eu .coup-carta:not([data-estado=revelada]):hover,.coup-assento:not(.coup-assento--eu) .coup-carta[data-estado=revelada]:hover{transform:none}}
+
+/* Celular: em vez de encolher tudo por --z, cada parte tem tamanho proprio e a mesa rola.
+   Bordas transparentes = faixas dos botoes fixos (topo) e de Voz/Chat (base); nada passa por baixo deles. */
+@media (max-width:640px),(max-height:520px){
+  .coup-mesa{overflow:hidden auto;overscroll-behavior:contain;grid-template-rows:auto;grid-auto-rows:auto;align-content:safe center;gap:10px;font-size:.9rem;
+    border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 12px}
+  .coup-topo{padding:0;justify-content:center}.coup-topo h2{display:none}.coup-status{text-align:center}
+  .coup-arena,.coup-area{display:grid;grid-template-rows:auto auto;gap:14px;padding:0;min-width:0}
+  .coup-area{gap:10px;width:100%}
+  .coup-area>.coup-oponentes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:18px 8px;width:100%;padding-top:14px;justify-items:center}
+  .coup-arena[data-jogadores] .coup-cadeira[data-lado=outro]{zoom:1;width:100%;max-width:170px}
+  .coup-arena[data-jogadores] .coup-cadeira[data-lado=eu]{zoom:.72;margin-top:6px}
+  .coup-cadeira[data-lado=outro] .coup-assento{display:grid;grid-template:'id id' auto 'cartas moedas' auto / auto auto;align-items:center;justify-content:center;gap:4px 5px;padding:9px 5px 6px;border-radius:14px}
+  .coup-cadeira[data-lado=outro] .coup-assento__id{grid-area:id;margin:0;gap:5px;min-width:0}
+  .coup-cadeira[data-lado=outro] .coup-cam{width:32px;height:32px}.coup-cadeira[data-lado=outro] .coup-cam__avatar{font-size:.8rem}
+  .coup-cadeira[data-lado=outro] .coup-assento__nome{font-size:.9rem;min-width:0;max-width:8.5ch}
+  .coup-cadeira[data-lado=outro] .coup-cartas{grid-area:cartas;zoom:.5}
+  .coup-cadeira[data-lado=outro] .coup-moedas{grid-area:moedas;margin:0;padding:1px 6px 1px 2px;gap:2px;font-size:.95rem}
+  .coup-cadeira[data-lado=outro] .coup-moedas svg{width:16px;height:16px}
+  .coup-centro-mesa,.coup-arena .coup-centro-mesa{zoom:.52}
+  .coup-pilha small,.coup-asilo small{font-size:1.5rem}.coup-asilo__n{font-size:1.4rem}.coup-marcador{font-size:1.5rem;color:var(--azul);background:none}
+  .coup-base{display:flex;flex-direction:column;max-height:none;gap:10px}
+  .coup-eu,.coup-painel{overflow:visible;max-height:none}
+  .coup-centro{order:2;max-height:none}.coup-logbox{max-height:132px}
+  .coup-acoes__lista,.coup-resposta__btns,.coup-alvos{gap:8px}
+  .coup-acao,.coup-resp{min-height:46px}.coup-btn{min-height:44px}
+  .coup-acoes__dica{min-height:0}
+  .coup-acoes,.coup-resposta,.coup-troca{padding:10px}
+}
+/* Celular deitado: mesa a esquerda, acoes e historico a direita */
+@media (max-height:520px) and (min-aspect-ratio:4/3){
+  .coup-mesa{grid-template:'topo base' auto 'arena base' 1fr / minmax(0,1fr) minmax(0,1fr);align-content:start;column-gap:12px}
+  .coup-topo{grid-area:topo}.coup-arena{grid-area:arena;align-content:start}.coup-base{grid-area:base}
+  .coup-acao{min-width:0;flex:1 1 calc(33.3% - 8px)}
+}
+.coup-vez,.coup-btn--primario,.coup-btn--primario:hover:not(:disabled){background:#c8371f}
+
+/* Faixa de revanche (.fim) fica embaixo do cartao de vitoria */
+.coup-vitoria{padding:54px 8px 126px}

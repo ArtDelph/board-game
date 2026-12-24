@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import { catalogo } from '../../games/metas';
+import { lerCred, lobby, sentar } from '../assento';
+import { comRetry, msgErro } from '../conexao';
+import { chamar, lerId, useGrupo } from '../grupoApi';
+import { navegar } from '../nav';
+import { Convite } from '../salaUi';
+import { playSom } from './coup/som';
+
+export type Jogador = { id: number | string; name?: string; data?: { cor?: unknown } };
+type Msg = { id: string; sender: string; payload: unknown };
+
+/** "Sua vez" em todos os jogos: som e vibração quando a vez chega; com a aba escondida, também o título. "Anda logo!" cutuca só quem está na vez. */
+export function SuaVez({ minha, jogo, eu, mensagens }: { minha: boolean; jogo: string; eu: string; mensagens: Msg[] }) {
+  const antes = useRef(minha);
+  const agora = useRef(minha);
+  agora.current = minha;
+  const titulo = useRef(document.title);
+  const chamar = (forte: boolean) => {
+    if (document.visibilityState === 'hidden') document.title = 'Sua vez! · Mesa & Amigos';
+    // O Coup ja tem o proprio som de turno.
+    if (forte || jogo !== 'coup') playSom('turno', { vol: forte ? 3 : 1.6 });
+    navigator.vibrate?.(forte ? [80, 60, 80] : 50);
+  };
+  useEffect(() => {
+    if (minha && !antes.current) chamar(false);
+    if (!minha) document.title = titulo.current;
+    antes.current = minha;
+  }, [minha]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const original = titulo.current;
+    const f = () => { document.title = document.visibilityState === 'hidden' && agora.current ? 'Sua vez! · Mesa & Amigos' : original; };
+    document.addEventListener('visibilitychange', f);
+    return () => { document.removeEventListener('visibilitychange', f); document.title = original; };
+  }, []);
+  const visto = useRef(mensagens.length), ultima = useRef(0);
+  useEffect(() => {
+    const novas = mensagens.slice(visto.current);
+    visto.current = mensagens.length;
+    if (!agora.current || Date.now() - ultima.current < 10_000) return;
+    if (novas.some((m) => m.sender !== eu && (m.payload as { r?: unknown } | null)?.r === 'Anda logo!')) { ultima.current = Date.now(); chamar(true); }
+  }, [mensagens.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
+/** Mantém a tela do celular acesa durante a partida (onde o navegador deixa). */
+export function TelaAcesa() {
+  useEffect(() => {
+    let trava: { release(): Promise<void> } | null = null, vivo = true;
+    const pedir = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const t = await (navigator as { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock?.request('screen');
+        if (!t) return;
+        if (vivo) trava = t; else void t.release();
+      } catch { /* bateria fraca ou sem suporte */ }
+    };
+    void pedir();
+    document.addEventListener('visibilitychange', pedir);
+    return () => { vivo = false; document.removeEventListener('visibilitychange', pedir); trava?.release().catch(() => {}); };
+  }, []);
+  return null;
+}
+
+/** Enquanto há cadeira vazia: quem já chegou e o link para chamar os outros. Fecha sozinha quando a mesa completa. */
+export function SalaDeEspera({ jogadores, jogo, match, eu }: { jogadores: Jogador[]; jogo: string; match: string; eu: string }) {
+  const dlg = useRef<HTMLDialogElement>(null);
+  const [dispensada, setDispensada] = useState(false);
+  const faltam = jogadores.filter((j) => !j.name).length;
+  const aberta = faltam > 0 && !dispensada;
+  useEffect(() => { if (aberta && !dlg.current?.open) dlg.current?.showModal(); }, [aberta]);
+  if (!aberta) return null;
+  const tema = new URLSearchParams(location.search).get('tema');
+  const link = `${location.origin}${location.pathname}?${new URLSearchParams({ game: jogo, match, ...(tema ? { tema } : {}) })}`;
+  return (
+    <dialog ref={dlg} className="espera" aria-labelledby="espera-tit" onClose={(e) => { if (e.target === dlg.current) setDispensada(true); }}>
+      <h2 id="espera-tit">{faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`}</h2>
+      <p>Mande o link. Esta janela fecha quando todos chegarem.</p>
+      <ul className="ui-assentos" aria-live="polite">
+        {jogadores.map((j) => <li key={j.id}>{j.name
+          ? <span className="ui-assento"><span>{j.name}{String(j.id) === eu && ' (você)'}</span></span>
+          : <span className="ui-assento ui-assento--livre">esperando…</span>}</li>)}
+      </ul>
+      <Convite link={link} titulo="Link da sala" />
+      <button type="button" className="ui-btn" onClick={() => dlg.current?.close()}>Ver a mesa</button>
+    </dialog>
+  );
+}
+
+const Fechar = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" className="fim-x" aria-label="Fechar aviso" onClick={onClick}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+);
+/** Cria (ou descobre) a sala seguinte com as mesmas opções. O servidor devolve sempre a mesma para todos. */
+async function proximaSala(jogo: string, match: string, eu: string) {
+  const c = lerCred(jogo, match);
+  if (!c) throw new Error('Não achei seu lugar nesta sala. Crie uma sala nova.');
+  return (await comRetry(() => lobby.playAgain(jogo, match, { playerID: eu, credentials: c.credentials, unlisted: true }))).nextMatchID;
+}
+
+/** Fim de partida fora de grupo: revanche com um toque, no mesmo lugar e com as mesmas opções. */
+export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: string; eu: string; jogadores: Jogador[] }) {
+  const [fechado, setFechado] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [erro, setErro] = useState('');
+  const [la, setLa] = useState<string[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    const ler = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const prox = ((await lobby.getMatch(jogo, match)) as { nextMatchID?: string }).nextMatchID;
+        if (!prox) return;
+        const m = await lobby.getMatch(jogo, prox);
+        if (vivo) setLa(m.players.flatMap((p) => (p.name ? [p.name] : [])));
+      } catch { /* tenta de novo no proximo ciclo */ }
+    };
+    void ler();
+    const t = setInterval(ler, 4000);
+    return () => { vivo = false; clearInterval(t); };
+  }, [jogo, match]);
+  if (fechado) return null;
+  async function ir() {
+    setBusy(true); setErro('');
+    try {
+      const prox = await proximaSala(jogo, match, eu);
+      // Se alguem pegou o lugar pelo link, a propria sala oferece os que sobraram.
+      if (!lerCred(jogo, prox)) await sentar(jogo, prox, eu, jogadores.find((j) => String(j.id) === eu)?.name ?? `Jogador ${Number(eu) + 1}`).catch(() => {});
+      const tema = new URLSearchParams(location.search).get('tema');
+      navegar(`?${new URLSearchParams({ game: jogo, match: prox, ...(tema ? { tema } : {}) })}`);
+    } catch (e) { setErro(msgErro(e)); setBusy(false); }
+  }
+  return (
+    <div className="fim" role="status">
+      <span>{la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
+      <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={ir}>{busy ? 'Abrindo…' : la.length ? 'Entrar' : 'Revanche'}</button>
+      <Fechar onClick={() => setFechado(true)} />
+      {erro && <span className="fim-erro" role="alert">{erro}</span>}
+    </div>
+  );
+}
+
+/** Fim de jogo num grupo: o líder pede revanche ou leva todos de volta para escolher outro jogo (a voz continua ligada). */
+export function FimDeJogo({ id, jogo, match, eu: assento, n }: { id: string; jogo: string; match: string; eu: string; n: number }) {
+  const { g } = useGrupo(id);
+  const [busy, setBusy] = useState(false);
+  const [erro, setErro] = useState('');
+  const eu = lerId(id);
+  if (!g || !eu) return null;
+  if (g.lider !== eu.pid) return <div className="fim" role="status"><span>{g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} escolhe o que vem agora…</span></div>;
+  const fazer = async (f: () => Promise<unknown>) => { setBusy(true); setErro(''); try { await f(); } catch (e) { setErro(msgErro(e)); setBusy(false); } };
+  // So oferece revanche se o grupo ainda tem o mesmo tamanho da partida.
+  const mesma = g.membros.length === n && catalogo.some((c) => c.meta.id === jogo);
+  return (
+    <div className="fim" role="status">
+      {mesma && <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={() => fazer(async () => {
+        const prox = await proximaSala(jogo, match, assento);
+        await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: jogo, match: prox, tema: new URLSearchParams(location.search).get('tema') ?? '' });
+      })}>Revanche</button>}
+      <button type="button" className="ui-btn" disabled={busy} onClick={() => fazer(async () => { await chamar(`/grupo/${id}/limpar`, { token: eu.token }); navegar(`?grupo=${id}`); })}>Trocar de jogo</button>
+      {erro && <span className="fim-erro" role="alert">{erro}</span>}
+    </div>
+  );
+}

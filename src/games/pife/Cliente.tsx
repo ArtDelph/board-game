@@ -4,7 +4,7 @@ import { Client } from 'boardgame.io/react';
 import { SocketIO } from 'boardgame.io/multiplayer';
 import { PifeGame } from '../../../games/pife/game';
 import { PifeBoard } from './Board';
-import { SERVER } from '../coup/Cliente';
+import { API as SERVER } from '../../grupoApi';
 import { SOCKET_OPTS } from '../../conexao';
 
 export { PifeBoard };

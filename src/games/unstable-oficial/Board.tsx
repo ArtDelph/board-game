@@ -41,7 +41,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
     : G.fase === 'preparo' ? (eu && !G.estabulos[eu].length ? 'Escolha seu Filhote no Berçário' : 'Aguardando os outros escolherem o Filhote…')
     : G.resposta ? (eu && G.resposta.aguardando.includes(eu) ? 'Responder ou passar?' : 'Janela de resposta aberta…')
     : G.pendente ? (G.pendente.jogador === eu ? G.pendente.texto : `${nome(G.pendente.jogador)} está escolhendo…`)
-    : minhaVez ? (G.fase === 'inicio' ? 'Sua vez: use efeitos de início ou compre uma carta' : G.fase === 'acao' ? `Sua vez: jogue uma carta ou compre (${G.acoes} ação${G.acoes === 1 ? '' : 'ões'})` : 'Fim do seu turno…')
+    : minhaVez ? (G.fase === 'inicio' ? 'Sua vez: use efeitos de início ou compre uma carta' : G.fase === 'acao' ? `Sua vez: jogue uma carta ou compre (${G.acoes} ${G.acoes === 1 ? 'ação' : 'ações'})` : 'Fim do seu turno…')
     : `Vez de ${nome(vez)} · ${FASE[G.fase]}`;
 
   const opcoesCarta = G.pendente && G.pendente.jogador === eu && G.pendente.tipo === 'carta' ? G.pendente.opcoes : [];
@@ -86,7 +86,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
           <small>Baralho · {G.baralho.length}</small>
         </div>
         <div className="uo-pilha" data-pilha="descarte" data-n={G.descarte.length}>
-          {topoDescarte ? <Carta id={topoDescarte} zona="descarte" /> : <div className="uo-bloco uo-bloco--vazio">vazio</div>}
+          {topoDescarte ? <Carta key={`${topoDescarte}-${G.descarte.length}`} id={topoDescarte} zona="descarte" /> : <div className="uo-bloco uo-bloco--vazio">vazio</div>}
           <small>Descarte · {G.descarte.length}</small>
         </div>
         <div className="uo-pilha" data-pilha="bercario" data-n={G.bercario.length}>
@@ -96,7 +96,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
         <div className="uo-cartao" data-fase={G.fase}>
           <span className="uo-cartao__fase">{FASE[G.fase]}</span>
           <strong>{G.fase === 'preparo' ? 'Escolha dos filhotes' : vez === eu ? 'Sua vez' : `Vez de ${nome(vez)}`}</strong>
-          {G.fase === 'acao' && <small>{G.acoes} ação{G.acoes === 1 ? '' : 'ões'} restante{G.acoes === 1 ? '' : 's'}</small>}
+          {G.fase === 'acao' && <small>{G.acoes} {G.acoes === 1 ? 'ação' : 'ações'} restante{G.acoes === 1 ? '' : 's'}</small>}
           <small>Meta: {G.meta} unicórnios</small>
         </div>
       </section>
@@ -107,7 +107,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
           <div className="uo-mao-box">
             <span className="uo-mao__rot">
               {selAtual && precisaDestino(selAtual) ? 'Escolha o estábulo de destino (ou arraste a carta)'
-                : podeAcao ? 'Clique ou arraste uma carta para jogar' : G.resposta && eu && G.resposta.aguardando.includes(eu) ? 'Responda com uma carta destacada ou passe' : 'Sua mão'}
+                : podeAcao ? 'Toque ou arraste uma carta para jogar' : G.resposta && eu && G.resposta.aguardando.includes(eu) ? 'Responda com uma carta destacada ou passe' : 'Sua mão'}
             </span>
             <div className="uo-mao" aria-label="Sua mão">
               {mao.length ? mao.map((id, i) => {
@@ -183,7 +183,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
                 </li>
               ))}
             </ul>
-            <a className="uo-btn" href={location.pathname}>Voltar ao lobby</a>
+            <a className="uo-btn" href={location.pathname}>Voltar ao início</a>
           </div>
         </div>
       )}

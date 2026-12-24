@@ -1,44 +1,83 @@
-.tab-mesa { min-height: 100dvh; display: grid; place-items: center; align-content: center; gap: 14px; padding: 16px; background: #f7f0df; color: #1b2250; font-family: 'DM Sans', system-ui, sans-serif; }
-.tab-mesa h2 { margin: 0; font-family: 'Fraunces', serif; font-size: 1.6rem; }
-.tab-status { margin: 0; font-weight: 600; padding: 6px 14px; border-radius: 999px; background: #fff; border: 2px solid #1b2250; }
+/* Xadrez e Dama. Em pe: status > adversario > tabuleiro > eu, entre as faixas reservadas do topo (.fs-btn) e da base (Voz/Chat).
+   Deitado: o tabuleiro ocupa a altura toda no meio; a coluna direita e mais larga que a fileira de 5 botoes fixos. */
+.tab-mesa { --bt: clamp(36px, 5.5vmin, 44px); --topo-fixo: calc(max(6px, env(safe-area-inset-top)) + var(--bt) + 8px); --base-fixa: 60px; --lado: min(100vw - 16px, 100dvh - var(--topo-fixo) - var(--base-fixa) - 158px, 720px);
+  box-sizing: border-box; height: 100dvh; overflow: hidden auto; overscroll-behavior: contain; border: 0 solid transparent; border-width: var(--topo-fixo) 0 var(--base-fixa); padding: 0 8px 8px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'info' 'outro' 'tab' 'eu'; justify-items: center; align-content: safe center; gap: 8px;
+  background: #f7f0df linear-gradient(transparent 31px, #1b225011 32px) 0 0 / 100% 32px; color: #1b2250; font-family: 'DM Sans', system-ui, sans-serif; }
+html[data-pano] .tab-mesa { background-origin: border-box !important; }
+.tab-info { grid-area: info; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; min-width: 0; }
+.tab-outro { grid-area: outro; width: var(--lado); }
+.tab-grade { grid-area: tab; }
+.tab-eu { grid-area: eu; width: var(--lado); }
+.tab-mesa h2 { margin: 0; font: 600 1.3rem/1.1 'Fraunces', Georgia, serif; }
+.tab-status { margin: 0; font-weight: 700; padding: 5px 14px; border-radius: 999px; background: #fffdf7; border: 2px solid #1b2250; box-shadow: 0 2px 0 #1b2250; text-align: center; }
 .tab-status[data-minha] { background: #f2b632; }
-.tab-grade { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(8, minmax(0, 1fr)); box-sizing: border-box; width: min(92vw, 78dvh, 640px); aspect-ratio: 1; border: 6px solid #1b2250; border-radius: 8px; overflow: hidden; box-shadow: 0 8px 0 #1b2250; }
-.tab-casa { position: relative; min-width: 0; min-height: 0; overflow: hidden; width: 100%; height: 100%; display: grid; place-items: center; border: 0; padding: 0; background: #f4e4bf; cursor: pointer; font: inherit; }
+.tab-status[data-xeque] { background: #c8371f; color: #fff; }
+
+/* Tabuleiro: casas (clicaveis) embaixo, pecas (so desenho) em cima */
+.tab-grade { position: relative; width: var(--lado); aspect-ratio: 1; border: 3px solid #1b2250; border-radius: 8px; box-shadow: 0 5px 0 #1b2250; background: #1b2250; }
+.tab-casas { display: grid; grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr)); width: 100%; height: 100%; border-radius: 5px; overflow: hidden; }
+.tab-casa { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; border: 0; padding: 0; background: #f4e4bf; cursor: pointer; font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tab-casa[data-escura] { background: #a8683a; }
 .tab-casa[data-ult] { box-shadow: inset 0 0 0 100px rgba(242, 182, 50, .45); }
+.tab-casa[data-movel] { box-shadow: inset 0 0 0 3px #f2b632; }
 .tab-casa[data-sel] { box-shadow: inset 0 0 0 4px #d8432a; }
-.tab-casa[data-dest]::after { content: ''; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(27, 34, 80, .45); }
+.tab-casa[data-alerta] { box-shadow: inset 0 0 0 100px rgba(216, 67, 42, .72); }
+.tab-casa[data-dest]::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(27, 34, 80, .55); }
+.tab-casa[data-cap]::after { width: 92%; height: 92%; background: none; border: 4px solid #d8432a; }
+.tab-casa:active { filter: brightness(1.08); }
 .tab-casa:focus-visible { outline: 3px solid #d8432a; outline-offset: -3px; z-index: 1; }
-.tab-peca { font-size: min(8.2vw, 7dvh, 54px); line-height: 1; user-select: none; pointer-events: none; }
-.tab-peca[data-cor='w'] { color: #fff; text-shadow: 0 0 2px #1b2250, 0 0 2px #1b2250, 0 0 2px #1b2250, 0 1px 0 #1b2250; }
-.tab-peca[data-cor='b'] { color: #1b2250; text-shadow: 0 1px 0 rgba(255,255,255,.3); }
-.tab-disco { width: 78%; height: 78%; border-radius: 50%; pointer-events: none; display: grid; place-items: center; font-size: min(4.5vw, 4dvh, 28px); box-shadow: 0 3px 0 rgba(0,0,0,.4), inset 0 0 0 4px rgba(255,255,255,.18); }
-.tab-disco[data-cor='w'] { background: #fbf4e2; color: #b5753c; }
+.tab-pecas { position: absolute; inset: 0; pointer-events: none; }
+.tab-movel { position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; }
+.tab-movel[data-andou] { z-index: 1; }
+.tab-peca { position: absolute; inset: 0; display: grid; place-items: center; transition: transform .15s ease-out; }
+.tab-movel[data-sel] .tab-peca { transform: translateY(-5%) scale(1.08); }
+.tab-svg { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.tab-disco { width: 78%; height: 78%; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 3px 0 rgba(0, 0, 0, .4), inset 0 0 0 4px rgba(255, 255, 255, .18); }
+.tab-disco svg { width: 60%; height: 60%; }
+.tab-disco[data-cor='w'] { background: #fbf4e2; color: #a8551f; }
 .tab-disco[data-cor='b'] { background: #1b2250; color: #f2b632; }
-.tab-promo { display: flex; gap: 8px; align-items: center; }
-.tab-btn { font: inherit; font-weight: 700; padding: 8px 14px; border-radius: 10px; border: 2px solid #1b2250; background: #fff; color: #1b2250; cursor: pointer; }
-.tab-btn:hover { background: #f2b632; }
-.tab-btn--grande { font-size: 1.6rem; padding: 4px 12px; }
-.tab-fim { margin: 0; font-weight: 700; color: #d8432a; }
-
-
-.tab-coord { position: absolute; font-size: clamp(9px, 1.6vw, 13px); font-weight: 700; line-height: 1; color: #a8683a; pointer-events: none; }
-.tab-casa[data-escura] .tab-coord { color: #f4e4bf; }
+.tab-coord { position: absolute; font-size: clamp(9px, 1.6vmin, 13px); font-weight: 700; line-height: 1; color: #7d4a24; pointer-events: none; }
+.tab-casa[data-escura] .tab-coord { color: #fff3d6; }
 .tab-coord--lin { top: 4%; left: 5%; }
 .tab-coord--col { bottom: 4%; right: 5%; }
-.tab-casa[data-cap]::after { width: 90%; height: 90%; background: none; border: 5px solid rgba(0, 0, 0, .22); }
-.tab-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; pointer-events: none; transition: transform .12s; }
-.tab-casa[data-sel] .tab-svg { transform: scale(1.06); }
 
-/* Xadrez: visual verde/creme (referencia chess.com) */
-.tab-mesa--xadrez .tab-grade { border: 0; border-radius: 4px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+/* Faixas dos jogadores (e a escolha de promocao, que ocupa o lugar da minha faixa) */
+.tab-jogador { width: 100%; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 3px 10px; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; box-shadow: 0 2px 0 #1b2250; }
+.tab-jogador[data-vez] { background: #f2b632; }
+.tab-jogador__cor { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #1b2250; background: #fff; }
+.tab-jogador__cor[data-cor='b'] { background: #1b2250; }
+.tab-jogador strong { flex: 0 1 auto; min-width: 5ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-jogador em { font-style: normal; font-weight: 500; }
+.tab-jogador__capt { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0; font-weight: 700; }
+.tab-jogador__capt img { width: 17px; height: 17px; margin-left: -5px; }
+.tab-jogador__capt .tab-disco { flex: none; width: 13px; height: 13px; margin: 1px 0 1px -4px; box-shadow: 0 0 0 1px #1b2250; }
+.tab-promo { width: 100%; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.tab-promo button { flex: 1 1 0; max-width: 72px; height: 48px; padding: 2px; display: grid; place-items: center; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; font: 700 .85rem 'DM Sans', sans-serif; cursor: pointer; box-shadow: 0 2px 0 #1b2250; }
+.tab-promo img { width: 40px; height: 40px; }
+.tab-btn { display: inline-flex; align-items: center; min-height: 40px; font: 700 .95rem 'DM Sans', sans-serif; padding: 4px 16px; border-radius: 999px; border: 2px solid #1b2250; background: #f2b632; color: #1b2250; cursor: pointer; text-decoration: none; box-shadow: 0 3px 0 #1b2250; }
+.tab-btn:active, .tab-promo button:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b2250; }
+.tab-mesa :is(.tab-btn, .tab-promo button):focus-visible { outline: 3px solid #d8432a; outline-offset: 2px; }
+
+/* Xadrez: verde/creme (referencia chess.com) */
 .tab-mesa--xadrez .tab-casa { background: #ebecd0; }
 .tab-mesa--xadrez .tab-casa[data-escura] { background: #779556; }
-.tab-mesa--xadrez .tab-coord { color: #779556; }
-.tab-mesa--xadrez .tab-casa[data-escura] .tab-coord { color: #ebecd0; }
+.tab-mesa--xadrez .tab-coord { color: #4f6a33; }
+.tab-mesa--xadrez .tab-casa[data-escura] .tab-coord { color: #fbfce9; }
 .tab-mesa--xadrez .tab-casa[data-ult] { box-shadow: inset 0 0 0 100px rgba(255, 255, 0, .38); }
 .tab-mesa--xadrez .tab-casa[data-sel] { box-shadow: inset 0 0 0 100px rgba(255, 255, 0, .5); }
-.tab-mesa--xadrez .tab-casa[data-dest]::after { width: 30%; height: 30%; background: rgba(0, 0, 0, .18); }
-.tab-mesa--xadrez .tab-casa[data-cap]::after { width: 94%; height: 94%; background: none; border: 6px solid rgba(0, 0, 0, .18); }
-.tab-mesa--xadrez .tab-casa:hover[data-dest] { background-color: #ebecd0; }
-.tab-mesa--xadrez .tab-casa[data-escura]:hover[data-dest] { background-color: #779556; }
+.tab-mesa--xadrez .tab-casa[data-alerta] { box-shadow: inset 0 0 0 100px rgba(216, 67, 42, .72); }
+
+@media (max-width: 520px) and (max-aspect-ratio: 4/3) { .tab-mesa h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* Deitado / desktop: tabuleiro no meio com a altura toda; Voz fica sob a coluna esquerda e Chat sob a direita */
+@media (min-aspect-ratio: 4/3) {
+  .tab-mesa { --dir: calc((var(--bt) + 8px) * 5 + 10px); --lado: min(100dvh - 21px, 100vw - var(--dir) - 150px - 40px, 860px);
+    border-width: 0; padding: 8px; column-gap: 12px; row-gap: 10px; overflow: hidden;
+    grid-template: 'info tab outro' minmax(0, 1fr) 'vazio tab eu' minmax(0, 1fr) / minmax(150px, 1fr) auto minmax(var(--dir), 1fr); align-content: stretch; align-items: center; }
+  .tab-info { grid-row: 1 / 3; flex-direction: column; padding: var(--topo-fixo) 0 var(--base-fixa); }
+  .tab-status { border-radius: 16px; }
+  .tab-outro { width: 100%; max-width: 340px; justify-self: start; align-self: start; padding-top: var(--topo-fixo); }
+  .tab-eu { width: 100%; max-width: 340px; justify-self: start; align-self: end; padding-bottom: var(--base-fixa); }
+}
+@media (prefers-reduced-motion: reduce) { .tab-peca { transition: none; } }

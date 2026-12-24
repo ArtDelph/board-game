@@ -210,7 +210,7 @@ export function CoupBoard(props: Props) {
               {vencedor === eu ? 'Última influência de pé na corte.' : 'Foi a última influência de pé na corte.'}
               {' '}{ctx.turn} turnos.
             </p>
-            <a className="coup-btn coup-btn--primario" href={location.pathname} autoFocus>Voltar ao lobby</a>
+            <a className="coup-btn coup-btn--primario" href={location.pathname} autoFocus>Voltar ao início</a>
           </div>
         </div>
       )}

@@ -1,10 +1,12 @@
 import { Server, Origins, SocketIO } from 'boardgame.io/server';
-import { games } from '../games/index';
+import { jogosServidor } from './jogos';
 import { rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
 import { rotasContas } from './contas';
 import { PgStorage, PAUSA_MAX } from './storage';
-import { iniciarDb } from './db';
+import { iniciarDb, ok, sb } from './db';
+import { rotasPausa } from './pausa';
+import { rotasErros } from './erros';
 import { rotasHistorico } from './historico';
 import { rotasAmigos } from './amigos';
 import { rotasSocial } from './social';
@@ -25,7 +27,7 @@ try {
 const origins = [Origins.LOCALHOST, ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];
 
 const server = Server({
-  games: games.map((g) => g.game),
+  games: jogosServidor,
   origins,
   db: storage,
   // Proxy do Render: ping frequente mantem o websocket vivo; timeout folgado tolera aba em segundo plano/rede ruim.
@@ -35,37 +37,13 @@ const server = Server({
 // Leve (sem banco): usado pelo healthCheck do Render, pelo front (acordar) e por ping externo.
 server.router.get('/health', (ctx) => { ctx.set('Cache-Control', 'no-store'); ctx.body = { ok: true }; });
 
-// O lobby valida min/max de jogadores via meta no cliente; aqui o servidor também rejeita.
-server.router.use(async (ctx, next) => {
-  if (ctx.method === 'POST' && /^\/games\/[^/]+\/create$/.test(ctx.path)) {
-    const name = ctx.path.split('/')[2];
-    const entry = games.find((g) => g.meta.id === name);
-    const n = Number((ctx.request as any).body?.numPlayers);
-    if (entry && (n < entry.meta.minPlayers || n > entry.meta.maxPlayers)) {
-      ctx.throw(400, 'numPlayers fora do intervalo do jogo');
-    }
-  }
-  await next();
+rotasPausa(server.router, {
+  metadata: (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
+  pausar: (id, sim) => storage.pausar(id, sim),
+  max: PAUSA_MAX,
 });
-
-// Pausa da sala: guarda a partida por ate 3 h sem jogadas (exige credenciais de um jogador da sala).
-server.router.get('/partida/:id/pausa', (ctx) => {
-  const md: any = (server.db as any).fetch(ctx.params.id, { metadata: true }).metadata;
-  if (!md) ctx.throw(404, 'sala inexistente');
-  ctx.set('Cache-Control', 'no-store');
-  ctx.body = { pausadaEm: md.pausadaEm ?? null, expiraEm: md.pausadaEm ? md.pausadaEm + PAUSA_MAX : null, max: PAUSA_MAX };
-});
-server.router.post('/partida/:id/pausa', (ctx) => {
-  const md: any = (server.db as any).fetch(ctx.params.id, { metadata: true }).metadata;
-  if (!md) ctx.throw(404, 'sala inexistente');
-  const b = (ctx.request as any).body ?? {};
-  const p = md.players?.[String(b.playerID)];
-  if (!p || !p.credentials || p.credentials !== b.credentials) ctx.throw(403, 'sem permissao');
-  const em = storage.pausar(ctx.params.id, !!b.pausar);
-  ctx.body = { pausadaEm: em, expiraEm: em ? em + PAUSA_MAX : null, max: PAUSA_MAX };
-});
-
-rotasGrupos(server.router);
+rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
+rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover);
 rotasVoz(server.router);
 rotasContas(server.router);
 rotasAmigos(server.router);

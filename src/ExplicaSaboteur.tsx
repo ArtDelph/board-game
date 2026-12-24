@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Aparece } from './ExplicaDixit';
 
 const urls = import.meta.glob('../assets/saboteur/*.jpg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const C = ({ n }: { n: string }) => <span className="dx-carta" style={{ backgroundImage: `url(${urls[`../assets/saboteur/${n}.jpg`]})` }} />;
+const C = ({ n }: { n: string }) => <span className="dxd-carta" style={{ backgroundImage: `url(${urls[`../assets/saboteur/${n}.jpg`]})` }} />;
 
 const PASSOS: { titulo: string; sub: string; texto: string; palco: ReactNode }[] = [
   { titulo: 'Seu papel', sub: 'passo 1', texto: 'Em segredo, você é minerador ou saboteiro. Não revele.',
@@ -24,7 +24,7 @@ export function SaboteurAnimado() {
       {PASSOS.map((p, i) => (
         <motion.article key={p.titulo} className="pp-card" initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 }}>
           <div className="pp-topo"><div><h4>{p.titulo}</h4><small>{p.sub}</small></div></div>
-          <div className="pp-palco dx-palco" aria-hidden="true">{p.palco}</div>
+          <div className="pp-palco dxd-palco" aria-hidden="true">{p.palco}</div>
           <p>{p.texto}</p>
         </motion.article>
       ))}
