@@ -11,15 +11,21 @@ import ekDefuse from '../assets/exploding-kittens/cartas/defuse.webp';
 import ekAttack from '../assets/exploding-kittens/cartas/attack-2x.webp';
 import ekFeral from '../assets/exploding-kittens/cartas/feral-cat.webp';
 import ekBeard from '../assets/exploding-kittens/cartas/beard-cat.webp';
-import uNarval from '../assets/unstable/cartas/the-great-narwhal.jpg';
-import uRainbow from '../assets/unstable/cartas/rainbow-unicorn.jpg';
-import uAmericorn from '../assets/unstable/cartas/americorn.jpg';
-import uPuppi from '../assets/unstable/cartas/puppicorn.jpg';
 import oNeigh from '../assets/unstable-oficial/cartas/neigh.jpg';
 import oRainbow from '../assets/unstable-oficial/cartas/rainbow.jpg';
 import oAmericorn from '../assets/unstable-oficial/cartas/americorn.jpg';
 import oPoison from '../assets/unstable-oficial/cartas/unicornpoison.jpg';
 import oYay from '../assets/unstable-oficial/cartas/yay.jpg';
+import oNarval from '../assets/unstable-oficial/cartas/thegreatnarwhal.jpg';
+import oPuppi from '../assets/unstable-oficial/cartas/puppicorn.jpg';
+
+// Estas cartas ficam fora do repositorio (.gitignore): na publicacao entram as do Unstable oficial.
+const locais = import.meta.glob<string>('../assets/unstable/cartas/{the-great-narwhal,rainbow-unicorn,americorn,puppicorn}.jpg', { eager: true, query: '?url', import: 'default' });
+const local = (nome: string, reserva: string) => locais[`../assets/unstable/cartas/${nome}.jpg`] ?? reserva;
+const uNarval = local('the-great-narwhal', oNarval);
+const uRainbow = local('rainbow-unicorn', oRainbow);
+const uAmericorn = local('americorn', oAmericorn);
+const uPuppi = local('puppicorn', oPuppi);
 
 const fila = { display: 'flex', gap: 8, justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' } as const;
 
