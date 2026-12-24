@@ -1,16 +1,23 @@
-import { FimDeJogo, Revanche, SalaDeEspera, SuaVez, TelaAcesa, type Jogador } from './mesa';
+import { ComoJogar, regrasNovas } from '../ComoJogar';
+import { catalogo } from '../../games/metas';
+import { FimDeJogo, QuemCaiu, Revanche, SalaDeEspera, SuaVez, TelaAcesa, type Jogador } from './mesa';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { corValida } from '../prefs';
+import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
 
 const Voz = lazy(() => import('./voz').then((m) => ({ default: m.Voz })));
 
 type ChatMsg = { id: string; sender: string; payload: unknown };
 const REACOES = ['👏', '😂', '🤨', '😱', '🔥', '😭', 'Blefe!', 'Boa!', 'Anda logo!'];
+/** Frases prontas que só aparecem em alguns jogos. */
+const TRUCO = ['Ladrão!', 'Cai dentro!', 'Só isso?', 'Tremeu!', 'Chora!'];
+const FRASES: Record<string, string[]> = { truco: TRUCO, trucomineiro: TRUCO };
+const VALIDAS = new Set([...REACOES, ...Object.values(FRASES).flat()]);
 /** Reacao viaja pelo chat como { r }; nao entra na lista de mensagens. */
 const reacaoDe = (m: ChatMsg) => {
   const r = (m.payload as { r?: unknown } | null)?.r;
-  return typeof r === 'string' && REACOES.includes(r) ? r : null;
+  return typeof r === 'string' && VALIDAS.has(r) ? r : null;
 };
 const corDe = (js: Jogador[] | undefined, id: string) => {
   const c = js?.find((j) => String(j.id) === id)?.data?.cor;
@@ -54,13 +61,14 @@ function Baloes({ chatMessages, jogadores }: { chatMessages: ChatMsg[]; jogadore
 }
 
 type ChatProps = {
+  jogo?: string;
   jogadores?: Jogador[];
   chatMessages?: ChatMsg[];
   sendChatMessage?: (m: unknown) => void;
   playerID?: string | null;
 };
 
-function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatProps) {
+function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = '' }: ChatProps) {
   const mensagens = chatMessages.filter((m) => typeof m.payload === 'string');
   const [aberto, setAberto] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -115,7 +123,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores }: ChatP
       )}
       {menu && (
         <div className="rx-menu" role="group" aria-label="Reações">
-          {REACOES.map((r) => <button key={r} type="button" onClick={() => reagir(r)}>{r}</button>)}
+          {[...(FRASES[jogo] ?? []), ...REACOES].map((r) => <button key={r} type="button" onClick={() => reagir(r)}>{r}</button>)}
         </div>
       )}
       <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
@@ -139,6 +147,8 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
     const eu: string | null = props.playerID ?? null;
     const jogadores: Jogador[] = props.matchData ?? [];
     const acabou = props.ctx?.gameover !== undefined;
+    // Primeira vez neste jogo: as regras abrem antes da janela de espera, uma vez por aparelho.
+    const [regras, setRegras] = useState(() => eu !== null && !acabou && regrasNovas(jogo));
     return (
       <>
         <Board {...props} />
@@ -147,16 +157,18 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
             Reconectando… sua partida está salva
           </div>
         )}
-        {eu !== null && <SuaVez minha={!acabou && !!props.isActive} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
+        {eu !== null && <SuaVez minha={!acabou && (jogo in FRASES ? vezNoTruco(props.G, eu) : !!props.isActive)} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
         {!acabou && <TelaAcesa />}
-        {eu !== null && props.matchID && !grupo && !acabou && <SalaDeEspera jogadores={jogadores} jogo={jogo} match={props.matchID} eu={eu} />}
+        {regras && <ComoJogar jogo={jogo} nome={catalogo.find((g) => g.meta.id === jogo)?.meta.nome ?? ''} aoFechar={() => setRegras(false)} />}
+        {eu !== null && props.matchID && !grupo && !acabou && !regras && <SalaDeEspera jogadores={jogadores} jogo={jogo} match={props.matchID} eu={eu} />}
         {acabou && eu !== null && props.matchID && (grupo
           ? <FimDeJogo id={grupo} jogo={jogo} match={props.matchID} eu={eu} n={jogadores.length} />
           : <Revanche key={props.matchID} jogo={jogo} match={props.matchID} eu={eu} jogadores={jogadores} />)}
         {eu !== null && props.matchID && !grupo && <Opcional><Suspense fallback={null}><Voz game={jogo} match={props.matchID} playerID={props.playerID} /></Suspense></Opcional>}
         <CoresDosAssentos jogadores={props.matchData} />
+        <QuemCaiu jogadores={jogadores} eu={eu} conectado={props.isConnected !== false} />
         <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
-        {props.playerID != null && <Chat jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
+        {props.playerID != null && <Chat jogo={jogo} jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
       </>
     );
   };

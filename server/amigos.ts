@@ -7,6 +7,18 @@ import { grupoExiste } from './grupos';
 const convites = new Map<number, { grupo: string; de: string; t: number }[]>();
 const VALE = 30 * 60_000;
 
+const convitesDe = (id: number) => {
+  const meus = (convites.get(id) ?? []).filter((c) => Date.now() - c.t < VALE && grupoExiste(c.grupo));
+  convites.set(id, meus);
+  return meus;
+};
+/** Ids dos amigos e quantos pedidos esperam resposta. */
+const amizadesDe = async (id: number) => {
+  const l = await lista<any>(sb.from('amizade').select('a_id, b_id, status').or(`a_id.eq.${id},b_id.eq.${id}`));
+  return { amigos: l.filter((x) => x.status === 'aceita').map((x): number => (x.a_id === id ? x.b_id : x.a_id)), pedidos: l.filter((x) => x.status === 'pendente' && x.b_id === id).length };
+};
+export { amizadesDe, convitesDe };
+
 /** Amizade: linha (a_id = quem pediu, b_id = quem recebeu), status pendente|aceita. */
 export function rotasAmigos(router: Router<any, any>) {
   const logado = async (ctx: any) => (await usuarioDe(ctx)) ?? ctx.throw(401, 'Nao logado');
@@ -19,10 +31,8 @@ export function rotasAmigos(router: Router<any, any>) {
     const por = new Map(us.map((x) => [x.id, x]));
     const de = (x: any) => por.get(x.a_id === u.id ? x.b_id : x.a_id);
     const sai = (x: any) => ({ id: de(x)?.id, nome: de(x)?.nome, avatar: de(x)?.avatar });
-    const meus = (convites.get(u.id) ?? []).filter((c) => Date.now() - c.t < VALE && grupoExiste(c.grupo));
-    convites.set(u.id, meus);
     ctx.body = {
-      convites: meus,
+      convites: convitesDe(u.id),
       amigos: l.filter((x) => x.status === 'aceita' && de(x)).map(sai),
       recebidos: l.filter((x) => x.status === 'pendente' && x.b_id === u.id && de(x)).map(sai),
       enviados: l.filter((x) => x.status === 'pendente' && x.a_id === u.id && de(x)).map(sai),

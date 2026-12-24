@@ -11,6 +11,7 @@ export const ajuda: Ajuda = {
     'Empate de rodada: se a 1ª empata, quem vence a 2ª leva a mão; se a 2ª empata, vale a 1ª; se tudo empata, vence quem começou a mão.',
     'Na 2ª e na 3ª rodada você pode jogar a carta coberta: ela perde de qualquer carta aberta.',
     'Mão de onze (opcional): com 11 pontos, o time decide jogar a mão valendo 3 (sem truco) ou correr e dar 1 ponto ao adversário.',
+    'Em duplas, o botão Sinal faz uma careta que só o seu parceiro vê: zap, copas, espadas, ouros, um 3 ou fraco. São até 4 por mão, e dá para mentir.',
   ],
   dicas: ['Guarde a manilha para a rodada decisiva.', 'Blefe com o truco: o adversário nunca sabe se você tem carta.'],
 };

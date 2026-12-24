@@ -4,13 +4,16 @@ import { CartaMesa, Mini } from '../baralho/CartaMesa';
 import { Mao } from '../baralho/Mao';
 import { Assento, Eu, Mesa } from '../baralho/Mesa';
 import { assento, useRecolheVaza } from '../baralho/voo';
+import { MAX_SINAIS, SINAIS, type Sinal, type Sinais } from '../../../games/truco/sinais';
+import { Clima, Sinaleira, SinalFeito } from './Clima';
 import './truco.css';
 
 type C = { naipe: 'club' | 'diamond' | 'heart' | 'spade'; valor: string };
 /** O que o Paulista e o Mineiro têm em comum no estado. */
 type Estado = {
   n: number; maos: Record<string, (C | null)[]>; mesa: { p: string; carta: C | null; coberta: boolean }[];
-  rodadas: number[]; vez: string; valor: number; pontos: number[]; etapa: string;
+  rodadas: number[]; vez: string; valor: number; pontos: number[]; etapa: string; sinais?: Sinais;
+  pedido: { valor: number; por: string } | null; resultado: { time: number; motivo: string } | null;
 };
 type Props = {
   titulo: string; G: Estado; ordem: string[]; eu?: string; nome: (p: string) => string; time: (p: string) => number;
@@ -20,6 +23,8 @@ type Props = {
   jogar: (i: number, coberta: boolean) => void;
   /** Botões de truco, resposta e próxima mão. */
   acoes: ReactNode; fim: boolean;
+  /** Valor pedido -> o que se grita. */
+  gritos: Record<number, string>; sinalizar: (s: Sinal) => void;
 };
 
 export const cod = (c: C) => `${c.naipe}_${c.valor}`;
@@ -33,8 +38,9 @@ export const Vira = ({ c, manilha }: { c: C; manilha: string }) => (
 );
 
 /** Mesa dos dois trucos. As regras ficam em games/; aqui só se lê o estado. */
-export function MesaTruco({ titulo, G, ordem, eu, nome, time, status, chamando, minhaVez, manilha, referencia, ordemCartas, jogar, acoes, fim }: Props) {
+export function MesaTruco({ titulo, G, ordem, eu, nome, time, status, chamando, minhaVez, manilha, referencia, ordemCartas, jogar, acoes, fim, gritos, sinalizar }: Props) {
   const [sel, setSel] = useState<string | null>(null);
+  const [sinalizando, setSinalizando] = useState(false);
   const mao = (eu ? G.maos[eu] ?? [] : []).flatMap((c, i) => (c ? [{ c, i, id: cod(c) }] : []));
   const escolhida = mao.find((x) => x.id === sel);
   const meuTime = eu !== undefined ? time(eu) : -1;
@@ -51,7 +57,14 @@ export function MesaTruco({ titulo, G, ordem, eu, nome, time, status, chamando, 
   const outros = ordem.map((_, i) => ordem[(meuIdx + i) % ordem.length]).filter((p) => p !== eu);
   const podeCobrir = G.rodadas.length >= 1;
 
+  const meuSinal = eu ? G.sinais?.[eu] : undefined;
+  const resta = MAX_SINAIS - (meuSinal?.n ?? 0);
+  const podeSinal = duplas && !!eu && !fim && mao.length > 0 && resta > 0;
+  const ultima = G.mesa[G.mesa.length - 1];
+
   return (
+    <>
+    <Clima G={G} gritos={gritos} eu={eu} meuTime={meuTime} nome={nome} forte={!!ultima?.carta && !ultima.coberta && manilha(ultima.carta)} />
     <Mesa classe="tr-mesa" titulo={titulo} status={status} minha={chamando}
       info={(
         <div className="tr-placar">
@@ -66,6 +79,7 @@ export function MesaTruco({ titulo, G, ordem, eu, nome, time, status, chamando, 
         const abertas = (G.maos[p] ?? []).filter((c): c is C => !!c);
         return (
           <Assento key={p} p={p} nome={nome(p)} n={G.maos[p]?.length ?? 0} vez={G.vez === p && G.etapa === 'jogo'} parceiro={duplas && time(p) === meuTime}>
+            {G.sinais?.[p] && <SinalFeito key={G.sinais[p].n} {...G.sinais[p]} />}
             {abertas.length > 0 && <span className="tr-abertas">{abertas.map((c) => <Mini key={cod(c)} face={faceDe(cod(c))} marca={manilha(c) ? 'ouro' : undefined} />)}</span>}
           </Assento>
         );
@@ -101,15 +115,18 @@ export function MesaTruco({ titulo, G, ordem, eu, nome, time, status, chamando, 
         <Mao grande itens={mao.map(({ c, id }) => ({ id, face: faceDe(id), marca: manilha(c) ? 'ouro' : undefined, titulo: manilha(c) ? `${nomeCarta(faceDe(id))}, manilha` : undefined }))}
           sel={sel ? [sel] : []} de=".tr-ref" vazia={fim ? 'Mão encerrada.' : 'Você já jogou todas as cartas.'}
           onToque={(id) => { if (id !== sel) setSel(id); else if (minhaVez) mandar(false); else setSel(null); }}
-          eu={<Eu p={eu} nome={nome(eu)} vez={minhaVez} />}
+          eu={<Eu p={eu} nome={nome(eu)} vez={minhaVez}>{meuSinal && <SinalFeito key={meuSinal.n} {...meuSinal} meu />}</Eu>}
           dica={minhaVez ? (escolhida ? 'Toque de novo para jogar aberta.' : 'Escolha uma carta.') : `Ordem: ${ordemCartas.map(letra).join(' ')}, manilha por cima`} />
       )}
       base={(
         <>
+          {podeSinal && sinalizando && <Sinaleira lista={SINAIS} resta={resta} fazer={(s) => { sinalizar(s); setSinalizando(false); }} />}
           {minhaVez && <button type="button" className="mb-btn mb-btn--jogar" disabled={!escolhida} onClick={() => mandar(false)}>{escolhida ? `Jogar ${letra(escolhida.c.valor)}${SIMBOLO[escolhida.c.naipe]}` : 'Jogar carta'}</button>}
           {minhaVez && podeCobrir && <button type="button" className="mb-btn mb-btn--papel" disabled={!escolhida} title="Carta virada: perde de qualquer carta aberta" onClick={() => mandar(true)}>Coberta</button>}
           {acoes}
+          {podeSinal && <button type="button" className="mb-btn mb-btn--papel" aria-expanded={sinalizando} title="Fazer um sinal que só a sua dupla vê" onClick={() => setSinalizando(!sinalizando)}>{sinalizando ? 'Fechar sinais' : 'Sinal'}</button>}
         </>
       )} />
+    </>
   );
 }

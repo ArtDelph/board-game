@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import type Router from '@koa/router';
-import { sb, ok, lista } from './db';
+import { sb, ok, lista, porIds } from './db';
+import { amizadesDe } from './amigos';
+import { confronto, conquistasDe, type Feito } from './conquistas';
 import { usuarioDe } from './contas';
 
 const MAX_FOTOS = 40;
@@ -39,57 +41,62 @@ export function rotasSocial(router: Router<any, any>) {
     ctx.body = { ok: true };
   });
 
+  /** Historico e conquistas de uma pessoa e dos amigos dela. */
+  async function pacote(id: number) {
+    const { amigos } = await amizadesDe(id);
+    const linhas: Linha[] = await porIds([id, ...amigos], (i) => sb.from('partida_jogador').select('partida_id, usuario_id, resultado').in('usuario_id', i).order('partida_id').order('usuario_id'));
+    const ps = await porIds([...new Set(linhas.map((l) => l.partida_id))], (i) => sb.from('partida').select('id, jogo, fim').in('id', i).order('id'));
+    const info = new Map(ps.map((p) => [p.id, p as { jogo: string; fim: number }]));
+    const de = (q: number) => linhas.flatMap((l): Feito[] => { const p = info.get(l.partida_id); return p && l.usuario_id === q ? [{ partida: l.partida_id, jogo: p.jogo, fim: Number(p.fim), resultado: l.resultado }] : []; });
+    const meus = de(id);
+    // Maior vitima: amigo que mais perdeu em partidas que a pessoa venceu.
+    const top = amigos.map((a) => [a, confronto(meus, de(a)).eu] as const).sort((a, b) => b[1] - a[1])[0];
+    const bl = await lista(sb.from('blefe').select('n').eq('usuario_id', id)).catch(() => []);
+    return { amigos, de, meus, top: top?.[1] ? top : undefined, conquistas: conquistasDe(meus, { blefes: bl.reduce((a, x) => a + x.n, 0), amigos: amigos.length, rival: top?.[1] ?? 0 }) };
+  }
+
   // Ranking do mes entre amigos + conquistas (tudo calculado do historico, na hora).
   router.get('/ranking', async (ctx) => {
     const u = await logado(ctx);
-    const am = await lista(sb.from('amizade').select('a_id, b_id').eq('status', 'aceita').or(`a_id.eq.${u.id},b_id.eq.${u.id}`));
-    const ids: number[] = [u.id, ...am.map((x) => (x.a_id === u.id ? x.b_id : x.a_id))];
-    const nomes = new Map((await lista(sb.from('usuario').select('id, nome').in('id', ids))).map((x) => [x.id, x.nome as string]));
-    const linhas: Linha[] = await lista(sb.from('partida_jogador').select('partida_id, usuario_id, resultado').in('usuario_id', ids));
-    const minhas = linhas.filter((l) => l.usuario_id === u.id);
-    const ps = linhas.length ? await lista(sb.from('partida').select('id, jogo, fim').in('id', [...new Set(linhas.map((l) => l.partida_id))])) : [];
-    const info = new Map(ps.map((p) => [p.id, p as { jogo: string; fim: number }]));
-
-    const agora = new Date();
-    const inicio = Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), 1);
-    const placar: Record<string, Record<number, { nome: string; v: number; n: number }>> = {};
-    for (const l of linhas) {
-      const p = info.get(l.partida_id);
-      if (!p || p.fim < inicio) continue;
-      const jogo = (placar[p.jogo] ??= {});
-      const q = (jogo[l.usuario_id] ??= { nome: nomes.get(l.usuario_id) ?? '?', v: 0, n: 0 });
-      q.n++;
-      if (l.resultado === 'vitoria') q.v++;
+    const { amigos, de, top, conquistas } = await pacote(u.id);
+    const ids = [u.id, ...amigos];
+    const us = await lista<any>(sb.from('usuario').select('id, nome, avatar').in('id', ids));
+    const nomes = new Map(us.map((x) => [x.id, x.nome as string]));
+    // O mes vira a meia-noite de Brasilia.
+    const br = new Date(Date.now() - 3 * 3_600_000);
+    const inicio = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), 1, 3);
+    const placar: Record<string, { nome: string; v: number; n: number }[]> = {};
+    const geral: { id: number; nome: string; avatar: string | null; v: number; n: number }[] = [];
+    for (const x of us) {
+      const mes = de(x.id).filter((p) => p.fim >= inicio);
+      if (!mes.length) continue;
+      geral.push({ id: x.id, nome: x.nome, avatar: x.avatar, v: mes.filter((p) => p.resultado === 'vitoria').length, n: mes.length });
+      for (const jogo of new Set(mes.map((p) => p.jogo))) {
+        const j = mes.filter((p) => p.jogo === jogo);
+        (placar[jogo] ??= []).push({ nome: x.nome, v: j.filter((p) => p.resultado === 'vitoria').length, n: j.length });
+      }
     }
-
-    // Maior vitima: amigo que mais perdeu em partidas que voce venceu.
-    const venci = new Set(minhas.filter((l) => l.resultado === 'vitoria').map((l) => l.partida_id));
-    const vit = new Map<number, number>();
-    for (const l of linhas) if (l.usuario_id !== u.id && l.resultado === 'derrota' && venci.has(l.partida_id)) vit.set(l.usuario_id, (vit.get(l.usuario_id) ?? 0) + 1);
-    const top = [...vit].sort((a, b) => b[1] - a[1])[0];
-
-    const ordem = minhas.flatMap((l) => (info.get(l.partida_id) ? [{ ...l, ...info.get(l.partida_id)! }] : [])).sort((a, b) => a.fim - b.fim);
-    let seq = 0, melhorSeq = 0;
-    for (const p of ordem) { seq = p.resultado === 'vitoria' ? seq + 1 : 0; melhorSeq = Math.max(melhorSeq, seq); }
-    const jogos = new Set(ordem.map((p) => p.jogo)).size;
-    const bl = await lista(sb.from('blefe').select('n').eq('usuario_id', u.id)).catch(() => []);
-    const blefes = bl.reduce((a, x) => a + x.n, 0);
-    const c = (titulo: string, desc: string, tem: number, meta: number) => ({ titulo, desc, tem: Math.min(tem, meta), meta });
-    const conquistas = [
-      c('Estreia', 'Termine a primeira partida', ordem.length, 1),
-      c('Da casa', 'Termine 50 partidas', ordem.length, 50),
-      c('Primeira vitória', 'Vença uma partida', venci.size, 1),
-      c('Colecionador', 'Vença 25 partidas', venci.size, 25),
-      c('Imparável', 'Vença 5 seguidas', melhorSeq, 5),
-      c('Curioso', 'Jogue 5 jogos diferentes', jogos, 5),
-      c('Enciclopédia', 'Jogue 15 jogos diferentes', jogos, 15),
-      c('Cara de paisagem', 'Coup: 10 blefes que ninguém contestou', blefes, 10),
-      c('Mentiroso profissional', 'Coup: 50 blefes que ninguém contestou', blefes, 50),
-    ];
+    const ordem = (a: { v: number; n: number }, b: { v: number; n: number }) => b.v - a.v || a.n - b.n;
     ctx.body = {
       conquistas,
       vitima: top ? { nome: nomes.get(top[0]) ?? '?', n: top[1] } : null,
-      placar: Object.entries(placar).map(([jogo, q]) => ({ jogo, linhas: Object.values(q).sort((a, b) => b.v - a.v || a.n - b.n) })),
+      geral: geral.sort(ordem),
+      placar: Object.entries(placar).map(([jogo, l]) => ({ jogo, linhas: l.sort(ordem) })),
+    };
+  });
+
+  // Perfil de um amigo: numeros dele e o placar entre voces. So amigos veem; e-mail nunca sai daqui.
+  router.get('/amigos/:id/perfil', async (ctx) => {
+    const u = await logado(ctx), o = Number(ctx.params.id);
+    if (!Number.isInteger(o) || !(await amizadesDe(u.id)).amigos.includes(o)) return ctx.throw(403, 'Vocês não são amigos');
+    const p = await pacote(o);
+    const jogos = new Map<string, number>();
+    for (const x of p.meus) jogos.set(x.jogo, (jogos.get(x.jogo) ?? 0) + 1);
+    ctx.body = {
+      partidas: p.meus.length, vitorias: p.meus.filter((x) => x.resultado === 'vitoria').length,
+      favorito: [...jogos].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+      conquistas: { tem: p.conquistas.filter((c) => c.tem >= c.meta).length, total: p.conquistas.length },
+      confronto: confronto(p.de(u.id), p.meus),
     };
   });
 }

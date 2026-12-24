@@ -10,28 +10,21 @@ import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { Ficha } from './inicio/Ficha';
 import { MesaCadeiras } from './inicio/MesaCadeiras';
 import { navegar } from './nav';
+import { conta, usePresenca } from './presenca';
 import { mudarPrefs, usePrefs } from './prefs';
 import { salasSalvas, type SalaSalva } from './salaUi';
 import './home.css';
 
-/** Aviso de convite de grupo (consulta a cada 15s quando logado). */
+/** Aviso de convite de grupo (chega junto com a presença). */
 function ConvitesGrupo() {
-  const [cs, setCs] = useState<{ grupo: string; de: string }[]>([]);
-  const auth = () => ({ authorization: `Bearer ${tokenConta()}` });
-  useEffect(() => {
-    if (!tokenConta()) return;
-    const ler = () => { if (document.visibilityState !== 'hidden') fetch(`${API}/amigos`, { headers: auth() }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => setCs(d.convites)).catch(() => {}); };
-    ler();
-    const t = setInterval(ler, 15000);
-    return () => clearInterval(t);
-  }, []);
-  const c = cs[0];
+  const [fora, setFora] = useState<string[]>([]);
+  const c = usePresenca().convites.find((x) => !fora.includes(x.grupo));
   if (!c) return null;
   return (
     <div role="status" className="hp-convite">
       <strong>{c.de} convidou você para um grupo</strong>
       <a className="hp-btn hp-btn--azul" href={`?grupo=${c.grupo}`}>Entrar</a>
-      <button type="button" className="hp-btn" onClick={() => { fetch(`${API}/amigos/dispensar?grupo=${c.grupo}`, { method: 'POST', headers: auth() }).catch(() => {}); setCs((l) => l.slice(1)); }}>Dispensar</button>
+      <button type="button" className="hp-btn" onClick={() => { setFora([...fora, c.grupo]); conta(`/amigos/dispensar?grupo=${c.grupo}`, { post: true }).catch(() => {}); }}>Dispensar</button>
     </div>
   );
 }

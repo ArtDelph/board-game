@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { API } from './grupoApi';
+import { mensagensNovas, sinalizar, usePresenca } from './presenca';
 
 const CHAVE = 'bg:token';
 const GOOGLE_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
@@ -41,6 +42,8 @@ function BotaoGoogle({ onCred }: { onCred: (c: string) => void }) {
 
 /** Login opcional: convidado joga sem historico. */
 export function Conta() {
+  const presenca = usePresenca();
+  const avisos = mensagensNovas(presenca) + presenca.pedidos;
   const [eu, setEu] = useState<Eu | null>(null);
   const [aberto, setAberto] = useState(false);
   const [nome, setNome] = useState('');
@@ -67,6 +70,7 @@ export function Conta() {
     setEu({ id: d.id, nome: d.nome, avatar: d.avatar });
     setAberto(false);
     setSenha('');
+    void sinalizar();
   }
   async function enviar() {
     setErro(''); setInfo('');
@@ -93,10 +97,11 @@ export function Conta() {
     await fetch(`${API}/conta/sair`, { method: 'POST', headers: { authorization: `Bearer ${tokenConta()}` } });
     limpar();
     setEu(null);
+    void sinalizar();
   }
   const mudar = (m: typeof modo) => { setModo(m); setErro(''); setInfo(''); };
 
-  if (eu) return <span className="hp-conta" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><a href="?perfil=1" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Avatar eu={eu} />{eu.nome}</a> · <button type="button" onClick={sair}>Sair</button></span>;
+  if (eu) return <span className="hp-conta" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><a href={avisos ? '?perfil=1&aba=amigos' : '?perfil=1'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40 }}><Avatar eu={eu} />{eu.nome}{avisos > 0 && <b className="cx-avisos" aria-label={avisos === 1 ? '1 aviso de amigos' : `${avisos} avisos de amigos`}>{avisos > 99 ? '99+' : avisos}</b>}</a> · <button type="button" onClick={sair}>Sair</button></span>;
   const criar = modo === 'criar', esqueci = modo === 'esqueci';
   if (gcred) return (
     <span className="hp-conta" style={{ position: 'relative' }}>

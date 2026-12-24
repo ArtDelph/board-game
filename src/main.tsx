@@ -7,6 +7,7 @@ import { SairBtn } from './SairBtn';
 import { CopiarLinkBtn } from './CopiarLinkBtn';
 import { AvisoServidor } from './conexao';
 import { GrupoBarra } from './GrupoBarra';
+import { manterPresenca } from './presenca';
 import { ComoJogar } from './ComoJogar';
 import { importar } from './importar';
 import { Opcional } from './Opcional';
@@ -33,6 +34,7 @@ function App() {
   const q = new URLSearchParams(busca);
   const match = q.get('match');
   const grupo = q.get('grupo');
+  useEffect(manterPresenca, []);
   useEffect(() => { document.documentElement.toggleAttribute('data-mesa', !!match); }, [match]);
   return (
     <>

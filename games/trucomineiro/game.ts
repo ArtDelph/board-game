@@ -1,6 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
+import { jogadasTruco, sinaisDe, type Sinais } from '../truco/sinais';
 
 // Truco Mineiro: 40 cartas (sem 8, 9, 10), manilhas fixas, mao vale 2, escala 2 > 4 > 6 > 10 > 12.
 export type Naipe = 'club' | 'diamond' | 'heart' | 'spade';
@@ -32,6 +33,8 @@ export interface TrucoMineiroState {
   semTruco: boolean;
   pontos: number[];
   resultado: Resultado | null;
+  /** Sinais da mao atual (playerView: so os da propria dupla). */
+  sinais?: Sinais;
 }
 
 export const ORDEM: Valor[] = ['4', '5', '6', '7', 'queen', 'jack', 'king', '1', '2', '3'];
@@ -72,6 +75,7 @@ function finalizar(G: TrucoMineiroState, time: number, valor: number, motivo: Re
 function novaMao(G: TrucoMineiroState, random: Random, maoDe: string) {
   const d = random.Shuffle(baralho());
   for (let i = 0; i < G.n; i++) G.maos[String(i)] = [d.pop()!, d.pop()!, d.pop()!];
+  G.sinais = {};
   G.maoDe = maoDe;
   G.vez = maoDe;
   G.inicioRodada = maoDe;
@@ -189,10 +193,10 @@ export const TrucoMineiroGame: Game<TrucoMineiroState> = {
   // Todos podem jogar a qualquer momento (a vez e controlada pelo estado, para responder pedidos de truco).
   turn: { activePlayers: ActivePlayers.ALL },
 
-  moves: {
-    jogar: jogar as any, truco: truco as any, aceitar: aceitar as any, aumentar: aumentar as any, correr: correr as any,
-    aceitarDez: aceitarDez as any, correrDez: correrDez as any, continuar: continuar as any,
-  },
+  moves: jogadasTruco({
+    jogar, truco, aceitar, aumentar, correr,
+    aceitarDez, correrDez, continuar,
+  }),
 
   endIf: ({ G, ctx }) => {
     const t = G.pontos.findIndex((p) => p >= 12);
@@ -210,6 +214,6 @@ export const TrucoMineiroGame: Game<TrucoMineiroState> = {
       maos[p] = visivel ? G.maos[p] : G.maos[p].map(() => null);
     }
     const mesa = G.mesa.map((j) => (j.coberta && j.p !== playerID ? { ...j, carta: null } : j));
-    return { ...G, maos, mesa };
+    return { ...G, maos, mesa, sinais: sinaisDe(G, playerID) };
   },
 };

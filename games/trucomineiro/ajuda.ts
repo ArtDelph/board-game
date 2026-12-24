@@ -10,6 +10,7 @@ export const ajudaTrucoMineiro: Ajuda = {
     'Empate (cangou): se a 1ª empata, vale a 2ª; se a 2ª empata, vale a 1ª; se todas empatam, vence a dupla de quem começou a mão.',
     'Na 2ª e na 3ª rodada você pode jogar a carta coberta: ela perde de qualquer carta aberta.',
     'Mão de dez: o time com 10 pontos olha as cartas do parceiro e decide jogar (vale 4, sem truco) ou correr (2 pontos ao adversário). Se os dois têm 10, mão de ferro: vale 2, sem truco.',
+    'Em duplas, o botão Sinal faz uma careta que só o seu parceiro vê: zap, copas, espadas, ouros, um 3 ou fraco. São até 4 por mão, e dá para mentir.',
   ],
   dicas: ['Guarde a manilha para a rodada decisiva.', 'Na mão de dez, conte com as cartas do parceiro antes de decidir.'],
 };

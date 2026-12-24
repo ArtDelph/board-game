@@ -35,23 +35,34 @@ const DEMOS: Record<string, ComponentType> = {
   'sueca': lazy(() => import('./ExplicaSueca').then((m) => ({ default: m.SuecaAnimado }))),
 };
 
-/** Botão + janela "Como jogar" com o resumo das regras do jogo. */
-export function ComoJogar({ jogo, nome, className = 'hp-btn', children }: { jogo: string; nome: string; className?: string; children?: ReactNode }) {
-  const [aberto, setAberto] = useState(false);
+const CHAVE_REGRAS = 'bg:regras';
+const regrasVistas = (): string[] => {
+  try { const v: unknown = JSON.parse(localStorage.getItem(CHAVE_REGRAS) ?? '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; }
+};
+/** Este aparelho ainda não abriu as regras deste jogo? */
+export const regrasNovas = (jogo: string) => jogo in ajuda && !regrasVistas().includes(jogo);
+const marcarVistas = (jogo: string) => {
+  try { localStorage.setItem(CHAVE_REGRAS, JSON.stringify([...new Set([...regrasVistas(), jogo])])); } catch { /* sem espaco: abre de novo na proxima */ }
+};
+
+/** Botão + janela "Como jogar" com o resumo das regras do jogo. Com `aoFechar`, abre sozinha e sem botão. */
+export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar }: { jogo: string; nome: string; className?: string; children?: ReactNode; aoFechar?: () => void }) {
+  const [aberto, setAberto] = useState(!!aoFechar);
   const ref = useRef<HTMLDialogElement>(null);
   const a = ajuda[jogo];
   const Demo = DEMOS[jogo];
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    if (aberto) marcarVistas(jogo);
     if (aberto && !d.open) d.showModal();
     if (!aberto && d.open) d.close();
-  }, [aberto]);
+  }, [aberto, jogo]);
   if (!a) return null;
   return (
     <>
-      <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>
-      <dialog ref={ref} onClose={() => setAberto(false)} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
+      {!aoFechar && <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>}
+      <dialog ref={ref} onClose={(e) => { if (e.target !== ref.current) return; setAberto(false); aoFechar?.(); }} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
         style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>

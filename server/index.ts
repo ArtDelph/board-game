@@ -2,13 +2,15 @@ import { Server, Origins, SocketIO } from 'boardgame.io/server';
 import { jogosServidor } from './jogos';
 import { rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
-import { rotasContas } from './contas';
+import { rotasContas, usuarioDe } from './contas';
 import { PgStorage, PAUSA_MAX } from './storage';
 import { iniciarDb, ok, sb } from './db';
 import { rotasPausa } from './pausa';
 import { rotasErros } from './erros';
 import { rotasHistorico } from './historico';
-import { rotasAmigos } from './amigos';
+import { amizadesDe, convitesDe, rotasAmigos } from './amigos';
+import { rotasChat } from './chat';
+import { mensagensServidor } from './mensagens';
 import { rotasSocial } from './social';
 
 const storage = new PgStorage();
@@ -16,8 +18,8 @@ try {
   await iniciarDb();
   await storage.carregar();
   const limpa = () => { const n = storage.limpar(); if (n) console.log(`[limpeza] ${n} sala(s) abandonada(s) removida(s)`); };
-  limpa();
-  setInterval(limpa, 5 * 60_000).unref();
+  // SEM_LIMPEZA=1 no servidor local: ele divide o banco com o site no ar e apagaria salas de quem esta jogando.
+  if (process.env.SEM_LIMPEZA !== '1') { limpa(); setInterval(limpa, 5 * 60_000).unref(); }
 } catch (e) {
   console.error('\n[ERRO AO INICIAR]', e instanceof Error ? e.message : e);
   setTimeout(() => process.exit(1), 100); // sai depois de imprimir (evita o assert do libuv no Windows)
@@ -48,6 +50,7 @@ rotasVoz(server.router);
 rotasContas(server.router);
 rotasAmigos(server.router);
 rotasSocial(server.router);
+rotasChat(server.router, { usuario: usuarioDe, amizades: amizadesDe, convites: convitesDe, mensagens: mensagensServidor() });
 rotasHistorico(server.router,(id) => (server.db as any).fetch(id, { metadata: true }).metadata);
 
 server.run(Number(process.env.PORT) || 8000);

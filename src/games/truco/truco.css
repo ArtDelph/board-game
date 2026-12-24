@@ -23,3 +23,33 @@
 .tr-rodadas li[data-r=e] { background: var(--ouro-claro); }
 .tr-abertas { display: flex; gap: 3px; }
 @media (max-width: 385px) { .mb.tr-mesa { --cw: 64px; } }
+
+/* Sinais da dupla */
+.tr-cara { flex: none; width: 24px; height: 24px; color: var(--azul); }
+.tr-sinal { display: inline-flex; align-items: center; gap: 4px; padding: 0 7px 0 2px; border: 2px solid var(--azul); border-radius: 999px; background: var(--ouro-claro); font-size: 12px; font-weight: 700; line-height: 1.1; white-space: nowrap; animation: tr-sinal .35s cubic-bezier(.2, .9, .25, 1); }
+.tr-sinal .tr-cara { width: 20px; height: 20px; }
+@keyframes tr-sinal { from { opacity: 0; transform: scale(.6); } }
+.tr-sinais { flex: 1 0 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tr-sinais p { flex: 1 0 100%; font-size: 13px; }
+.tr-sinais button { min-width: 48px; min-height: 48px; display: grid; justify-items: center; align-content: center; gap: 1px; padding: 3px 5px; border: 2px solid var(--azul); border-radius: 10px; background: var(--papel); color: var(--azul); font: 700 11px/1.1 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.tr-sinais button:active { background: var(--ouro-claro); }
+.tr-sinais button:focus-visible { outline: 3px solid var(--verm); outline-offset: 2px; }
+
+/* Grito: passa pela tela em 1,5 s e nunca recebe toque. */
+.tr-grito { position: fixed; left: 0; right: 0; top: 38%; z-index: 46; display: grid; justify-items: center; gap: 2px; pointer-events: none; animation: tr-grito 1.5s cubic-bezier(.2, .9, .25, 1) both; }
+.tr-grito b { font: 700 clamp(3.2rem, 17vw, 8rem)/1 'Fraunces', Georgia, serif; letter-spacing: -.02em; color: #d8432a; -webkit-text-stroke: 10px #f7f0df; paint-order: stroke fill; filter: drop-shadow(0 6px 0 #1b2250); }
+.tr-grito[data-nivel="2"] b, .tr-grito[data-nivel="3"] b { font-size: clamp(3.8rem, 21vw, 10rem); }
+.tr-grito[data-tom=aceita] b { color: #1b2250; filter: drop-shadow(0 5px 0 #f2b632); }
+.tr-grito[data-tom=corre] b { color: #5d6280; font-size: clamp(2.4rem, 12vw, 5.5rem); filter: none; }
+.tr-grito span { padding: 3px 14px; border: 2px solid #1b2250; border-radius: 999px; background: #f2b632; color: #1b2250; font: 700 1rem 'DM Sans', sans-serif; }
+@keyframes tr-grito {
+  0% { opacity: 0; transform: scale(2.2) rotate(-7deg); }
+  14% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  78% { opacity: 1; transform: scale(1.03) rotate(-4deg); }
+  100% { opacity: 0; transform: scale(1.08) rotate(-4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-sinal { animation: none; }
+  .tr-grito { animation-name: tr-grito-calmo; }
+  @keyframes tr-grito-calmo { 0%, 100% { opacity: 0; } 15%, 80% { opacity: 1; } }
+}

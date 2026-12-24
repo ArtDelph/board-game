@@ -8,3 +8,4 @@
 - Cartas encobertas só na 2ª/3ª rodada; valem menos que qualquer carta aberta.
 - Truco 3, Seis 6, Nove 9, Doze 12: pedido só na própria vez; o adversário aceita, corre (quem pediu ganha o valor anterior) ou aumenta. Quem aceitou tem o direito do próximo aumento.
 - Simplificações: sem ver a mão do parceiro no onze; em 3 jogadores qualquer adversário responde pelo pedido.
+- Sinais (só em duplas, `sinais.ts`, comum ao Paulista e ao Mineiro): zap, copas, espadas, ouros, um 3, fraco; até 4 por mão, podem ser mentira. O servidor só envia à própria dupla.

@@ -1,171 +1,110 @@
-import { useEffect, useRef, useState } from 'react';
-import { API } from './grupoApi';
-import { tokenConta, Avatar, type Eu } from './Conta';
-import { Social } from './Social';
-import { Aparencia } from './Aparencia';
-import { catalogo as games } from '../games/metas';
+import { useEffect, useState } from 'react';
+import { Avatar, tokenConta, type Eu } from './Conta';
+import { Ajustes } from './perfil/Ajustes';
+import { Amigos } from './perfil/Amigos';
+import { Conquistas, type Conquista } from './perfil/Conquistas';
+import { conta, mensagensNovas, nomeJogo, usePresenca } from './presenca';
+import './perfil/perfil.css';
 
-type Partida = { jogo: string; matchID: string; fim: number; resultado: 'vitoria' | 'derrota' | 'empate' };
-type Stat = { jogo: string; resultado: Partida['resultado']; n: number };
+type Resultado = 'vitoria' | 'derrota' | 'empate';
+type Historico = { partidas: { jogo: string; matchID: string; fim: number; resultado: Resultado }[]; stats: { jogo: string; resultado: Resultado; n: number }[] };
+type Linha = { nome: string; v: number; n: number };
+type Ranking = {
+  conquistas: Conquista[]; vitima: { nome: string; n: number } | null;
+  geral: (Linha & { id: number; avatar: string | null })[]; placar: { jogo: string; linhas: Linha[] }[];
+};
+const ROTULO = { vitoria: 'Vitória', derrota: 'Derrota', empate: 'Empate' } as const;
+const ABAS = [['resumo', 'Resumo'], ['amigos', 'Amigos'], ['conquistas', 'Conquistas'], ['ajustes', 'Ajustes']] as const;
+type Aba = (typeof ABAS)[number][0];
+const vitorias = (l: Linha) => `${l.v} ${l.v === 1 ? 'vitória' : 'vitórias'} em ${l.n}`;
 
-const nomeJogo = (id: string) => games.find((g) => g.meta.id === id)?.meta.nome ?? id;
-const rotulo = { vitoria: 'Vitória', derrota: 'Derrota', empate: 'Empate' } as const;
-const auth = () => ({ authorization: `Bearer ${tokenConta()}` });
-
-/** Reduz a foto para um quadrado 128px JPEG (data URL ~10KB). */
-function reduzir(f: File): Promise<string> {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(f);
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas');
-      c.width = c.height = 128;
-      const l = Math.min(img.width, img.height);
-      c.getContext('2d')!.drawImage(img, (img.width - l) / 2, (img.height - l) / 2, l, l, 0, 0, 128, 128);
-      URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', 0.85));
-    };
-    img.onerror = () => rej(new Error('Imagem inválida'));
-    img.src = url;
-  });
+function Resumo({ h, r, eu }: { h: Historico; r: Ranking | null; eu: Eu }) {
+  const jogos = new Map<string, Record<Resultado, number>>();
+  for (const s of h.stats) jogos.set(s.jogo, { ...(jogos.get(s.jogo) ?? { vitoria: 0, derrota: 0, empate: 0 }), [s.resultado]: s.n });
+  const total = (x: Record<Resultado, number>) => x.vitoria + x.derrota + x.empate;
+  const lista = [...jogos].sort((a, b) => total(b[1]) - total(a[1]));
+  if (!h.partidas.length) return <section className="pf-bloco"><h2>Nenhuma partida ainda</h2><p className="ui-mudo">Jogue com a conta aberta e o resultado aparece aqui.</p><a className="ui-btn ui-btn--primario" href="/">Escolher um jogo</a></section>;
+  return (
+    <>
+      <section className="pf-bloco" aria-labelledby="rk-tit">
+        <h2 id="rk-tit">Ranking do mês</h2>
+        {!r ? <p className="ui-mudo" role="status">Carregando…</p> : r.geral.length === 0 ? <p className="ui-mudo">Ninguém jogou neste mês ainda.</p> : (
+          <>
+            <ol className="pf-ranking">{r.geral.map((l) => <li key={l.id} data-eu={l.id === eu.id || undefined}><Avatar eu={l} size={36} /><strong>{l.nome}</strong><span>{vitorias(l)}</span></li>)}</ol>
+            {r.vitima && <p>Quem mais perde para você: <strong>{r.vitima.nome}</strong>, {r.vitima.n === 1 ? '1 vez' : `${r.vitima.n} vezes`}.</p>}
+            <details><summary>Ver por jogo</summary>
+              <div className="pf-porjogo">{r.placar.map((p) => <div key={p.jogo}><h3>{nomeJogo(p.jogo)}</h3><ol>{p.linhas.map((l, i) => <li key={i}>{l.nome}: {vitorias(l)}</li>)}</ol></div>)}</div>
+            </details>
+          </>
+        )}
+      </section>
+      <section className="pf-bloco" aria-labelledby="jg-tit">
+        <h2 id="jg-tit">Seus jogos</h2>
+        <ul className="pf-jogos">{lista.map(([jogo, x]) => (
+          <li key={jogo}><strong>{nomeJogo(jogo)}</strong><progress max={total(x)} value={x.vitoria} aria-label={`${x.vitoria} vitórias em ${total(x)}`} />
+            <span>{x.vitoria} de {total(x)}{x.empate > 0 && `, ${x.empate} ${x.empate === 1 ? 'empate' : 'empates'}`}</span></li>
+        ))}</ul>
+      </section>
+      <section className="pf-bloco" aria-labelledby="ul-tit">
+        <h2 id="ul-tit">Últimas partidas</h2>
+        <ul className="pf-ultimas">{h.partidas.map((p) => (
+          <li key={p.matchID}><strong>{nomeJogo(p.jogo)}</strong><time dateTime={new Date(p.fim).toISOString()}>{new Date(p.fim).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}</time><span data-r={p.resultado}>{ROTULO[p.resultado]}</span></li>
+        ))}</ul>
+      </section>
+    </>
+  );
 }
 
-/** Conta: foto, nome, senha e historico. Rota: ?perfil=1 */
+/** Perfil, amigos, conquistas e ajustes. Rota: ?perfil=1&aba=amigos&com=<id do amigo> */
 export function Perfil() {
+  const q = new URLSearchParams(location.search);
+  const [aba, setAba] = useState<Aba>(() => ABAS.find(([id]) => id === q.get('aba'))?.[0] ?? 'resumo');
+  const [com, setCom] = useState<number | null>(() => Number(q.get('com')) || null);
   const [eu, setEu] = useState<Eu | null>(null);
-  const [d, setD] = useState<{ partidas: Partida[]; stats: Stat[] } | null>(null);
+  const [h, setH] = useState<Historico | null>(null);
+  const [r, setR] = useState<Ranking | null>(null);
   const [erro, setErro] = useState('');
-  const [msg, setMsg] = useState('');
-  const [nome, setNome] = useState('');
-  const [email, setEmail] = useState('');
-  const [atual, setAtual] = useState('');
-  const [nova, setNova] = useState('');
-  const [am, setAm] = useState<Record<'amigos' | 'recebidos' | 'enviados', Pick<Eu, 'id' | 'nome' | 'avatar'>[]> & { convites: { grupo: string; de: string }[] } | null>(null);
-  const [busca, setBusca] = useState('');
-  const arq = useRef<HTMLInputElement>(null);
-
+  const presenca = usePresenca();
   useEffect(() => {
-    if (!tokenConta()) return setErro('Entre na sua conta para ver o perfil.');
-    const h = { headers: auth() };
-    fetch(`${API}/conta/eu`, h).then((r) => (r.ok ? r.json() : Promise.reject())).then((u) => { setEu(u); setNome(u.nome); setEmail(u.email ?? ''); }).catch(() => setErro('Sessão expirada. Entre novamente.'));
-    fetch(`${API}/historico`, h).then((r) => (r.ok ? r.json() : Promise.reject())).then(setD).catch(() => setErro('Não foi possível carregar o histórico.'));
+    if (!tokenConta()) return setErro('Entre na sua conta, na tela inicial, para ver o perfil.');
+    conta<Eu>('/conta/eu').then(setEu).catch((e) => setErro((e as Error).message === 'Nao logado' ? 'Sua sessão terminou. Entre de novo na tela inicial.' : (e as Error).message));
+    conta<Historico>('/historico').then(setH).catch(() => setH({ partidas: [], stats: [] }));
+    conta<Ranking>('/ranking').then(setR).catch(() => {});
   }, []);
-
-  async function salvar(corpo: object, ok = 'Salvo!') {
-    setMsg(''); setErro('');
-    const r = await fetch(`${API}/conta/perfil`, { method: 'POST', headers: auth(), body: JSON.stringify(corpo) });
-    if (!r.ok) return setErro(await r.text());
-    const u = await r.json();
-    setEu(u); setNome(u.nome); setEmail(u.email ?? ''); setAtual(''); setNova(''); setMsg(ok);
-  }
-  const carregarAmigos = () => fetch(`${API}/amigos`, { headers: auth() }).then((r) => (r.ok ? r.json() : Promise.reject())).then(setAm).catch(() => {});
-  useEffect(() => { if (tokenConta()) carregarAmigos(); }, []);
-  async function acaoAmigo(rota: string, q: Record<string, string | number>, ok: string) {
-    setMsg(''); setErro('');
-    const r = await fetch(`${API}/amigos/${rota}?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`, { method: 'POST', headers: auth() });
-    if (!r.ok) return setErro(await r.text());
-    setMsg(ok); carregarAmigos();
-  }
-  async function foto(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (f) salvar({ avatar: await reduzir(f).catch(() => '') }, 'Foto atualizada!');
-  }
-
-  const porJogo = new Map<string, Record<string, number>>();
-  d?.stats.forEach((s) => porJogo.set(s.jogo, { ...porJogo.get(s.jogo), [s.resultado]: s.n }));
-  const tot = d?.stats.reduce((a, s) => a + s.n, 0) ?? 0;
-  const vit = d?.stats.filter((s) => s.resultado === 'vitoria').reduce((a, s) => a + s.n, 0) ?? 0;
+  const ir = (a: Aba, c: number | null = null) => {
+    setAba(a); setCom(c);
+    history.replaceState(null, '', `${location.pathname}?${new URLSearchParams({ perfil: '1', aba: a, ...(c ? { com: String(c) } : {}) })}`);
+  };
+  const tot = h?.stats.reduce((a, s) => a + s.n, 0) ?? 0;
+  const vit = h?.stats.filter((s) => s.resultado === 'vitoria').reduce((a, s) => a + s.n, 0) ?? 0;
+  const feitas = r?.conquistas.filter((c) => c.tem >= c.meta).length;
+  const avisos = mensagensNovas(presenca) + presenca.pedidos;
 
   return (
-    <main className="ui-pagina">
-      <header className="ui-cab">
+    <main className="ui-pagina pf-pagina">
+      <div className="pf">
         <p className="ui-sub"><a href="/">Voltar ao início</a></p>
-        <h1>Sua <em>conta</em></h1>
-        <div><Aparencia className="ui-btn" /></div>
-      </header>
-      {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
-      {msg && <p className="ui-mudo" role="status">{msg}</p>}
-      {eu && (
-        <section className="ui-card">
-          <Avatar eu={eu} size={96} />
-          <input ref={arq} type="file" accept="image/*" hidden onChange={foto} />
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button type="button" className="ui-btn" onClick={() => arq.current?.click()}>Trocar foto</button>
-            {eu.avatar && <button type="button" className="ui-btn" onClick={() => salvar({ avatar: '' }, 'Foto removida.')}>Remover</button>}
-          </div>
-          <form style={{ display: 'contents' }} onSubmit={(e) => { e.preventDefault(); salvar({ nome }); }}>
-            <label className="ui-campo">Nickname<input value={nome} maxLength={20} onChange={(e) => setNome(e.target.value)} /></label>
-            <button type="submit" className="ui-btn ui-btn--primario" disabled={nome.trim() === eu.nome}>Trocar nickname</button>
-          </form>
-          <form style={{ display: 'contents' }} onSubmit={(e) => { e.preventDefault(); salvar({ email }, 'E-mail salvo!'); }}>
-            <label className="ui-campo">E-mail (para recuperar a senha)<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-            <button type="submit" className="ui-btn" disabled={email.trim() === (eu.email ?? '')}>Salvar e-mail</button>
-          </form>
-          <form style={{ display: 'contents' }} onSubmit={(e) => { e.preventDefault(); salvar({ senhaAtual: atual, senhaNova: nova }, 'Senha alterada!'); }}>
-            <label className="ui-campo">Senha atual<input type="password" autoComplete="current-password" value={atual} onChange={(e) => setAtual(e.target.value)} /></label>
-            <label className="ui-campo">Nova senha<input type="password" autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} /></label>
-            <button type="submit" className="ui-btn" disabled={!atual || nova.length < 4}>Trocar senha</button>
-          </form>
-        </section>
-      )}
-      {eu && am && (
-        <section className="ui-card">
-          <h2>Amigos</h2>
-          <form style={{ display: 'flex', gap: 8 }} onSubmit={(e) => { e.preventDefault(); if (busca.trim()) acaoAmigo('pedir', { nome: busca.trim() }, 'Pedido enviado!').then(() => setBusca('')); }}>
-            <input aria-label="Nome do jogador" placeholder="Nome do jogador" value={busca} maxLength={20} onChange={(e) => setBusca(e.target.value)} />
-            <button type="submit" className="ui-btn ui-btn--primario" disabled={!busca.trim()}>Adicionar</button>
-          </form>
-          {am.convites.map((c) => (
-            <div key={c.grupo} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <strong style={{ flex: 1 }}>{c.de} convidou você para um grupo</strong>
-              <a className="ui-btn ui-btn--primario" href={`/?grupo=${c.grupo}`}>Entrar</a>
-              <button type="button" className="ui-btn" onClick={() => acaoAmigo('dispensar', { grupo: c.grupo }, '')}>Dispensar</button>
-            </div>
-          ))}
-          {([['recebidos', 'Pedidos recebidos'], ['enviados', 'Pedidos enviados'], ['amigos', 'Seus amigos']] as const).map(([k, t]) => (
-            am[k].length > 0 && (
-              <div key={k}>
-                <p className="ui-mudo">{t}</p>
-                <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
-                  {am[k].map((a) => (
-                    <li key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <Avatar eu={a} size={28} /><strong style={{ flex: 1 }}>{a.nome}</strong>
-                      {k === 'recebidos' && <button type="button" className="ui-btn ui-btn--primario" onClick={() => acaoAmigo('aceitar', { id: a.id }, 'Amigo adicionado!')}>Aceitar</button>}
-                      <button type="button" className="ui-btn" onClick={() => acaoAmigo('remover', { id: a.id }, '')}>{k === 'amigos' ? 'Remover' : k === 'recebidos' ? 'Recusar' : 'Cancelar'}</button>
-                    </li>
-                  ))}
-                </ul>
+        {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
+        {!eu && !erro && <p className="ui-mudo" role="status">Carregando o perfil…</p>}
+        {eu && (
+          <>
+            <header className="pf-topo">
+              <Avatar eu={eu} size={84} />
+              <div>
+                <h1>{eu.nome}</h1>
+                {h && <p>{tot ? <><b>{tot}</b> {tot === 1 ? 'partida' : 'partidas'}, <b>{Math.round((vit / tot) * 100)}%</b> de vitórias{feitas !== undefined && <>, <b>{feitas}</b> {feitas === 1 ? 'conquista' : 'conquistas'}</>}</> : 'Pronto para a primeira partida.'}</p>}
               </div>
-            )
-          ))}
-          {!am.amigos.length && !am.recebidos.length && !am.enviados.length && <p className="ui-mudo">Adicione amigos pelo nome de jogador.</p>}
-        </section>
-      )}
-      {eu && <Social nomeJogo={nomeJogo} />}
-      {!erro && !d && <p className="ui-mudo" role="status">Carregando…</p>}
-      {d && (
-        <>
-          <section className="ui-card">
-            <h2>Histórico</h2>
-            <p className="ui-mudo">{tot ? `${tot} partidas · ${Math.round((vit / tot) * 100)}% de vitórias` : 'Nenhuma partida registrada ainda.'}</p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 4 }}>
-              {[...porJogo].map(([jogo, r]) => (
-                <li key={jogo}><strong>{nomeJogo(jogo)}</strong>: {r.vitoria ?? 0}V · {r.derrota ?? 0}D · {r.empate ?? 0}E</li>
-              ))}
-            </ul>
-          </section>
-          <section className="ui-card">
-            <h2>Últimas partidas</h2>
-            {d.partidas.length === 0 && <p className="ui-mudo">Sem partidas.</p>}
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 4 }}>
-              {d.partidas.map((p) => (
-                <li key={p.matchID}>{new Date(p.fim).toLocaleDateString('pt-BR')} · {nomeJogo(p.jogo)} · {rotulo[p.resultado]}</li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
+            </header>
+            <nav className="pf-abas" aria-label="Partes do perfil">
+              {ABAS.map(([id, t]) => <button key={id} type="button" aria-current={aba === id ? 'page' : undefined} onClick={() => ir(id)}>{t}{id === 'amigos' && avisos > 0 && <b className="pf-novas" aria-label={avisos === 1 ? '1 aviso' : `${avisos} avisos`}>{avisos > 99 ? '99+' : avisos}</b>}</button>)}
+            </nav>
+            {aba === 'resumo' && (h ? <Resumo h={h} r={r} eu={eu} /> : <p className="ui-mudo" role="status">Carregando partidas…</p>)}
+            {aba === 'amigos' && <Amigos eu={eu} com={com} abrir={(c) => ir('amigos', c)} />}
+            {aba === 'conquistas' && (r ? <Conquistas lista={r.conquistas} /> : <p className="ui-mudo" role="status">Carregando conquistas…</p>)}
+            {aba === 'ajustes' && <Ajustes eu={eu} mudou={setEu} />}
+          </>
+        )}
+      </div>
     </main>
   );
 }

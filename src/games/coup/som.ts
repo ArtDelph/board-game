@@ -52,6 +52,16 @@ const DEFS = {
   ekElimina: { arq: 'perder-impacto', vol: 0.6, varia: 0.04 },
   ekRevive: { arq: 'moedas-premio', vol: 0.4, varia: 0.05 },
   ekVitoria: { arq: 'moedas-premio', vol: 0.55 },
+  // Truco (reusa os arquivos acima)
+  trTambor: { arq: 'contestar-tambor', vol: 0.6 },
+  trPancada: { arq: 'perder-impacto', vol: 0.6, varia: 0.05 },
+  trAceita: { arq: 'contestar-martelo', vol: 0.75 },
+  trCorre: { arq: 'perder-amassar', vol: 0.5, varia: 0.08 },
+  trGanha: { arq: 'moedas-premio', vol: 0.45 },
+  trPerde: { arq: 'contestar-mentira', vol: 0.4 },
+  trCarta: { arq: 'carta-colocar', vol: 0.45, varia: 0.12 },
+  trEmbaralha: { arq: 'carta-embaralhar', vol: 0.4, varia: 0.06 },
+  trSinal: { arq: 'moeda-unica', vol: 0.22, varia: 0.05 },
   ekVez: { arq: 'carta-colocar', vol: 0.2, varia: 0.05 },
 } satisfies Record<string, Def>;
 export type NomeSom = keyof typeof DEFS;

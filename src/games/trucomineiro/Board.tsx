@@ -28,7 +28,7 @@ export function TrucoMineiroBoard({ G, ctx, moves, playerID, matchData }: BoardP
   return (
     <MesaTruco titulo="Truco Mineiro" G={G} ordem={ctx.playOrder} eu={eu} nome={nome} time={(p) => timeDe(G, p)} status={status} fim={G.etapa === 'fim'}
       chamando={minhaVez || respondendo || dezMeu} minhaVez={minhaVez} manilha={(c) => forca(c as CartaTruco) >= 100} ordemCartas={ORDEM}
-      referencia={<Fixas cartas={FIXAS} />} jogar={(i, coberta) => moves.jogar(i, coberta)}
+      referencia={<Fixas cartas={FIXAS} />} jogar={(i, coberta) => moves.jogar(i, coberta)} gritos={GRITO} sinalizar={(s) => moves.sinal(s)}
       acoes={!vencedor && eu && (
         <>
           {podeTruco && <button type="button" className="mb-btn mb-btn--ouro" onClick={() => moves.truco()}>{GRITO[PROXIMO_VALOR[G.valor]]}</button>}

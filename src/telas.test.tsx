@@ -49,3 +49,70 @@ it.each(games.map((g) => [g.meta.id, g] as const))('%s: a ficha e a mesa abrem p
     }
   }
 });
+
+it('primeira vez no jogo: as regras abrem antes da espera, e só uma vez por aparelho', async () => {
+  const { comChat } = await import('./games/chat');
+  const { regrasNovas } = await import('./ComoJogar');
+  const Mesa = comChat(() => <p>mesa</p>);
+  const abrir = (gameName: string, extra = {}) => renderToString(<Mesa gameName={gameName} matchID="m" playerID="0" ctx={{}} G={{ n: 2, etapa: "jogo", vez: "0", pedido: null }} isConnected matchData={[{ id: 0, name: 'Ana' }, { id: 1 }]} chatMessages={[]} {...extra} />);
+  expect(regrasNovas('truco')).toBe(true);
+  expect(abrir('truco')).toContain('Como jogar Truco');
+  expect(abrir('truco')).not.toContain('Falta 1 pessoa');
+  expect(abrir('truco', { playerID: null })).not.toContain('Como jogar'); // quem assiste nao recebe
+  localStorage.setItem('bg:regras', '["truco"]');
+  expect(abrir('truco')).not.toContain('Como jogar');
+  expect(abrir('truco')).toContain('Falta 1 pessoa');
+  localStorage.setItem('bg:regras', 'lixo');
+  expect(regrasNovas('truco')).toBe(true);
+});
+
+it('todo assento das mesas tem onde mostrar "Caiu"', async () => {
+  const { cssCaiu } = await import('./games/mesa');
+  expect(cssCaiu(['1'])).toContain('[data-assento="1"]');
+  const fontes = Object.entries(import.meta.glob<string>('./games/*/*.tsx', { eager: true, query: '?raw', import: 'default' }));
+  const nomes = /<strong|<h3|dx-placar|ito-jogadores/;
+  for (const [arq, txt] of fontes) if (/<\w+[^>]*data-(assento|jogador|estabulo)=\{/.test(txt)) expect(nomes.test(txt), arq).toBe(true);
+});
+
+it('truco: o parceiro vê o sinal no assento; o adversário não', async () => {
+  const { TrucoBoard } = await import('./games/truco/Board');
+  const Board = TrucoBoard as unknown as ComponentType<Record<string, unknown>>;
+  const { TrucoGame } = await import('../games/truco/game');
+  const inicial = Client({ game: TrucoGame, numPlayers: 4, debug: false }).getState()!;
+  const ver = (playerID: string) => renderToString(<Board G={TrucoGame.playerView!({ G: { ...inicial.G, sinais: { 2: { s: 'zap', n: 1 } } }, ctx: inicial.ctx, playerID })} ctx={inicial.ctx} moves={{}} playerID={playerID} matchData={[]} />);
+  expect(ver('0')).toContain('Sinal da sua dupla');
+  expect(ver('2')).toContain('Seu sinal');
+  expect(ver('1')).not.toContain('Sinal da sua dupla');
+});
+
+it('perfil: conquistas, amigos e ajustes abrem, e toda família de conquista tem desenho', async () => {
+  const { conquistasDe } = await import('../server/conquistas');
+  const { Conquistas } = await import('./perfil/Conquistas');
+  const feitos = Array.from({ length: 30 }, (_, i) => ({ partida: i, jogo: 'truco', fim: i * 1000, resultado: 'vitoria' }));
+  const lista = conquistasDe(feitos, { blefes: 12, amigos: 2, rival: 0 });
+  localStorage.setItem('bg:conquistas', JSON.stringify(['partidas-1']));
+  const html = renderToString(<Conquistas lista={lista} />);
+  for (const c of lista) expect(html).toContain(c.titulo);
+  expect(html.match(/<em>Nova<\/em>/g)).toHaveLength(lista.filter((c) => c.tem >= c.meta).length - 1);
+  expect(html).not.toMatch(/pf-medalha__f"(><\/circle>|\/>)<\/svg>/); // medalha sem desenho
+  localStorage.removeItem('bg:conquistas');
+  expect(renderToString(<Conquistas lista={lista} />)).not.toContain('<em>Nova</em>');
+
+  const eu = { id: 1, nome: 'Ana', email: null, avatar: null } as never;
+  const { Ajustes } = await import('./perfil/Ajustes');
+  expect(renderToString(<Ajustes eu={eu} mudou={() => {}} />)).toContain('Mostrar aos amigos quando estou online');
+  const { Amigos } = await import('./perfil/Amigos');
+  expect(renderToString(<Amigos eu={eu} com={null} abrir={() => {}} />)).toContain('Carregando amigos');
+  const { Conversa } = await import('./perfil/Conversa');
+  expect(renderToString(<Conversa amigo={{ id: 2, nome: 'Bia' }} />)).toContain('Mensagem para Bia');
+  const { Perfil } = await import('./Perfil');
+  expect(renderToString(<Perfil />)).toContain('Carregando o perfil');
+});
+
+it('presença: texto de cada situação e soma das mensagens novas', async () => {
+  const { mensagensNovas, situacao } = await import('./presenca');
+  const p = { online: { 2: 'truco', 3: '' }, novas: { 2: 3, 3: 1 }, pedidos: 0, convites: [] };
+  expect([3, 4].map((id) => situacao(p, id))).toEqual(['Online', 'Offline']);
+  expect(situacao(p, 2)).toMatch(/^Jogando Truco/);
+  expect(mensagensNovas(p)).toBe(4);
+});

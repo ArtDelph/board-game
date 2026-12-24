@@ -29,7 +29,7 @@ export function TrucoBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Tr
     <MesaTruco titulo="Truco Paulista" G={G} ordem={ctx.playOrder} eu={eu} nome={nome} time={(p) => timeDe(G, p)} status={status} fim={G.etapa === 'fim'}
       chamando={minhaVez || respondendo || onzeMeu} minhaVez={minhaVez} manilha={(c) => forca(c as CartaTruco, G.vira, G.modo) >= 100} ordemCartas={ORDEM}
       referencia={G.modo === 'virada' && G.vira ? <Vira c={G.vira} manilha={valorManilha(G.vira)} /> : <Fixas cartas={FIXAS} />}
-      jogar={(i, coberta) => moves.jogar(i, coberta)}
+      jogar={(i, coberta) => moves.jogar(i, coberta)} gritos={GRITO} sinalizar={(s) => moves.sinal(s)}
       acoes={!vencedor && eu && (
         <>
           {podeTruco && <button type="button" className="mb-btn mb-btn--ouro" onClick={() => moves.truco()}>{GRITO[PROXIMO_VALOR[G.valor]]}</button>}

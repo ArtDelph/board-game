@@ -1,0 +1,129 @@
+/* Perfil, amigos, conversa e conquistas. Cores: src/index.css (.ui-pagina) e aparencia.css (noturno). */
+.pf-pagina { --cartao: #fffdf7; --campo: #fff; --claro: #fbe6b0; align-content: start; }
+html[data-noite] .pf-pagina { --cartao: #1d2346; --campo: #262d57; --claro: #4a4020; }
+.pf { width: min(940px, 100%); min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; text-align: left; }
+.pf ul, .pf ol { list-style: none; margin: 0; padding: 0; }
+.pf h2 small { font: 400 .95rem 'DM Sans', sans-serif; letter-spacing: 0; color: var(--mudo); }
+.pf h3 { margin: 6px 0 0; font: 700 1rem 'DM Sans', sans-serif; color: var(--texto); }
+.pf strong { overflow-wrap: anywhere; }
+.pf-topo { display: flex; align-items: center; gap: 16px; }
+.pf-topo > div { min-width: 0; display: grid; gap: 4px; }
+.pf-topo h1 { overflow-wrap: anywhere; }
+.pf-abas { display: flex; gap: 4px; overflow-x: auto; border-bottom: 2px solid var(--azul); scrollbar-width: none; }
+.pf-abas button { flex: 1 0 auto; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 12px 12px 0 0; background: none; color: var(--texto); font: 700 .95rem 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.pf-abas button[aria-current] { background: #1b2250; color: #fff; }
+html[data-noite] .pf-abas button[aria-current] { background: #ece3cc; color: #11152f; }
+.pf-pagina .pf-abas button:focus-visible { outline-offset: -4px; }
+.pf-novas { flex: none; min-width: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #b93420; color: #fff; font: 700 .8rem/22px 'DM Sans', sans-serif; text-align: center; }
+.pf-bloco { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(14px, 3vw, 24px); border: 2px solid var(--azul); border-radius: 18px; background: var(--cartao); }
+.pf-bloco > .ui-btn { justify-self: start; }
+.pf progress { width: 100%; height: 10px; appearance: none; border: 0; border-radius: 999px; background: #1b225026; overflow: hidden; }
+html[data-noite] .pf progress { background: #ffffff2b; }
+.pf progress::-webkit-progress-bar { background: transparent; }
+.pf progress::-webkit-progress-value { border-radius: 999px; background: #f2b632; }
+.pf progress::-moz-progress-bar { border-radius: 999px; background: #f2b632; }
+
+/* Resumo */
+.pf-ranking { display: grid; gap: 6px; counter-reset: r; }
+.pf-ranking li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; counter-increment: r; }
+.pf-ranking li::before { content: counter(r); width: 1.4em; font: 700 1.2rem 'Fraunces', Georgia, serif; text-align: center; }
+.pf-ranking li[data-eu] { background: var(--claro); }
+.pf-ranking strong { flex: 1; min-width: 0; }
+.pf-ranking span:last-child { white-space: nowrap; color: var(--mudo); font-size: .92rem; }
+.pf-ranking li[data-eu] span:last-child { color: inherit; }
+.pf summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pf-porjogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.pf-jogos { display: grid; gap: 10px; }
+.pf-jogos li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(60px, 2fr) 9.5em; align-items: center; gap: 10px; }
+.pf-jogos span { font-size: .92rem; color: var(--mudo); }
+.pf-ultimas li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #1b225026; }
+html[data-noite] .pf-ultimas li { border-color: #ffffff2b; }
+.pf-ultimas li:first-child { border-top: 0; }
+.pf-ultimas strong { flex: 1; min-width: 0; }
+.pf-ultimas time { color: var(--mudo); font-size: .92rem; white-space: nowrap; }
+.pf-ultimas span { width: 5em; font-weight: 700; text-align: right; }
+.pf-ultimas span[data-r=vitoria] { color: #1f6b43; }
+html[data-noite] .pf-ultimas span[data-r=vitoria] { color: #8fd6a8; }
+
+/* Amigos: lista e ficha lado a lado; no celular, uma de cada vez */
+.pf-amigos { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.pf-lista, .pf-ficha { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: clamp(12px, 2.6vw, 20px); border: 2px solid var(--azul); border-radius: 18px; background: var(--cartao); }
+.pf-vazio { display: none; }
+@media (min-width: 820px) {
+  .pf-amigos { grid-template-columns: 320px minmax(0, 1fr); }
+  .pf-vazio { display: block; padding: 40px 12px; text-align: center; }
+  .pf-pagina .pf-voltar { display: none; }
+}
+@media (max-width: 819px) { .pf-amigos[data-aberto] .pf-lista { display: none; } }
+.pf-escrever { display: flex; gap: 8px; }
+.pf-escrever input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 14px; border: 2px solid var(--azul); border-radius: 14px; background: var(--campo); color: var(--texto); font: 400 1rem 'DM Sans', sans-serif; }
+.pf-escrever input::placeholder { color: var(--mudo); }
+.pf-escrever .ui-btn { flex: none; }
+.pf .ui-msg:empty { display: none; }
+.pf-pedidos ul { display: grid; gap: 8px; margin-top: 6px; }
+.pf-pedidos li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pf-pedidos li strong { flex: 1 1 80px; min-width: 0; }
+.pf-pedidos .ui-btn { padding-inline: 14px; }
+.pf-gente { display: grid; gap: 2px; }
+.pf-gente button { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 6px 8px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.pf-gente button[aria-current] { background: var(--claro); }
+.pf-gente button:active { background: #1b225018; }
+@media (hover: hover) { .pf-gente button:hover:not([aria-current]) { background: #1b225010; } html[data-noite] .pf-gente button:hover:not([aria-current]) { background: #ffffff14; } }
+.pf-foto { position: relative; flex: none; display: inline-flex; }
+.pf-foto > * { box-sizing: border-box; }
+.pf-foto::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border: 2px solid var(--cartao); border-radius: 50%; background: #8a8fa8; }
+.pf-foto[data-online]::after { background: #2f9e5f; }
+.pf-quem { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pf-quem > span { color: var(--mudo); font-size: .92rem; }
+.pf-gente button[aria-current] .pf-quem > span { color: inherit; }
+.pf-ficha > header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pf-ficha .pf-quem { flex: 1 1 130px; }
+.pf-ficha h2 { overflow-wrap: anywhere; }
+.pf-numeros { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px 14px; }
+.pf-numeros dt { color: var(--mudo); font-size: .88rem; }
+.pf-numeros dd { margin: 0; font-size: .95rem; }
+.pf-numeros b { font: 700 1.25rem 'Fraunces', Georgia, serif; }
+.pf-remover { font-size: .9rem; color: var(--mudo); }
+.pf-remover button { min-height: 40px; padding: 4px 6px; border: 0; background: none; color: var(--verm-tx); font: 700 .9rem 'DM Sans', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Conversa */
+.pf-conversa { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.pf-msgs { height: clamp(180px, 42dvh, 420px); display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; padding: 10px !important; border: 2px solid #1b225033; border-radius: 14px; background: var(--bg); }
+html[data-noite] .pf-msgs { border-color: #ffffff2b; }
+.pf-msgs > :first-child { margin-top: auto; }
+.pf-aviso, .pf-dia { align-self: center; color: var(--mudo); font-size: .88rem; text-align: center; }
+.pf-dia { padding-top: 6px; }
+.pf-msg { max-width: 82%; align-self: flex-start; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 8px; padding: 7px 12px; border-radius: 14px 14px 14px 4px; background: #fff; color: #1b2250; }
+.pf-msg p { flex: 1 1 auto; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pf-msg time { font-size: .75rem; opacity: .75; }
+.pf-msg[data-minha] { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #1b2250; color: #fff; }
+html[data-noite] .pf-msg[data-minha] { background: #3b4590; }
+
+/* Conquistas */
+.pf-conqs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 10px 18px; }
+.pf-conq { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.pf-conq > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pf-conq p { font-size: .92rem; line-height: 1.3; }
+.pf-conq span { font-size: .85rem; color: var(--mudo); }
+.pf-conq em { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #b93420; color: #fff; font: 700 .75rem 'DM Sans', sans-serif; }
+.pf-barra { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pf-medalha { flex: none; width: 58px; height: 58px; color: var(--mudo); }
+.pf-medalha__f { fill: none; stroke-dasharray: 3 3; }
+.pf-conq[data-nivel] .pf-medalha { color: #1b2250; }
+.pf-conq[data-nivel] .pf-medalha__f { stroke-dasharray: none; }
+.pf-conq[data-nivel="1"] .pf-medalha__f { fill: #dfa06d; }
+.pf-conq[data-nivel="2"] .pf-medalha__f { fill: #cfd6e4; }
+.pf-conq[data-nivel="3"] .pf-medalha__f { fill: #f2b632; }
+
+/* Ajustes */
+.pf-ajustes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 26px 32px; align-items: start; }
+.pf-form { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; }
+.pf-form .ui-link { justify-content: flex-start; }
+.pf-chave { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.pf-chave input { flex: none; width: 22px; height: 22px; accent-color: #b93420; }
+.pf-chave small { display: block; color: var(--mudo); }
+@media (max-width: 480px) {
+  .pf-abas button { padding-inline: 8px; font-size: .9rem; }
+  .pf-jogos li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pf-jogos progress { grid-column: 1 / -1; grid-row: 2; }
+}

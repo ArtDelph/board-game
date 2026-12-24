@@ -1,5 +1,5 @@
 import type Router from '@koa/router';
-import { sb, ok, lista } from './db';
+import { sb, ok, lista, porIds } from './db';
 import { usuarioDe } from './contas';
 import { vencedoresDe } from './vencedores';
 
@@ -39,8 +39,8 @@ export function rotasHistorico(router: Router<any, any>, fetchMeta: (id: string)
   router.get('/historico', async (ctx) => {
     const u = await usuarioDe(ctx);
     if (!u) return ctx.throw(401, 'Nao logado');
-    const meus = await lista(sb.from('partida_jogador').select('partida_id, resultado').eq('usuario_id', u.id));
-    const info = meus.length ? await lista(sb.from('partida').select('id, jogo, match_id, fim').in('id', meus.map((m) => m.partida_id))) : [];
+    const meus = await porIds([u.id], (i) => sb.from('partida_jogador').select('partida_id, resultado').in('usuario_id', i).order('partida_id'));
+    const info = await porIds(meus.map((m) => m.partida_id), (i) => sb.from('partida').select('id, jogo, match_id, fim').in('id', i).order('id'));
     const porId = new Map(info.map((i) => [i.id, i]));
     const todas = meus.flatMap((m) => {
       const i = porId.get(m.partida_id);

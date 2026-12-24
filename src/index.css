@@ -158,3 +158,5 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 .ui-assento[data-frente]{outline:3px solid #f2b632;outline-offset:2px}
 .ui-cab h1+.ui-sub,.ui-card h2 small{font-family:'DM Sans',sans-serif;letter-spacing:0}
 .ui-card h2 small{font-size:.95rem;font-weight:400}
+.cx-avisos{min-width:22px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#b93420;color:#fff;font:700 .8rem/22px 'DM Sans',sans-serif;text-align:center}
+.gr-situacao{display:block;font-weight:400;font-size:.85rem;color:var(--mudo)}.gr-situacao[data-online]{color:var(--texto);font-weight:700}

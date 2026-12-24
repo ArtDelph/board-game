@@ -7,7 +7,7 @@ import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
 
-export type Jogador = { id: number | string; name?: string; data?: { cor?: unknown } };
+export type Jogador = { id: number | string; name?: string; isConnected?: boolean; data?: { cor?: unknown } };
 type Msg = { id: string; sender: string; payload: unknown };
 
 /** "Sua vez" em todos os jogos: som e vibração quando a vez chega; com a aba escondida, também o título. "Anda logo!" cutuca só quem está na vez. */
@@ -41,6 +41,29 @@ export function SuaVez({ minha, jogo, eu, mensagens }: { minha: boolean; jogo: s
     if (novas.some((m) => m.sender !== eu && (m.payload as { r?: unknown } | null)?.r === 'Anda logo!')) { ultima.current = Date.now(); chamar(true); }
   }, [mensagens.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
+}
+
+const CAIU_MS = 5000;
+/** Marca "Caiu" antes do nome, dentro do próprio assento, de quem está sem conexão há alguns segundos. */
+export function QuemCaiu({ jogadores, eu, conectado }: { jogadores: Jogador[]; eu: string | null; conectado: boolean }) {
+  // isConnected só vira false depois de a pessoa ter entrado na mesa uma vez.
+  const fora = conectado ? jogadores.filter((j) => j.name && j.isConnected === false && String(j.id) !== eu && /^\d+$/.test(String(j.id))).map((j) => String(j.id)).join() : '';
+  const [marcados, setMarcados] = useState('');
+  useEffect(() => {
+    if (!fora) { setMarcados(''); return; }
+    // Quem voltou sai na hora; quem acabou de cair espera (troca de app ou tela bloqueada por um instante).
+    setMarcados((m) => m.split(',').filter((x) => fora.split(',').includes(x)).join());
+    const t = setTimeout(() => setMarcados(fora), CAIU_MS);
+    return () => clearTimeout(t);
+  }, [fora]);
+  return marcados ? <style>{cssCaiu(marcados.split(','))}</style> : null;
+}
+export function cssCaiu(ids: string[]) {
+  return ids.map((id) => {
+    const a = `:is([data-jogador="${id}"],[data-estabulo="${id}"],[data-assento="${id}"])`;
+    const nomes = [`${a}>:is(strong,h3)`, `${a}>:is(header,.livre-quem,.sb-assento__cab)>strong`, `${a} .coup-assento__nome`, `.dx-placar ${a}>span`, `.ito-jogadores ${a}`];
+    return `${a}{border-style:dashed !important}${nomes.map((n) => `${n}::before`).join()}{content:"Caiu";margin-right:5px;padding:0 5px;border-radius:6px;background:#b93420;color:#fff;font:700 11px/1.5 'DM Sans',sans-serif;text-shadow:none}`;
+  }).join('');
 }
 
 /** Mantém a tela do celular acesa durante a partida (onde o navegador deixa). */

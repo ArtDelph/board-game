@@ -4,6 +4,7 @@ import { catalogo as games } from '../games/metas';
 import { cabe, faixa } from '../games/types';
 import { lobby, sentar } from './assento';
 import { ComoJogar } from './ComoJogar';
+import { situacao, usePresenca } from './presenca';
 import { CoupOpcoes, setupCoup, type Duq, type Emb, type Vars } from './CoupOpcoes';
 import { tokenConta, Avatar, type Eu } from './Conta';
 import { navegar } from './nav';
@@ -30,6 +31,7 @@ export function Grupo({ id }: { id: string }) {
   const { g, erro, inexistente } = useGrupo(id);
   const [tentarDeNovo, setTentarDeNovo] = useState(0);
   const entrando = useRef(false);
+  const presenca = usePresenca();
   const [amigos, setAmigos] = useState<Pick<Eu, 'id' | 'nome' | 'avatar'>[]>([]);
   const [convidados, setConvidados] = useState<Set<number>>(new Set());
 
@@ -148,9 +150,9 @@ export function Grupo({ id }: { id: string }) {
         <section className="ui-card">
           <h2>Convidar amigos</h2>
           <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 6 }}>
-            {amigos.map((a) => (
+            {[...amigos].sort((a, b) => Number(b.id in presenca.online) - Number(a.id in presenca.online)).map((a) => (
               <li key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Avatar eu={a} size={28} /><strong style={{ flex: 1 }}>{a.nome}</strong>
+                <Avatar eu={a} size={28} /><strong style={{ flex: 1, textAlign: 'left' }}>{a.nome}<small className="gr-situacao" data-online={a.id in presenca.online || undefined}>{situacao(presenca, a.id)}</small></strong>
                 <button type="button" className="ui-btn" disabled={convidados.has(a.id)} onClick={() => convidar(a.id)}>{convidados.has(a.id) ? 'Convidado' : 'Convidar'}</button>
               </li>
             ))}
