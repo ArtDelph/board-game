@@ -1,6 +1,7 @@
 import capaCoup from '../../assets/originais/coup/capa.jpg';
 import capaDixit from '../../assets/dixit/01.jpeg';
 import capaSkull from '../../assets/skull/capa.svg';
+import capaDetetive from '../../assets/detetive/capa.svg';
 import capaVitrine from '../../assets/vitrine/capa.webp';
 import capaViraVira from '../../assets/viravira/capa.webp';
 import capaLoveLetter from '../../assets/loveletter/princesa.jpg';
@@ -11,7 +12,7 @@ import capaEk from '../../assets/exploding-kittens/capa.png';
 import { CAPAS_NOVAS } from '../../assets/capas';
 
 export const CAPAS: Record<string, string> = {
-  coup: capaCoup, dixit: capaDixit, skull: capaSkull, loveletter: capaLoveLetter, vitrine: capaVitrine, viravira: capaViraVira,
+  coup: capaCoup, dixit: capaDixit, skull: capaSkull, loveletter: capaLoveLetter, detetive: capaDetetive, vitrine: capaVitrine, viravira: capaViraVira,
   saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,
   'exploding-kittens': capaEk, ito: capaIto, ...CAPAS_NOVAS,
 };
@@ -47,6 +48,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   escopa: ['baralho', 'Some 15 e limpe a mesa.'],
   fodinha: ['baralho', 'Acerte quantas vazas faz ou perca vidas.'],
   pife: ['baralho', 'Três jogos de três e a mão está batida.'],
+  detetive: ['tabuleiro', 'Quem foi, com o quê e onde? Investigue a mansão.'],
   xadrez: ['tabuleiro', 'O clássico, um contra um.'],
   dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],
   mochilao: ['tabuleiro', 'Rode o Brasil, compre destinos e cobre a diária.'],

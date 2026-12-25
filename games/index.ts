@@ -54,6 +54,8 @@ import { meta as livreMeta } from './livre/meta';
 import { LivreGame } from './livre/game';
 import { meta as vitrineMeta } from './vitrine/meta';
 import { VitrineGame } from './vitrine/game';
+import { meta as detetiveMeta } from './detetive/meta';
+import { DetetiveGame } from './detetive/game';
 import { meta as viraviraMeta } from './viravira/meta';
 import { ViraViraGame } from './viravira/game';
 
@@ -62,6 +64,7 @@ export interface GameEntry { meta: GameMeta; game: Game }
 
 export const games: GameEntry[] = [
   { meta: coupMeta, game: CoupGame },
+  { meta: detetiveMeta, game: DetetiveGame },
   { meta: xadrezMeta, game: XadrezGame },
   { meta: damaMeta, game: DamaGame },
   { meta: dixitMeta, game: DixitGame },

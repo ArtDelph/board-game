@@ -16,6 +16,7 @@ const DEMOS: Record<string, ComponentType> = {
   'vitrine': lazy(() => import('./ExplicaDuasFaces').then((m) => ({ default: m.VitrineAnimado }))),
   'viravira': lazy(() => import('./ExplicaDuasFaces').then((m) => ({ default: m.ViraViraAnimado }))),
   'mochilao': lazy(() => import('./ExplicaMochilao').then((m) => ({ default: m.MochilaoAnimado }))),
+  'detetive': lazy(() => import('./ExplicaDetetive').then((m) => ({ default: m.DetetiveAnimado }))),
   'skull': lazy(() => import('./ExplicaSkull').then((m) => ({ default: m.SkullAnimado }))),
   'loveletter': lazy(() => import('./ExplicaLoveLetter').then((m) => ({ default: m.LoveLetterAnimado }))),
   'dixit': lazy(() => import('./ExplicaDixit').then((m) => ({ default: m.DixitAnimado }))),

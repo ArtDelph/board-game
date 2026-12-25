@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="det-titulo">
+<title id="det-titulo">Detetive</title>
+<rect width="320" height="200" fill="#1b2250"/>
+<circle cx="250" cy="52" r="26" fill="#f7dc7a"/>
+<path d="M0 168Q80 146 160 162T320 158V200H0Z" fill="#3f8f5b"/>
+<g stroke="#0d1230" stroke-width="4" stroke-linejoin="round">
+<path d="M52 166V88H208V166Z" fill="#f4c3b5"/>
+<path d="M40 90L78 48L116 90Z" fill="#d8432a"/><path d="M144 90L182 48L220 90Z" fill="#d8432a"/><path d="M104 90L130 62L156 90Z" fill="#b93420"/>
+<path d="M116 166V130Q116 114 130 114T144 130V166Z" fill="#8a4b2b"/>
+<g fill="#f2b632"><rect x="66" y="102" width="24" height="26"/><rect x="170" y="102" width="24" height="26"/><circle cx="78" cy="74" r="7"/><circle cx="182" cy="74" r="7"/></g>
+</g>
+<path d="M174 128C174 114 190 114 190 128Z" fill="#0d1230"/><circle cx="182" cy="115" r="5" fill="#0d1230"/>
+<path d="M245 142L284 182" stroke="#0d1230" stroke-width="20" stroke-linecap="round"/><path d="M247 144L284 182" stroke="#f2b632" stroke-width="11" stroke-linecap="round"/>
+<circle cx="222" cy="118" r="36" fill="#bfd6f2" fill-opacity=".55" stroke="#0d1230" stroke-width="14"/><circle cx="222" cy="118" r="36" fill="none" stroke="#fffaf0" stroke-width="7"/>
+<path d="M203 106Q210 94 224 93" fill="none" stroke="#fffaf0" stroke-width="5" stroke-linecap="round"/>
+<g fill="#f7f0df"><ellipse cx="40" cy="186" rx="5" ry="9" transform="rotate(62 40 186)"/><ellipse cx="66" cy="176" rx="5" ry="9" transform="rotate(62 66 176)"/><ellipse cx="94" cy="187" rx="5" ry="9" transform="rotate(68 94 187)"/></g>
+</svg>
