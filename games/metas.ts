@@ -26,15 +26,17 @@ import { meta as loveletterMeta } from './loveletter/meta';
 import { meta as mochilaoMeta } from './mochilao/meta';
 import { meta as livreMeta } from './livre/meta';
 import { meta as vitrineMeta } from './vitrine/meta';
-import { meta as detetiveMeta } from './detetive/meta';
 import { meta as viraviraMeta } from './viravira/meta';
+import { meta as imobiliariaMeta } from './imobiliaria/meta';
+import { meta as detetiveMeta } from './detetive/meta';
 
-/** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor dos 27 jogos no primeiro carregamento. */
+/** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor de todos os jogos no primeiro carregamento. */
 export const catalogo: { meta: GameMeta }[] = [
   { meta: coupMeta },
   { meta: detetiveMeta },
   { meta: xadrezMeta },
   { meta: damaMeta },
+  { meta: imobiliariaMeta },
   { meta: dixitMeta },
   { meta: skullMeta },
   { meta: loveletterMeta },

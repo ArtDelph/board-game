@@ -32,6 +32,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
+  imobiliaria: [{ k: 'rodadas', nome: 'Rodadas (0 = até só sobrar um)', padrao: 30, num: [0, 100, 5] }, { k: 'leilao', nome: 'Leilão quando alguém não compra', padrao: true }],
 };
 const TEMAS = [
   { id: 'funbox', nome: 'Funbox', sub: 'Fotos da edição brasileira' },

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="imob-titulo" stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<title id="imob-titulo">Imobiliária Brasil</title>
+<rect width="320" height="200" fill="#bfd6f2" stroke="none"/>
+<circle cx="160" cy="84" r="66" fill="#f2b632" stroke="none"/>
+<path d="M-10 200C20 130 66 112 92 200ZM228 200C246 96 300 96 334 200Z" fill="#4f8f72"/>
+<path d="M66 200C98 128 222 128 254 200Z" fill="#4f8f72"/>
+<path d="M150 148L154 78L104 70V56L152 52H168L216 56V70L166 78L170 148Z" fill="#fffaf0"/>
+<circle cx="160" cy="38" r="13" fill="#fffaf0"/>
+<path d="M44 176V146L66 126L88 146V176Z" fill="#d8432a"/><path d="M60 176V158H72V176" fill="#fffaf0"/>
+<path d="M232 176V122H274V176Z" fill="#fffaf0"/><path d="M226 122H280L270 108H236Z" fill="#d8432a"/><path d="M244 136H262M244 150H262M253 176V164"/>
+<g transform="translate(128 160) rotate(-12)"><rect x="-14" y="-14" width="28" height="28" rx="6" fill="#fffaf0"/><path d="M-6 -6H-5.900M6 6H6.100M0 0H.1" stroke-width="6"/></g>
+<g transform="translate(182 164) rotate(14)"><rect x="-14" y="-14" width="28" height="28" rx="6" fill="#fffaf0"/><path d="M-6 -6H-5.900M6 6H6.100M6 -6H6.100M-6 6H-5.900" stroke-width="6"/></g>
+</svg>

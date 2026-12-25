@@ -51,6 +51,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   detetive: ['tabuleiro', 'Quem foi, com o quê e onde? Investigue a mansão.'],
   xadrez: ['tabuleiro', 'O clássico, um contra um.'],
   dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],
+  imobiliaria: ['tabuleiro', 'Compre lugares do Brasil, cobre aluguel e quebre os amigos.'],
   mochilao: ['tabuleiro', 'Rode o Brasil, compre destinos e cobre a diária.'],
   livre: ['tabuleiro', 'Mesa aberta com cartas, dados e fichas. A regra é de vocês.'],
 };

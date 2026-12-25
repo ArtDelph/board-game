@@ -54,10 +54,12 @@ import { meta as livreMeta } from './livre/meta';
 import { LivreGame } from './livre/game';
 import { meta as vitrineMeta } from './vitrine/meta';
 import { VitrineGame } from './vitrine/game';
-import { meta as detetiveMeta } from './detetive/meta';
-import { DetetiveGame } from './detetive/game';
 import { meta as viraviraMeta } from './viravira/meta';
 import { ViraViraGame } from './viravira/game';
+import { meta as imobiliariaMeta } from './imobiliaria/meta';
+import { ImobiliariaGame } from './imobiliaria/game';
+import { meta as detetiveMeta } from './detetive/meta';
+import { DetetiveGame } from './detetive/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -67,6 +69,7 @@ export const games: GameEntry[] = [
   { meta: detetiveMeta, game: DetetiveGame },
   { meta: xadrezMeta, game: XadrezGame },
   { meta: damaMeta, game: DamaGame },
+  { meta: imobiliariaMeta, game: ImobiliariaGame },
   { meta: dixitMeta, game: DixitGame },
   { meta: skullMeta, game: SkullGame },
   { meta: loveletterMeta, game: LoveLetterGame },
