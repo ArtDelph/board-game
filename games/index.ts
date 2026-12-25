@@ -48,6 +48,8 @@ import { meta as trucomineiroMeta } from './trucomineiro/meta';
 import { TrucoMineiroGame } from './trucomineiro/game';
 import { meta as loveletterMeta } from './loveletter/meta';
 import { LoveLetterGame } from './loveletter/game';
+import { meta as mochilaoMeta } from './mochilao/meta';
+import { MochilaoGame } from './mochilao/game';
 import { meta as livreMeta } from './livre/meta';
 import { LivreGame } from './livre/game';
 import { meta as vitrineMeta } from './vitrine/meta';
@@ -85,5 +87,6 @@ export const games: GameEntry[] = [
   { meta: trucomineiroMeta, game: TrucoMineiroGame },
   { meta: blackjackMeta, game: BlackjackGame },
   { meta: cachetaMeta, game: CachetaGame },
+  { meta: mochilaoMeta, game: MochilaoGame },
   { meta: livreMeta, game: LivreGame },
 ];

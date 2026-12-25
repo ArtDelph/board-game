@@ -23,6 +23,7 @@ import { meta as fodinhaMeta } from './fodinha/meta';
 import { meta as pifeMeta } from './pife/meta';
 import { meta as trucomineiroMeta } from './trucomineiro/meta';
 import { meta as loveletterMeta } from './loveletter/meta';
+import { meta as mochilaoMeta } from './mochilao/meta';
 import { meta as livreMeta } from './livre/meta';
 import { meta as vitrineMeta } from './vitrine/meta';
 import { meta as viraviraMeta } from './viravira/meta';
@@ -55,5 +56,6 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: trucomineiroMeta },
   { meta: blackjackMeta },
   { meta: cachetaMeta },
+  { meta: mochilaoMeta },
   { meta: livreMeta },
 ];

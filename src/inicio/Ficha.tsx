@@ -29,6 +29,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   fodinha: [{ k: 'vidas', nome: 'Vidas', padrao: 5, num: [1, 20, 1] }],
   pife: [{ k: 'curinga', nome: 'Curinga', padrao: 'joker', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas'], ['joker2', 'Coringas e 2']] }, { k: 'alvo', nome: 'Limite de pontos', padrao: 100, num: [20, 500, 10] }],
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
+  mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
 };

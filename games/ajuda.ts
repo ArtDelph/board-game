@@ -16,12 +16,14 @@ import { ajudaTrucoMineiro } from './trucomineiro/ajuda';
 import { ajudaLoveLetter } from './loveletter/ajuda';
 import { ajudaVitrine } from './vitrine/ajuda';
 import { ajudaViraVira } from './viravira/ajuda';
+import { ajudaMochilao } from './mochilao/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
   truco: ajudaTruco,
   loveletter: ajudaLoveLetter,
   vitrine: ajudaVitrine,
   viravira: ajudaViraVira,
+  mochilao: ajudaMochilao,
   buraco: ajudaBuraco,
   sueca: ajudaSueca,
   poquer: ajudaPoquer,

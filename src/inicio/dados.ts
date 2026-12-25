@@ -49,5 +49,6 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   pife: ['baralho', 'Três jogos de três e a mão está batida.'],
   xadrez: ['tabuleiro', 'O clássico, um contra um.'],
   dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],
+  mochilao: ['tabuleiro', 'Rode o Brasil, compre destinos e cobre a diária.'],
   livre: ['tabuleiro', 'Mesa aberta com cartas, dados e fichas. A regra é de vocês.'],
 };

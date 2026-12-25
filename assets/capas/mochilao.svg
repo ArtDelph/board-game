@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="mochilao-titulo">
+<title id="mochilao-titulo">Mochilão</title>
+<rect width="320" height="200" fill="#8cc7c4"/>
+<circle cx="244" cy="58" r="27" fill="#f2b632"/>
+<path d="M0 126q44-66 92-22 40-48 84 4 54-44 144 6v86H0z" fill="#2f8f5b"/>
+<path d="M0 158q78-34 160-10t160-8v60H0z" fill="#f3d3a2"/>
+<path d="M34 186q70-34 122-10t130-28" fill="none" stroke="#fffaf0" stroke-width="7" stroke-dasharray="13 10" stroke-linecap="round"/>
+<g stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M140 52q0-20 20-20t20 20" fill="none"/>
+<rect x="116" y="50" width="88" height="110" rx="24" fill="#d8432a"/>
+<rect x="104" y="98" width="16" height="44" rx="7" fill="#b0331c"/><rect x="200" y="98" width="16" height="44" rx="7" fill="#b0331c"/>
+<rect x="110" y="36" width="100" height="22" rx="11" fill="#2f74c0"/>
+<path d="M134 36v22M186 36v22" fill="none"/>
+<rect x="130" y="106" width="60" height="40" rx="9" fill="#f2b632"/>
+<path d="M130 120h60M160 120v8M132 78h56" fill="none"/>
+</g>
+<g stroke="#1b2250" stroke-width="3"><path d="M262 154c-13-17-19-24-19-34a19 19 0 0 1 38 0c0 10-6 17-19 34z" fill="#7d4fa8"/><circle cx="262" cy="120" r="7" fill="#fffaf0"/><path d="M58 168c-11-14-16-21-16-29a16 16 0 0 1 32 0c0 8-5 15-16 29z" fill="#d8432a"/><circle cx="58" cy="139" r="6" fill="#fffaf0"/></g>
+</svg>
