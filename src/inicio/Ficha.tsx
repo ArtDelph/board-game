@@ -5,7 +5,7 @@ import { PACOTES, validarPacotes } from '../../games/unstable/pacotes';
 import { MODOS, validarModo, type Modo } from '../../games/unstable/modos';
 import { PACOTES as PACOTES_UO, validarPacotes as validarPacotesUo, pacotesPadrao as pacotesPadraoUo } from '../../games/unstable-oficial/pacotes';
 import { BARALHOS, EXPANSOES, validarSetup as validarEk, limiteJog } from '../../games/exploding-kittens/cartas';
-import { PACOTES as PACOTES_STOP } from '../../games/stop/categorias';
+import { MIN_TEMAS } from '../../games/stop/categorias';
 import { ComoJogar } from '../ComoJogar';
 import { CartasTurma, setupTurma, type Turma } from '../CartasTurma';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from '../CoupOpcoes';
@@ -15,6 +15,7 @@ import { precarregar } from '../games/clientes';
 import { navegar } from '../nav';
 import { Ajuda } from '../salaUi';
 import { CAPAS, SOBRE } from './dados';
+import { TemasStop, lerTemas } from './TemasStop';
 
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
 /** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
@@ -32,7 +33,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   impostor: [{ k: 'modo', nome: 'O impostor recebe', padrao: 'dica', sel: [['dica', 'Só uma dica (a categoria)'], ['palavra', 'Outra palavra parecida']] }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 20, 1] }, { k: 'voltas', nome: 'Dicas por pessoa', padrao: 2, num: [1, 3, 1] }, { k: 'impostores', nome: 'Impostores (sempre minoria)', padrao: 1, num: [1, 3, 1] }],
-  stop: [{ k: 'categorias', nome: 'Categorias', padrao: 'classico', sel: Object.entries(PACOTES_STOP).map(([k, p]) => [k, p.nome]) }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
+  stop: [{ k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
   elo: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 120, num: [0, 300, 30] }],
   rabisco: [{ k: 'voltas', nome: 'Desenhos por pessoa', padrao: 2, num: [1, 5, 1] }, { k: 'segundos', nome: 'Segundos por desenho', padrao: 90, num: [40, 180, 10] }],
   livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
@@ -66,6 +67,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
   const [ekBar, setEkBar] = useState<(typeof BARALHOS)[number]['id']>(() => (BARALHOS.find((b) => b.jog[0] <= n && b.jog[1] >= n) ?? BARALHOS[0]).id);
   const [ekExp, setEkExp] = useState<string[]>([]);
   const [opc, setOpc] = useState<Record<string, string | number | boolean>>({});
+  const [temasStop, setTemasStop] = useState<string[]>(() => lerTemas().marcados);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -86,7 +88,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
     if (id === 'unstable') return exps.length || unModo !== 'classico' ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : undefined;
     if (id === 'unstable-oficial') return { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) };
     if (id === 'exploding-kittens') return validarEk({ baralho: ekBar, expansoes: ekExp }, n);
-    if (opcoes) return Object.fromEntries(opcoes.map((o) => [o.k, o.num ? Math.min(o.num[1], Math.max(o.num[0], Math.round(Number(valor(o))) || Number(o.padrao))) : valor(o)]));
+    if (opcoes) return Object.fromEntries([...(id === 'stop' ? [['categorias', temasStop] as const] : []), ...opcoes.map((o) => [o.k, o.num ? Math.min(o.num[1], Math.max(o.num[0], Math.round(Number(valor(o))) || Number(o.padrao))) : valor(o)] as const)]);
     return setupTurma(id, turma);
   };
   const extras = [
@@ -95,6 +97,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
     id === 'unstable' && PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', '),
     id === 'unstable-oficial' && `${exps2.length > 1 ? `${exps2.length} pacotes` : 'só o Base'}, ${edicaoUo}ª edição`,
     id === 'exploding-kittens' && [ekInfo.nome, ...EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome)].join(' + '),
+    id === 'stop' && `${temasStop.length} temas`,
     id === 'coup' && `tema ${TEMAS.find((t) => t.id === tema)!.nome}`,
     id === 'coup' && rotuloCoup(emb, duq, tema, vars),
   ].filter(Boolean).join(' · ');
@@ -102,6 +105,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
   async function criar() {
     if (busy) return;
     if (!pode(n)) { setMsg(`${meta.nome} aceita ${faixa(meta)} com estas opções.`); return; }
+    if (id === 'stop' && temasStop.length < MIN_TEMAS) { setMsg(`Marque pelo menos ${MIN_TEMAS} temas.`); return; }
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
@@ -246,6 +250,8 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
               ))}
             </div>
           </fieldset>}
+
+          {id === 'stop' && <TemasStop marcados={temasStop} setMarcados={setTemasStop} />}
 
           <CartasTurma jogo={id} turma={turma} setTurma={setTurma} />
 

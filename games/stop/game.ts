@@ -1,7 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { acabou, chave, em, hora, lideres, limpo, livre, norm, opcao, type ComRelogio } from '../festa';
-import { LETRAS, PACOTES } from './categorias';
+import { LETRAS, temasDe } from './categorias';
 import { meta } from './meta';
 
 export type Fase = 'espera' | 'escrever' | 'parando' | 'votar' | 'placar' | 'fim';
@@ -75,15 +75,12 @@ export const StopGame: Game<StopState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
   disableUndo: true,
-  setup: ({ ctx }, d?: unknown) => {
-    const pac = (d as { categorias?: unknown } | null | undefined)?.categorias;
-    return {
+  setup: ({ ctx }, d?: unknown) => ({
       fase: 'espera', rodada: 0, rodadas: opcao(d, 'rodadas', 5, 1, 15), segundos: opcao(d, 'segundos', 90, 30, 300),
-      categorias: PACOTES[typeof pac === 'string' && Object.hasOwn(PACOTES, pac) ? pac : 'classico'].itens,
+      categorias: temasDe(d),
       letra: '', sorteio: [], respostas: Object.fromEntries(ctx.playOrder.map((p) => [p, []])), feitas: {}, quemParou: null, cat: 0, contra: {}, pronto: [], notas: {},
       pontos: Object.fromEntries(ctx.playOrder.map((p) => [p, 0])), fim: null,
-    };
-  },
+  }),
   turn: { activePlayers: ActivePlayers.ALL },
   playerView: ({ G, playerID }) => {
     const oculto = G.fase === 'escrever' || G.fase === 'parando';

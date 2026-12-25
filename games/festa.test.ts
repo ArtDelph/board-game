@@ -126,6 +126,12 @@ describe('stop', () => {
     c.j('0', 'proxima');
     expect(c.ctx.gameover.vencedores).toEqual(['0', '1']);
   });
+  it('temas escolhidos e criados: limpa, tira repetido e limita', () => {
+    const cats = (categorias: unknown) => cena(StopGame, 2, undefined, { categorias }).G.categorias;
+    expect(cats(['Animal', ' animal ', 'Coisa de  vó', 5, null, ''])).toEqual(['Animal', 'Coisa de vó']);
+    expect(cats(Array.from({ length: 40 }, (_, i) => `t${i}`))).toHaveLength(12);
+    for (const x of [['Só um'], [], {}, 7, 'toString']) expect(cats(x)).toHaveLength(8);
+  });
   it('só uma resposta vale 15', () => {
     const c = cena(StopGame, 2, undefined, { categorias: 'rapido' });
     c.j('0', 'comecar'); preencher(c, '0', 'a'); passar(91); c.j('0', 'tempo'); c.j('0', 'pronto', 0); c.j('1', 'pronto', 0);

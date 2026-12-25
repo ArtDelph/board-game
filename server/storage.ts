@@ -96,8 +96,9 @@ export class PgStorage extends Sync {
     const r: any = {};
     if (opts.state) r.state = this.state.get(id);
     if (opts.metadata) r.metadata = this.metadata.get(id);
-    if (opts.log) r.log = this.log.get(id) ?? [];
-    if (opts.initialState) r.initialState = this.initial.get(id);
+    // O histórico vai para todos: `redact` esconde de cada um os argumentos das jogadas dos outros.
+    if (opts.log) r.log = (this.log.get(id) ?? []).map((l) => ({ ...l, redact: true }));
+    // `initialState` fica de fora: o boardgame.io o manda sem filtro (mãos, baralho e semente) a quem entra, e a tela não usa.
     return r;
   }
   listMatches(opts?: any): string[] {

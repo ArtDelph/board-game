@@ -166,3 +166,10 @@
   .hp *,.hp-btn,.ficha{transition:none!important}
   .ficha{transform:none}
 }
+/* Temas do Stop */
+.ts-grupo{display:grid;gap:6px}.ts-grupo>strong{font-size:.9rem}
+.ts-lista{display:flex;flex-wrap:wrap;gap:8px}.ts-item{display:inline-flex;max-width:100%}
+.ts-tema,.ts-atalho,.ts-x{min-height:40px;padding:5px 13px;border:2px solid #1b225055;border-radius:999px;background:#fff;color:#1b2250;font:600 .9rem 'DM Sans',sans-serif;cursor:pointer}
+.ts-tema[aria-pressed=true]{border-color:#1b2250;background:#f2b632}.ts-tema:disabled{opacity:.5;cursor:default}
+.ts-atalho{border-style:dashed;border-color:#1b2250;background:transparent}.ts-x{margin-left:4px;padding:0;width:40px;flex:none;font-size:1.1rem}
+.ts-novo{display:flex;gap:8px}.ts-novo input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:500 1rem 'DM Sans',sans-serif}
