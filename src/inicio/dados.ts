@@ -19,7 +19,7 @@ export const CAPAS: Record<string, string> = {
 
 export type Tipo = 'blefe' | 'caos' | 'baralho' | 'tabuleiro';
 export const TIPOS: { id: Tipo; nome: string }[] = [
-  { id: 'blefe', nome: 'Blefe e conversa' }, { id: 'caos', nome: 'Cartas malucas' }, { id: 'baralho', nome: 'Baralho' }, { id: 'tabuleiro', nome: 'Tabuleiro' },
+  { id: 'blefe', nome: 'Blefe e festa' }, { id: 'caos', nome: 'Cartas malucas' }, { id: 'baralho', nome: 'Baralho' }, { id: 'tabuleiro', nome: 'Tabuleiro' },
 ];
 
 /** Tipo e uma frase que diz como é jogar. */
@@ -30,6 +30,10 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   saboteur: ['blefe', 'Cavem até o ouro. Alguém está sabotando.'],
   dixit: ['blefe', 'Dê uma pista que só parte da mesa entenda.'],
   ito: ['blefe', 'Ponham números secretos em ordem só conversando.'],
+  impostor: ['blefe', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
+  stop: ['blefe', 'Uma letra, várias categorias e a pressa de gritar Stop.'],
+  elo: ['blefe', 'Duas equipes: uma dica só para ligar várias palavras.'],
+  rabisco: ['blefe', 'Desenhe no susto e adivinhe antes dos outros.'],
   'exploding-kittens': ['caos', 'Compre cartas e torça para não explodir.'],
   unstable: ['caos', 'Versão da casa: modos próprios e pacotes em português.'],
   'unstable-oficial': ['caos', 'Cartas oficiais, com escolha de edição e expansões.'],

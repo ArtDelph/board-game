@@ -1,0 +1,43 @@
+// Apoio dos jogos de festa (Impostor, Stop, Elo e Rabisco): texto, relógio e pontuação.
+
+/** Sem acento, maiúscula nem pontuação. */
+export const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Igual a `norm`, sem espaços: "guarda-chuva" = "Guarda chuva". */
+export const chave = (s: string) => norm(s).replace(/ /g, '');
+/** Texto vindo do navegador: só string, sem espaço sobrando e com tamanho máximo. */
+export const limpo = (t: unknown, max: number) => (typeof t === 'string' ? t.slice(0, max * 4).replace(/\s+/g, ' ').trim().slice(0, max) : '');
+
+/** Uma letra a mais, a menos ou trocada (só em palavras de 4 letras ou mais). */
+export function quase(a: string, b: string): boolean {
+  const x = chave(a), y = chave(b);
+  if (x === y || Math.min(x.length, y.length) < 4 || Math.abs(x.length - y.length) > 1) return false;
+  let i = 0;
+  while (i < x.length && x[i] === y[i]) i++;
+  const [p, q] = x.length >= y.length ? [x, y] : [y, x];
+  return p.slice(i + 1) === (p.length === q.length ? q.slice(i + 1) : q.slice(i));
+}
+
+/** Número de uma opção da sala (vem do cliente): dentro do limite ou o padrão. */
+export const opcao = (d: unknown, k: string, padrao: number, min: number, max: number) => {
+  const v = Number((d as Record<string, unknown> | null | undefined)?.[k] ?? NaN);
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : padrao;
+};
+
+export interface ComRelogio {
+  /** Hora do servidor (ms) em que a etapa atual acaba; null = sem limite. */
+  fim: number | null;
+  /** Hora do servidor quando este estado foi enviado (só na visão do jogador). */
+  agora?: number;
+}
+export const em = (segundos: number) => Date.now() + segundos * 1000;
+/** Hora do servidor na visão. No navegador a visão roda de novo sobre o estado já filtrado e a hora recebida é mantida. */
+export const hora = (G: ComRelogio) => G.agora ?? Date.now();
+export const acabou = (G: ComRelogio) => G.fim !== null && Date.now() >= G.fim;
+
+/** Todos agem ao mesmo tempo: roda só no servidor e não descarta jogada que chegou junto com outra. `redact`: não vai no histórico dos outros. */
+export const livre = (move: unknown, redact = false) => ({ move: move as any, client: false as const, ignoreStaleStateID: true, redact });
+
+export const lideres = (pontos: Record<string, number>) => {
+  const max = Math.max(...Object.values(pontos));
+  return Object.keys(pontos).filter((p) => pontos[p] === max);
+};

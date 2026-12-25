@@ -24,6 +24,10 @@ import { meta as pifeMeta } from './pife/meta';
 import { meta as trucomineiroMeta } from './trucomineiro/meta';
 import { meta as loveletterMeta } from './loveletter/meta';
 import { meta as mochilaoMeta } from './mochilao/meta';
+import { meta as impostorMeta } from './impostor/meta';
+import { meta as stopMeta } from './stop/meta';
+import { meta as eloMeta } from './elo/meta';
+import { meta as rabiscoMeta } from './rabisco/meta';
 import { meta as livreMeta } from './livre/meta';
 import { meta as vitrineMeta } from './vitrine/meta';
 import { meta as viraviraMeta } from './viravira/meta';
@@ -48,6 +52,10 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: unstableSoloMeta },
   { meta: ekMeta },
   { meta: itoMeta },
+  { meta: impostorMeta },
+  { meta: stopMeta },
+  { meta: eloMeta },
+  { meta: rabiscoMeta },
   { meta: trucoMeta },
   { meta: buracoMeta },
   { meta: suecaMeta },

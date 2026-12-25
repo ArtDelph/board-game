@@ -1,0 +1,31 @@
+/* Mesa dos jogos de festa. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas. */
+.fs-mesa{height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.fs-mesa>*{flex:none}
+html[data-pano] .fs-mesa{background-origin:border-box!important}
+.fs-mesa p{margin:0}.fs-mesa h3{margin:0 0 8px;font:600 1.1rem/1.2 'Fraunces',Georgia,serif}
+.fs-topo{text-align:center;max-width:100%}.fs-topo h2{margin:0 0 4px;font:600 1.5rem/1.1 'Fraunces',Georgia,serif}
+.fs-linha{display:flex;gap:8px;align-items:center;justify-content:center}
+.fs-status{padding:5px 14px;border:2px solid #1b2250;border-radius:18px;background:#fffdf7;box-shadow:0 2px 0 #1b2250;font-weight:700}
+.fs-seg{flex:none;min-width:46px;box-sizing:border-box;padding:5px 8px;border:2px solid #1b2250;border-radius:999px;background:#f2b632;font-weight:700;font-variant-numeric:tabular-nums}
+.fs-seg[data-fim]{background:#b93420;color:#fff}
+.fs-mesa .fs-extra{margin-top:6px;font-size:.88rem;color:#4a5076}.fs-mudo{font-size:.88rem;color:#4a5076}
+.fs-assentos{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1000px}
+.fs-assentos li{display:flex;align-items:center;gap:7px;max-width:100%;box-sizing:border-box;padding:4px 12px;border:2px solid #1b2250;border-radius:999px;background:#fffdf7;font-size:.88rem}
+.fs-assentos strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}.fs-assentos li[data-eu] strong{font-weight:800}
+.fs-assentos span{font-weight:700;font-variant-numeric:tabular-nums}.fs-assentos span b{color:#2a6b3d}
+.fs-assentos em{font-style:normal;font-size:.76rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#1b2250;color:#fffdf7}
+.fs-assentos li[data-vez]{background:#f2b632}
+.fs-cartao{width:min(760px,100%);box-sizing:border-box;padding:14px 16px;border:3px solid #1b2250;border-radius:14px;background:#fffdf7;box-shadow:0 4px 0 #1b2250;text-align:center}
+.fs-comecar{display:grid;gap:10px;justify-items:center}
+.fs-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.fs-btn{min-height:44px;font:700 1rem 'DM Sans',sans-serif;padding:8px 18px;border-radius:999px;border:2px solid #1b2250;background:#f2b632;color:#1b2250;cursor:pointer;box-shadow:0 3px 0 #1b2250;touch-action:manipulation}
+.fs-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1b2250}.fs-btn:disabled{opacity:.5;cursor:default}
+.fs-btn--sec{background:#fffdf7}.fs-btn--verm{background:#b93420;color:#fff}.fs-btn[aria-pressed=true]{background:#1b2250;color:#fffdf7}
+.fs-form{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+.fs-form input{flex:1 1 190px;max-width:380px;min-width:0;min-height:44px;box-sizing:border-box;padding:6px 14px;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:600 1rem 'DM Sans',sans-serif}
+.fs-form select{min-height:44px;padding:6px 10px;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:700 1rem 'DM Sans',sans-serif}
+.fs-erro{flex:1 0 100%;color:#b0331c;font-weight:600;font-size:.88rem;text-align:center}
+.fs-placar{list-style:none;margin:0 auto;padding:0;max-width:420px;display:grid;gap:6px}
+.fs-placar li{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border:2px solid #1b2250;border-radius:10px;background:#f7f0df}.fs-placar li[data-lider]{background:#f2b632}
+.fs-mesa :is(button,input,select):focus-visible{outline:3px solid #d8432a;outline-offset:2px}
+@media (max-width:520px),(max-height:520px){.fs-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fs-mesa{gap:10px;padding-inline:8px}.fs-assentos li{padding:3px 9px;font-size:.82rem}}

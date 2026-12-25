@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="elo-titulo">
+<title id="elo-titulo">Elo</title>
+<rect width="320" height="200" fill="#4a74b4"/><path d="M0 0h160v200H0z" fill="#f2b632"/>
+<g stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="100" r="18" fill="#d8432a"/><path d="M50 66v-10M50 134v10M26 76l-6-6M74 76l5-5M26 124l-6 6M74 124l5 5" fill="none"/><path d="M286 116a24 24 0 1 1-20-36 20 20 0 1 0 20 36z" fill="#fffaf0"/><rect x="94" y="42" width="40" height="34" rx="6" fill="#f7d372"/><rect x="140" y="42" width="40" height="34" rx="6" fill="#fffaf0"/><rect x="186" y="42" width="40" height="34" rx="6" fill="#bfd6f2"/><rect x="94" y="84" width="40" height="34" rx="6" fill="#bfd6f2"/><rect x="140" y="84" width="40" height="34" rx="6" fill="#1b2250"/><rect x="186" y="84" width="40" height="34" rx="6" fill="#f7d372"/><rect x="94" y="126" width="40" height="34" rx="6" fill="#fffaf0"/><rect x="140" y="126" width="40" height="34" rx="6" fill="#f7d372"/><rect x="186" y="126" width="40" height="34" rx="6" fill="#bfd6f2"/><path d="M114 59q46 60 92 0M114 59q0 80 46 84" fill="none" stroke="#d8432a" stroke-width="5" stroke-dasharray="2 9"/></g>
+<circle cx="160" cy="101" r="9" fill="#f2b632"/><circle cx="160" cy="101" r="6" fill="#1b2250"/>
+</svg>

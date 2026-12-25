@@ -18,6 +18,10 @@ import { ajudaLoveLetter } from './loveletter/ajuda';
 import { ajudaViraVira } from './viravira/ajuda';
 import { ajudaImobiliaria } from './imobiliaria/ajuda';
 import { ajudaMochilao } from './mochilao/ajuda';
+import { ajudaImpostor } from './impostor/ajuda';
+import { ajudaStop } from './stop/ajuda';
+import { ajudaElo } from './elo/ajuda';
+import { ajudaRabisco } from './rabisco/ajuda';
 import { ajudaDetetive } from './detetive/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
@@ -27,6 +31,10 @@ export const ajuda: Record<string, Ajuda> = {
   viravira: ajudaViraVira,
   imobiliaria: ajudaImobiliaria,
   mochilao: ajudaMochilao,
+  impostor: ajudaImpostor,
+  stop: ajudaStop,
+  elo: ajudaElo,
+  rabisco: ajudaRabisco,
   detetive: ajudaDetetive,
   buraco: ajudaBuraco,
   sueca: ajudaSueca,

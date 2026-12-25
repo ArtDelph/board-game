@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="rabisco-titulo">
+<title id="rabisco-titulo">Rabisco</title>
+<rect width="320" height="200" fill="#b9d6bd"/>
+<g stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-4 150 100)"><rect x="54" y="28" width="190" height="142" rx="8" fill="#fffaf0"/><path d="M92 136V92l34-28 34 28v44z" fill="none" stroke="#d8432a" stroke-width="6"/><path d="M118 136v-24h16v24" fill="none" stroke="#2f74c0" stroke-width="6"/><circle cx="206" cy="62" r="13" fill="none" stroke="#f2b632" stroke-width="6"/><path d="M74 148q40-10 74 0t70-6" fill="none" stroke="#2f8f5b" stroke-width="6"/></g><g transform="rotate(38 236 118)"><path d="M224 60h24v74l-12 24-12-24z" fill="#f2b632"/><path d="M224 134h24l-12 24z" fill="#f3d3a2"/><path d="M224 60v-10q0-8 12-8t12 8v10z" fill="#d8432a"/></g></g>
+</svg>

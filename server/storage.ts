@@ -27,7 +27,18 @@ export class PgStorage extends Sync {
       this.ultimo.set(r.match_id, Number(r.atualizado) || Date.now());
     }
   }
+  /** Salvas adiadas (rabiscos): uma por sala. */
+  private adiadas = new Map<string, NodeJS.Timeout>();
+  private adiar(id: string) {
+    this.ultimo.set(id, Date.now());
+    if (this.adiadas.has(id)) return;
+    const t = setTimeout(() => { this.adiadas.delete(id); if (this.metadata.has(id)) this.salvar(id); }, 3000);
+    t.unref?.();
+    this.adiadas.set(id, t);
+  }
   private salvar(id: string) {
+    clearTimeout(this.adiadas.get(id));
+    this.adiadas.delete(id);
     this.ultimo.set(id, Date.now());
     const md = this.metadata.get(id);
     ok(sb.from('partida_estado').upsert({
@@ -42,14 +53,16 @@ export class PgStorage extends Sync {
   }
   setMetadata(id: string, md: Server.MatchData) {
     this.metadata.set(id, md);
-    this.salvar(id);
+    if (!this.adiadas.has(id)) this.salvar(id); // com salva adiada, vai junto nela
   }
   setState(id: string, state: State, deltalog?: LogEntry[]) {
-    if (deltalog && deltalog.length > 0) this.log.set(id, [...(this.log.get(id) ?? []), ...deltalog]);
+    // Rabisco: são vários traços por segundo. Ficam fora do histórico e vão ao banco juntos, a cada 3 s.
+    const traco = !!deltalog?.length && deltalog.every((l) => l.action.payload.type === 'traco');
+    if (deltalog && deltalog.length > 0 && !traco) this.log.set(id, [...(this.log.get(id) ?? []), ...deltalog]);
     this.state.set(id, state);
     const md: any = this.metadata.get(id);
     if (md?.pausadaEm !== undefined) delete md.pausadaEm; // jogada = retomou
-    this.salvar(id);
+    if (traco) this.adiar(id); else this.salvar(id);
     const go = (state.ctx as any).gameover;
     if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go, (state.G as any)?.blefes).catch(logErr);
   }

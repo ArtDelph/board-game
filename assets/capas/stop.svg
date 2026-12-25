@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="stop-titulo">
+<title id="stop-titulo">Stop</title>
+<rect width="320" height="200" fill="#bfd6f2"/>
+<g stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-6 110 110)"><rect x="40" y="34" width="130" height="138" rx="8" fill="#fffaf0"/><path d="M40 62h130M84 34v138M127 34v138M40 90h130M40 118h130M40 146h130" fill="none" stroke-width="3"/><path d="M50 76h22M94 76h20M136 76h24M50 104h18M94 104h24M50 132h24" stroke="#d8432a"/></g><path d="M202 42h50l36 36v50l-36 36h-50l-36-36V78z" fill="#d8432a"/></g>
+<path d="M205 50h44l31 31v44l-31 31h-44l-31-31V81z" fill="none" stroke="#fffaf0" stroke-width="3"/><g fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M199 92q-13-5-13 4 0 6 7 7 8 2 7 8-2 8-14 4M206 91h16M214 91v25M229 104a7 12 0 1 0 14 0a7 12 0 1 0-14 0M251 116V91h7q9 0 9 7t-9 7h-7"/></g>
+</svg>

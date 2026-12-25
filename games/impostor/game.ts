@@ -1,0 +1,159 @@
+import type { Ctx, Game } from 'boardgame.io';
+import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
+import { acabou, chave, em, hora, lideres, limpo, livre, opcao, quase, type ComRelogio } from '../festa';
+import { CATEGORIAS } from '../palavras';
+import { meta } from './meta';
+import { PARES } from './pares';
+
+// Todos recebem a mesma palavra, menos o impostor. Modo 'dica': ele sabe que é o impostor e vê a categoria.
+// Modo 'palavra': ele recebe uma palavra parecida, e ninguém (nem ele) sabe quem é o impostor.
+export type Modo = 'dica' | 'palavra';
+export type Fase = 'espera' | 'dicas' | 'voto' | 'chute' | 'resultado' | 'fim';
+export type Desfecho = 'pego' | 'escapou' | 'adivinhou';
+export interface ImpostorState extends ComRelogio {
+  fase: Fase;
+  modo: Modo;
+  rodada: number;
+  rodadas: number;
+  voltas: number;
+  /** Quantos impostores há por rodada. */
+  qtd: number;
+  categoria: string;
+  /** Até o resultado, a palavra de quem olha: null para quem assiste e para o impostor do modo 'dica'; no modo 'palavra' ele vê a parecida. */
+  palavra: string | null;
+  /** Palavra do impostor no modo 'palavra' (null até o resultado). */
+  parecida: string | null;
+  /** Até o resultado, cada um só vê a si mesmo aqui; no modo 'palavra', nem isso. */
+  impostores: string[];
+  ordem: string[];
+  pos: number;
+  dicas: { p: string; t: string }[];
+  /** Voto dos outros aparece como '' até o resultado. */
+  votos: Record<string, string>;
+  acusado: string | null;
+  chute: string | null;
+  desfecho: Desfecho | null;
+  pontos: Record<string, number>;
+  ganho: Record<string, number>;
+  usadas: string[];
+}
+type Random = { Shuffle: <T>(a: T[]) => T[] };
+type C = { G: ImpostorState; ctx: Ctx; playerID: string; random: Random };
+export const T_DICA = 45, T_VOTO = 60, T_CHUTE = 40, T_RESULTADO = 30;
+
+function sortearPalavra(G: ImpostorState, random: Random) {
+  const livres = Object.entries(CATEGORIAS).flatMap(([c, l]) => l.filter((w) => !G.usadas.includes(w)).map((w) => [c, w] as const));
+  // Sorteia primeiro a categoria, para as maiores não saírem mais.
+  G.categoria = random.Shuffle([...new Set(livres.map(([c]) => c))])[0];
+  G.palavra = random.Shuffle(livres.filter(([c]) => c === G.categoria))[0][1];
+}
+function novaRodada(G: ImpostorState, ctx: Ctx, random: Random) {
+  G.rodada += 1;
+  G.parecida = null;
+  if (G.modo === 'palavra') {
+    const par = random.Shuffle(random.Shuffle(PARES.filter((l) => !l.some((w) => G.usadas.includes(w))))[0].slice());
+    G.categoria = '';
+    [G.palavra, G.parecida] = par;
+  } else sortearPalavra(G, random);
+  G.usadas.push(G.palavra!);
+  G.impostores = random.Shuffle([...ctx.playOrder]).slice(0, G.qtd);
+  G.ordem = random.Shuffle([...ctx.playOrder]);
+  G.pos = 0;
+  G.dicas = [];
+  G.votos = {};
+  G.acusado = G.chute = G.desfecho = null;
+  G.ganho = {};
+  G.fase = 'dicas';
+  G.fim = em(T_DICA);
+}
+function dar(G: ImpostorState, t: string) {
+  G.dicas.push({ p: G.ordem[G.pos % G.ordem.length], t });
+  G.pos += 1;
+  if (G.pos >= G.ordem.length * G.voltas) { G.fase = 'voto'; G.fim = em(T_VOTO); } else G.fim = em(T_DICA);
+}
+function resolver(G: ImpostorState, d: Desfecho) {
+  G.desfecho = d;
+  G.fase = 'resultado';
+  G.fim = em(T_RESULTADO);
+  for (const p of G.ordem) {
+    const imp = G.impostores.includes(p);
+    const acertou = !imp && G.impostores.includes(G.votos[p]);
+    // Pego: a mesa ganha 1 e quem votou certo ganha mais 1. Escapou: 3 para o impostor. Pego mas adivinhou: 2 para ele.
+    const v = d === 'pego' ? (imp ? 0 : 1 + Number(acertou)) : imp ? (d === 'escapou' ? 3 : 2) : Number(acertou);
+    G.ganho[p] = v;
+    G.pontos[p] += v;
+  }
+}
+function apurar(G: ImpostorState) {
+  const n: Record<string, number> = {};
+  for (const v of Object.values(G.votos)) n[v] = (n[v] ?? 0) + 1;
+  const max = Math.max(0, ...Object.values(n));
+  const topo = Object.keys(n).filter((p) => n[p] === max);
+  G.acusado = topo.length === 1 ? topo[0] : null;
+  if (G.acusado && G.impostores.includes(G.acusado)) { G.fase = 'chute'; G.fim = em(T_CHUTE); } else resolver(G, 'escapou');
+}
+function seguir(G: ImpostorState, ctx: Ctx, random: Random) {
+  if (G.rodada >= G.rodadas) { G.fase = 'fim'; G.fim = null; } else novaRodada(G, ctx, random);
+}
+
+export const ImpostorGame: Game<ImpostorState> = {
+  name: meta.id,
+  minPlayers: meta.minPlayers,
+  maxPlayers: meta.maxPlayers,
+  disableUndo: true,
+  setup: ({ ctx }, d?: unknown) => ({
+    fase: 'espera', modo: (d as { modo?: unknown } | null | undefined)?.modo === 'palavra' ? 'palavra' : 'dica', rodada: 0, rodadas: opcao(d, 'rodadas', 5, 1, 20), voltas: opcao(d, 'voltas', 2, 1, 3),
+    // Os impostores são sempre minoria.
+    qtd: Math.min(opcao(d, 'impostores', 1, 1, 3), Math.max(1, Math.floor((ctx.numPlayers - 1) / 2))),
+    categoria: '', palavra: null, parecida: null, impostores: [], ordem: [...ctx.playOrder], pos: 0, dicas: [], votos: {}, acusado: null, chute: null, desfecho: null,
+    pontos: Object.fromEntries(ctx.playOrder.map((p) => [p, 0])), ganho: {}, usadas: [], fim: null,
+  }),
+  turn: { activePlayers: ActivePlayers.ALL },
+  playerView: ({ G, playerID }) => {
+    const aberto = G.fase === 'resultado' || G.fase === 'fim';
+    const eu = playerID ?? '';
+    const imp = G.impostores.includes(eu);
+    const minha = playerID == null ? null : !imp ? G.palavra : G.modo === 'palavra' ? G.parecida : null;
+    return {
+      ...G,
+      agora: hora(G),
+      usadas: [],
+      palavra: aberto ? G.palavra : minha,
+      parecida: aberto ? G.parecida : null,
+      impostores: aberto ? G.impostores : imp && G.modo === 'dica' ? [eu] : [],
+      votos: aberto ? G.votos : Object.fromEntries(Object.entries(G.votos).map(([p, v]) => [p, p === eu ? v : ''])),
+    };
+  },
+  moves: {
+    comecar: livre(({ G, ctx, random }: C) => { if (G.fase !== 'espera') return INVALID_MOVE; novaRodada(G, ctx, random); }),
+    dica: livre(({ G, playerID }: C, t: unknown) => {
+      const x = limpo(t, 30);
+      if (G.fase !== 'dicas' || G.ordem[G.pos % G.ordem.length] !== playerID || !chave(x)) return INVALID_MOVE;
+      if (G.dicas.some((d) => chave(d.t) === chave(x))) return INVALID_MOVE;
+      dar(G, x);
+    }),
+    /** Pode trocar enquanto faltar alguém; fecha quando todos votam. */
+    votar: livre(({ G, playerID }: C, alvo: unknown) => {
+      if (G.fase !== 'voto' || typeof alvo !== 'string' || !G.ordem.includes(alvo) || alvo === playerID) return INVALID_MOVE;
+      G.votos[playerID] = alvo;
+      if (G.ordem.every((p) => G.votos[p])) apurar(G);
+    }, true),
+    chutar: livre(({ G, playerID }: C, t: unknown) => {
+      const x = limpo(t, 40);
+      if (G.fase !== 'chute' || playerID !== G.acusado || !chave(x)) return INVALID_MOVE;
+      G.chute = x;
+      resolver(G, chave(x) === chave(G.palavra!) || quase(x, G.palavra!) ? 'adivinhou' : 'pego');
+    }),
+    proxima: livre(({ G, ctx, random }: C) => { if (G.fase !== 'resultado') return INVALID_MOVE; seguir(G, ctx, random); }),
+    /** Qualquer navegador avisa que o tempo acabou; quem confere é o relógio do servidor. */
+    tempo: livre(({ G, ctx, random }: C) => {
+      if (!acabou(G)) return INVALID_MOVE;
+      if (G.fase === 'dicas') dar(G, '');
+      else if (G.fase === 'voto') apurar(G);
+      else if (G.fase === 'chute') resolver(G, 'pego');
+      else if (G.fase === 'resultado') seguir(G, ctx, random);
+      else return INVALID_MOVE;
+    }),
+  },
+  endIf: ({ G }) => (G.fase === 'fim' ? { vencedores: lideres(G.pontos) } : undefined),
+};

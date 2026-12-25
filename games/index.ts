@@ -50,6 +50,14 @@ import { meta as loveletterMeta } from './loveletter/meta';
 import { LoveLetterGame } from './loveletter/game';
 import { meta as mochilaoMeta } from './mochilao/meta';
 import { MochilaoGame } from './mochilao/game';
+import { meta as impostorMeta } from './impostor/meta';
+import { ImpostorGame } from './impostor/game';
+import { meta as stopMeta } from './stop/meta';
+import { StopGame } from './stop/game';
+import { meta as eloMeta } from './elo/meta';
+import { EloGame } from './elo/game';
+import { meta as rabiscoMeta } from './rabisco/meta';
+import { RabiscoGame } from './rabisco/game';
 import { meta as livreMeta } from './livre/meta';
 import { LivreGame } from './livre/game';
 import { meta as vitrineMeta } from './vitrine/meta';
@@ -81,6 +89,10 @@ export const games: GameEntry[] = [
   { meta: unstableSoloMeta, game: UnstableSoloGame },
   { meta: ekMeta, game: ExplodingKittensGame },
   { meta: itoMeta, game: ItoGame },
+  { meta: impostorMeta, game: ImpostorGame },
+  { meta: stopMeta, game: StopGame },
+  { meta: eloMeta, game: EloGame },
+  { meta: rabiscoMeta, game: RabiscoGame },
   { meta: trucoMeta, game: TrucoGame },
   { meta: buracoMeta, game: BuracoGame },
   { meta: suecaMeta, game: SuecaGame },

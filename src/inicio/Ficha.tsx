@@ -5,6 +5,7 @@ import { PACOTES, validarPacotes } from '../../games/unstable/pacotes';
 import { MODOS, validarModo, type Modo } from '../../games/unstable/modos';
 import { PACOTES as PACOTES_UO, validarPacotes as validarPacotesUo, pacotesPadrao as pacotesPadraoUo } from '../../games/unstable-oficial/pacotes';
 import { BARALHOS, EXPANSOES, validarSetup as validarEk, limiteJog } from '../../games/exploding-kittens/cartas';
+import { PACOTES as PACOTES_STOP } from '../../games/stop/categorias';
 import { ComoJogar } from '../ComoJogar';
 import { CartasTurma, setupTurma, type Turma } from '../CartasTurma';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from '../CoupOpcoes';
@@ -30,6 +31,10 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   pife: [{ k: 'curinga', nome: 'Curinga', padrao: 'joker', sel: [['nenhum', 'Sem curinga'], ['joker', 'Coringas'], ['joker2', 'Coringas e 2']] }, { k: 'alvo', nome: 'Limite de pontos', padrao: 100, num: [20, 500, 10] }],
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
+  impostor: [{ k: 'modo', nome: 'O impostor recebe', padrao: 'dica', sel: [['dica', 'Só uma dica (a categoria)'], ['palavra', 'Outra palavra parecida']] }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 20, 1] }, { k: 'voltas', nome: 'Dicas por pessoa', padrao: 2, num: [1, 3, 1] }, { k: 'impostores', nome: 'Impostores (sempre minoria)', padrao: 1, num: [1, 3, 1] }],
+  stop: [{ k: 'categorias', nome: 'Categorias', padrao: 'classico', sel: Object.entries(PACOTES_STOP).map(([k, p]) => [k, p.nome]) }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
+  elo: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 120, num: [0, 300, 30] }],
+  rabisco: [{ k: 'voltas', nome: 'Desenhos por pessoa', padrao: 2, num: [1, 5, 1] }, { k: 'segundos', nome: 'Segundos por desenho', padrao: 90, num: [40, 180, 10] }],
   livre: [{ k: 'curingas', nome: 'Incluir 2 curingas no baralho', padrao: false }],
   maumau: [{ k: 'maumau', nome: 'Exigir "Mau-Mau!" na penúltima carta', padrao: true }],
   imobiliaria: [{ k: 'rodadas', nome: 'Rodadas (0 = até só sobrar um)', padrao: 30, num: [0, 100, 5] }, { k: 'leilao', nome: 'Leilão quando alguém não compra', padrao: true }],

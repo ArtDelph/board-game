@@ -1,0 +1,9 @@
+/** Palavras com mais de um sentido ou muitas ligações possíveis. */
+export const PALAVRAS_ELO = ('manga, banco, pena, coroa, ponte, folha, cabo, raiz, planta, rede, bateria, estrela, corrente, chave, macaco, vela, prato, papel, linha, ponto, massa, nota, carta, dama, torre, cavalo, bispo, rainha, copa, ouro, ' +
+  'espada, pau, fogo, gelo, praia, areia, onda, barco, porto, farol, ilha, tesouro, mapa, bússola, pirata, gancho, garrafa, rolha, vinho, uva, café, leite, queijo, rato, gato, cachorro, osso, galo, ovo, ninho, ' +
+  'árvore, floresta, onça, rio, peixe, anzol, isca, lago, chuva, raio, trovão, nuvem, avião, asa, borboleta, flor, abelha, mel, urso, inverno, neve, casaco, botão, agulha, tecido, seda, aranha, teia, mosca, sapo, ' +
+  'príncipe, castelo, dragão, cavaleiro, escudo, guerra, tanque, soldado, bomba, relógio, tempo, duna, deserto, camelo, pirâmide, múmia, museu, quadro, tinta, pincel, parede, tijolo, casa, porta, janela, cortina, teatro, palco, ator, máscara, ' +
+  'carnaval, samba, escola, prova, lápis, borracha, pneu, carro, motor, óleo, cozinha, panela, faca, corte, cabelo, pente, espelho, vidro, copo, água, piscina, mergulho, concha, pérola, colar, pescoço, girafa, zebra, listra, camisa, ' +
+  'futebol, gol, trave, juiz, apito, trem, trilho, estação, rádio, música, disco, planeta, lua, foguete, piloto, corrida, bandeira, país, selva, cobra, veneno, remédio, hospital, enfermeira, agente, segredo, cofre, senha, computador, vírus, ' +
+  'campo, milho, pipoca, cinema, filme, câmera, foto, moldura, dente, escova, pasta, dinheiro, moeda, poço, balde, corda, sino, igreja, anel, noiva, bolo, festa, balão, circo, palhaço, nariz, óculos, livro, página, capa, ' +
+  'chapéu, mágico, coelho, cenoura, horta, terra, minhoca, buraco, túnel, montanha, eco, voz, telefone, fio, poste, luz, sombra, fantasma, lençol, cama, sonho, padaria, forno, pizza, fatia, limão, sal, mina, diamante, baralho').split(', ');
