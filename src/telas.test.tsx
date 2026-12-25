@@ -27,6 +27,14 @@ it('tela inicial abre com o catálogo', async () => {
   const html = renderToString(<Lobby />);
   expect(html).toContain('Quantos vão');
   expect(html).toContain('4 pessoas');
+  const cartoes = (h: string) => h.match(/class="hp-jogo"/g)!.length;
+  localStorage.setItem('bg:todos', '1');
+  const tudo = renderToString(<Lobby />);
+  localStorage.removeItem('bg:todos');
+  expect(tudo).toContain('Todos os jogos');
+  expect(cartoes(tudo)).toBe(games.length);
+  expect(cartoes(tudo)).toBeGreaterThan(cartoes(html));
+  expect(tudo).not.toContain('data-fora');
 });
 
 it.each(games.map((g) => [g.meta.id, g] as const))('%s: a ficha e a mesa abrem para cada jogador e para quem assiste', async (id, { game, meta }) => {

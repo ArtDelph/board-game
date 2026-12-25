@@ -111,14 +111,16 @@ export function Lobby() {
   const [n, setNSalvo] = useState(lerN);
   const [tipo, setTipo] = useState<Tipo | ''>('');
   const [busca, setBusca] = useState('');
-  const [todos, setTodos] = useState(false);
+  const [todos, setTodosSalvo] = useState(() => localStorage.getItem('bg:todos') === '1');
+  const setTodos = (v: boolean) => { setTodosSalvo(v); try { localStorage.setItem('bg:todos', v ? '1' : ''); } catch { /* so nesta visita */ } };
   const [aberto, setAberto] = useState('');
   const [roleta, setRoleta] = useState('');
   const { fav } = usePrefs();
   const giro = useRef(0);
   const parar = () => { clearTimeout(giro.current); setRoleta(''); };
   useEffect(() => () => clearTimeout(giro.current), []);
-  const setN = (v: number) => { parar(); setNSalvo(v); try { localStorage.setItem('bg:pessoas', String(v)); } catch { /* so nesta visita */ } };
+  // Tocar numa cadeira volta a filtrar por pessoas.
+  const setN = (v: number) => { parar(); setTodos(false); setNSalvo(v); try { localStorage.setItem('bg:pessoas', String(v)); } catch { /* so nesta visita */ } };
 
   const termo = semAcento(busca);
   const ordenar = (l: typeof games) => [...l].sort((a, b) => Number(fav.includes(b.meta.id)) - Number(fav.includes(a.meta.id)) || a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
@@ -163,6 +165,7 @@ export function Lobby() {
             <p>Toque numa cadeira e veja o que dá para jogar. Escolha o jogo, crie a sala e mande o link.</p>
             <div className="hp-cta">
               <button type="button" className="hp-btn hp-btn--vermelho" onClick={sortear} disabled={!!roleta || !cabem.some((g) => g.meta.id !== 'livre')}>{roleta ? 'Sorteando…' : 'Sortear um jogo'}</button>
+              <a className="hp-btn" href="#jogos" onClick={() => { setTodos(true); setBusca(''); setTipo(''); }}>Ver todos os jogos</a>
               <Aparencia />
             </div>
           </div>
@@ -171,6 +174,12 @@ export function Lobby() {
 
         <section id="jogos" className="hp-sec" aria-labelledby="jogos-tit">
           <h2 id="jogos-tit">{termo ? 'Resultado da busca' : todos ? 'Todos os jogos' : <>Para <em>{pessoas}</em></>}</h2>
+          {!termo && (
+            <div className="hp-chips hp-quem" role="group" aria-label="Quais jogos mostrar">
+              <button type="button" aria-pressed={!todos} onClick={() => setTodos(false)}>Para {pessoas} ({cabem.length})</button>
+              <button type="button" aria-pressed={todos} onClick={() => setTodos(true)}>Qualquer número ({doTipo.length})</button>
+            </div>
+          )}
           <div className="hp-filtros">
             <div className="hp-chips" role="group" aria-label="Tipo de jogo">
               <button type="button" aria-pressed={!tipo} onClick={() => setTipo('')}>Tudo</button>
@@ -183,7 +192,7 @@ export function Lobby() {
             {lista.map((g, i) => {
               const m = g.meta, f = fav.includes(m.id), ok = cabe(m, n);
               return (
-                <li key={m.id} className="hp-jogo" data-tipo={SOBRE[m.id]?.[0]} data-fora={!ok || undefined} style={{ '--i': Math.min(i, 12) } as CSSProperties}>
+                <li key={m.id} className="hp-jogo" data-tipo={SOBRE[m.id]?.[0]} data-fora={(!ok && !todos) || undefined} style={{ '--i': Math.min(i, 12) } as CSSProperties}>
                   <button type="button" className="hp-jogo__abrir" aria-haspopup="dialog" onClick={() => { parar(); setAberto(m.id); }}>
                     <span className="hp-jogo__img">{CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}</span>
                     <span className="hp-jogo__txt"><strong>{m.nome}</strong><span>{SOBRE[m.id]?.[1]}</span><b>{faixa(m)}</b></span>
@@ -194,7 +203,7 @@ export function Lobby() {
               );
             })}
           </ul>
-          {!termo && fora > 0 && <button type="button" className="hp-btn hp-mais" aria-pressed={todos} onClick={() => setTodos(!todos)}>{todos ? `Só os que cabem ${pessoas}` : `Ver também ${fora === 1 ? 'o jogo' : `os ${fora} jogos`} para outro número`}</button>}
+          {!termo && !todos && fora > 0 && <button type="button" className="hp-btn hp-mais" onClick={() => setTodos(true)}>{`Ver também ${fora === 1 ? 'o jogo' : `os ${fora} jogos`} para outro número`}</button>}
         </section>
 
         <CriarGrupo />
