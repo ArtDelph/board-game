@@ -23,7 +23,7 @@ export function TrucoMineiroBoard({ G, ctx, moves, playerID, matchData }: BoardP
     : G.etapa === 'dez' ? (dezMeu ? 'Mão de dez: veja as cartas do parceiro. Jogar valendo 4 ou correr?' : `${nomeTime(G.dezTime!)} decide a mão de dez…`)
     : G.pedido ? (respondendo ? `${GRITO[G.pedido.valor]} ${nome(G.pedido.por)} pediu ${G.pedido.valor}. Responda!` : `${nome(G.pedido.por)} pediu ${GRITO[G.pedido.valor]} Aguardando resposta…`)
     : G.semTruco && G.rodadas.length === 0 && G.mesa.length === 0 ? (minhaVez ? 'Mão de ferro (sem truco). Sua vez' : `Mão de ferro (sem truco). ${nome(G.vez)} está jogando…`)
-    : minhaVez ? 'Sua vez de jogar' : `${nome(G.vez)} está jogando…`;
+    : minhaVez ? `Sua vez: jogue uma carta${podeTruco ? (G.valor < 3 ? ' ou peça truco' : ' ou aumente a aposta') : ''}` : `${nome(G.vez)} está jogando…`;
 
   return (
     <MesaTruco titulo="Truco Mineiro" G={G} ordem={ctx.playOrder} eu={eu} nome={nome} time={(p) => timeDe(G, p)} status={status} fim={G.etapa === 'fim'}

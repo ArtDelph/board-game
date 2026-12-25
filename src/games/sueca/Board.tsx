@@ -28,7 +28,7 @@ export function SuecaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Su
   const saida = !G.fechada && G.vaza[0] ? (naipeDe(G.vaza[0].c) as Naipe) : null;
   const status = ctx.gameover ? `Fim de jogo: ${nome(ctx.gameover.winner)} e ${nome(String(Number(ctx.gameover.winner) + 2))} venceram!`
     : !jogando ? `Fim da mão: ${G.pontos[0]} x ${G.pontos[1]} pontos`
-    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : 'Sua vez')
+    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : !saida ? 'Sua vez: abra a vaza' : ok.some((c) => naipeDe(c) === saida) ? `Sua vez: siga ${NOME_NAIPE[saida]}` : `Sua vez: sem ${NOME_NAIPE[saida]}, jogue qualquer uma`)
     : levou ? `${nome(levou)} levou a vaza e joga` : `Vez de ${nome(ctx.currentPlayer)}`;
   const trunfo = faceDe(G.trunfoCarta);
   const meu = dupla(eu), deles = 1 - meu;

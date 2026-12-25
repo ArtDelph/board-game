@@ -26,8 +26,8 @@ export function BlackjackBoard({ G, ctx, moves, playerID, matchData }: BoardProp
   const add = (n: number) => setVal((v) => Math.min(fichas, v + n));
 
   const status = ctx.gameover ? `Fim de jogo: ${nome(ctx.gameover.winner)} terminou com mais fichas`
-    : G.fase === 'apostas' ? (apostando ? 'Faça sua aposta' : `Aguardando: ${faltam.map(nome).join(', ')}`)
-    : G.fase === 'jogando' ? (minhaVez ? (G.maos[eu].length > 1 ? `Sua vez: mão ${G.vezMao + 1} de ${G.maos[eu].length}` : 'Sua vez') : `Vez de ${nome(G.vez)}`)
+    : G.fase === 'apostas' ? (apostando ? 'Escolha as fichas e confirme a aposta' : `Aguardando: ${faltam.map(nome).join(', ')}`)
+    : G.fase === 'jogando' ? (minhaVez ? `Sua vez${G.maos[eu].length > 1 ? ` (mão ${G.vezMao + 1} de ${G.maos[eu].length})` : ''}: peça carta ou pare${mh ? ` com ${total(mh.c)}` : ''}` : `Vez de ${nome(G.vez)}`)
     : total(G.banca) > 21 ? `A banca estourou com ${total(G.banca)}` : `Fim da rodada: a banca fez ${total(G.banca)}`;
 
   return (

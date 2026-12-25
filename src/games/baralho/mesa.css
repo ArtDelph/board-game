@@ -57,6 +57,7 @@
 .mao__leque { position: relative; margin-top: 14px; }
 .mao__carta { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; border-radius: 7px; line-height: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .3s cubic-bezier(.2, .9, .25, 1); }
 .mao__carta[data-parada] { cursor: default; }
+.mao__carta[data-pode] .cm .carta-fr { outline: 3px solid var(--ouro); }
 .mao__carta .cm { transition: transform .18s cubic-bezier(.2, .9, .25, 1); }
 .mao__carta[aria-pressed=true] .cm { transform: translateY(-12px); }
 .mao__carta[aria-pressed=true] .cm .carta-fr { outline: 3px solid var(--verm); }

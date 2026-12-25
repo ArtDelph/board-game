@@ -69,9 +69,10 @@ export function PoquerBoard({ G, ctx, moves, playerID, matchData }: BoardProps<P
   const fichas = (p: string) => (G.fichas[p] === 0 ? (vivo(p) ? 'All-in' : 'Eliminado') : `${G.fichas[p]}`);
 
   const vencedores = fim && G.resultado ? Object.entries(G.resultado.ganhos).filter(([, x]) => x > 0) : [];
+  const falta = Math.min(Math.max(0, G.atual - (G.ap[eu] ?? 0)), G.fichas[eu] ?? 0);
   const status = ctx.gameover ? `Fim de jogo: ${nome(ctx.gameover.winner)} ficou com todas as fichas`
     : fim ? (vencedores.length === 1 ? `${nome(vencedores[0][0])} ganha ${vencedores[0][1]}` : 'Pote dividido')
-    : minha ? 'Sua vez' : `Vez de ${nome(ctx.currentPlayer)}`;
+    : minha ? (falta ? `Sua vez: pague ${falta}${G.fichas[eu] > falta ? ', aumente' : ''} ou desista` : 'Sua vez: passe sem pagar ou aposte') : `Vez de ${nome(ctx.currentPlayer)}`;
   const minhaMao = vivo(eu) ? G.maos[eu] ?? [] : [];
 
   return (

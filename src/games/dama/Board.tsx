@@ -34,7 +34,7 @@ export function DamaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Est
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? (id === '0' ? 'Brancas' : 'Pretas');
   const status = resultado
     ? resultado.tipo === 'vitoria' ? `${nome(resultado.vencedor === 'w' ? '0' : '1')} venceu!` : 'Empate'
-    : minhaVez ? (sel !== null ? 'Toque na casa de destino' : obrigatoria ? 'Captura obrigatória: use uma peça marcada' : 'Sua vez: toque numa peça')
+    : minhaVez ? (sel !== null ? 'Toque na casa de destino' : obrigatoria ? 'Captura obrigatória: use uma peça marcada' : 'Sua vez: toque numa peça marcada')
     : `Vez de ${nome(G.vez === 'w' ? '0' : '1')}`;
   const faixa = (id: string) => {
     const cor = id === '0' ? 'w' : 'b', rival = cor === 'w' ? 'b' : 'w';
@@ -59,7 +59,7 @@ export function DamaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Est
         sel={sel}
         destinos={destinos}
         ultimo={G.ultimo}
-        moveis={minhaVez && obrigatoria && sel === null ? new Set(lances.map((l) => l.de)) : undefined}
+        moveis={minhaVez && sel === null ? new Set(lances.map((l) => l.de)) : undefined}
         onClick={clicar}
         rotulo="Tabuleiro de dama"
       />

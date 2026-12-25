@@ -23,7 +23,7 @@ export function TrucoBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Tr
     : G.etapa === 'onze' ? (onzeMeu ? 'Mão de onze: jogar valendo 3 ou correr?' : `${nomeTime(G.onzeTime!)} decide a mão de onze…`)
     : G.pedido ? (respondendo ? `${GRITO[G.pedido.valor]} ${nome(G.pedido.por)} pediu ${G.pedido.valor}. Responda!` : `${nome(G.pedido.por)} pediu ${GRITO[G.pedido.valor]} Aguardando resposta…`)
     : G.semTruco && G.rodadas.length === 0 && G.mesa.length === 0 && G.valor === 1 ? (minhaVez ? 'Mão de ferro (sem truco). Sua vez' : `Mão de ferro (sem truco). ${nome(G.vez)} está jogando…`)
-    : minhaVez ? 'Sua vez de jogar' : `${nome(G.vez)} está jogando…`;
+    : minhaVez ? `Sua vez: jogue uma carta${podeTruco ? (G.valor < 3 ? ' ou peça truco' : ' ou aumente a aposta') : ''}` : `${nome(G.vez)} está jogando…`;
 
   return (
     <MesaTruco titulo="Truco Paulista" G={G} ordem={ctx.playOrder} eu={eu} nome={nome} time={(p) => timeDe(G, p)} status={status} fim={G.etapa === 'fim'}

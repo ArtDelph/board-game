@@ -41,7 +41,7 @@ export function XadrezBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
   const status = resultado
     ? resultado.tipo === 'mate' ? `Xeque-mate! ${nome(resultado.vencedor === 'w' ? '0' : '1')} venceu` : `Empate: ${MOTIVO[resultado.tipo].toLowerCase()}`
     : promo ? 'Escolha a peça da promoção'
-    : minhaVez ? (xeque ? 'Xeque! Proteja o seu rei' : sel !== null ? 'Toque na casa de destino' : 'Sua vez: toque numa peça')
+    : minhaVez ? (xeque ? 'Xeque! Proteja o seu rei' : sel !== null ? 'Toque na casa de destino' : 'Sua vez: toque numa peça marcada')
     : `Vez de ${nome(G.vez === 'w' ? '0' : '1')}${xeque ? ' (em xeque)' : ''}`;
   const faixa = (id: string) => {
     const cor = id === '0' ? 'w' : 'b';
@@ -66,6 +66,7 @@ export function XadrezBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
         sel={promo?.de ?? sel}
         destinos={destinos}
         ultimo={G.ultimo}
+        moveis={minhaVez && sel === null && !promo ? new Set(lances.map((l) => l.de)) : undefined}
         alerta={xeque ? G.tab.indexOf(`${G.vez}K`) : null}
         onClick={clicar}
         rotulo="Tabuleiro de xadrez"

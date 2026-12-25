@@ -42,8 +42,8 @@ export function FodinhaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
   const status = ctx.gameover ? (ctx.gameover.winner !== undefined ? `Fim de jogo: ${nome(ctx.gameover.winner)} venceu!` : 'Fim de jogo: empate')
     : fim ? 'Fim da rodada'
-    : G.etapa === 'apostando' ? (minha ? 'Sua vez de apostar' : `${nome(ctx.currentPlayer)} aposta`)
-    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : 'Sua vez de jogar')
+    : G.etapa === 'apostando' ? (minha ? 'Sua vez: aposte quantas vazas vai fazer' : `${nome(ctx.currentPlayer)} aposta`)
+    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : 'Sua vez: jogue qualquer carta')
     : levou ? `${nome(levou)} levou a vaza e joga` : `Vez de ${nome(ctx.currentPlayer)}`;
   const meta = (p: string) => (!entrou(p) ? null : p in G.apostas ? <span title="Vazas feitas / apostadas">fez <b>{G.feitas[p]}/{G.apostas[p]}</b></span> : G.etapa === 'apostando' ? 'sem aposta' : null);
   const dica = G.n === 1 && !fim && mao.length ? 'Rodada de 1 carta: você não vê a sua.' : minhaJogada ? (escolhida ? 'Toque de novo para jogar.' : 'Pode jogar qualquer carta.') : '';

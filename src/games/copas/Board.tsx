@@ -34,14 +34,14 @@ export function CopasBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Co
     else setSel([c]);
   };
 
+  const abre = G.fechada || G.vaza.length === 0;
+  const saida = !abre ? (naipeDe(G.vaza[0].c) as Naipe) : null;
   const status = ctx.gameover ? `Fim de jogo: ${(ctx.gameover.vencedores as string[]).map(nome).join(' e ')} venceu!`
     : fim ? (G.lua ? `${nome(G.lua)} atirou na lua! Os outros somam 26.` : 'Fim da mão')
     : G.etapa === 'passe' ? (minha ? `Escolha 3 cartas para passar (${dir})` : `${nome(ctx.currentPlayer)} escolhe as cartas (${dir})`)
-    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : 'Sua vez')
+    : minha ? (levou === eu ? 'Você levou a vaza. Comece outra' : !saida ? 'Sua vez: abra a vaza' : ok.some((c) => naipeDe(c) === saida) ? `Sua vez: siga ${NOME_NAIPE[saida]}` : `Sua vez: sem ${NOME_NAIPE[saida]}, descarte outra`)
     : levou ? `${nome(levou)} levou a vaza e joga` : `Vez de ${nome(ctx.currentPlayer)}`;
   const novas = G.etapa === 'jogando' && G.vazas === 0 ? (G.recebidas[eu] ?? []) : [];
-  const abre = G.fechada || G.vaza.length === 0;
-  const saida = !abre ? (naipeDe(G.vaza[0].c) as Naipe) : null;
   const motivo = (c: string) => {
     if (abre) return G.vazas === 0 ? 'A mão começa com o 2 de Paus.' : 'Copas ainda não foram quebradas: abra com outro naipe.';
     if (mao.some((x) => naipeDe(x) === saida)) return `Você tem ${NOME_NAIPE[saida!]}: precisa seguir o naipe.`;
@@ -72,7 +72,7 @@ export function CopasBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Co
         <Mao de={assento(porRel(VEM_DE[direcao(G.rodada)]))} sel={passando ? escolhidas : escolhida ? [escolhida] : []} dica={dica} vazia={playerID ? 'Mão encerrada.' : 'Você está assistindo.'}
           eu={<Eu p={eu} nome={nome(eu)} vez={minha && !fim}>{pts(eu)} pts</Eu>}
           itens={mao.map((c) => ({
-            id: c, face: faceDe(c), marca: novas.includes(c) ? 'ouro' : undefined,
+            id: c, face: faceDe(c), marca: novas.includes(c) && !minhaJogada ? 'ouro' : undefined,
             ok: minhaJogada ? ok.includes(c) : passando && escolhidas.length === 3 ? escolhidas.includes(c) : undefined,
             motivo: passando ? 'Já escolheu 3. Toque numa escolhida para trocar.' : minhaJogada ? motivo(c) : undefined,
           }))}

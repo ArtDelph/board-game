@@ -55,10 +55,10 @@ export function CoupBoard(props: Props) {
   const status = vencedor
     ? ''
     : G.etapa === 'acao'
-      ? minhaVez ? 'Sua vez' : `Vez de ${nome(ctx.currentPlayer)}`
+      ? minhaVez ? ((meu?.moedas ?? 0) >= 10 ? 'Sua vez: com 10 moedas, o Golpe é obrigatório' : 'Sua vez: escolha uma ação') : `Vez de ${nome(ctx.currentPlayer)}`
       : pend
-        ? `${nome(pend.ator)}: ${tema.acoes[pend.acao]}${pend.alvo ? ` em ${nome(pend.alvo)}` : ''}${stage ? '' : ' — aguardando respostas'}`
-        : 'Aguardando escolha de carta';
+        ? `${nome(pend.ator)}: ${tema.acoes[pend.acao]}${pend.alvo ? ` em ${nome(pend.alvo)}` : ''}${stage ? '. Sua resposta?' : ' — aguardando respostas'}`
+        : stage ? 'Sua escolha' : 'Aguardando escolha de carta';
 
   return (
     <div className="coup-mesa" data-etapa={G.etapa} data-dist={dist || undefined}>

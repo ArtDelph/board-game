@@ -24,6 +24,7 @@ export function EscopaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
   const ops = carta ? opcoes(G.mesa, carta) : [];
   const alvos = new Set(ops.flat());
   const marcadas = esc.filter((m) => alvos.has(m));
+  const captura = new Set(minha ? mao.filter((c) => opcoes(G.mesa, c).length > 0) : []);
   const u = G.ultima;
   const r = G.resumo;
 
@@ -60,7 +61,7 @@ export function EscopaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
   const rotulo = (t: number) => (n === 2 ? nome(String(t)) : `${nome(String(t))} e ${nome(String(t + 2))}`);
   const quem = (w: number) => (w < 0 ? 'ninguém' : rotulo(w));
   const status = ctx.gameover ? `Fim de jogo: ${rotulo(Number(ctx.gameover.winner))} venceu!`
-    : G.etapa === 'fim' ? 'Fim da mão' : minha ? (ops.length > 1 ? 'Escolha as cartas da mesa a capturar' : 'Sua vez') : `Vez de ${nome(ctx.currentPlayer)}`;
+    : G.etapa === 'fim' ? 'Fim da mão' : minha ? (ops.length > 1 ? 'Escolha as cartas da mesa a capturar' : captura.size ? 'Sua vez: as cartas destacadas capturam' : 'Sua vez: nada captura, deixe uma carta na mesa') : `Vez de ${nome(ctx.currentPlayer)}`;
   const dica = !minha ? '' : !carta ? 'Toque numa carta para ver o que ela captura.'
     : ops.length > 1 ? `${curta(faceDe(carta))} vale ${valorDe(carta)}: marque as cartas que somam ${valorDe(carta)}.`
     : ops.length === 1 ? `Captura ${ops[0].map((m) => curta(faceDe(m))).join(' + ')}. Toque de novo.` : 'Não captura nada: fica na mesa. Toque de novo.';
@@ -108,7 +109,7 @@ export function EscopaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<E
       )}
       mao={(
         <Mao grande sel={carta ? [carta] : []} dica={dica} vazia={G.etapa === 'fim' ? 'Mão encerrada.' : 'Esperando novas cartas.'}
-          eu={<Eu p={eu} nome={nome(eu)} vez={minha} />} itens={mao.map((c) => ({ id: c, face: faceDe(c) }))} onToque={minha ? tocarMao : undefined} />
+          eu={<Eu p={eu} nome={nome(eu)} vez={minha} />} itens={mao.map((c) => ({ id: c, face: faceDe(c), marca: captura.has(c) ? 'ouro' : undefined }))} onToque={minha ? tocarMao : undefined} />
       )}
       base={(
         <>

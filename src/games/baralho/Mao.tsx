@@ -7,7 +7,7 @@ export type ItemMao = {
   id: string; face: Face;
   /** Identidade da carta para o movimento; padrão = id. */
   voo?: string;
-  /** false = não pode agora (fica apagada e explica o motivo ao tocar). */
+  /** true = pode jogar agora (contorno dourado); false = não pode (fica apagada e explica o motivo ao tocar). */
   ok?: boolean; motivo?: string; marca?: Marca; titulo?: string;
 };
 
@@ -109,7 +109,7 @@ export function Mao({ itens, sel = [], onToque, de, eu, dica, extra, grande, vaz
         {tela.w > 0 && itens.map((it, i) => (
           <button key={it.id} type="button" className="mao__carta" style={{ transform: `translate(${pos[i].x}px, ${pos[i].y}px)` }}
             aria-label={`${it.titulo ?? nomeCarta(it.face)}${it.ok === false ? ', não pode jogar' : ''}`} aria-pressed={onToque ? sel.includes(it.id) : undefined}
-            aria-disabled={it.ok === false || !onToque || undefined} data-parada={!onToque || undefined}
+            aria-disabled={it.ok === false || !onToque || undefined} data-parada={!onToque || undefined} data-pode={(it.ok && !!onToque) || undefined}
             onPointerDown={(e) => { ponteiro.current = e.pointerType; }} onClick={() => tocar(it)}>
             <CartaMesa face={it.face} id={it.voo ?? it.id} de={de} atraso={Math.min(i, 13) * 18} marca={it.marca} apagada={it.ok === false}>
               {nova === it.id && <span className="mao__nova" aria-hidden="true" />}

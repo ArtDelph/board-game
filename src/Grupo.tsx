@@ -11,6 +11,7 @@ import { navegar } from './nav';
 import { API, chamar, lerId, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
 import { Convite, Estado, voltarLobby } from './salaUi';
 import { CAPAS } from './inicio/dados';
+import { Votacao } from './Votacao';
 import { TelaCarregando } from './TelaCarregando';
 
 /** Opcoes minimas para o setup aceitar o tamanho do grupo (Saboteur >10 exige S2; EK >5 exige Party Pack). */
@@ -159,6 +160,8 @@ export function Grupo({ id }: { id: string }) {
           </ul>
         </section>
       )}
+
+      <Votacao g={g} eu={eu} lider={lider} onEscolher={setJogoId} />
 
       <section className="ui-card">
         {lider ? (

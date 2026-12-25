@@ -17,10 +17,12 @@ interface Grupo {
   partidas: number;
   /** Quem ocupou cada assento da partida atual (null = ja contada). */
   lugares: number[] | null;
+  /** Jogos que cada pid quer jogar em seguida (ate 3). */
+  votos: Record<number, string[]>;
 }
 const grupos = new Map<string, Grupo>();
 const nomeLimpo = (s: unknown) => String(s ?? '').trim().slice(0, 20) || 'Jogador';
-const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo, v: g.v, partidas: g.partidas, membros: g.membros.map(({ pid, nome }) => ({ pid, nome, vitorias: g.vitorias[pid] ?? 0 })) });
+const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo, v: g.v, partidas: g.partidas, membros: g.membros.map(({ pid, nome }) => ({ pid, nome, vitorias: g.vitorias[pid] ?? 0, votos: g.votos[pid] ?? [] })) });
 
 export const grupoExiste = (id: string) => grupos.has(id);
 
@@ -57,7 +59,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
   };
 
   router.post('/grupo/criar', (ctx) => {
-    const g: Grupo = { id: randomBytes(4).toString('hex'), lider: 0, membros: [], jogo: null, prox: 0, v: 0, vitorias: {}, partidas: 0, lugares: null };
+    const g: Grupo = { id: randomBytes(4).toString('hex'), lider: 0, membros: [], jogo: null, prox: 0, v: 0, vitorias: {}, partidas: 0, lugares: null, votos: {} };
     grupos.set(g.id, g);
     ctx.body = { id: g.id, ...entrar(g, nomeLimpo(ctx.query.nome)) };
   });
@@ -82,6 +84,17 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     contar(g);
     g.lugares = g.membros.map((m) => m.pid);
     g.jogo = { game: q(ctx, 'game'), match: q(ctx, 'match'), tema: q(ctx, 'tema') || 'funbox', n: g.membros.length };
+    g.votos = {};
+    g.v++;
+    ctx.body = publico(g);
+  });
+  // Troca o voto inteiro da pessoa: ?jogos=sueca,coup (vazio = retira). A votacao zera quando o jogo comeca.
+  router.post('/grupo/:id/votar', (ctx) => {
+    const g = achar(ctx);
+    const m = eu(ctx, g);
+    const jogos = [...new Set(q(ctx, 'jogos').split(',').filter(Boolean))];
+    if (jogos.length > 3 || jogos.some((j) => !/^[a-z0-9-]{1,30}$/.test(j))) ctx.throw(400, 'Voto invalido');
+    g.votos[m.pid] = jogos;
     g.v++;
     ctx.body = publico(g);
   });
@@ -97,6 +110,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const g = achar(ctx);
     const m = eu(ctx, g);
     g.membros = g.membros.filter((x) => x.pid !== m.pid);
+    delete g.votos[m.pid];
     if (!g.membros.length) grupos.delete(g.id);
     else if (g.lider === m.pid) g.lider = g.membros[0].pid;
     g.v++;

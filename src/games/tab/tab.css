@@ -20,7 +20,7 @@ html[data-pano] .tab-mesa { background-origin: border-box !important; }
 .tab-casa { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; border: 0; padding: 0; background: #f4e4bf; cursor: pointer; font: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tab-casa[data-escura] { background: #a8683a; }
 .tab-casa[data-ult] { box-shadow: inset 0 0 0 100px rgba(242, 182, 50, .45); }
-.tab-casa[data-movel] { box-shadow: inset 0 0 0 3px #f2b632; }
+.tab-casa[data-movel] { box-shadow: inset 0 0 0 3px #f2b632, inset 0 0 0 5px #1b2250; }
 .tab-casa[data-sel] { box-shadow: inset 0 0 0 4px #d8432a; }
 .tab-casa[data-alerta] { box-shadow: inset 0 0 0 100px rgba(216, 67, 42, .72); }
 .tab-casa[data-dest]::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(27, 34, 80, .55); }

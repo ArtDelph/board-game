@@ -46,7 +46,7 @@ export function MauMauBoard({ G, ctx, moves, playerID, matchData }: BoardProps<M
   const usar = (c: string) => { if (valorDe(c) === 'jack') { setSel(c); setPedindoNaipe(true); } else jogar(c); };
   const precisaGritar = minha && G.maumau && mao.length === 2;
 
-  const status = ctx.gameover ? `${nome(ctx.gameover.winner)} venceu!` : minha ? (escolhendo ? 'Escolha o novo naipe' : G.comprou ? 'Jogue a carta comprada ou passe' : G.pend > 0 ? `Responda com um 7 ou compre ${G.pend}` : 'Sua vez') : `Vez de ${nome(ctx.currentPlayer)}`;
+  const status = ctx.gameover ? `${nome(ctx.gameover.winner)} venceu!` : minha ? (escolhendo ? 'Escolha o novo naipe' : G.comprou ? 'Jogue a carta comprada ou passe' : G.pend > 0 ? `Responda com um 7 ou compre ${G.pend}` : algumaServe ? 'Sua vez: jogue uma carta destacada' : 'Sua vez: nada serve, compre do monte') : `Vez de ${nome(ctx.currentPlayer)}`;
   const motivo = G.pend > 0 ? 'Agora só vale outro 7.' : `Precisa ser de ${NOME_NAIPE[naipe]}, um ${letra(valorDe(topo))} ou um Valete.`;
   const dica = !minha ? '' : escolhida ? (escolhendo ? '' : 'Toque de novo para jogar.') : algumaServe ? `Vale ${NOME_NAIPE[naipe]}, ${letra(valorDe(topo))} ou Valete.` : G.comprou ? '' : 'Nenhuma carta serve: compre do monte.';
 
