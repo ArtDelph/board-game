@@ -57,12 +57,8 @@ describe('termometro', () => {
     rodada(c); // 5 a 5: segue
     expect(c.ctx.gameover).toBeUndefined();
     rodada(c);
-    c.j(c.G.guia, 'dica', 'x');
-    vi.advanceTimersByTime(121_000);
     vi.setSystemTime(Date.now() + 121_000);
     expect(c.j('0', 'tempo')).toBe(true);
-    vi.setSystemTime(Date.now() + 121_000);
-    expect(c.j('0', 'tempo')).toBe(true);
-    expect(c.G.rodada).toBeGreaterThanOrEqual(4);
+    expect(c.ctx.gameover).toEqual({ vencedores: ['0', '2'] });
   });
 });
