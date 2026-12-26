@@ -98,7 +98,7 @@ export function Aparencia({ className = 'hp-btn' }: { className?: string }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Comemoração no fim da partida</legend>
+            <legend>Comemoração quando você vence</legend>
             <div className="ap-linha">
               {FESTAS.map(([id, nome]) => <button key={id} type="button" className="ap-op" aria-pressed={p.festa === id} onClick={() => { mudarPrefs({ festa: id }); festejar(dlg.current ?? undefined); }}>{nome}</button>)}
             </div>

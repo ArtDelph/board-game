@@ -164,7 +164,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
           : <Revanche key={props.matchID} jogo={jogo} match={props.matchID} eu={eu} jogadores={jogadores} />)}
         {eu !== null && props.matchID && !grupo && <Opcional><Suspense fallback={null}><Voz game={jogo} match={props.matchID} playerID={props.playerID} /></Suspense></Opcional>}
         <CoresDosAssentos jogadores={props.matchData} />
-        <Comemoracao acabou={acabou} empate={!!(props.ctx?.gameover as { draw?: boolean } | undefined)?.draw} />
+        {eu !== null && <Comemoracao fim={props.ctx?.gameover} eu={eu} />}
         <QuemCaiu jogadores={jogadores} eu={eu} conectado={props.isConnected !== false} />
         <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
         {props.playerID != null && <Chat jogo={jogo} jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}

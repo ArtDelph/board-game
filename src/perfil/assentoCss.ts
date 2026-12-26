@@ -28,8 +28,11 @@ export function cssAssentos(jogadores: Assento[]): string {
       css += `${sel}{border:2px solid ${c} !important;${moldura ? moldura(c) : `box-shadow:0 0 0 2px ${c}`} !important}`;
     }
     if (cor) css += `${nomes}{color:${cor} !important}`;
-    // Selo: simbolo em forma de texto (\FE0E), ao lado do nome.
-    if (selo) css += `${nomes}::after{content:"\\${selo}\\FE0E";margin-left:4px}`;
+    // Selo: simbolo em forma de texto (\FE0E), so no nome (os mesmos lugares do "Caiu" em games/mesa.tsx), nao em contagens.
+    if (selo) {
+      const soNome = [`${sel}>:is(strong,h3)`, `${sel}>:is(header,.livre-quem,.sb-assento__cab)>strong`, `${sel} :is(.coup-assento__nome,.tr-assento__nome,.copas-nome,.sueca-nome)`, `.dx-placar ${sel}>span`, `.ito-jogadores ${sel}`];
+      css += `${soNome.map((n) => `${n}::after`).join()}{content:"\\${selo}\\FE0E";margin-left:4px}`;
+    }
     return css;
   }).join('');
 }

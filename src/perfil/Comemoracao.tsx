@@ -21,12 +21,25 @@ export function festejar(onde: HTMLElement = document.body) {
   setTimeout(() => caixa.remove(), 3800);
 }
 
-/** Festeja quando a partida termina diante da pessoa (não ao abrir uma partida já encerrada). */
-export function Comemoracao({ acabou, empate }: { acabou: boolean; empate: boolean }) {
+type Fim = { winner?: unknown; vencedor?: unknown; vencedores?: unknown; ganhadores?: unknown; draw?: unknown; venceu?: unknown };
+
+/** A pessoa ganhou? Lê os formatos de fim de partida usados nos jogos; sem vencedor por jogador (cooperativo), vale o resultado da mesa. */
+export function ganhou(fim: unknown, eu: string): boolean {
+  const f = (fim ?? {}) as Fim;
+  const lista = Array.isArray(f.vencedores) ? f.vencedores : Array.isArray(f.ganhadores) ? f.ganhadores : undefined;
+  if (lista) return lista.map(String).includes(eu);
+  const um = f.winner ?? f.vencedor;
+  if (typeof um === 'string') return um === eu;
+  return !f.draw && f.venceu !== false;
+}
+
+/** Festeja a vitória quando a partida termina diante da pessoa (não ao abrir uma partida já encerrada). */
+export function Comemoracao({ fim, eu }: { fim: unknown; eu: string }) {
+  const acabou = fim !== undefined;
   const antes = useRef(acabou);
   useEffect(() => {
-    if (acabou && !antes.current && !empate) festejar();
+    if (acabou && !antes.current && ganhou(fim, eu)) festejar();
     antes.current = acabou;
-  }, [acabou, empate]);
+  }, [acabou, fim, eu]);
   return null;
 }
