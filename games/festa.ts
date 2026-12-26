@@ -45,6 +45,11 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   if (jogo === 'dizai') return G.fase === 'vez' && G.vez === eu;
   if (jogo === 'duvido') return G.fase === 'palpite' && G.vez === eu;
   if (jogo === 'ultima') return G.vez === eu;
+  if (jogo === 'grampo') {
+    const t = G.times[eu] as 'vermelha' | 'azul';
+    if (G.fase === 'dicas') return G.codificador[t] === eu && !G.dicas[t];
+    return G.fase === 'palpite' && ((!G.proprio[t] && G.codificador[t] !== eu) || (G.rodada > 1 && !G.intercepta[t]));
+  }
   if (jogo === 'rabisco') return G.fase === 'escolher' && G.artista === eu;
   return null;
 }
