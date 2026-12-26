@@ -65,7 +65,7 @@ interface Segredo {
   /** Escolhas da etapa atual. */
   esc: Record<string, Escolha>;
   prontos: string[];
-  noite: { protegido?: string; corvo?: string; fogo?: string; cigana?: { p: string; i: number }; vitima?: string; pega?: string; infecta?: boolean; extra?: string; branco?: string; curou?: boolean; veneno?: string };
+  noite: { protegido?: string; corvo?: string; fogo?: string; cigana?: { p: string; i: number }; vitima?: string; pega?: string; infecta?: boolean; extra?: string; branco?: string; curou?: boolean; veneno?: string; sonhos?: Id[] };
   pend: Pendente[];
   depois: 'dia' | 'voto';
   segundo: boolean;
@@ -108,6 +108,9 @@ export interface Escolha { alvo?: string; alvos?: string[]; carta?: number; lobo
 type Random = { Shuffle: <T>(a: T[]) => T[]; Die: (n: number) => number };
 type C = { G: LobisomemState; playerID: string; random: Random };
 export const T_PENDENTE = 30, T_SERVA = 15;
+
+/** Identifica o momento da jogada: `agir` atrasado não vale na etapa seguinte. */
+export const marca = (G: LobisomemState) => `${G.noite}/${G.fase}/${G.etapa ?? ''}/${G.pendente ? `${G.pendente.tipo}${G.pendente.p}` : ''}`;
 
 // ---------- consultas ----------
 export const vivos = (G: LobisomemState) => G.ordem.filter((p) => !G.mortos.includes(p));
@@ -384,6 +387,7 @@ function amanhecer(G: LobisomemState, random: Random) {
     G.eventoHoje = ev;
     G.log.push({ k: 'evento', t: ev });
   }
+  for (const papel of x.sonhos ?? []) G.log.push({ k: 'sonambulo', papel });
   const mortes = new Map<string, Causa>();
   let vitima = x.vitima;
   if (vitima && x.fogo === vitima) {
@@ -657,10 +661,13 @@ export const LobisomemGame: Game<LobisomemState> = {
       // Com o Anjo na sala, a partida abre com debate e voto.
       if (G.cfg.papeis.anjo) { G.s!.depois = 'dia'; continuar(G); } else anoitecer(G);
     }),
-    /** Toda ação secreta, inclusive a confirmação de fachada (sem argumento). */
-    agir: livre(({ G, playerID, random }: C, x?: unknown) => {
+    /**
+     * Toda ação secreta, inclusive a fachada (x = null). `m` = `marca(G)` da tela em que a pessoa tocou.
+     * À noite a fachada pode repetir: assim quem troca de alvo não se distingue no histórico.
+     */
+    agir: livre(({ G, playerID, random }: C, x: unknown, m: unknown) => {
       const s = G.s;
-      if (!s || !G.ordem.includes(playerID)) return INVALID_MOVE;
+      if (!s || !G.ordem.includes(playerID) || m !== marca(G)) return INVALID_MOVE;
       const vazio = x === undefined || x === null;
       if (G.fase === 'debate') {
         if (!vazio || !vivo(G, playerID) || G.prontosDebate.includes(playerID)) return INVALID_MOVE;
@@ -685,7 +692,8 @@ export const LobisomemGame: Game<LobisomemState> = {
         if (a!.tipo === 'vidente') {
           const papel = s.papel[e.alvo!];
           visoes.push({ noite: G.noite, k: 'vidente', ps: [e.alvo!], papel });
-          if (G.eventos.includes('sonambulismo')) G.log.push({ k: 'sonambulo', papel });
+          // Só sai de manhã: anunciar na hora mostraria quem é a Vidente.
+          if (G.eventos.includes('sonambulismo')) (s.noite.sonhos ??= []).push(papel);
         } else if (a!.tipo === 'raposa') {
           const ps = vizinhos(G, e.alvo!);
           const v = ps.some((q) => ehLobo(s, q));
@@ -700,9 +708,11 @@ export const LobisomemGame: Game<LobisomemState> = {
             visoes.push({ noite: G.noite, k: 'menina', ps: random.Shuffle([lobo, outro].filter(Boolean)) });
           }
         }
-      } else if (s.prontos.includes(playerID)) return INVALID_MOVE;
+      }
       if (!s.prontos.includes(playerID)) s.prontos.push(playerID);
-      if (vivos(G).every((p) => s.prontos.includes(p))) {
+      // Lobos em desacordo ainda podem se acertar até o tempo acabar.
+      const desacordo = G.etapa === 'lobos' && !s.noite.pega && new Set(Object.entries(s.esc).filter(([p, e]) => ehLobo(s, p) && e.alvo).map(([, e]) => e.alvo)).size > 1;
+      if (!desacordo && vivos(G).every((p) => s.prontos.includes(p))) {
         if (G.fase === 'serva') executar(G); else fecharEtapa(G, random);
       }
     }, true),

@@ -1,7 +1,7 @@
 import { Client } from 'boardgame.io/client';
 import { INVALID_MOVE } from 'boardgame.io/core';
 import { describe, expect, it } from 'vitest';
-import { LobisomemGame as J, vivos, type LobisomemState } from './game';
+import { LobisomemGame as J, marca, vivos, type LobisomemState } from './game';
 import { LOBOS, PAPEIS, PRONTAS, sugestao, validar, type Composicao, type Id } from './papeis';
 
 let semente = 1;
@@ -23,6 +23,7 @@ function jogar(g: G, nome: string, playerID: string, ...a: unknown[]): boolean {
   Object.assign(g, c);
   return true;
 }
+const agir = (g: G, p: string, x: unknown = null): boolean => jogar(g, 'agir', p, x, marca(g));
 const tempo = (g: G) => { g.fim = 0; return jogar(g, 'tempo', '0'); };
 const ver = (g: G, p: string | null): G => J.playerView!({ G: g, playerID: p, ctx: {} } as any);
 /** Sala pronta com as cartas na ordem pedida (o resto é aldeão). */
@@ -41,13 +42,17 @@ function etapa(g: G, acoes: Record<string, unknown> = {}) {
   const antes = `${g.fase}/${g.etapa}/${g.noite}`;
   for (const p of vivos(g)) {
     if (`${g.fase}/${g.etapa}/${g.noite}` !== antes) return;
-    if (p in acoes) expect(jogar(g, 'agir', p, acoes[p]), `ação de ${p} em ${antes}`).toBe(true);
-    else jogar(g, 'agir', p);
+    if (p in acoes) expect(agir(g, p, acoes[p]), `ação de ${p} em ${antes}`).toBe(true);
+    else agir(g, p);
   }
 }
 /** Passa a noite inteira: `acoes[etapa]`. */
 function noite(g: G, acoes: Partial<Record<string, Record<string, unknown>>> = {}) {
-  while (g.fase === 'noite') etapa(g, acoes[g.etapa!]);
+  while (g.fase === 'noite') {
+    const antes = marca(g);
+    etapa(g, acoes[g.etapa!]);
+    if (marca(g) === antes) tempo(g);
+  }
 }
 function linchar(g: G, alvo: string, outro = '') {
   if (g.fase === 'debate') tempo(g);
@@ -85,15 +90,23 @@ describe('papéis', () => {
     noite(g, { lobos: { '0': { alvo: '2' }, '1': { alvo: '3' } } });
     expect(g.mortos).toEqual([]);
     tempo(g); tempo(g);
-    noite(g, mata('2'));
+    etapa(g, { '0': { alvo: '2' }, '1': { alvo: '3' } });
+    expect(g.etapa).toBe('lobos');
+    const velha = marca(g);
+    expect(agir(g, '1', { alvo: '2' })).toBe(true);
+    expect(g.fase).not.toBe('noite');
+    expect(jogar(g, 'agir', '1', null, velha)).toBe(false);
     expect(g.mortos).toEqual(['2']);
+    tempo(g); tempo(g);
+    noite(g, mata('4'));
+    expect(g.mortos).toEqual(['2', '4']);
     expect(g.revelados['2']).toBe('aldeao');
   });
   it('vidente vê a carta e não repete', () => {
     const g = mesa(['lobisomem', 'vidente']);
-    expect(jogar(g, 'agir', '1', { alvo: '0' })).toBe(true);
+    expect(agir(g, '1', { alvo: '0' })).toBe(true);
     expect(ver(g, '1').mim!.visoes[0].papel).toBe('lobisomem');
-    expect(jogar(g, 'agir', '1', { alvo: '2' })).toBe(false);
+    expect(agir(g, '1', { alvo: '2' })).toBe(false);
     expect(ver(g, '2').mim!.visoes).toEqual([]);
   });
   it('bruxa cura e envenena uma vez', () => {
@@ -109,14 +122,14 @@ describe('papéis', () => {
     noite(g, { poderes: { '1': { alvo: '2' } }, ...mata('2') });
     expect(g.mortos).toEqual([]);
     tempo(g); tempo(g);
-    expect(jogar(g, 'agir', '1', { alvo: '2' })).toBe(false);
+    expect(agir(g, '1', { alvo: '2' })).toBe(false);
   });
   it('caçador atira e o tempo não trava', () => {
     const g = mesa(['lobisomem', 'cacador'], 8);
     noite(g, mata('1'));
     expect(g.pendente).toEqual({ tipo: 'cacador', p: '1' });
-    expect(jogar(g, 'agir', '2', { alvo: '0' })).toBe(false);
-    jogar(g, 'agir', '1', { alvo: '0' });
+    expect(agir(g, '2', { alvo: '0' })).toBe(false);
+    agir(g, '1', { alvo: '0' });
     expect(g.vencedor).toBe('vila');
     const h = mesa(['lobisomem', 'cacador'], 8);
     noite(h, mata('1'));
@@ -160,7 +173,7 @@ describe('papéis', () => {
     jogar(g, 'votar', '2', '0');
     tempo(g);
     expect(g.pendente?.tipo).toBe('bode');
-    jogar(g, 'agir', '1', { alvos: ['2'] });
+    agir(g, '1', { alvos: ['2'] });
     noite(g);
     tempo(g);
     expect(jogar(g, 'votar', '3', '0')).toBe(false);
@@ -192,7 +205,7 @@ describe('papéis', () => {
     noite(g, { poderes: { '1': { alvos: ['0', '2'] } } });
     g.mortos = ['4', '5'];
     tempo(g); tempo(g);
-    expect(jogar(g, 'agir', '1', { alvos: ['0'] })).toBe(false);
+    expect(agir(g, '1', { alvos: ['0'] })).toBe(false);
     noite(g, { poderes: { '1': { alvos: ['3'] } } });
     expect(g.vencedor).toBe('flautista');
   });
@@ -272,7 +285,7 @@ describe('papéis', () => {
     let viu = 0, pega = 0;
     for (let i = 0; i < 60; i++) {
       const g = mesa(['lobisomem', 'menina']);
-      expect(jogar(g, 'agir', '1', { espiar: true })).toBe(true);
+      expect(agir(g, '1', { espiar: true })).toBe(true);
       const v = ver(g, '1').mim!.visoes[0];
       if (v) { viu++; expect(v.ps).toContain('0'); } else { pega++; noite(g); expect(g.mortos).toContain('1'); }
     }
@@ -297,10 +310,10 @@ function bot(g: G, p: string) {
   if (g.pergunta?.morto === p && rnd() < 0.3) return jogar(g, 'responder', p, rnd() < 0.5);
   if (g.fase === 'voto' || g.fase === 'eleicao') return jogar(g, 'votar', p, um(vivos(v).filter((q) => q !== m.amante)), rnd() < 0.3);
   const a = m.acao;
-  if (!a || rnd() < 0.2) return jogar(g, 'agir', p);
+  if (!a || rnd() < 0.2) return agir(g, p);
   const n = a.tipo === 'bode' || a.tipo === 'flautista' ? 1 + Math.floor(rnd() * a.n!) : a.n ?? 1;
   const alvos = random.Shuffle([...(a.alvos ?? [])]).slice(0, n);
-  return jogar(g, 'agir', p, {
+  return agir(g, p, {
     alvo: a.tipo === 'lobos' && Object.values(m.escolhas)[0] ? Object.values(m.escolhas)[0] : alvos[0], alvos,
     carta: a.cartas ? Math.floor(rnd() * a.cartas.length) : undefined,
     lobo: rnd() < 0.5, espiar: true, infectar: true, assumir: true, pergunta: Math.floor(rnd() * 8),
@@ -331,7 +344,15 @@ describe('estresse', () => {
       let passos = 0;
       while ((g.fase as string) !== 'fim' && passos++ < 6000) {
         if (rnd() < 0.03) tempo(g);
-        else if (!bot(g, random.Shuffle([...g.ordem])[0]) && rnd() < 0.02) tempo(g);
+        else {
+          const [p, eu] = random.Shuffle([...g.ordem]);
+          const olha = passos % 7 === 0 && g.pergunta?.morto !== p && (g.fase === 'noite' || g.fase === 'serva') && !ver(g, eu).mim!.lobo;
+          const antes = olha ? { m: marca(g), v: JSON.stringify({ ...ver(g, eu), agora: 0 }) } : null;
+          const fez = bot(g, p);
+          // Jogada que não fecha a etapa não muda nada na tela dos outros.
+          if (fez && antes && marca(g) === antes.m) expect(JSON.stringify({ ...ver(g, eu), agora: 0 })).toBe(antes.v);
+          if (!fez && rnd() < 0.02) tempo(g);
+        }
         if (passos % 41 === 0 && (g.fase as string) !== 'fim') {
           const eu = random.Shuffle([...g.ordem])[0], v = ver(g, eu), texto = JSON.stringify(v);
           expect(v.s).toBeUndefined();
@@ -373,7 +394,7 @@ describe('estresse', () => {
       semente = i + 5;
       const n = 6 + (i % 13);
       const g = novo(n, { papeis: sorteada(n) });
-      expect(jogar(g, 'agir', '0', {})).toBe(false);
+      expect(agir(g, '0', {})).toBe(false);
       jogar(g, 'comecar', '0');
       for (let k = 0; k < 150 && g.fase !== 'fim'; k++) {
         const p = random.Shuffle([...g.ordem, '99', 'toString'])[0];
@@ -381,6 +402,7 @@ describe('estresse', () => {
         const antes = JSON.stringify(g);
         // `agir` sem argumento é a fachada, que vale.
         const x = random.Shuffle(lixo.slice(2))[0];
+        // `agir` recebe (x, marca): com lixo no lugar da marca também recusa.
         // O primeiro morto pode de fato responder à Cigana.
         if (nome === 'responder' && x === true) continue;
         expect(jogar(g, nome, p, x, x), `${nome} ${JSON.stringify(x)}`).toBe(false);
