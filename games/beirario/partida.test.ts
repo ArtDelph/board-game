@@ -8,8 +8,8 @@ const montar = (tab: Tab, atual: string, extra?: Partial<BeiraRioState>) =>
   cena(BeiraRioGame, 2, (G: BeiraRioState) => { Object.assign(G, { tab, atual: idx(atual), monte: [idx('e02'), idx('e02')], ...extra }); });
 
 describe('beirario', () => {
-  it('conjunto: 72 peças, sem lado repetido numa peça', () => {
-    expect(PECAS.reduce((s, x) => s + x.qtd, 0)).toBe(72);
+  it('conjunto: 66 peças, sem lado repetido numa peça', () => {
+    expect(PECAS.reduce((s, x) => s + x.qtd, 0)).toBe(66);
     for (const x of PECAS) {
       const l = x.trechos.flatMap((s) => s.lados);
       expect(new Set(l).size).toBe(l.length);

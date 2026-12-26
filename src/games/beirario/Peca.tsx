@@ -28,7 +28,7 @@ function vila({ lados }: Trecho): [string, number] {
 
 function caminho({ lados }: Trecho) {
   const [a, b] = lados.map(meio);
-  return b ? `M${a}Q50 50 ${b}` : `M${a}L50 50`;
+  return lados.length === 2 ? `M${a}Q50 50 ${b}` : lados.map((l) => `M${meio(l)}L50 50`).join('');
 }
 
 export function Chapeu({ p, x, y }: { p: string; x: number; y: number }) {
