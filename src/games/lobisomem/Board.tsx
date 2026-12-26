@@ -49,7 +49,9 @@ export function LobisomemBoard({ G, ctx, moves, playerID, matchData }: BoardProp
   const [aberta, setAberta] = useState(false);
   const [guia, setGuia] = useState(false);
   const [galeria, setGaleria] = useState<Galeria>(null);
-  useEffect(() => { setSel(VAZIA); setVotoEm(null); setSinal(false); }, [m]);
+  // A segunda votação começa na mesma jogada em que a primeira acaba: a marca não muda.
+  const revotos = G.log.filter((e) => e.k === 'segundoVoto').length;
+  useEffect(() => { setSel(VAZIA); setVotoEm(null); setSinal(false); }, [m, revotos]);
 
   const cheia = !!matchData && matchData.length >= ctx.numPlayers && matchData.every((x) => x.name);
   useEffect(() => { if (G.fase === 'espera' && cheia && eu !== null) moves.comecar(); }, [G.fase, cheia, eu]); // eslint-disable-line react-hooks/exhaustive-deps
