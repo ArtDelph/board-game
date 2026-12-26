@@ -1,0 +1,25 @@
+/* Tier list: tudo no fluxo da mesa dos jogos de festa (nada absoluto). */
+.tu-tema { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: center; }
+.tu-tema small { display: block; font-weight: 700; font-size: .8rem; color: #4a5076; }
+.tu-tema strong { font: 800 1.4rem/1.2 'Fraunces', Georgia, serif; }
+.tu-meu { min-width: 84px; padding: 6px 12px; border: 2px solid #1b2250; border-radius: 12px; }
+.tu-meu strong { font-size: 2rem; }
+.tu-lista { list-style: none; margin: 0; padding: 0; width: min(760px, 100%); display: grid; gap: 8px; }
+.tu-lista > li { display: flex; align-items: stretch; gap: 8px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; padding: 6px; }
+.tu-lista > li > b { flex: none; display: grid; place-items: center; width: 48px; min-height: 52px; border: 2px solid #1b2250; border-radius: 10px; font: 800 1.6rem/1 'Fraunces', Georgia, serif; color: #1b2250; }
+[data-nivel='S'] > b, .tu-meu[data-nivel='S'] { background: #f4b8a8; }
+[data-nivel='A'] > b, .tu-meu[data-nivel='A'] { background: #f6d0a0; }
+[data-nivel='B'] > b, .tu-meu[data-nivel='B'] { background: #ffe08a; }
+[data-nivel='C'] > b, .tu-meu[data-nivel='C'] { background: #c9e2c0; }
+[data-nivel='F'] > b, .tu-meu[data-nivel='F'] { background: #bfd6f2; }
+.tu-lista ul { flex: 1; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-content: center; }
+.tu-lista ul li { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 10px; border: 2px solid #1b2250; border-radius: 10px; background: #f7f0df; }
+.tu-lista ul li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.tu-lista ul small { display: block; font-size: .76rem; color: #4a5076; }
+.tu-lista ul li[data-ok='true'] { background: #c9e2c0; }
+.tu-lista ul li[data-ok='false'] { background: #f4b8a8; }
+.tu-setas { flex: none; display: flex; gap: 4px; }
+.tu-setas button, .tu-aqui { min-width: 40px; min-height: 40px; border: 2px solid #1b2250; border-radius: 10px; background: #f2b632; color: #1b2250; font: 700 .9rem 'DM Sans', sans-serif; cursor: pointer; }
+.tu-setas button:disabled { opacity: .35; cursor: default; }
+.tu-aqui { flex: none; align-self: center; padding: 0 12px; background: #fffdf7; }
+.tu-aqui[aria-pressed='true'] { background: #1b2250; color: #fffdf7; }

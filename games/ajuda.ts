@@ -36,6 +36,7 @@ import { ajudaPavio } from './pavio/ajuda';
 import { ajudaPasso } from './passo/ajuda';
 import { ajudaZiquizira } from './ziquizira/ajuda';
 import { ajudaMeio } from './meio/ajuda';
+import { ajudaTierUp } from './tierup/ajuda';
 import { ajudaCruzamento } from './cruzamento/ajuda';
 import { ajudaQuemSera as ajudaQuem } from './quemsera/ajuda';
 import { ajudaQuintal as ajudaQuintal } from './quintal/ajuda';
@@ -80,6 +81,7 @@ export const ajuda: Record<string, Ajuda> = {
   ziquizira: ajudaZiquizira,
   meio: ajudaMeio,
   cruzamento: ajudaCruzamento,
+  tierup: ajudaTierUp,
   quemsera: ajudaQuem,
   quintal: ajudaQuintal,
   duvido: ajudaDuvido,

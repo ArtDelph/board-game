@@ -28,6 +28,7 @@ const DEMOS: Record<string, ComponentType> = {
   'impostor': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.ImpostorAnimado }))),
   'meio': lazy(() => import('./ExplicaMeio').then((m) => ({ default: m.MeioAnimado }))),
   'ziquizira': lazy(() => import('./ExplicaZiquizira').then((m) => ({ default: m.ZiquiziraAnimado }))),
+  'tierup': lazy(() => import('./ExplicaTierUp').then((m) => ({ default: m.TierUpAnimado }))),
   'cruzamento': lazy(() => import('./ExplicaCruzamento').then((m) => ({ default: m.CruzamentoAnimado }))),
   'passo': lazy(() => import('./ExplicaPasso').then((m) => ({ default: m.PassoAnimado }))),
   'pavio': lazy(() => import('./ExplicaPavio').then((m) => ({ default: m.PavioAnimado }))),

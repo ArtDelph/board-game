@@ -1,0 +1,11 @@
+// Temas próprios (não são as cartas do jogo impresso).
+export const TEMAS = `
+Sabores de pizza; Sabores de sorvete; Comidas de festa junina; Doces de padaria; Salgados de lanchonete; Frutas; Legumes; Comidas de boteco; Pratos de almoço de domingo; Café da manhã; Acompanhamentos de churrasco; Recheios de pastel; Refrigerantes e sucos; Biscoitos e bolachas; Chocolates; Molhos e temperos; Comidas de ceia de Natal; Lanches de madrugada; Comidas de praia; Sobremesas;
+Filmes de animação; Vilões de filmes; Super-heróis; Novelas; Séries; Desenhos da infância; Personagens de videogame; Jogos de videogame; Cantores brasileiros; Bandas; Músicas de karaokê; Músicas de casamento; Programas de TV; Comerciais inesquecíveis; Memes; Franquias de cinema; Duplas famosas; Mascotes de marcas; Contos de fadas; Jogos de tabuleiro e de cartas;
+Animais de estimação; Animais do zoológico; Animais do mar; Insetos; Aves; Animais que dão medo; Animais fofos; Dinossauros e bichos extintos; Criaturas do folclore; Monstros;
+Cidades brasileiras para as férias; Países para conhecer; Destinos de lua de mel; Lugares para um primeiro encontro; Passeios de domingo; Lugares da escola; Cômodos da casa; Lugares para tirar um cochilo; Praias; Lugares para morar;
+Meios de transporte; Carros; Aplicativos do celular; Redes sociais; Eletrodomésticos; Objetos da mochila; Móveis; Ferramentas; Brinquedos; Presentes de aniversário; Presentes de amigo secreto; Peças de roupa; Calçados; Acessórios; Itens para uma ilha deserta;
+Esportes; Esportes olímpicos; Brincadeiras de rua; Atividades de fim de semana; Hobbies; Tarefas de casa; Matérias da escola; Profissões; Profissões dos sonhos de criança; Estilos de dança;
+Desculpas para chegar atrasado; Coisas que irritam no trânsito; Coisas boas de um dia de chuva; Barulhos; Cheiros; Manias dos outros; Situações constrangedoras; Coisas para fazer numa festa; Coisas para levar num acampamento; Superpoderes;
+Feriados e datas comemorativas; Estações e climas; Signos; Cores; Nomes de cachorro; Matéria de fofoca; Coisas dos anos 2000; Invenções da humanidade; Momentos da história; Coisas que dão preguiça; Pequenas alegrias da vida; Maiores medos; Frases de mãe
+`.split(';').map((t) => t.trim()).filter(Boolean);

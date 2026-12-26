@@ -56,6 +56,8 @@ import { meta as meioMeta } from './meio/meta';
 import { MeioGame } from './meio/game';
 import { meta as ziquiziraMeta } from './ziquizira/meta';
 import { ZiquiziraGame } from './ziquizira/game';
+import { meta as tierupMeta } from './tierup/meta';
+import { TierUpGame } from './tierup/game';
 import { meta as cruzamentoMeta } from './cruzamento/meta';
 import { CruzamentoGame } from './cruzamento/game';
 import { meta as passoMeta } from './passo/meta';
@@ -169,6 +171,7 @@ export const games: GameEntry[] = [
   { meta: pavioMeta, game: PavioGame },
   { meta: passoMeta, game: PassoGame },
   { meta: cruzamentoMeta, game: CruzamentoGame },
+  { meta: tierupMeta, game: TierUpGame },
   { meta: ziquiziraMeta, game: ZiquiziraGame },
   { meta: meioMeta, game: MeioGame },
   { meta: eloMeta, game: EloGame },

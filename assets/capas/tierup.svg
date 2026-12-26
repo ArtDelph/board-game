@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="tierup-titulo">
+<title id="tierup-titulo">Tier Up</title>
+<rect width="320" height="200" fill="#f7f0df"/><path d="M200 0h120v200H160z" fill="#1b2250"/>
+<g stroke="#1b2250" stroke-width="4" stroke-linejoin="round">
+<rect x="40" y="26" width="190" height="44" rx="10" fill="#fffdf7"/><rect x="40" y="26" width="48" height="44" rx="10" fill="#f4b8a8"/>
+<rect x="40" y="78" width="190" height="44" rx="10" fill="#fffdf7"/><rect x="40" y="78" width="48" height="44" rx="10" fill="#ffe08a"/>
+<rect x="40" y="130" width="190" height="44" rx="10" fill="#fffdf7"/><rect x="40" y="130" width="48" height="44" rx="10" fill="#bfd6f2"/>
+<rect x="100" y="36" width="54" height="24" rx="6" fill="#c9e2c0"/><rect x="164" y="88" width="54" height="24" rx="6" fill="#e0cbea"/><rect x="100" y="140" width="54" height="24" rx="6" fill="#f6d0a0"/>
+<path d="M266 40l32 40h-18v56h-28V80h-18z" fill="#d8432a" stroke="#fffdf7"/>
+</g>
+<g fill="#1b2250" font-family="Georgia,serif" font-weight="800" font-size="28" text-anchor="middle"><text x="64" y="58">S</text><text x="64" y="110">B</text><text x="64" y="162">F</text></g>
+</svg>

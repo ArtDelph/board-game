@@ -57,6 +57,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   beirario: ['tabuleiro', 'Encaixe rios, estradas e vilas e ponha seu chapéu para pontuar.'],
   pistaunica: ['festa', 'Pistas de uma palavra, escritas em segredo: as repetidas se anulam.'],
   pavio: ['festa', 'Digite uma palavra com o trecho antes de o pavio acabar.'],
+  tierup: ['festa', 'Cooperativo: descubram em que nível fica cada resposta.'],
   cruzamento: ['festa', 'Cooperativo: uma palavra que liga a linha e a coluna.'],
   dizai: ['festa', 'Duas categorias na mesa: diga uma coisa para cada uma ou leve a pilha.'],
   stop: ['festa', 'Uma letra, várias categorias e a pressa de gritar Stop.'],

@@ -37,6 +37,14 @@ export const acabou = (G: ComRelogio) => G.fim !== null && Date.now() >= G.fim;
 /** Todos agem ao mesmo tempo: roda só no servidor e não descarta jogada que chegou junto com outra. `redact`: não vai no histórico dos outros. */
 export const livre = (move: unknown, redact = false) => ({ move: move as any, client: false as const, ignoreStaleStateID: true, redact });
 
+/** Tier Up: a resposta que cabe a `eu` (a do próximo que respondeu) ainda está sem lugar. */
+function semColocar(G: any, eu: string) {
+  const ids = Object.keys(G.respostas);
+  const n = Number(eu);
+  const alvo = ids.filter((p) => p !== eu).sort((a, b) => ((Number(a) - n + 12) % 12) - ((Number(b) - n + 12) % 12))[0];
+  return alvo !== undefined && G.posicoes[alvo] === undefined;
+}
+
 /** Todos ficam ativos o tempo todo nos jogos de festa; aqui, se a mesa espera por `eu` (som e título "Sua vez"). null = não é jogo de festa. */
 export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   if (jogo === 'lobisomem') return !!G.mim?.vez;
@@ -63,6 +71,7 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   }
   if (jogo === 'pavio') return G.fase === 'jogo' && G.vez === eu;
   if (jogo === 'cruzamento') return G.fase === 'jogo' && (G.dica ? G.vez !== eu : G.vez === eu);
+  if (jogo === 'tierup') return (G.fase === 'escrever' && G.respostas[eu] === undefined) || (G.fase === 'ajustar' && !G.usou[eu]) || (G.fase === 'montar' && semColocar(G, eu));
   if (jogo === 'meio') return !G.resultado && !G.escolhas[eu];
   if (jogo === 'rabisco') return G.fase === 'escolher' && G.artista === eu;
   return null;
