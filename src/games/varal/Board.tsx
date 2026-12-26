@@ -72,7 +72,7 @@ export function VaralBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
           </ul>
         )}
       </section>
-      {G.aviso.texto && <p className="fs-mudo" role="status">{G.aviso.p === eu ? 'Você' : nome(G.aviso.p)} {G.aviso.texto}.</p>}
+      {G.aviso.texto && <p className="fs-mudo" role="status">{G.aviso.p === eu ? 'Você' : nome(G.aviso.p)} {G.aviso.texto}{G.aviso.alvo != null && ` para ${G.aviso.alvo === eu ? 'você' : nome(G.aviso.alvo)}`}.</p>}
       {fim && (
         <section className="fs-cartao" aria-label="Resultado">
           <h3>{pontosDe(G)} de 25 bandeirinhas</h3>

@@ -27,7 +27,7 @@ export interface VaralState {
   chuvas: number;
   /** Turnos que faltam depois que o monte acabou. */
   restam: number | null;
-  aviso: { p: string; texto: string; n: number };
+  aviso: { p: string; texto: string; n: number; alvo?: string };
   fim: boolean;
 }
 type C = { G: VaralState; ctx: Ctx; events: { endTurn: () => void } };
@@ -39,8 +39,8 @@ function comprar(G: VaralState, p: string) {
   if (i == null) return;
   G.maos[p].push({ uid: ++G.compras, ...BARALHO[i], sabe: { naoCor: [], naoValor: [] } });
 }
-function encerrar({ G, ctx, events }: C, texto: string) {
-  G.aviso = { p: ctx.currentPlayer, texto, n: G.aviso.n + 1 };
+function encerrar({ G, ctx, events }: C, texto: string, alvo?: string) {
+  G.aviso = { p: ctx.currentPlayer, texto, n: G.aviso.n + 1, alvo };
   if (G.chuvas >= CHUVAS || pontosDe(G) === CORES.length * VALORES.length) { G.fim = true; return; }
   // Cada um joga mais uma vez depois da última compra, inclusive quem comprou.
   if (G.restam != null) { G.restam -= 1; if (!G.restam) { G.fim = true; return; } }
@@ -85,7 +85,7 @@ export const VaralGame: Game<VaralState> = {
         else if (!x.sabe.naoValor.includes(v as number)) x.sabe.naoValor.push(v as number);
       }
       G.dicas -= 1;
-      encerrar(c, `deu a dica "${v}" (${n} ${n === 1 ? 'carta' : 'cartas'})`);
+      encerrar(c, `deu a dica "${v}" (${n} ${n === 1 ? 'carta' : 'cartas'})`, alvo);
     }),
     pendurar: jogada((c, i) => {
       const { G, ctx } = c, p = ctx.currentPlayer;

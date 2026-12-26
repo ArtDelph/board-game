@@ -8,7 +8,7 @@ button.vr-carta { cursor: pointer; touch-action: manipulation; }
 .vr-mao > strong { max-width: 100%; overflow-wrap: anywhere; }
 .vr-fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2px 4px; max-width: 100%; }
 .vr-lugar { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.vr-lugar small { min-height: 1.3em; max-width: 66px; font-size: .7rem; font-weight: 700; text-align: center; line-height: 1.3; }
+.vr-lugar small { min-height: 1.3em; max-width: calc(clamp(44px, 13vw, 62px) + 6px); font-size: .7rem; font-weight: 700; text-align: center; line-height: 1.3; }
 .vr-descarte { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; max-width: 100%; margin: 0; padding: 0; list-style: none; font-size: .85rem; }
 .vr-descarte li { padding: 2px 8px; border-radius: 8px; font-weight: 700; }
 /* Cartões do "Como jogar": a bandeirinha cabe na altura do ícone. */
