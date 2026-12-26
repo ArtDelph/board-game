@@ -20,10 +20,10 @@ const c = (chave: string, nome: string, tipo: Tipo, custo: number, texto: string
 export const CARTAS: CartaBarracao[] = [
   c('vaquinha', 'Vaquinha', 'moeda', 0, 'Vale 1 de dinheiro.', { moeda: 1 }),
   c('rifa', 'Rifa', 'moeda', 3, 'Vale 2 de dinheiro.', { moeda: 2 }),
-  c('patrocinio', 'Patrocínio', 'moeda', 6, 'Vale 3 de dinheiro.', { moeda: 3 }),
+  c('patrocinio', 'Patrocínio', 'moeda', 7, 'Vale 3 de dinheiro.', { moeda: 3 }),
   c('ala', 'Ala', 'nota', 2, 'Vale 1 nota no fim do jogo.', { notas: 1 }),
-  c('carro', 'Carro', 'nota', 5, 'Vale 3 notas no fim do jogo.', { notas: 3 }),
-  c('abrealas', 'Abre-alas', 'nota', 8, 'Vale 6 notas. Se esta pilha acabar, o jogo termina.', { notas: 6 }),
+  c('carro', 'Carro', 'nota', 4, 'Vale 2 notas no fim do jogo.', { notas: 2 }),
+  c('abrealas', 'Abre-alas', 'nota', 9, 'Vale 7 notas. Se esta pilha acabar, o jogo termina.', { notas: 7 }),
   c('vaia', 'Vaia', 'vaia', 0, 'Vale -1 nota e não faz nada.', { notas: -1 }),
   c('mutirao', 'Mutirão', 'acao', 2, 'Destrua até 2 cartas da mão. Se destruir alguma, +1 de dinheiro.'),
   c('passista', 'Passista', 'acao', 2, '+1 carta, +1 ação. Com outra Passista já na avenida, +1 de dinheiro.', { cartas: 1, acoes: 1 }),

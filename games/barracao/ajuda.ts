@@ -1,7 +1,7 @@
 export const ajudaBarracao = {
   objetivo: 'Montar a escola de samba com mais notas: melhore o seu baralho e compre Alas, Carros e Abre-alas.',
   passos: [
-    'Você começa com 7 Vaquinhas e 3 Alas e tem 5 cartas na mão.',
+    'Você começa com 8 Vaquinhas e 2 Alas e tem 5 cartas na mão.',
     'Na sua vez: primeiro as ações (você começa com 1), depois as compras (você começa com 1). Depois de comprar, não dá mais para jogar ações.',
     'O dinheiro da mão entra sozinho quando você compra. A carta comprada vai para o seu descarte.',
     'Ao terminar a vez, tudo vai para o descarte e você compra 5 cartas. Acabou o monte? O descarte é embaralhado e vira o novo monte.',

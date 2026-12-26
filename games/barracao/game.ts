@@ -121,7 +121,7 @@ export const BarracaoGame: Game<BarracaoState> = {
   disableUndo: true,
   setup: ({ ctx, random }) => {
     const cada = <T,>(f: () => T) => Object.fromEntries(ctx.playOrder.map((p) => [p, f()]));
-    const inicial = [...Array(7).fill(ID.vaquinha), ...Array(3).fill(ID.ala)] as number[];
+    const inicial = [...Array(8).fill(ID.vaquinha), ...Array(2).fill(ID.ala)] as number[];
     const monte = cada(() => random.Shuffle(inicial));
     const mao = Object.fromEntries(ctx.playOrder.map((p) => [p, monte[p].splice(-MAO)]));
     return {

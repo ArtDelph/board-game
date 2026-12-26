@@ -17,7 +17,7 @@ describe('barracão estresse', () => {
   it.each([2, 3, 4])('%i pessoas: cartas se conservam, nada vaza', (n) => {
     for (const seed of SEMENTES) jogar({
       game: BarracaoGame, n, seed, candidatos,
-      ilegais: lixo(['jogar', 'escolher', 'ganhar', 'comprar']),
+      ilegais: lixo(['jogar', 'escolher', 'ganhar', 'comprar'], [], { escolher: '[[]]' }),
       checar: (G: BarracaoState) => {
         const conta = [...G.banca];
         for (const z of [G.monte, G.mao, G.descarte, G.mesa]) for (const l of Object.values(z)) for (const id of l) conta[id] += 1;
