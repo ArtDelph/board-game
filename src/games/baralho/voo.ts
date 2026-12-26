@@ -15,7 +15,7 @@ export const assento = (p: string) => `[data-assento="${p}"]`;
 export const MONTE = '[data-pilha="monte"]';
 const PILHA = '#pilha';
 
-const calma = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calma = () => document.documentElement.hasAttribute('data-calma') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pode = () => mesaPronta && !document.hidden && !calma();
 const recente = (id: string) => { const s = saidas.get(id); return s && performance.now() - s.t < 400 ? s : undefined; };
 const rectDe = (sel: string) => { const r = document.querySelector(sel)?.getBoundingClientRect(); return r?.width ? r : undefined; };

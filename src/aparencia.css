@@ -15,6 +15,10 @@
 .ap-pano[data-amostra=feltro],html[data-pano=feltro] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:radial-gradient(ellipse at 50% 40%,#bfe0c3,#8fbe9a) !important}
 .ap-pano[data-amostra=madeira],html[data-pano=madeira] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:repeating-linear-gradient(90deg,#e3bd8a 0 46px,#d9b07a 46px 48px,#e8c596 48px 110px,#d4a870 110px 112px) !important}
 
+.ap-pano[data-amostra=toalha],html[data-pano=toalha] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:repeating-linear-gradient(0deg,#d8432a26 0 18px,transparent 18px 36px),repeating-linear-gradient(90deg,#d8432a26 0 18px,transparent 18px 36px),#fbf3e4 !important}
+.ap-pano[data-amostra=kraft],html[data-pano=kraft] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:repeating-linear-gradient(115deg,#7a4a2612 0 2px,transparent 2px 7px),#d9bd92 !important}
+.ap-pano[data-amostra=bolinhas],html[data-pano=bolinhas] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:radial-gradient(#1f6fd63d 3px,transparent 3.5px) 0 0/22px 22px,#e4eefb !important}
+
 /* Noturno: paginas em azul escuro (cartoes viram azul-marinho) */
 html[data-noite] .ui-pagina,html[data-noite] .hp{--bg:#11152f;--papel:#1d2346;--azul:#ece3cc;--texto:#ece3cc;--mudo:#b4b9d6;--verm-tx:#ff9a86;--erro:#ff9a86;background-color:#11152f;color:#ece3cc}
 html[data-noite] .ui-card{background:#1d2346;color:#ece3cc;border-color:#8b93c4}
@@ -51,3 +55,16 @@ html[data-noite] :is(dialog,.cx-form) :is(.ui-btn--primario,.hp-btn--vermelho){b
 html[data-noite] dialog .hp-btn--azul{background:#1b2250;color:#fff !important}
 html[data-noite] :is(.ui-assentos li:not(:has(.ui-assento--livre)) .ui-assento),html[data-noite] .ui-assentos li:not(:has(.ui-assento--livre)) small{color:#1b2250}
 html[data-noite] .ui-ajuda,html[data-noite] .ui-ajuda::after{color:#1b2250}
+
+/* Controles da janela */
+.ap-marca{min-height:40px;cursor:pointer}
+.ap-marca input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#d8432a}
+.ap-volume{flex:1;min-width:140px;max-width:320px;height:40px;accent-color:#d8432a}
+
+/* Tamanho do texto: so fora das mesas, para nada se sobrepor no jogo */
+html[data-texto=grande]:not([data-mesa]){font-size:112.5%}
+html[data-texto=maior]:not([data-mesa]){font-size:125%}
+
+/* Reduzir animacoes (o balao de reacao termina invisivel: sem animacao em vez de curta) */
+html[data-calma] *,html[data-calma] *::before,html[data-calma] *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
+html[data-calma] .rx-balao{animation:none !important}

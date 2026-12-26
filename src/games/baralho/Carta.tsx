@@ -1,5 +1,6 @@
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { prefs, usePrefs } from '../../prefs';
+import { VERSOS_DESENHADOS } from '../../perfil/versos';
 
 /** Baralho francês compartilhado (arte SVG-cards, LGPL; ver assets/baralho). */
 export type Naipe = 'club' | 'diamond' | 'heart' | 'spade';
@@ -36,7 +37,7 @@ export function nomeCarta({ naipe, valor, verso }: Face): string {
 export const curta = ({ naipe, valor }: Face) => (!valor ? 'carta' : ehJoker(valor) || !naipe ? 'coringa' : `${letra(valor)}${SIMBOLO[naipe]}`);
 export function srcCarta({ naipe, valor, verso }: Face, corVerso?: string): string {
   const cor = corVerso ?? prefs().verso;
-  if (verso || !valor) return url(cor === 'blue' ? 'back' : `back-${cor}`);
+  if (verso || !valor) return VERSOS_DESENHADOS[cor]?.src ?? url(cor === 'blue' ? 'back' : `back-${cor}`);
   return ehJoker(valor) ? url(valor) : url(`${naipe}_${valor}`);
 }
 

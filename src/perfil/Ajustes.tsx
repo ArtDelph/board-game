@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Aparencia } from '../Aparencia';
 import { Avatar, type Eu } from '../Conta';
 import { conta, oculto, setOculto } from '../presenca';
+import { AVATARES, avatarParaFoto } from './avatares';
 
 /** Reduz a foto para um quadrado 128px JPEG (data URL ~10KB). */
 function reduzir(f: File): Promise<string> {
@@ -59,6 +60,15 @@ export function Ajustes({ eu, mudou }: { eu: Eu; mudou: (u: Eu) => void }) {
             <button type="button" className="ui-btn" onClick={() => arq.current?.click()}>Trocar foto</button>
             {eu.avatar && <button type="button" className="ui-btn" onClick={() => salvar({ avatar: '' }, 'Foto removida.')}>Remover foto</button>}
             <Aparencia className="ui-btn" />
+          </div>
+          <p className="pf-rotulo" id="aj-desenhos">Ou escolha um desenho</p>
+          <div className="pf-desenhos" role="group" aria-labelledby="aj-desenhos">
+            {AVATARES.map((a) => (
+              <button key={a.id} type="button" title={a.nome} aria-label={`Usar o avatar ${a.nome}`}
+                onClick={async () => { try { await salvar({ avatar: await avatarParaFoto(a.src) }, 'Avatar atualizado.'); } catch (x) { setErro((x as Error).message); } }}>
+                <img src={a.src} alt="" />
+              </button>
+            ))}
           </div>
           <label className="pf-chave"><input type="checkbox" checked={!some} onChange={(e) => { setSome(!e.target.checked); setOculto(!e.target.checked); }} /><span>Mostrar aos amigos quando estou online<small>Vale para este aparelho.</small></span></label>
         </div>
