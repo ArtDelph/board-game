@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#f7f0df"/>
+  <path d="M0 46q160 30 320 0" fill="none" stroke="#1b2250" stroke-width="3"/>
+  <g stroke="#1b2250" stroke-width="3" stroke-linejoin="round">
+    <path d="M24 50l26 4-15 22z" fill="#d8432a"/><path d="M78 57l26 3-14 22z" fill="#f2b632"/><path d="M135 61h26l-13 22z" fill="#6fa3d8"/><path d="M192 61l26-2-11 22z" fill="#8fbe6a"/><path d="M244 56l26-4-10 23z" fill="#d8432a"/>
+  </g>
+  <g stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M46 122h56l-9 62H55z" fill="#fffdf7"/><path d="M61 122l5 62M87 122l-5 62" stroke="#d8432a" stroke-width="8"/>
+    <path d="M42 122q-10-18 11-22 2-18 21-13 18-13 25 10 20 4 7 25z" fill="#ffe08a"/>
+    <path d="M118 136h84q-4 48-42 48t-42-48z" fill="#d8432a"/><ellipse cx="160" cy="136" rx="42" ry="14" fill="#fffdf7"/>
+    <path d="M148 100q-9 8 0 18M172 96q-9 10 0 22" fill="none"/>
+    <ellipse cx="248" cy="128" rx="23" ry="44" fill="#f2b632"/><path d="M236 98l26 14M229 116l38 20M231 138l32 16M260 98l-26 14M267 116l-38 20" stroke-width="3"/>
+    <path d="M216 132q2 44 32 54-30 0-32-54zM280 132q-2 44-32 54 30 0 32-54z" fill="#8fbe6a"/>
+  </g>
+  <text x="160" y="32" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="30" font-weight="800" fill="#1b2250">Quitutes</text>
+</svg>
