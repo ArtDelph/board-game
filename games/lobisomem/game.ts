@@ -64,7 +64,7 @@ interface Segredo {
   doente: { p: string; noite: number } | null;
   /** Escolhas da etapa atual. */
   esc: Record<string, Escolha>;
-  prontos: string[]; agem: string[];
+  prontos: string[];
   noite: { protegido?: string; corvo?: string; fogo?: string; cigana?: { p: string; i: number }; vitima?: string; pega?: string; infecta?: boolean; extra?: string; branco?: string; curou?: boolean; veneno?: string; sonhos?: Id[] };
   pend: Pendente[];
   depois: 'dia' | 'voto';
@@ -107,7 +107,7 @@ export interface LobisomemState extends ComRelogio {
 export interface Escolha { alvo?: string; alvos?: string[]; carta?: number; lobo?: boolean; espiar?: boolean; infectar?: boolean; curar?: boolean; matar?: string; assumir?: boolean; pergunta?: number }
 type Random = { Shuffle: <T>(a: T[]) => T[]; Die: (n: number) => number };
 type C = { G: LobisomemState; playerID: string; random: Random };
-export const T_PENDENTE = 30, T_SERVA = 15, T_VAZIA = 6;
+export const T_PENDENTE = 30, T_SERVA = 15;
 
 /** Identifica o momento da jogada: `agir` atrasado não vale na etapa seguinte. */
 export const marca = (G: LobisomemState) => `${G.noite}/${G.fase}/${G.etapa ?? ''}/${G.pendente ? `${G.pendente.tipo}${G.pendente.p}` : ''}`;
@@ -294,12 +294,7 @@ function abrir(G: LobisomemState, etapa: Etapa) {
   G.etapa = etapa;
   s.esc = {};
   s.prontos = [];
-  esperar(G, G.cfg.tNoite);
-}
-/** Quem precisa confirmar para a etapa fechar. Se ninguém age, ela passa sozinha em instantes (sem entregar o motivo na hora). */
-function esperar(G: LobisomemState, segundos: number) {
-  G.s!.agem = vivos(G).filter((p) => acaoDe(G, p));
-  G.fim = em(G.s!.agem.length ? segundos : T_VAZIA);
+  G.fim = em(G.cfg.tNoite);
 }
 function anoitecer(G: LobisomemState) {
   const s = G.s!;
@@ -522,7 +517,7 @@ function apurar(G: LobisomemState, random: Random) {
     G.fase = 'serva';
     s.esc = {};
     s.prontos = [];
-    esperar(G, T_SERVA);
+    G.fim = em(T_SERVA);
   } else executar(G);
 }
 function executar(G: LobisomemState) {
@@ -602,7 +597,7 @@ function distribuir(G: LobisomemState, random: Random) {
   G.s = {
     papel: Object.fromEntries(G.ordem.map((p, i) => [p, m[i]])), virou: {}, centro: m.slice(n), cartasAtor, emprestado: null,
     amantes: [], modelo: null, encantados: [], visoes: {}, usado: {}, ciganaUsos: 0, anciaoFerido: false, semPoder: false,
-    ultimoProtegido: null, doente: null, esc: {}, prontos: [], agem: [], noite: {}, pend: [], depois: 'dia', segundo: false, bodeLista: null, condenado: null,
+    ultimoProtegido: null, doente: null, esc: {}, prontos: [], noite: {}, pend: [], depois: 'dia', segundo: false, bodeLista: null, condenado: null,
   };
   for (const p of G.ordem) if (G.s.papel[p] === 'aldeaoHonesto') G.revelados[p] = 'aldeaoHonesto';
   if (G.cfg.papeis.sectario) {
@@ -717,8 +712,7 @@ export const LobisomemGame: Game<LobisomemState> = {
       if (!s.prontos.includes(playerID)) s.prontos.push(playerID);
       // Lobos em desacordo ainda podem se acertar até o tempo acabar.
       const desacordo = G.etapa === 'lobos' && !s.noite.pega && new Set(Object.entries(s.esc).filter(([p, e]) => ehLobo(s, p) && e.alvo).map(([, e]) => e.alvo)).size > 1;
-      const faltam = s.agem.length ? s.agem : vivos(G);
-      if (!desacordo && faltam.every((p) => s.prontos.includes(p))) {
+      if (!desacordo && vivos(G).every((p) => s.prontos.includes(p))) {
         if (G.fase === 'serva') executar(G); else fecharEtapa(G, random);
       }
     }, true),

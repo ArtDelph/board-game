@@ -16,7 +16,7 @@ Referência consultada: manual oficial da compilação "The Pact" (Asmodee, 2023
 3. **Xerife** (opcional, eleito na primeira manhã): voto vale 2, desempata e escolhe o sucessor.
 4. **Debate**, depois **voto**. Mais votado morre.
 
-Só entram as etapas que as cartas da sala pedem. Todos os vivos veem a mesma tela (quem não age pode confirmar "de fachada"), mas a etapa fecha assim que quem tem ação confirma, ou quando o tempo acaba. Etapa sem ninguém para agir passa sozinha em poucos segundos; se os lobos discordam, ela espera o tempo para eles se acertarem.
+Só entram as etapas que as cartas da sala pedem. Todos os vivos confirmam cada etapa (quem não age confirma "de fachada"), então ninguém descobre quem agiu. A etapa fecha quando todos confirmam ou o tempo acaba; se os lobos discordam, ela espera o tempo para eles se acertarem.
 
 ## Regras que valem a pena lembrar
 - Lobos sem acordo (empate nas escolhas): ninguém é devorado.

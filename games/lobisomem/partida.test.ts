@@ -35,8 +35,6 @@ function mesa(cartas: Id[], n = Math.max(6, cartas.length), d: Record<string, un
   expect(g.cfg.papeis).toEqual(papeis);
   jogar(g, 'comecar', '0');
   todas.forEach((c, i) => (g.s!.papel[String(i)] = c));
-  // A noite 1 já abriu com o sorteio: refaz a lista de quem age com as cartas pedidas.
-  g.s!.agem = [];
   return g;
 }
 /** Fecha a etapa atual: cada um faz o que foi pedido em `acoes` ou a fachada. */
@@ -63,21 +61,6 @@ function linchar(g: G, alvo: string, outro = '') {
   if (g.fase === 'voto') tempo(g);
 }
 const mata = (alvo: string, lobo = '0') => ({ lobos: { [lobo]: { alvo } } });
-
-describe('a noite anda sozinha', () => {
-  it('fecha a etapa assim que quem age confirma, sem esperar os outros', () => {
-    const g = mesa(['lobisomem', 'vidente']);
-    g.s!.agem = ['1'];
-    expect(g.etapa).toBe('poderes');
-    expect(agir(g, '2')).toBe(true);
-    expect(g.etapa).toBe('poderes');
-    expect(agir(g, '1', { alvo: '2' })).toBe(true);
-    expect(g.etapa).toBe('lobos');
-    expect(g.s!.agem).toEqual(['0']);
-    expect(agir(g, '0', { alvo: '2' })).toBe(true);
-    expect(g.fase).not.toBe('noite');
-  });
-});
 
 describe('sala', () => {
   it('sugestões e combinações prontas são válidas de 6 a 18', () => {
