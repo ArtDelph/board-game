@@ -19,6 +19,24 @@
 .ap-pano[data-amostra=kraft],html[data-pano=kraft] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:repeating-linear-gradient(115deg,#7a4a2612 0 2px,transparent 2px 7px),#d9bd92 !important}
 .ap-pano[data-amostra=bolinhas],html[data-pano=bolinhas] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:radial-gradient(#1f6fd63d 3px,transparent 3.5px) 0 0/22px 22px,#e4eefb !important}
 
+.ap-pano[data-amostra=ceu],html[data-pano=ceu] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:radial-gradient(ellipse 34px 16px at 30% 40%,#fff 60%,transparent 62%) 0 0/150px 110px,radial-gradient(ellipse 24px 12px at 70% 70%,#fff 60%,transparent 62%) 0 0/150px 110px,#cfe6f7 !important}
+.ap-pano[data-amostra=areia],html[data-pano=areia] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:radial-gradient(#7a4a2640 1px,transparent 1.5px) 0 0/9px 9px,radial-gradient(#fff 1px,transparent 1.5px) 4px 5px/13px 13px,#ecd9ae !important}
+.ap-pano[data-amostra=losangos],html[data-pano=losangos] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:linear-gradient(45deg,#8a3fc01f 25%,transparent 25% 75%,#8a3fc01f 75%) 0 0/40px 40px,linear-gradient(45deg,#8a3fc01f 25%,transparent 25% 75%,#8a3fc01f 75%) 20px 20px/40px 40px,#f3eafa !important}
+.ap-pano[data-amostra=caderno],html[data-pano=caderno] :is(.coup-mesa,.dx-mesa,.ito-mesa,.ek-mesa,.sk-mesa,.sb-mesa,.un-mesa,.uo-mesa,.sl-mesa,.tab-mesa,.tr-mesa,.bu-mesa,.bj,.cacheta,.copas,.escopa,.fod,.maumau,.livre,.pife,.pq,.sueca,.ll-mesa,.df-mesa,.mo-mesa,.fs-mesa,.det-mesa,.im-mesa,.mnt-mesa){background:linear-gradient(90deg,transparent 38px,#d8432a66 38px 40px,transparent 40px),repeating-linear-gradient(transparent 0 27px,#1f6fd64d 27px 28px),#fffdf5 !important}
+
+/* Cores do site (nas mesas nao muda). Vem antes do noturno, que tem prioridade. */
+html[data-paleta=mar]:not([data-mesa]),html[data-paleta=mar] .hp{--bg:#e8f4f6;--papel:#fbfeff;--azul:#0d3b4f;--texto:#0d3b4f;--verm:#c4512d;--verm-tx:#a93f20;--mudo:#4a6672}
+html[data-paleta=mar] .ui-pagina{background-color:#e8f4f6;color:#0d3b4f}
+html[data-paleta=floresta]:not([data-mesa]),html[data-paleta=floresta] .hp{--bg:#eef3e2;--papel:#fdfff6;--azul:#1f3d2b;--texto:#1f3d2b;--verm:#b9542a;--verm-tx:#9c431f;--mudo:#52664f}
+html[data-paleta=floresta] .ui-pagina{background-color:#eef3e2;color:#1f3d2b}
+html[data-paleta=ameixa]:not([data-mesa]),html[data-paleta=ameixa] .hp{--bg:#f6ecf3;--papel:#fffaff;--azul:#46204f;--texto:#46204f;--verm:#c2356b;--verm-tx:#a62558;--mudo:#735a78}
+html[data-paleta=ameixa] .ui-pagina{background-color:#f6ecf3;color:#46204f}
+html[data-paleta=terracota]:not([data-mesa]),html[data-paleta=terracota] .hp{--bg:#fbeadd;--papel:#fffaf4;--azul:#4a2417;--texto:#4a2417;--verm:#c44326;--verm-tx:#a7351b;--mudo:#7a5a4c}
+html[data-paleta=terracota] .ui-pagina{background-color:#fbeadd;color:#4a2417}
+html[data-paleta=grafite]:not([data-mesa]),html[data-paleta=grafite] .hp{--bg:#eeeeec;--papel:#ffffff;--azul:#23262d;--texto:#23262d;--verm:#c73f31;--verm-tx:#aa3024;--mudo:#5c606a}
+html[data-paleta=grafite] .ui-pagina{background-color:#eeeeec;color:#23262d}
+html[data-paleta] :is(.hp-nav,.hp-grupo,.hp-rodape){background:var(--azul)}
+
 /* Noturno: paginas em azul escuro (cartoes viram azul-marinho) */
 html[data-noite] .ui-pagina,html[data-noite] .hp{--bg:#11152f;--papel:#1d2346;--azul:#ece3cc;--texto:#ece3cc;--mudo:#b4b9d6;--verm-tx:#ff9a86;--erro:#ff9a86;background-color:#11152f;color:#ece3cc}
 html[data-noite] .ui-card{background:#1d2346;color:#ece3cc;border-color:#8b93c4}
@@ -68,3 +86,41 @@ html[data-texto=maior]:not([data-mesa]){font-size:125%}
 /* Reduzir animacoes (balao de reacao e grito do truco terminam invisiveis: sem animacao em vez de curta) */
 html[data-calma] *,html[data-calma] *::before,html[data-calma] *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
 html[data-calma] :is(.rx-balao,.tr-grito){animation:none !important}
+
+/* Abas da janela */
+.ap-dlg.pp-dlg{max-width:min(94vw,600px)}
+.ap-abas{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding-bottom:12px;border-bottom:2px solid #1b2250}
+.ap-abas button[aria-pressed=true]{background:#1b2250;color:#fff}
+.ap-amostra{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:50%;border:2px solid #1b2250;vertical-align:-2px}
+.ap-ficha{display:inline-block;width:18px;height:18px;margin-right:6px;background:#d8432a;border-radius:50%;vertical-align:-4px}
+.ap-dlg select{min-height:44px;max-width:100%;padding:6px 10px;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:700 .9rem 'DM Sans',sans-serif}
+
+/* Formato das pecas redondas (damas e Fileira de quatro) */
+html[data-ficha=hexagono] :is(.tab-disco,.qt-casa i),.ap-ficha[data-forma=hexagono]{border-radius:0 !important;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+html[data-ficha=quadrada] :is(.tab-disco,.qt-casa i),.ap-ficha[data-forma=quadrada]{border-radius:24% !important}
+html[data-ficha=flor] :is(.tab-disco,.qt-casa i),.ap-ficha[data-forma=flor]{border-radius:0 !important;clip-path:polygon(50% 0,65% 12%,85% 15%,88% 35%,100% 50%,88% 65%,85% 85%,65% 88%,50% 100%,35% 88%,15% 85%,12% 65%,0 50%,12% 35%,15% 15%,35% 12%)}
+html[data-ficha=octogono] :is(.tab-disco,.qt-casa i),.ap-ficha[data-forma=octogono]{border-radius:0 !important;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+
+/* Tamanho dos jogos na tela inicial */
+html[data-capas=compacto] .hp-jogos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+html[data-capas=compacto] .hp-jogo__txt>span{display:none}
+html[data-capas=compacto] .hp-jogo__txt strong{font-size:1.05rem}
+html[data-capas=grande] .hp-jogos{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+html[data-capas=grande] .hp-jogo__txt strong{font-size:1.6rem}
+@media (max-width:560px){
+  html[data-capas=compacto] .hp-jogos{grid-template-columns:1fr;gap:8px}
+  html[data-capas=compacto] .hp-jogo__abrir{min-height:68px}
+  html[data-capas=compacto] .hp-jogo__img{flex-basis:76px}
+  html[data-capas=grande] .hp-jogo__abrir{flex-direction:column}
+  html[data-capas=grande] .hp-jogo__img{flex:none;aspect-ratio:8/5;border-right:0;border-bottom:2px solid var(--azul)}
+  html[data-capas=grande] .hp-jogo__txt{padding:12px 14px 14px}
+}
+
+/* Comemoracao no fim da partida: so enfeite, nao recebe toque e some sozinha */
+.fx-festa{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2147483000}
+.fx-festa i{position:absolute;top:-30px;width:10px;height:14px;background:var(--c);animation:fx-cai 2.6s cubic-bezier(.3,.2,.6,1) both}
+.fx-festa[data-tipo=fitas] i{width:6px;height:34px;border-radius:4px}
+.fx-festa[data-tipo=estrelas] i{width:20px;height:20px;clip-path:polygon(50% 0,63% 36%,100% 38%,70% 60%,81% 96%,50% 75%,19% 96%,30% 60%,0 38%,37% 36%)}
+.fx-festa[data-tipo=baloes] i{top:auto;bottom:-60px;width:26px;height:32px;border-radius:50%;animation-name:fx-sobe}
+@keyframes fx-cai{to{transform:translate(var(--dx),110vh) rotate(var(--giro))}}
+@keyframes fx-sobe{to{transform:translate(var(--dx),-120vh)}}

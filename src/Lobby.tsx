@@ -12,6 +12,7 @@ import { MesaCadeiras } from './inicio/MesaCadeiras';
 import { navegar } from './nav';
 import { conta, usePresenca } from './presenca';
 import { mudarPrefs, usePrefs } from './prefs';
+import { ordenarJogos } from './perfil/ordem';
 import { salasSalvas, type SalaSalva } from './salaUi';
 import './home.css';
 
@@ -137,7 +138,7 @@ export function Lobby() {
   const [aberto, setAberto] = useState('');
   const [meuGrupo, setMeuGrupo] = useState(grupoAtivo);
   const [roleta, setRoleta] = useState('');
-  const { fav } = usePrefs();
+  const { fav, ordem, lista: modoLista } = usePrefs();
   const giro = useRef(0);
   const parar = () => { clearTimeout(giro.current); setRoleta(''); };
   useEffect(() => () => clearTimeout(giro.current), []);
@@ -145,7 +146,7 @@ export function Lobby() {
   const setN = (v: number) => { parar(); setTodos(false); setNSalvo(v); try { localStorage.setItem('bg:pessoas', String(v)); } catch { /* so nesta visita */ } };
 
   const termo = semAcento(busca);
-  const ordenar = (l: typeof games) => [...l].sort((a, b) => Number(fav.includes(b.meta.id)) - Number(fav.includes(a.meta.id)) || a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
+  const ordenar = (l: typeof games) => ordenarJogos(l, fav, ordem);
   const doTipo = games.filter((g) => !tipo || SOBRE[g.meta.id]?.[0] === tipo);
   const cabem = doTipo.filter((g) => cabe(g.meta, n));
   const pessoas = n === 1 ? '1 pessoa' : `${n} pessoas`;
@@ -153,7 +154,7 @@ export function Lobby() {
   const lista = ordenar(termo ? games.filter((g) => semAcento(g.meta.nome).includes(termo)) : todos ? doTipo : cabem);
   const fora = doTipo.length - cabem.length;
   // Sem busca nem filtro, a lista vem dividida: favoritos primeiro, depois cada tipo.
-  const secoes = termo || tipo ? [{ id: 'lista', nome: '', itens: lista }] : [
+  const secoes = termo || tipo || modoLista ? [{ id: 'lista', nome: '', itens: lista }] : [
     { id: 'fav', nome: 'Seus favoritos', itens: lista.filter((g) => fav.includes(g.meta.id)) },
     ...TIPOS.map((t) => ({ id: t.id as string, nome: t.nome, itens: lista.filter((g) => !fav.includes(g.meta.id) && SOBRE[g.meta.id]?.[0] === t.id) })),
   ].filter((s) => s.itens.length);

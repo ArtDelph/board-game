@@ -70,7 +70,9 @@ const BASE = `${import.meta.env.BASE_URL}sons/`;
 const CHAVE = 'bg:som';
 
 // ---------- config (mudo/volume) com store externo p/ React ----------
-type Config = { mudo: boolean; volume: number };
+type Config = { mudo: boolean; volume: number; timbre?: string };
+/** Timbre escolhido em Personalizar: velocidade do som e corte dos agudos. */
+export const TIMBRES: [string, string, number, number][] = [['', 'Original', 1, 0], ['feltro', 'Abafado', 0.95, 1600], ['madeira', 'Grave', 0.75, 0], ['brinquedo', 'Agudo', 1.35, 0]];
 let config: Config = (() => {
   try {
     return { mudo: false, volume: 0.8, ...JSON.parse(localStorage.getItem(CHAVE) ?? '{}') };
@@ -141,10 +143,16 @@ export function playSom(nome: NomeSom, o: { vol?: number; atraso?: number; tom?:
     if (!buf || !master) return;
     const src = c.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = (o.tom ?? 1) * (1 + (Math.random() - 0.5) * (d.varia ?? 0));
+    const [, , velocidade, corte] = TIMBRES.find((t) => t[0] === config.timbre) ?? TIMBRES[0];
+    src.playbackRate.value = velocidade * (o.tom ?? 1) * (1 + (Math.random() - 0.5) * (d.varia ?? 0));
     const g = c.createGain();
     g.gain.value = d.vol * (o.vol ?? 1);
-    src.connect(g).connect(master);
+    if (corte) {
+      const filtro = c.createBiquadFilter();
+      filtro.type = 'lowpass';
+      filtro.frequency.value = corte;
+      src.connect(filtro).connect(g).connect(master);
+    } else src.connect(g).connect(master);
     src.start(Math.max(c.currentTime, pedido + (o.atraso ?? 0)));
   });
 }
