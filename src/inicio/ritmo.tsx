@@ -8,7 +8,7 @@ const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
   arraial: [60, false],
   viacao: [60, false],
   igarape: [30, false],
-  coup: [10, false], skull: [30, true], loveletter: [30, true], saboteur: [30, false], detetive: [60, false],
+  coup: [10, false], skull: [30, true], loveletter: [30, true], saboteur: [30, false], detetive: [60, false], lobisomem: [60, false],
   dixit: [30, true], ito: [30, true], impostor: [10, true], duvido: [30, true], quatro: [10, true], balaio: [30, true],
   grampo: [30, false], termometro: [30, true], pavio: [10, true], cruzamento: [30, true], dizai: [30, true],
   stop: [30, true], elo: [30, true], rabisco: [30, true],

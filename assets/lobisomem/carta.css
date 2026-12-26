@@ -1,0 +1,17 @@
+.lob-carta{box-sizing:border-box;display:inline-flex;flex-direction:column;gap:3px;width:104px;aspect-ratio:2/3.2;padding:4px;overflow:hidden;border:2px solid #1b2250;border-radius:9px;background:#fffaf0;color:#1b2250;box-shadow:inset 0 0 0 2px #f2b632,0 3px 0 #1b225050;text-align:center;font-family:'DM Sans',sans-serif}
+.lob-carta__arte{flex:1;min-height:0;display:grid;overflow:hidden;border:1.5px solid #1b2250;border-radius:26px 26px 3px 3px;background:#c9d3ea}
+.lob-carta__arte>img{width:100%;height:100%;min-height:0;object-fit:cover}
+.lob-carta__arte>i{place-self:center;font:800 2.4rem 'Fraunces',serif}
+.lob-carta__faixa{display:grid;gap:1px;padding:3px 2px;border-radius:3px;background:#1b2250;color:#fffaf0;line-height:1.1}
+.lob-carta__faixa b{font:800 12px/1.1 'Fraunces',serif;overflow-wrap:anywhere}
+.lob-carta__faixa small{font-size:11px;color:#f2b632;text-transform:uppercase}
+.lob-carta--verso{align-items:center;justify-content:center;background:#1b2250;color:#f2b632;font:800 2rem 'Fraunces',serif}
+.lob-carta--verso>img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:5px}
+
+.lob-zoom{width:min(92vw,330px);max-height:96dvh;padding:0}
+.lob-zoom__corpo{display:grid;justify-items:center;gap:10px;padding:14px;text-align:center;touch-action:pan-y;font-family:'DM Sans',sans-serif}
+.lob-zoom p{margin:0}
+.lob-zoom .lob-carta{width:min(230px,62vw,calc((96dvh - 250px) * .625))}
+.lob-zoom .lob-carta__faixa b{font-size:1.1rem}
+.lob-zoom__botoes{display:flex;gap:8px}
+.lob-zoom__botoes button{min-width:48px;min-height:44px;padding:0 16px;border:2px solid #1b2250;border-radius:12px;background:#fffaf0;color:#1b2250;font:700 1rem 'DM Sans',sans-serif;cursor:pointer}

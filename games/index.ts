@@ -124,6 +124,8 @@ import { meta as abissalMeta } from './abissal/meta';
 import { AbissalGame } from './abissal/game';
 import { meta as aceiroMeta } from './aceiro/meta';
 import { AceiroGame } from './aceiro/game';
+import { meta as lobisomemMeta } from './lobisomem/meta';
+import { LobisomemGame } from './lobisomem/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -191,4 +193,5 @@ export const games: GameEntry[] = [
   { meta: barracaoMeta, game: BarracaoGame },
   { meta: abissalMeta, game: AbissalGame },
   { meta: aceiroMeta, game: AceiroGame },
+  { meta: lobisomemMeta, game: LobisomemGame },
 ];

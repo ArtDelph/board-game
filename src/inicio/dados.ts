@@ -79,6 +79,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   escopa: ['baralho', 'Some 15 e limpe a mesa.'],
   fodinha: ['baralho', 'Acerte quantas vazas faz ou perca vidas.'],
   pife: ['baralho', 'Três jogos de três e a mão está batida.'],
+  lobisomem: ['blefe', 'A vila dorme, os lobos caçam. De dia, descubra quem mente.'],
   detetive: ['blefe', 'Quem foi, com o quê e onde? Investigue a mansão.'],
   xadrez: ['tabuleiro', 'O clássico, um contra um.'],
   dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],

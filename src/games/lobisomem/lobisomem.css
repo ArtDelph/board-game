@@ -1,0 +1,43 @@
+/* Coluna única: topo > narrador > roda > ação > carta. Nada absoluto; as bordas reservam o topo e a base (Voz/Chat). */
+.lob{--azul:#1b2250;--papel:#fffaf0;--texto:#1b2250;--caixa:#fffaf0;--borda:#1b2250;--fundo:none;
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:12px;
+  height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 16px;
+  background:linear-gradient(#f7f0dfd9,#f7f0dfd9),var(--fundo) center/cover,#f7f0df;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.95rem}
+.lob[data-noite]{--texto:#f7f0df;--caixa:#1b2250f2;--borda:#f2b632;background:linear-gradient(#0d1130cc,#0d1130cc),var(--fundo) center/cover,#0d1130;color:var(--texto)}
+.lob *{box-sizing:border-box}
+.lob p,.lob ul{margin:0}
+.lob-topo{text-align:center}
+.lob-topo h2{margin:0;font:800 1.5rem/1 'Fraunces',serif}
+.lob-info{font-weight:700}
+.lob-narrador,.lob-painel{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;width:min(100%,720px);padding:14px;border:3px solid var(--borda);border-radius:18px;background:var(--caixa);color:var(--texto);text-align:center}
+.lob-cena{font:800 clamp(1.15rem,3.6vw,1.6rem)/1.25 'Fraunces',serif;text-wrap:balance}
+.lob-narrador ul{display:grid;gap:3px;padding:0;list-style:none;overflow-wrap:anywhere}
+.lob-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lob-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:6px 18px;border:2px solid #1b2250;border-radius:12px;background:#d8432a;color:#fff;font:700 .95rem 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}
+.lob-btn--sec{background:#fffaf0;color:#1b2250}
+.lob-btn--sec[aria-pressed="true"]{background:#f2b632}
+.lob-btn:disabled{opacity:.5;cursor:default}
+
+.lob-roda{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;width:min(100%,900px)}
+.lob-pessoa{display:grid;align-content:center;gap:2px;min-width:0;min-height:52px;padding:5px 6px;border:2px solid #1b2250;border-radius:12px;background:#fffaf0;color:#1b2250;font-family:'DM Sans',sans-serif;box-shadow:0 3px 0 #1b2250;cursor:pointer;touch-action:manipulation}
+.lob-pessoa[aria-disabled]{cursor:default}
+.lob-pessoa strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.lob-pessoa small{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.lob-pessoa[data-morto]{background:#cfc8b8}
+.lob-pessoa[data-morto] strong{text-decoration:line-through}
+.lob-pessoa[aria-pressed="true"]{background:#f2b632;outline:3px solid #d8432a}
+
+.lob-cartas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lob-carta-btn{display:grid;justify-items:center;gap:2px;padding:0;border:0;border-radius:9px;background:none;color:inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}
+.lob-carta-btn[aria-pressed="true"]:not(.lob-minha){outline:4px solid #d8432a}
+.lob-minha .lob-carta{width:132px}
+.lob-dica{font-size:.82rem}
+.lob-pergunta{display:grid;gap:4px;width:100%;font-weight:700}
+.lob-pergunta select{width:100%;min-height:44px;font-size:16px}
+.lob-fim h3{margin:0;font:800 1.6rem 'Fraunces',serif}
+.lob-placar{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%;padding:0;list-style:none}
+.lob-placar li{display:grid;justify-items:center;align-content:start;min-width:0;overflow-wrap:anywhere}
+.lob-placar li[data-venceu]{background:#f2b63244;border-radius:10px}
+/* Aviso de revanche é fixo na base: sobra espaço para rolar até o fim. */
+.lob-fim{margin-bottom:110px}
+.lob button:focus-visible,.lob a:focus-visible{outline:3px solid #d8432a;outline-offset:2px}

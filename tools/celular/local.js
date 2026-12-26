@@ -1,7 +1,7 @@
 // Troca o SocketIO dos jogos por um mestre local (no próprio navegador): nada de servidor.
 import { Local } from '../../node_modules/boardgame.io/dist/esm/multiplayer.js';
 
-const NOMES = ['Maria Fernanda', 'João', 'Ana Clara', 'Bartolomeu', 'Luísa', 'Pedro', 'Bia', 'Caetano', 'Duda', 'Enzo', 'Gabi', 'Heitor'];
+const NOMES = ['Maria Fernanda', 'João', 'Ana Clara', 'Bartolomeu', 'Luísa', 'Pedro', 'Bia', 'Caetano', 'Duda', 'Enzo', 'Gabi', 'Heitor', 'Íris', 'Joaquim', 'Lara', 'Miguel', 'Nina', 'Otávio'];
 const fabrica = Local();
 
 export { Local };

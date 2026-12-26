@@ -43,6 +43,7 @@ import { ajudaDuvido as ajudaDuvido } from './duvido/ajuda';
 import { ajudaElo } from './elo/ajuda';
 import { ajudaRabisco } from './rabisco/ajuda';
 import { ajudaDetetive } from './detetive/ajuda';
+import { ajudaLobisomem } from './lobisomem/ajuda';
 import { ajudaIgarape } from './igarape/ajuda';
 import { ajudaViacao } from './viacao/ajuda';
 import { ajudaArraial } from './arraial/ajuda';
@@ -84,6 +85,7 @@ export const ajuda: Record<string, Ajuda> = {
   elo: ajudaElo,
   rabisco: ajudaRabisco,
   detetive: ajudaDetetive,
+  lobisomem: ajudaLobisomem,
   buraco: ajudaBuraco,
   sueca: ajudaSueca,
   poquer: ajudaPoquer,

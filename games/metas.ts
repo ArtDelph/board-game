@@ -61,6 +61,7 @@ import { meta as encantadosMeta } from './encantados/meta';
 import { meta as barracaoMeta } from './barracao/meta';
 import { meta as abissalMeta } from './abissal/meta';
 import { meta as aceiroMeta } from './aceiro/meta';
+import { meta as lobisomemMeta } from './lobisomem/meta';
 
 /** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor de todos os jogos no primeiro carregamento. */
 export const catalogo: { meta: GameMeta }[] = [
@@ -126,4 +127,5 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: barracaoMeta },
   { meta: abissalMeta },
   { meta: aceiroMeta },
+  { meta: lobisomemMeta },
 ];

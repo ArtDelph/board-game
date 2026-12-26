@@ -11,6 +11,7 @@ const TERMOS: Record<string, string> = {
   quitutes: 'quitutes sushi go festa junina comida escolher e passar draft',
   arraial: 'arraial catan hexagonos recursos troca dados construir povoado vila trilha',
   viacao: 'viação ticket to ride onibus rotas trem mapa brasil',
+  lobisomem: 'lobisomem werewolf lobos vila noite mafia cidade dorme miller',
   igarape: 'igarapé cooperativo vazas missoes amazonia the crew',
   coup: 'golpe blefe', skull: 'caveira', loveletter: 'carta de amor', saboteur: 'sabotador anao ouro',
   dixit: 'imagem com acao', impostor: 'spyfall infiltrado quem e o espiao', duvido: 'duvido perudo dudo dados mentiroso',

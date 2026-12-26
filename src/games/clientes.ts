@@ -14,6 +14,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'viravira': () => import('./viravira/Cliente').then((m) => m.ViraViraClient),
   'monumentos': () => import('./monumentos/Cliente').then((m) => m.MonumentosClient),
   'imobiliaria': () => import('./imobiliaria/Cliente').then((m) => m.ImobiliariaClient),
+  'lobisomem': () => import('./lobisomem/Cliente').then((m) => m.LobisomemClient),
   'detetive': () => import('./detetive/Cliente').then((m) => m.DetetiveClient),
   'saboteur': () => import('./saboteur/Cliente').then((m) => m.SaboteurClient),
   'unstable': () => import('./unstable/Cliente').then((m) => m.UnstableClient),
