@@ -25,7 +25,7 @@
 .xr-palco { display: grid; align-content: center; justify-items: center; gap: 10px; }
 .xr-legenda { margin: 10px auto 6px; max-width: 46ch; min-height: 2.8em; line-height: 1.4; text-align: center; font-weight: 600; text-wrap: balance; }
 .xr-passos { display: flex; flex-wrap: wrap; justify-content: center; }
-.xr-passos button { display: grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.xr-passos button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 .xr-passos i { width: 9px; height: 9px; box-sizing: border-box; border: 2px solid #1b2250; border-radius: 50%; }
 .xr-passos i[data-on] { background: #d8432a; }
 @media (max-width: 560px) {
