@@ -3,6 +3,8 @@ import { catalogo } from '../../games/metas';
 import { FimDeJogo, QuemCaiu, Revanche, SalaDeEspera, SuaVez, TelaAcesa, type Jogador } from './mesa';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { corValida } from '../prefs';
+import { cssAssentos } from '../perfil/assentoCss';
+import { Comemoracao } from '../perfil/Comemoracao';
 import { vezNaFesta } from '../../games/festa';
 import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
@@ -25,14 +27,9 @@ const corDe = (js: Jogador[] | undefined, id: string) => {
   return corValida(c) ? c : undefined;
 };
 
-/** Pinta borda e nome dos assentos com a cor de cada um. */
+/** Pinta borda, moldura e selo dos assentos com o que cada um escolheu. */
 function CoresDosAssentos({ jogadores }: { jogadores?: Jogador[] }) {
-  const css = (jogadores ?? []).map((j) => {
-    const id = String(j.id), cor = corDe(jogadores, id);
-    if (!cor || !/^\d+$/.test(id)) return '';
-    const sel = `:is([data-jogador="${id}"],[data-estabulo="${id}"],[data-assento="${id}"])`;
-    return `${sel}{border:2px solid ${cor} !important;box-shadow:0 0 0 2px ${cor} !important}${sel} :is(h3,strong,.tr-assento__nome,.copas-nome,.sueca-nome){color:${cor} !important}`;
-  }).join('');
+  const css = cssAssentos(jogadores ?? []);
   return css ? <style>{css}</style> : null;
 }
 
@@ -167,6 +164,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
           : <Revanche key={props.matchID} jogo={jogo} match={props.matchID} eu={eu} jogadores={jogadores} />)}
         {eu !== null && props.matchID && !grupo && <Opcional><Suspense fallback={null}><Voz game={jogo} match={props.matchID} playerID={props.playerID} /></Suspense></Opcional>}
         <CoresDosAssentos jogadores={props.matchData} />
+        <Comemoracao acabou={acabou} empate={!!(props.ctx?.gameover as { draw?: boolean } | undefined)?.draw} />
         <QuemCaiu jogadores={jogadores} eu={eu} conectado={props.isConnected !== false} />
         <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
         {props.playerID != null && <Chat jogo={jogo} jogadores={props.matchData} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
