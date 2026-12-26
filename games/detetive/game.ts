@@ -28,7 +28,7 @@ export interface DetetiveState {
   /** Dono da vez (ctx.currentPlayer muda enquanto alguém responde). */
   vez: string;
   etapa: Etapa;
-  /** Soma dos dois dados. */
+  /** Resultado do dado. */
   dado: number;
   dados: number[];
   rolagens: number;
@@ -65,11 +65,11 @@ function passarVez(G: DetetiveState, ctx: Ctx, events: Ctxt['events']) {
 
 const rolar = ({ G, playerID, random }: Ctxt) => {
   if (G.etapa !== 'mover' || playerID !== G.vez) return INVALID_MOVE;
-  G.dados = [random.D6(), random.D6()];
-  G.dado = G.dados[0] + G.dados[1];
+  G.dados = [random.D6()];
+  G.dado = G.dados[0];
   G.rolagens += 1;
   G.etapa = 'andar';
-  anotar(G, `{${playerID}} tirou ${G.dado} nos dados.`);
+  anotar(G, `{${playerID}} tirou ${G.dado} no dado.`);
 };
 
 function entrar(G: DetetiveState, p: string, sala: number, como: string) {

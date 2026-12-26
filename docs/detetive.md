@@ -11,7 +11,7 @@ Regras escritas de memória da versão clássica, sem conferir em manual oficial
 - Acusação: a qualquer momento da própria vez. Errou: sai, vê o envelope e continua respondendo.
 
 ## Decisões da casa
-- Dois dados (como no clássico), no mapa 24x24 de arranjo clássico; não é preciso gastar todos os passos.
+- Um dado (pedido do dono), no mapa 24x24 de arranjo clássico; não é preciso gastar todos os passos.
 - Pode encerrar a vez sem andar ou sem palpitar.
 - Peão eliminado no corredor vai para o Hall, para não trancar porta.
 - Se só sobrar um detetive, ele vence.
