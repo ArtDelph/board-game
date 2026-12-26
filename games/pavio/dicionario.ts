@@ -10,12 +10,12 @@ export const MIN_POR_TRECHO = 300;
 interface Regra { flag: string; cruza: boolean; tira: string; poe: string; cond: RegExp }
 interface Radical { w: string; f: string }
 
-const ler = (nome: string) => readFileSync(new URL(`../../node_modules/dictionary-pt/${nome}`, import.meta.url), 'utf8').split(/\r?\n/);
+const arquivo = (nome: string) => new URL(`../../node_modules/dictionary-pt/${nome}`, import.meta.url);
 
 export function carregarDicionario(): Dicionario {
   // Regras indexadas pelo que acrescentam (sem acento).
   const pre = new Map<string, Regra[]>(), suf = new Map<string, Regra[]>(), cruza = new Set<string>();
-  for (const linha of ler('index.aff')) {
+  for (const linha of readFileSync(arquivo('index.aff'), 'utf8').split(/\r?\n/)) {
     const [tipo, flag, a, b, cond] = linha.split(/\s+/);
     if (tipo !== 'PFX' && tipo !== 'SFX') continue;
     if (cond === undefined) { if (a === 'Y') cruza.add(tipo + flag); continue; } // cabeçalho
@@ -26,16 +26,29 @@ export function carregarDicionario(): Dicionario {
     m.get(r.poe)?.push(r) ?? m.set(r.poe, [r]);
   }
 
-  const radicais = new Map<string, Radical[]>();
-  for (const linha of ler('index.dic').slice(1)) {
-    const [w, f = ''] = linha.split(/\s/)[0].split('/');
+  // ~300 mil radicais: um texto por chave ("palavra/marcas", palavra vazia quando é igual à chave).
+  // Textos repetidos são compartilhados; um objeto por palavra gastava mais que o dobro de memória.
+  const radicais = new Map<string, string>();
+  const iguais = new Map<string, string>();
+  // Linha a linha direto do texto: cortar tudo num vetor dobrava o pico de memória na partida.
+  const dic = readFileSync(arquivo('index.dic'), 'utf8');
+  const linhas = /^([^\s/]+)(?:\/(\S+))?/gm;
+  for (let m = linhas.exec(dic); m; m = linhas.exec(dic)) {
+    const [, w, f = ''] = m;
     // Fora: nomes próprios, siglas, números e formas proibidas.
     if (!w || w !== w.toLowerCase() || f.includes('ý') || !/^[\p{L}-]+$/u.test(w)) continue;
-    const k = chave(w);
-    radicais.get(k)?.push({ w, f }) ?? radicais.set(k, [{ w, f }]);
+    const k = chave(w), antes = radicais.get(k);
+    const nova = `${w === k ? '' : w}/${f}`, v = antes === undefined ? nova : `${antes} ${nova}`;
+    let unico = iguais.get(v);
+    if (unico === undefined) iguais.set(v, (unico = v));
+    radicais.set(k, unico);
   }
+  iguais.clear();
 
-  const tem = (k: string, ok: (r: Radical) => boolean) => !!radicais.get(k)?.some(ok);
+  const tem = (k: string, ok: (r: Radical) => boolean) => !!radicais.get(k)?.split(' ').some((e) => {
+    const i = e.indexOf('/');
+    return ok({ w: e.slice(0, i) || k, f: e.slice(i + 1) });
+  });
   /** `pf` = prefixo já retirado (precisa constar no radical e aceitar cruzar). */
   const comSufixo = (p: string, pf?: Regra): boolean => {
     for (let n = 0; n <= p.length; n++) {
