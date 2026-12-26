@@ -61,7 +61,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
     : G.etapa === 'responder' ? `${nome(ctx.currentPlayer)} está escolhendo uma carta para mostrar…`
     : !minha ? `${nome(G.vez)} está investigando…`
     : modo === 'acusar' ? 'Acusação: se errar, você sai da investigação'
-    : G.etapa === 'mover' ? (pode ? `Trouxeram você: palpite ${noComodo(sala!)} ou role o dado` : 'Sua vez: role o dado')
+    : G.etapa === 'mover' ? (pode ? `Trouxeram você: palpite ${noComodo(sala!)} ou role os dados` : 'Sua vez: role os dados')
     : G.etapa === 'andar' ? (destinos.length ? `Tirou ${G.dado}: toque numa casa ou num cômodo` : `Tirou ${G.dado}, mas o caminho está bloqueado`)
     : G.etapa === 'sugerir' ? `Você está ${noComodo(sala!)}: dê um palpite`
     : 'Acuse alguém ou encerre a vez';
@@ -92,7 +92,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
         </section>
 
         <section className="det-painel" ref={painel} aria-label="Investigação">
-          {G.dado > 0 && G.etapa === 'andar' && <motion.div key={G.rolagens} className="det-rolagem" initial={{ rotate: -200, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}><Dado n={G.dado} /></motion.div>}
+          {G.dado > 0 && G.etapa === 'andar' && <motion.div key={G.rolagens} className="det-rolagem" initial={{ rotate: -200, scale: 0.4 }} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }}>{G.dados.map((n, i) => <Dado key={i} n={n} />)}</motion.div>}
 
           {palpite && !formPalpite && modo !== 'acusar' && (
             <div className="det-palpite">
@@ -142,7 +142,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
 
           {minha && modo !== 'acusar' && (
             <div className="det-acoes">
-              {G.etapa === 'mover' && <button type="button" className="det-btn" title="Role e ande até esse número de casas" onClick={() => moves.rolar()}>Rolar o dado</button>}
+              {G.etapa === 'mover' && <button type="button" className="det-btn" title="Role e ande até a soma dos dados" onClick={() => moves.rolar()}>Rolar os dados</button>}
               {G.etapa === 'mover' && passagem !== undefined && <button type="button" className="det-btn det-btn--sec" title="Vai direto, sem rolar" onClick={() => moves.passagem()}>Passagem para {COMODOS[passagem]}</button>}
               {G.etapa === 'mover' && pode && modo !== 'palpite' && <button type="button" className="det-btn det-btn--sec" title="Seu peão foi trazido: palpite sem andar" onClick={() => abrir('palpite')}>Palpitar aqui</button>}
               <button type="button" className="det-btn det-btn--sec" title="Diga quem foi, com o quê e onde. Se errar, você sai" onClick={() => abrir('acusar')}>Acusar</button>

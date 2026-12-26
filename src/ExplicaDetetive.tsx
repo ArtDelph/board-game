@@ -4,7 +4,7 @@ import { Carta } from '../assets/detetive';
 import './games/detetive/detetive.css';
 
 const fila = { display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' } as const;
-const RESUMO = [['Ande', 'Role o dado e entre num cômodo'], ['Palpite', 'Suspeito e objeto, no cômodo onde você está'], ['Anote', 'Risque as cartas que mostrarem a você'], ['Acuse', 'Uma chance só, quando tiver certeza']];
+const RESUMO = [['Ande', 'Role os dados e entre num cômodo'], ['Palpite', 'Suspeito e objeto, no cômodo onde você está'], ['Anote', 'Risque as cartas que mostrarem a você'], ['Acuse', 'Uma chance só, quando tiver certeza']];
 const PASSOS = [
   { t: 'Três cartas ficam escondidas no envelope.', c: [-1, -1, -1] },
   { t: 'Você entra na Cozinha e palpita: Dona Carmim, com a corda.', c: [0, 7, 12] },

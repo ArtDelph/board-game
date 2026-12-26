@@ -28,7 +28,9 @@ export interface DetetiveState {
   /** Dono da vez (ctx.currentPlayer muda enquanto alguém responde). */
   vez: string;
   etapa: Etapa;
+  /** Soma dos dois dados. */
   dado: number;
+  dados: number[];
   rolagens: number;
   palpites: Palpite[];
   /** Cartas que cada um viu; o playerView entrega só as próprias. */
@@ -57,15 +59,17 @@ function passarVez(G: DetetiveState, ctx: Ctx, events: Ctxt['events']) {
   }
   G.etapa = 'mover';
   G.dado = 0;
+  G.dados = [];
   events.endTurn({ next: G.vez });
 }
 
 const rolar = ({ G, playerID, random }: Ctxt) => {
   if (G.etapa !== 'mover' || playerID !== G.vez) return INVALID_MOVE;
-  G.dado = random.D6();
+  G.dados = [random.D6(), random.D6()];
+  G.dado = G.dados[0] + G.dados[1];
   G.rolagens += 1;
   G.etapa = 'andar';
-  anotar(G, `{${playerID}} tirou ${G.dado} no dado.`);
+  anotar(G, `{${playerID}} tirou ${G.dado} nos dados.`);
 };
 
 function entrar(G: DetetiveState, p: string, sala: number, como: string) {
@@ -145,7 +149,7 @@ const acusar = ({ G, ctx, playerID, events }: Ctxt, suspeito: number, arma: numb
   if (certa) { G.vencedor = playerID; return; }
   G.fora[playerID] = true;
   // Peão eliminado não pode trancar corredor nem porta.
-  if (salaDe(lugarDe(G, playerID)) === null) G.lugar[G.peao[playerID]] = SALA + 4;
+  if (salaDe(lugarDe(G, playerID)) === null) G.lugar[G.peao[playerID]] = SALA + 7;
   const vivos = ctx.playOrder.filter((p) => !G.fora[p]);
   if (vivos.length === 1) { G.vencedor = vivos[0]; anotar(G, `{${vivos[0]}} é o último detetive no caso.`); return; }
   passarVez(G, ctx, events);
@@ -169,7 +173,7 @@ export const DetetiveGame: Game<DetetiveState> = {
     const monte = r.Shuffle([...s, ...a, ...c]);
     const peoes = sorteio(0, 6);
     const G: DetetiveState = {
-      mao: {}, caso, peao: {}, lugar: [...INICIO], trazido: {}, fora: {}, vez: ctx.playOrder[0], etapa: 'mover', dado: 0, rolagens: 0,
+      mao: {}, caso, peao: {}, lugar: [...INICIO], trazido: {}, fora: {}, vez: ctx.playOrder[0], etapa: 'mover', dado: 0, dados: [], rolagens: 0,
       palpites: [], visto: {}, acusacoes: [], vencedor: null, log: [], seq: 0,
     };
     ctx.playOrder.forEach((p, i) => { G.mao[p] = []; G.visto[p] = []; G.trazido[p] = false; G.fora[p] = false; G.peao[p] = peoes[i]; });

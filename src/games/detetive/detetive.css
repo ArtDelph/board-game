@@ -1,7 +1,7 @@
 /* Mesa do Detetive: topo > adversários > tabuleiro + painel > eu. Nada absoluto na mesa.
    As bordas transparentes reservam o topo (botões fixos) e a base (Voz/Chat). */
 .det-mesa{--azul:#1b2250;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
-  --tab:min(100vw - 16px,620px);
+  --tab:max(280px,min(100vw - 16px,100dvh - 240px));
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:12px;
   height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
   background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.95rem}
@@ -24,44 +24,40 @@ html[data-pano] .det-mesa{background-origin:border-box!important}
 .det-assento small{display:flex;align-items:center;gap:5px;font-size:.8rem}
 .det-cor{flex:none;display:inline-block;width:12px;height:12px;border:2px solid #1b2250;border-radius:50%}
 
-/* Tabuleiro 16x16 */
+/* Tabuleiro 24x24: planta em SVG ao fundo, casas e peões numa grade por cima */
 .det-centro{max-width:100%}
-.det-tab{display:grid;grid-template:repeat(16,minmax(0,1fr))/repeat(16,minmax(0,1fr));width:var(--tab);height:var(--tab);padding:8px;border:3px solid var(--azul);border-radius:18px;background:#6b4430;box-shadow:0 6px 0 var(--azul);container-type:inline-size}
-.det-casa{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:#fbf1d8;color:var(--azul);font:inherit;line-height:1}
-.det-casa[data-escura]{background:#ecdcb6}
-.det-casa[data-porta]{background:#e8a08f}
-.det-seta{font-size:2.6cqi}
-button.det-casa{cursor:pointer;touch-action:manipulation}
-.det-casa[data-vai]{background:#ffd873;box-shadow:inset 0 0 0 1.5px var(--azul)}
-@media (hover:hover){button.det-casa:hover{background:#f2b632}}
-.det-casa[data-porta][data-vai]{background:#f59b52}
-.det-sala{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;min-height:0;padding:1cqi;border:.6cqi solid var(--azul);border-radius:1.6cqi;box-shadow:inset 0 0 0 .5cqi #fffaf0aa;color:var(--azul);font:inherit;text-align:center;touch-action:manipulation}
-.det-sala b{font:800 max(9px,2.6cqi)/1.05 'Fraunces',serif}
-.det-sala small{font-size:max(7.5px,1.7cqi);line-height:1.05}
-.det-sala__meio{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:.6cqi}
-.det-sala__arte{flex:0 1 11cqi;min-width:0;height:100%;max-height:11cqi}
-.det-sala__peoes{display:flex;flex-wrap:wrap;justify-content:center;max-width:12.6cqi}
-.det-sala__peoes:empty{display:none}
-.det-sala[data-vai]{cursor:pointer;box-shadow:0 0 0 .8cqi var(--ouro);animation:det-pisca 1.2s ease-in-out infinite alternate}
-@keyframes det-pisca{to{box-shadow:0 0 0 .8cqi var(--verm)}}
-.det-peao{position:relative;z-index:2;display:block;width:4.6cqi;height:6cqi;filter:drop-shadow(0 .3cqi .2cqi #1b225066)}
+.det-tab{position:relative;width:var(--tab);height:var(--tab);border:3px solid var(--azul);border-radius:10px;background:#fbf1d8;box-shadow:0 6px 0 var(--azul);container-type:inline-size;overflow:hidden}
+.det-planta,.det-grade{position:absolute;inset:0;width:100%;height:100%}
+.det-grade{display:grid;grid-template:repeat(24,minmax(0,1fr))/repeat(24,minmax(0,1fr));pointer-events:none}
+.det-planta text{font-family:'Fraunces',serif;font-weight:800;fill:#1b2250;stroke:#fffaf0;stroke-width:.3;stroke-linejoin:round;paint-order:stroke;text-anchor:middle}
+.det-casa{display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:none;color:var(--azul);line-height:0}
+button.det-casa,.det-sala{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.det-casa[data-vai]{background:#ffc93ccc;box-shadow:inset 0 0 0 1px var(--azul)}
+@media (hover:hover){button.det-casa[data-vai]:hover{background:#f59b52}}
+.det-sala{padding:0;border:0;background:none}
+@media (hover:hover){.det-sala:hover{background:#f2b63240}}
+.det-realce{fill:#f2b632;opacity:.25;animation:det-pisca 1.2s ease-in-out infinite alternate}
+@keyframes det-pisca{to{opacity:.6}}
+.det-sala__peoes{display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;align-self:end;min-width:0;padding-bottom:.4cqi;pointer-events:none;z-index:1}
+.det-peao{position:relative;z-index:2;display:block;width:3.6cqi;height:4.6cqi;filter:drop-shadow(0 .3cqi .2cqi #1b225099);pointer-events:auto}
+button.det-casa .det-peao,.det-sala__peoes .det-peao{pointer-events:none}
 .det-peao__svg{display:block;width:100%;height:100%}
-.det-peao[data-vez]{filter:drop-shadow(0 0 .6cqi #d8432a)}
+.det-peao[data-vez]{filter:drop-shadow(0 0 .6cqi #d8432a) drop-shadow(0 0 .4cqi #fff)}
 .det-peao[data-eu] circle{stroke-width:6}
 
 /* Painel da vez */
 .det-painel{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,620px);padding:18px;border:3px solid var(--azul);border-radius:18px;background:var(--papel);box-shadow:0 5px 0 var(--azul);text-align:center}
-.det-dado{display:block;width:54px;height:54px}
+.det-rolagem{display:flex;gap:8px}.det-dado{display:block;width:54px;height:54px}
 .det-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .det-palpite{display:grid;justify-items:center;gap:6px}
 .det-palpite{font-size:1rem}.det-palpite>small{font-weight:700;font-size:.88rem}
-.det-palpite .det-carta{width:72px;height:102px}
+.det-palpite .det-carta{width:82px;height:122px}
 .det-vista{display:flex;align-items:center;gap:12px;padding:8px 12px;border:2px dashed var(--verm);border-radius:12px;text-align:left}
 .det-form{display:grid;justify-items:center;gap:10px;width:100%}
 .det-escolha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;min-width:0;margin:0;padding:0;border:0}
 .det-escolha legend{padding:0;margin:0 auto 4px;font-weight:800}
 .det-escolha button{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;padding:3px 6px;border:2px solid #1b225066;border-radius:10px;background:#fff;color:var(--azul);font:600 .8rem/1.1 'DM Sans',sans-serif;text-align:left;cursor:pointer;touch-action:manipulation}
-.det-escolha svg{flex:none;width:30px;height:30px}
+.det-escolha :is(svg,img){flex:none;width:34px;height:34px;border-radius:6px;object-fit:cover}
 .det-escolha span{min-width:0;overflow-wrap:anywhere}
 .det-escolha button[aria-pressed=true]{border-color:var(--verm);background:#ffe6a6}
 .det-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -76,12 +72,15 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
 .det-log li:last-child{font-weight:800;color:var(--azul)}
 
 /* Cartas (também usadas no Como jogar) */
-.det-carta{box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;width:76px;height:108px;padding:4px;overflow:hidden;border:2px solid #1b2250;border-radius:9px;color:#1b2250;box-shadow:0 3px 0 #1b225050;text-align:center;font-family:'DM Sans',sans-serif}
-.det-carta small{font-size:.6rem;line-height:1}
-.det-carta svg{flex:1;min-height:0;width:100%;padding:2px}
-.det-carta b{font-size:.68rem;line-height:1.05}
-.det-carta--verso{justify-content:center;background:repeating-linear-gradient(135deg,#1b2250 0 6px,#2c3570 6px 12px);color:#f2b632;font:800 2rem 'Fraunces',serif}
-.det-carta-btn{padding:0;border:0;border-radius:9px;background:none;line-height:0;cursor:pointer;touch-action:manipulation}
+.det-carta{box-sizing:border-box;display:inline-flex;flex-direction:column;gap:3px;width:92px;height:138px;padding:4px;overflow:hidden;border:2px solid #1b2250;border-radius:9px;background:#fffaf0;color:#1b2250;box-shadow:inset 0 0 0 2px #f2b632,0 3px 0 #1b225050;text-align:center;font-family:'DM Sans',sans-serif}
+.det-carta__arte{flex:1;min-height:0;display:block;overflow:hidden;border:1.5px solid #1b2250;border-radius:26px 26px 3px 3px}
+.det-carta__arte>*{display:block;width:100%;height:100%;object-fit:cover}
+.det-carta__arte>svg{padding:6px 3px 3px}
+.det-carta__faixa{display:grid;align-content:center;min-height:32px;padding:2px 1px;border-radius:3px;background:#1b2250;color:#fffaf0;line-height:1.05}
+.det-carta__faixa b{font:800 .7rem/1.05 'Fraunces',serif}
+.det-carta__faixa small{font-size:.55rem;color:#f2b632;text-transform:uppercase;letter-spacing:.04em}
+.det-carta--verso{align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#1b2250 0 6px,#2c3570 6px 12px);color:#f2b632;font:800 2rem 'Fraunces',serif}
+.det-carta-btn{padding:0;border:0;border-radius:9px;background:none;line-height:normal;cursor:pointer;touch-action:manipulation}
 
 /* Eu: assento, cartas e bloco */
 .det-eu{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,620px)}
@@ -105,10 +104,12 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
 
 /* Tela larga: tabuleiro à esquerda, painel e bloco à direita */
 @media (min-aspect-ratio:1/1) and (min-width:760px){
-  .det-mesa{--tab:max(340px,min(100dvh - 304px,54vw));grid-template:'topo topo' auto 'adv adv' auto 'tab painel' auto 'tab eu' 1fr / var(--tab) minmax(0,560px);justify-content:center;align-items:start;gap:12px 20px}
+  .det-mesa{--tab:max(340px,min(100dvh - 130px,100vw - 400px));grid-template:'tab topo' auto 'tab adv' auto 'tab painel' auto 'tab eu' 1fr / var(--tab) minmax(0,560px);justify-content:center;align-items:start;gap:12px 20px}
   .det-topo{grid-area:topo}.det-adv{grid-area:adv}.det-centro{grid-area:tab;position:sticky;top:0}.det-painel{grid-area:painel;width:100%}.det-eu{grid-area:eu;width:100%}
 }
 @media (max-width:640px){
+  .det-mesa{--tab:max(280px,min(100vw - 8px,100dvh - 240px));padding:0 4px 10px;gap:8px}
+  .det-tab{border-width:2px}
   .det-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .det-status{margin:0!important}
   .det-adv{width:100%;gap:6px}
@@ -123,7 +124,8 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
   .det-assento small{font-size:.72rem}
   .det-escolha button{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;text-align:center}
   .det-bloco td button{height:40px}
-  .det-mao .det-carta{width:62px;height:90px}
+  .det-mao .det-carta{width:74px;height:112px}
+  .det-mao .det-carta__faixa b{font-size:.6rem}
 }
 /* Celular deitado: o tabuleiro é mais alto que a tela, então rola junto */
 @media (max-height:520px){
@@ -132,4 +134,4 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
   .det-centro{position:static!important}.det-bloco td button{height:40px}
 }
 @media (max-height:520px) and (min-width:641px){.det-adv{flex-wrap:nowrap;width:100%}.det-adv .det-assento{flex:1 1 0;min-width:0;padding:4px 7px}.det-adv .det-assento small{font-size:.72rem}}
-@media (prefers-reduced-motion:reduce){.det-sala[data-vai]{animation:none}}
+@media (prefers-reduced-motion:reduce){.det-realce{animation:none}}

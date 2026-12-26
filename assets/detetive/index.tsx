@@ -5,6 +5,9 @@ import { CARTAS, tipoDe } from '../../games/detetive/regras';
 export const CORES = ['#d8432a', '#f2b632', '#3f8f5b', '#2f5fb3', '#7a4a9e', '#fffdf7'];
 /** Piso de cada cômodo (0-8). */
 export const PISOS = ['#f6d9a8', '#f4c3b5', '#c9e2c0', '#f3e0b0', '#d9c3a5', '#bfd6f2', '#e6cfe6', '#efe6d2', '#cbd3e6'];
+/** Imagens opcionais de img/: s0-s5, a0-a5, c0-c8 (cartas) e m0-m8 (piso). Sem o arquivo, fica o desenho SVG. */
+const IMGS = import.meta.glob<string>('./img/*.webp', { eager: true, query: '?url', import: 'default' });
+export const imagem = (nome: string): string | undefined => IMGS[`./img/${nome}.webp`];
 const T = '#1b2250';
 const traco = { stroke: T, strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
 
@@ -49,7 +52,7 @@ const ARMAS: ReactNode[] = [
   // Tesoura
   <><path d="M34 8L58 62L50 66Z" fill="#dfe4ee" {...traco} /><path d="M66 8L42 62L50 66Z" fill="#dfe4ee" {...traco} /><circle cx="50" cy="54" r="3" fill={T} /><g fill="none" stroke={T} strokeWidth="12"><circle cx="34" cy="78" r="11" /><circle cx="66" cy="78" r="11" /></g><g fill="none" stroke="#d8432a" strokeWidth="6"><circle cx="34" cy="78" r="11" /><circle cx="66" cy="78" r="11" /></g></>,
 ];
-const COMODOS: ReactNode[] = [
+export const ARTE_COMODOS: ReactNode[] = [
   // Cozinha: panela
   <><path d="M38 24Q34 16 40 10M52 24Q48 16 54 10M66 24Q62 16 68 10" fill="none" {...traco} /><rect x="24" y="42" width="52" height="40" rx="6" fill="#d8432a" {...traco} /><path d="M20 42H80" {...traco} strokeWidth="6" /><path d="M24 54H12M76 54H88" {...traco} strokeWidth="7" /><circle cx="50" cy="34" r="5" fill="#f2b632" {...traco} /></>,
   // Salão de festas: lustre
@@ -70,9 +73,11 @@ const COMODOS: ReactNode[] = [
   <><rect x="30" y="8" width="40" height="36" fill="#fffdf7" {...traco} /><path d="M38 18H62M38 27H56" {...traco} /><rect x="16" y="40" width="68" height="14" rx="7" fill="#aeb8cc" {...traco} /><path d="M22 54H78L88 88H12Z" fill="#2f5fb3" {...traco} /><g fill="#fffdf7"><circle cx="34" cy="65" r="4" /><circle cx="50" cy="65" r="4" /><circle cx="66" cy="65" r="4" /><circle cx="28" cy="78" r="4" /><circle cx="43" cy="78" r="4" /><circle cx="58" cy="78" r="4" /><circle cx="73" cy="78" r="4" /></g></>,
 ];
 
-/** Desenho de uma carta (0-20), sem moldura. */
-export function Desenho({ carta, className }: { carta: number; className?: string }) {
-  return <svg viewBox="0 0 100 100" className={className} aria-hidden="true">{carta < 6 ? <Suspeito i={carta} /> : carta < 12 ? ARMAS[carta - 6] : COMODOS[carta - 12]}</svg>;
+/** Arte de uma carta (0-20), sem moldura. */
+export function Desenho({ carta }: { carta: number }) {
+  const url = imagem(carta < 6 ? `s${carta}` : carta < 12 ? `a${carta - 6}` : `c${carta - 12}`);
+  if (url) return <img src={url} alt="" draggable={false} />;
+  return <svg viewBox="0 0 100 100" aria-hidden="true">{carta < 6 ? <Suspeito i={carta} /> : carta < 12 ? ARMAS[carta - 6] : ARTE_COMODOS[carta - 12]}</svg>;
 }
 
 const FUNDO = { suspeito: '#f4c3b5', arma: '#bfd6f2', comodo: '#f7dc7a' };
@@ -82,10 +87,9 @@ export function Carta({ carta }: { carta: number }) {
   if (carta < 0) return <span className="det-carta det-carta--verso" role="img" aria-label="Carta virada">?</span>;
   const tipo = tipoDe(carta);
   return (
-    <span className="det-carta" style={{ background: FUNDO[tipo] }}>
-      <small>{ROTULO[tipo]}</small>
-      <Desenho carta={carta} />
-      <b>{CARTAS[carta]}</b>
+    <span className="det-carta">
+      <span className="det-carta__arte" style={{ background: FUNDO[tipo] }}><Desenho carta={carta} /></span>
+      <span className="det-carta__faixa"><b>{CARTAS[carta]}</b><small>{ROTULO[tipo]}</small></span>
     </span>
   );
 }

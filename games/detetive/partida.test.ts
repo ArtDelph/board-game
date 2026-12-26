@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DetetiveGame, destinos, respostas, type DetetiveState } from './game';
-import { INICIO, PASSAGEM, PORTAS, SALA, alcance, ehCorredor } from './regras';
+import { INICIO, PASSAGEM, LADO, PORTAS, SALA, VAOS, alcance, casa, ehCorredor, salaEm } from './regras';
 import { cena, jogar, malformados, type Cand } from '../_teste/util';
 
 const cands = (G: DetetiveState, ctx: any, p: string, r: any): Cand[][] => {
@@ -13,7 +13,11 @@ const cands = (G: DetetiveState, ctx: any, p: string, r: any): Cand[][] => {
   if (G.etapa === 'mover') return [palpites, [['rolar'], ['passagem']]];
   if (G.etapa === 'andar') {
     const d = destinos(G);
-    return [d.filter((x) => c.includes(x - SALA + 12)).map((x) => ['andar', x]), [...d.map((x) => ['andar', x]), ['encerrar']]];
+    // Sem cômodo ao alcance, vai à casa mais perto de um que ainda interessa (a lista do alcance sai em ordem de distância).
+    const rotas = c.map((x) => alcance(SALA + x - 12, 999, G.lugar.filter((l) => l !== G.lugar[G.peao[p]])));
+    const longe = (x: number) => Math.min(...rotas.map((rota) => { const i = rota.indexOf(x); return i < 0 ? 1e9 : i; }));
+    const perto = [...d].filter((x) => x < SALA).sort((x, y) => longe(x) - longe(y)).slice(0, 1);
+    return [d.filter((x) => c.includes(x - SALA + 12)).map((x) => ['andar', x]), perto.map((x) => ['andar', x]), [...d.map((x) => ['andar', x]), ['encerrar']]];
   }
   return [G.etapa === 'sugerir' ? palpites : [], [['encerrar']]];
 };
@@ -37,12 +41,27 @@ describe('detetive', () => {
       expect(ctx.gameover.vencedores).toHaveLength(1);
     }
   });
-  it('mapa: portas e inícios no corredor, e todo cômodo alcança os outros', () => {
-    for (const c of [...PORTAS.flat(), ...INICIO]) expect(ehCorredor(c)).toBe(true);
-    for (let s = 0; s < 9; s++) expect(alcance(SALA + s, 60, []).filter((l) => l >= SALA)).toHaveLength(8);
+  it('mapa: portas coerentes, corredor único e todo cômodo alcançável', () => {
+    for (const v of VAOS) {
+      expect(salaEm(...v.dentro)).toBe(v.sala);
+      expect(ehCorredor(casa(...v.fora))).toBe(true);
+      expect(Math.abs(v.fora[0] - v.dentro[0]) + Math.abs(v.fora[1] - v.dentro[1])).toBe(1);
+    }
+    expect(new Set(PORTAS.flat()).size).toBe(VAOS.length); // uma casa não serve duas portas
+    expect(PORTAS.every((p) => p.length > 0)).toBe(true);
+    for (const c of INICIO) {
+      expect(ehCorredor(c)).toBe(true);
+      expect([c % LADO, Math.floor(c / LADO)].some((v) => v === 0 || v === LADO - 1)).toBe(true);
+      // Com os outros peões parados no início, ainda dá para ir a todos os cômodos.
+      expect(alcance(c, 999, INICIO).filter((l) => l >= SALA)).toHaveLength(9);
+    }
+    const corredor = Array.from({ length: LADO * LADO }, (_, i) => i).filter(ehCorredor);
+    const achadas = new Set([INICIO[0], ...alcance(INICIO[0], 999, []).filter((l) => l < SALA)]);
+    expect(achadas.size).toBe(corredor.length);
+    for (let s = 0; s < 9; s++) expect(alcance(SALA + s, 999, []).filter((l) => l >= SALA)).toHaveLength(8);
     for (const [a, b] of Object.entries(PASSAGEM)) expect(PASSAGEM[b]).toBe(Number(a));
     // Porta ocupada tranca o cômodo de uma porta só.
-    expect(alcance(SALA, 6, [PORTAS[0][0]])).toEqual([]);
+    expect(alcance(SALA, 12, [PORTAS[0][0]])).toEqual([]);
   });
   it('acusação errada elimina, mas a pessoa segue respondendo; certa vence', () => {
     const c = cena(DetetiveGame, 3, (G) => {
