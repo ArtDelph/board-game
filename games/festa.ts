@@ -39,6 +39,7 @@ export const livre = (move: unknown, redact = false) => ({ move: move as any, cl
 
 /** Todos ficam ativos o tempo todo nos jogos de festa; aqui, se a mesa espera por `eu` (som e título "Sua vez"). null = não é jogo de festa. */
 export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
+  if (jogo === 'lobisomem') return !!G.mim?.vez;
   if (jogo === 'quitutes') return !G.fim && G.escolhas[eu] === undefined;
   if (jogo === 'arraial') return G.vez === eu || (!!G.oferta && !(eu in G.oferta.resp));
   if (jogo === 'igarape') return G.etapa === 'jogo' && G.vez === eu;
