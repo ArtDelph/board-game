@@ -30,3 +30,9 @@ button.vi-carta:disabled { cursor: default; opacity: .65; }
 .vi-resumo { display: flex; flex-direction: column; gap: 12px; }
 .vi-resumo li[data-ok='true'] b { color: #2a6b3d; }
 .vi-resumo li[data-ok='false'] b { color: #b93420; }
+.vi-lista { width: min(420px, 100%); min-height: 48px; box-sizing: border-box; padding: 6px 12px; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; color: #1b2250; font: 700 1rem 'DM Sans', sans-serif; }
+/* celular: mapa maior (rola) para os símbolos ficarem legíveis */
+@media (max-width: 640px), (max-height: 500px) {
+  .vi-mapa svg { min-width: 1100px; }
+  .vi-rota text { font-size: 14px; }
+}

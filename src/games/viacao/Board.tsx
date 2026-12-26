@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
-import { coresPara, pagamento, podePassar, RESERVA, type ViacaoState } from '../../../games/viacao/game';
+import { coresPara, pagamento, podeOcupar, podePassar, RESERVA, type ViacaoState } from '../../../games/viacao/game';
 import { BILHETES, ligadas, LIVRE, NOME_COR, nomeBilhete, PAPEL_COR, ROTAS, SIMBOLO, VALOR } from '../../../games/viacao/mapa';
 import { Assentos, Mesa, nomeDe, Placar, useSomAoMudar } from '../festa/Mesa';
 import { descricao, DONO, Mapa } from './Mapa';
@@ -34,6 +34,8 @@ export function ViacaoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const rota = sel != null ? ROTAS[sel] : null;
   const cores = sel != null && eu != null && G.donos[sel] === null && G.pecas[eu] >= rota!.n ? coresPara(mao, sel) : [];
   const alvos = [...meus, ...oferta].filter((i) => i >= 0).flatMap((i) => [BILHETES[i].a, BILHETES[i].b]);
+
+  const abriveis = livre ? ROTAS.map((_, i) => i).filter((i) => podeOcupar(G, eu!, i)) : [];
 
   const status = fim ? `Venceu: ${(ctx.gameover.vencedores as string[]).map(nome).join(' e ')}`
     : faltam ? 'Esperando todos entrarem'
@@ -81,6 +83,12 @@ export function ViacaoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
       <Mapa donos={G.donos} sel={sel} onSel={setSel} alvos={alvos} />
       {!fim && (
         <div className="vi-linha" role="status">
+          {!!abriveis.length && (
+            <select className="vi-lista" aria-label="Linhas que dá para abrir" value={sel != null && abriveis.includes(sel) ? sel : ''} onChange={(e) => setSel(e.target.value === '' ? null : Number(e.target.value))}>
+              <option value="">Linhas que dá para abrir ({abriveis.length})</option>
+              {abriveis.map((i) => <option key={i} value={i}>{descricao(i)}</option>)}
+            </select>
+          )}
           {rota ? (
             <>
               <p><strong>{descricao(sel!)}</strong> · vale {VALOR[rota.n]}{G.donos[sel!] !== null && ` · de ${nome(G.donos[sel!]!)}`}</p>
