@@ -9,8 +9,8 @@ export type ValorCarta = Valor | 'joker_red' | 'joker_black';
 /** O que a carta mostra. Sem valor (ou com `verso`) = virada para baixo. */
 export type Face = { naipe?: Naipe; valor?: ValorCarta; verso?: boolean };
 
-const imgs = import.meta.glob('../../../assets/baralho/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const url = (nome: string) => imgs[`../../../assets/baralho/${nome}.png`];
+const imgs = import.meta.glob('../../../assets/baralho/*.webp', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
+const url = (nome: string) => imgs[`../../../assets/baralho/${nome}.webp`];
 
 export const NAIPES: Naipe[] = ['club', 'heart', 'spade', 'diamond'];
 export const VALORES: Valor[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'];
@@ -40,6 +40,9 @@ export function srcCarta({ naipe, valor, verso }: Face, corVerso?: string): stri
   if (verso || !valor) return VERSOS_DESENHADOS[cor]?.src ?? url(cor === 'blue' ? 'back' : `back-${cor}`);
   return ehJoker(valor) ? url(valor) : url(`${naipe}_${valor}`);
 }
+
+// O verso escolhido baixa junto com o jogo, antes de a primeira carta virada aparecer.
+if (typeof Image !== 'undefined') new Image().src = srcCarta({ verso: true });
 
 type Props = Face & {
   cor?: string;

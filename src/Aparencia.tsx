@@ -4,8 +4,8 @@ import { festejar } from './perfil/Comemoracao';
 import { VERSOS_DESENHADOS } from './perfil/versos';
 import { CAPAS_TAM, CORES, FESTAS, FICHAS, MOLDURAS, ORDENS, PALETAS, PANOS, SELOS, TEXTOS, VERSOS, mudarPrefs, usePrefs, type Prefs } from './prefs';
 
-const versos = import.meta.glob('../assets/baralho/back*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const urlVerso = (c: string) => versos[`../assets/baralho/${c === 'blue' ? 'back' : `back-${c}`}.png`];
+const versos = import.meta.glob('../assets/baralho/back*.webp', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
+const urlVerso = (c: string) => versos[`../assets/baralho/${c === 'blue' ? 'back' : `back-${c}`}.webp`];
 const ABAS = ['Site', 'Mesa', 'Você', 'Som e festa', 'Jogos'];
 
 /** Botao + janela de personalizacao, em abas. Tudo vale so neste aparelho (cor, moldura e selo os outros veem). */
