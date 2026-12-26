@@ -3,7 +3,7 @@ import { importar } from '../importar';
 import { catalogo } from '../../games/metas';
 import { lerCred, lobby, sentar } from '../assento';
 import { comRetry, msgErro } from '../conexao';
-import { atualizarGrupo, chamar, lerId, quemJoga, salvarId, useGrupo, type Identidade } from '../grupoApi';
+import { atualizarGrupo, chamar, grupoAtivo, lerId, quemJoga, salvarId, useGrupo, type Identidade } from '../grupoApi';
 import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
@@ -188,7 +188,8 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
     <div className="fim fim--revanche" role="status">
       <span>{estive ? 'Seu grupo está aberto' : convite ? `Convite de ${grupo.nomes[0]}` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
       <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={ir}>{busy ? 'Abrindo…' : la.length ? 'Entrar' : 'Revanche'}</button>
-      {comGente && <button type="button" className={`ui-btn${convite ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={continuarEmGrupo}>{estive ? 'Voltar ao grupo' : convite ? 'Entrar no grupo' : 'Continuar em grupo'}</button>}
+      {/* Criar grupo só para quem ainda não tem um; convite e volta continuam aparecendo. */}
+      {comGente && (convite || estive || !grupoAtivo()) && <button type="button" className={`ui-btn${convite ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={continuarEmGrupo}>{estive ? 'Voltar ao grupo' : convite ? 'Entrar no grupo' : 'Continuar em grupo'}</button>}
       <Fechar onClick={() => setFechado(true)} />
       {erro && <span className="fim-erro" role="alert">{erro}</span>}
     </div>
