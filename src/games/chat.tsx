@@ -98,6 +98,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
   };
 
   const estilo = {
+    // A caixa invisível não segura toques: só o que está dentro dela (chat-cx em index.css).
     box: { position: 'fixed', right: 12, bottom: 12, zIndex: 50, font: '14px "DM Sans", sans-serif' },
     btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, minWidth: 40, minHeight: 40, padding: '10px clamp(9px, 2.6vw, 16px)', whiteSpace: 'nowrap', cursor: 'pointer' },
     painel: { width: 260, background: '#f7f0df', border: '2px solid #1b2250', borderRadius: 12, display: 'flex', flexDirection: 'column', marginBottom: 8, color: '#1b2250' },
@@ -110,7 +111,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
   } as const;
 
   return (
-    <div style={estilo.box}>
+    <div className="chat-cx" style={estilo.box}>
       {aberto && (
         <div style={estilo.painel}>
           <div style={estilo.som}>

@@ -129,7 +129,7 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
 @media (max-height:520px){
   .det-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .det-status{margin:0!important}
-  .det-centro{position:static!important}
+  .det-centro{position:static!important}.det-bloco td button{height:40px}
 }
 @media (max-height:520px) and (min-width:641px){.det-adv{flex-wrap:nowrap;width:100%}.det-adv .det-assento{flex:1 1 0;min-width:0;padding:4px 7px}.det-adv .det-assento small{font-size:.72rem}}
 @media (prefers-reduced-motion:reduce){.det-sala[data-vai]{animation:none}}

@@ -179,3 +179,5 @@
 .hp-secao{margin:clamp(24px,3vw,36px) 0 12px;font:500 clamp(1.3rem,2.6vw,1.7rem)/1.1 'Fraunces',Georgia,serif;color:var(--azul)}
 .hp-secao small{font:700 .85rem 'DM Sans',sans-serif;color:var(--mudo)}
 .hp-jogo[data-tipo=festa]{--cor:#e3cdf0}
+/* Grupo: a página rola entre os botões fixos (topo) e a Voz (base), nunca por baixo deles */
+.ui-pagina.gr-pagina{border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding-top:6px;background-origin:border-box}

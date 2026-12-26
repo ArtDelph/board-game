@@ -1,20 +1,28 @@
-# Celular: o que ficou pronto e o que falta (26/12/2026, 00:30)
+# Celular: revisão na tela (26/12/2026, madrugada)
 
-O agente do celular foi parado antes de terminar e não entregou relatório. Este resumo vem do diff que ele deixou.
-`src/games/**` está liberado: ninguém mais edita esses arquivos no app.
+Conferido no Chrome sem janela, com toque simulado e servidor em memória, a 375x812 e 360x640: início, ficha do jogo, entrar na conta, grupo, sala lotada e uma cena inicial e uma no meio de cada jogo que existia à meia-noite. A 812x375: uma cena da maioria dos jogos. Não foi testado em aparelho de verdade.
 
-## No diff (sem commit; os tipos passam, mas falta conferir na tela)
-- Imobiliária: no celular em pé, a ficha do lugar sai do tabuleiro e vai para o painel; o texto do assento ganha linha própria; "1 lugar" no singular.
-- Monumentos: cidades vizinhas em faixa que rola para o lado; efeitos com muitos ícones quebram a linha.
-- Saboteur, Unstable e Unstable oficial: a faixa de adversários não encolhe mais na altura.
-- Dixit, Exploding Kittens, Love Letter, Unstable e Unstable oficial: área de toque maior na lupa das cartas.
+## Corrigido
+- Coup: adversários empilhados numa coluna só, por cima das ações e do histórico. Agora três por linha.
+- Saboteur, Unstable e Unstable oficial: a faixa de adversários encolhia e o centro passava por cima. O ajuste anterior (`min-height:max-content`) não resolvia; agora as linhas da mesa usam `max-content`.
+- Mochilão: até 4 viajantes numa linha, 5 ou 6 em três colunas; patrimônio inteiro à vista. A página abriu no topo com 4 e com 6 jogadores. Deitado, o tabuleiro cabe inteiro à esquerda.
+- Detetive: 4 ou 5 adversários numa linha só; nomes do palpite não quebram mais no meio da palavra.
+- Impostor: na votação, a dica de cada um aparece dentro do botão de voto.
+- Imobiliária: as miniaturas aparecem a 375 px, era só demora para carregar. Deitado, "3 lugares" não é mais cortado.
+- Deitado: Unstable, Unstable oficial e Exploding Kittens sem o vão entre o status e os adversários; Monumentos com vizinhos em faixa.
+- Caça ao Unicórnio: rótulos "Câmara" e "Em jogo" não se encostam.
+- Início: a página andava para o lado por causa da fileira de tipos.
+- Grupo: "Entrar na voz" cobria o link e os membros; a página agora rola entre os botões fixos.
+- "Como jogar" abria no fim do texto; abre no começo.
+- Chat aberto não bloqueia mais o botão de voz.
+- Botões fixos do canto, chat, reações, chips e lupas com pelo menos 40 px.
 
-## Defeitos vistos antes e ainda sem correção
-- Mochilão com 4 ou mais jogadores: a página pode abrir rolada para baixo, longe do tabuleiro e dos botões.
-- Detetive: o quarto adversário ocupa uma linha inteira e empurra as ações para fora da primeira tela.
-- Impostor: na votação, as dicas ficam fora da primeira tela.
-- Imobiliária: as miniaturas das casas não apareceram a 375 px (pode ter sido só demora para carregar).
+## Fica como está
+- Menores que 40 px: casas da Imobiliária (27 a 29 px de largura em pé), do Mochilão (33 a 35 px) e do Detetive (20 px), limitadas pela largura da tela; colunas do bloco do Detetive; miniaturas do Love Letter; créditos das fotos.
+- A 360x640, ainda é preciso rolar para chegar a parte dos controles: ações do Coup com 6 jogadores, dado e ações do Detetive ao andar, parte dos votos do Impostor, monte do Mau-Mau com 6.
+- Unstable (os dois) só foi visto na escolha do filhote, não com estábulos cheios.
 
-## Não se sabe
-Quais outros jogos ele chegou a abrir. Considerar todos por conferir a 375x812, 360x640 e, nos de tabuleiro, 812x375.
-As cenas de teste dele estão em `C:/Users/ARTHU/AppData/Local/Temp/claude/s/887677315308/scratchpad/celular/srv.mts` (porta 8100).
+## Falta conferir
+- Jogos criados nesta madrugada por outros agentes (Balaio, Diz Aí, Grampo, Passo, Quintal, Ziquizira e outros).
+- Telas de fim de jogo, sala de espera com lugar vago, perfil com conta aberta.
+- `src/telas.test.tsx` falha em "Como jogar" (786 testes passam): o teste espera que o texto não apareça para quem já viu as regras.

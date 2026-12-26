@@ -49,7 +49,7 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .cx-abas button{min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--azul);font:700 .85rem 'DM Sans',sans-serif;cursor:pointer}
 .cx-abas button[aria-selected=true]{background:var(--azul);color:#fff}
 .cx-senha{position:relative;display:block}.cx-senha input{padding-right:64px}
-.cx-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mudo);font:700 .8rem 'DM Sans',sans-serif;cursor:pointer;padding:6px}
+.cx-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mudo);font:700 .8rem 'DM Sans',sans-serif;cursor:pointer;min-width:44px;min-height:40px;padding:6px}
 .cx-ok{min-height:44px;border-radius:999px;border:2px solid var(--azul);background:var(--verm);color:#fff;font:700 1rem 'DM Sans',sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--azul)}
 .cx-ok:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul)}.cx-ok:disabled{opacity:.6}
 .cx-form small{color:var(--mudo);font-size:.78rem}.cx-form .cx-erro{color:var(--erro);font-weight:700}
@@ -196,3 +196,6 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 .grupo-barra{padding:0;border:0;background:none;box-shadow:none}
 .grupo-barra b{margin-left:6px;padding:0 7px;border-radius:999px;background:#d8432a;color:#fff;font-size:.75rem}
 @media (max-width:420px){.grupo-barra .hp-btn{padding:2px 8px;font-size:.72rem}}
+/* Chat: a área vazia ao lado dos botões não cobre o botão de Voz */
+.chat-cx,.chat-cx>div:last-child{pointer-events:none}.chat-cx>div:not(:last-child),.chat-cx button{pointer-events:auto}
+.chat-cx input[type=range]{height:40px}
