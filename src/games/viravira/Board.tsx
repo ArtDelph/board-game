@@ -82,7 +82,7 @@ export function ViraViraBoard({ G, ctx, moves, playerID, matchData }: BoardProps
     <MotionConfig reducedMotion="user">
       <div className="df-mesa">
         <header className="df-topo">
-          <h2>Uno Flip</h2>
+          <h2>DNUP</h2>
           <p className="df-status" role="status" aria-live="polite" data-minha={minhaVez || undefined}>{status}</p>
         </header>
         <section className="df-adv" aria-label="Adversários">{outros.map(assento)}</section>

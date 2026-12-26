@@ -19,7 +19,7 @@ const TERMOS: Record<string, string> = {
   quemsera: 'quem será cara a cara quem sou eu adivinha quem', grampo: 'grampo codigo secreto decrypto', pavio: 'pavio curto bomba palavra bomb party',
   cruzamento: 'cruzamento crosswords codinomes', varal: 'varal do arraial hanabi cooperativo deducao bandeirinhas', xepa: 'xepa splendor feira fichas gemas', beirario: 'beira-rio carcassonne pecas mapa rio', dizai: 'diz aí tapple categorias', stop: 'adedonha adedanha', pistaunica: 'pista única just one pistas cooperativo', elo: 'elo codinomes codenames',
   rabisco: 'rabisco desenhar desenho adivinhar gartic pictionary', 'exploding-kittens': 'gatos explosivos', unstable: 'unicornio', 'unstable-oficial': 'unicornio',
-  'unstable-solo': 'unicornio sozinho', vitrine: 'vitrine scout', viravira: 'dnup vira-vira uno flip', buraco: 'canastra', poquer: 'poker holdem',
+  'unstable-solo': 'unicornio sozinho', vitrine: 'vitrine scout', viravira: 'dnup vira-vira', buraco: 'canastra', poquer: 'poker holdem',
   blackjack: '21 vinte e um', maumau: 'uno mau mau', escopa: 'escova 15', fodinha: 'oh hell vaza', detetive: 'clue cluedo misterio',
   xadrez: 'chess', dama: 'damas checkers', monumentos: 'monumentos 7 wonders maravilhas', imobiliaria: 'imobiliária brasil banco imobiliario monopoly',
   mochilao: 'mochilão banco imobiliario viagem monopoly',
