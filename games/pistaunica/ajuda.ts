@@ -9,7 +9,7 @@ export const ajudaPistaUnica = {
     'Acertou: 1 ponto. Passou: perde só a carta. Errou: perde a carta e mais uma.',
     'Se o palpite for quase certo, quem deu as pistas decide se vale.',
     'A mesa vence se acertar pelo menos 6 a cada 10 cartas (8 de 13).',
-    'Se o tempo acabar: vale o que foi enviado; sem palpite, conta como passar.',
+    'Se o tempo acabar: vale o que foi enviado; sem palpite, conta como passar; palpite sem decisão conta como erro.',
   ],
   dicas: [
     'Fuja da primeira pista que vier à cabeça: os outros também pensaram nela.',
