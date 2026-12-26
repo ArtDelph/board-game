@@ -13,7 +13,10 @@ import { amizadesDe, convitesDe, rotasAmigos } from './amigos';
 import { rotasChat } from './chat';
 import { mensagensServidor } from './mensagens';
 import { rotasSocial } from './social';
+import { ligarDicionario } from '../games/pavio/dicionario';
 
+// Pavio Curto: o dicionário fica só aqui no servidor.
+ligarDicionario();
 const storage = new PgStorage();
 try {
   await iniciarDb();
@@ -26,6 +29,18 @@ try {
   console.error('\n[ERRO AO INICIAR]', e instanceof Error ? e.message : e);
   setTimeout(() => process.exit(1), 100); // sai depois de imprimir (evita o assert do libuv no Windows)
   await new Promise(() => {});
+}
+
+// Pavio Curto: o "tique" recusado (pavio ainda aceso) não muda o estado; sem isto cada um gravaria no banco.
+{
+  const setState = storage.setState.bind(storage), setMetadata = storage.setMetadata.bind(storage);
+  let parada = '';
+  storage.setState = (id, state, log) => {
+    const r = storage.fetch(id, { state: true, metadata: true });
+    parada = r.metadata?.gameName === 'pavio' && r.state?._stateID === state._stateID ? id : '';
+    if (!parada) setState(id, state, log);
+  };
+  storage.setMetadata = (id, md) => { if (parada === id) parada = ''; else setMetadata(id, md); };
 }
 
 const origins = [Origins.LOCALHOST, ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];

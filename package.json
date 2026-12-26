@@ -15,6 +15,7 @@
     "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.120.1",
     "boardgame.io": "^0.50.2",
+    "dictionary-pt": "^4.0.0",
     "livekit-client": "^2.26.3",
     "livekit-server-sdk": "^2.21.0",
     "motion": "^15.0.3",

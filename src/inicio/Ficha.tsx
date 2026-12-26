@@ -40,6 +40,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   duvido: [{ k: 'patos', nome: 'Patos para acabar', padrao: 3, num: [2, 10, 1] }, { k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 0, num: [0, 120, 5] }],
   balaio: [{ k: 'meta', nome: 'Meta de frutas', padrao: 40, num: [20, 100, 5] }],
   grampo: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 180, num: [0, 600, 30] }],
+  pavio: [{ k: 'pavio', nome: 'Pavio mínimo (segundos)', padrao: 8, num: [5, 30, 1] }, { k: 'vidas', nome: 'Vidas', padrao: 3, num: [1, 5, 1] }],
   dizai: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 30, num: [0, 120, 5] }, { k: 'mao', nome: 'Cartas na mão', padrao: 3, num: [1, 5, 1] }],
   stop: [{ k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
   elo: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 120, num: [0, 300, 30] }],

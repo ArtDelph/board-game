@@ -52,6 +52,8 @@ import { meta as mochilaoMeta } from './mochilao/meta';
 import { MochilaoGame } from './mochilao/game';
 import { meta as impostorMeta } from './impostor/meta';
 import { ImpostorGame } from './impostor/game';
+import { meta as pavioMeta } from './pavio/meta';
+import { PavioGame } from './pavio/game';
 import { meta as fileiraMeta } from './fileira/meta';
 import { FileiraGame } from './fileira/game';
 import { meta as quemseraMeta } from './quemsera/meta';
@@ -121,6 +123,7 @@ export const games: GameEntry[] = [
   { meta: grampoMeta, game: GrampoGame },
   { meta: quemseraMeta, game: QuemSeraGame },
   { meta: fileiraMeta, game: FileiraGame },
+  { meta: pavioMeta, game: PavioGame },
   { meta: eloMeta, game: EloGame },
   { meta: rabiscoMeta, game: RabiscoGame },
   { meta: trucoMeta, game: TrucoGame },
