@@ -22,6 +22,7 @@ import stop from './stop.svg';
 import dizai from './dizai.svg';
 import balaio from './balaio.svg';
 import quatro from './quatro.svg';
+import duvido from './duvido.svg';
 import elo from './elo.svg';
 import rabisco from './rabisco.svg';
 
@@ -49,6 +50,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   dizai,
   balaio,
   quatro,
+  duvido,
   elo,
   rabisco,
 };

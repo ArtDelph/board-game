@@ -31,6 +31,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   dixit: ['festa', 'Dê uma pista que só parte da mesa entenda.'],
   ito: ['festa', 'Ponham números secretos em ordem só conversando.'],
   impostor: ['festa', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
+  duvido: ['festa', 'Palpites que só sobem, até alguém duvidar.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],
   balaio: ['festa', 'Dados de colheita: guarde as frutas ou arrisque mais uma.'],
   dizai: ['festa', 'Duas categorias na mesa: diga uma coisa para cada uma ou leve a pilha.'],

@@ -1,0 +1,11 @@
+.dv-arte { width: 140px; height: 140px; border-radius: 14px; }
+.dv-centro { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 560px; }
+.dv-rodada { font-size: .85rem; font-weight: 700; color: #4a5076; }
+.fs-mesa .dv-pergunta { margin: 0; font-size: clamp(1.25rem, 4.5vw, 1.7rem); text-wrap: balance; }
+.dv-lance { display: grid; justify-items: center; max-width: 100%; }
+.dv-lance b, .dv-revela b { font: 800 clamp(2rem, 9vw, 3rem)/1.15 'Fraunces', Georgia, serif; overflow-wrap: anywhere; }
+.dv-lance span { font-size: .9rem; color: #4a5076; }
+.dv-duvido { min-width: 180px; min-height: 52px; font-size: 1.15rem; }
+.dv-revela { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dv-revela b { color: #b93420; }
+.dv-pato { display: flex; align-items: center; gap: 8px; font-weight: 800; }
