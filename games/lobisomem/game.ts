@@ -2,7 +2,7 @@ import type { Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { acabou, em, hora, livre, opcao, type ComRelogio } from '../festa';
 import { meta } from './meta';
-import { completar, DO_ATOR, EVENTOS, LOBOS, PAPEL, PERGUNTAS, sugestao, validar, type Composicao, type Id } from './papeis';
+import { completar, DO_ATOR, EVENTOS, LOBOS, PAPEL, PERGUNTAS, sortear, sugestao, validar, type Composicao, type Id } from './papeis';
 
 // Narrador automático. Tudo que é secreto fica em G.s, que o playerView apaga; cada um recebe só `mim`.
 // Todas as ações secretas usam a mesma jogada (`agir`, sempre redigida) e todos os vivos confirmam
@@ -584,16 +584,18 @@ function configurar(n: number, d: unknown): Cfg {
   };
 }
 function distribuir(G: LobisomemState, random: Random) {
-  const cartas = Object.entries(G.cfg.papeis).flatMap(([id, q]) => Array<Id>(q!).fill(id as Id));
-  if (G.cfg.papeis.ladrao) cartas.push('aldeao', 'aldeao');
-  const m = random.Shuffle(cartas);
   const n = G.ordem.length;
+  // A sala pode ter mais cartas que gente: `cfg.papeis` é o que pode sair, e só o sorteio sabe o que saiu.
+  const cartas = sortear(n, G.cfg.papeis, (l) => random.Shuffle(l));
+  const saiu = new Set(cartas);
+  if (saiu.has('ladrao')) cartas.push('aldeao', 'aldeao');
+  const m = random.Shuffle(cartas);
   // Nunca deixa todos os lobos na sobra do Ladrão.
   if (!m.slice(0, n).some((c) => LOBOS.includes(c))) {
     const i = m.findIndex((c) => LOBOS.includes(c));
     [m[0], m[i]] = [m[i], m[0]];
   }
-  const cartasAtor = G.cfg.papeis.ator ? random.Shuffle(DO_ATOR.filter((id) => !G.cfg.papeis[id])).slice(0, 3) : [];
+  const cartasAtor = G.cfg.papeis.ator ? random.Shuffle(DO_ATOR.filter((id) => !saiu.has(id))).slice(0, 3) : [];
   G.s = {
     papel: Object.fromEntries(G.ordem.map((p, i) => [p, m[i]])), virou: {}, centro: m.slice(n), cartasAtor, emprestado: null,
     amantes: [], modelo: null, encantados: [], visoes: {}, usado: {}, ciganaUsos: 0, anciaoFerido: false, semPoder: false,

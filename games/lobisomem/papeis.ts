@@ -49,7 +49,7 @@ export const DO_ATOR: readonly Id[] = ['vidente', 'protetor', 'raposa', 'corvo',
 
 export type Composicao = Partial<Record<Id, number>>;
 
-/** null = composição aceita. Faltando cartas, o `completar` enche de aldeões. */
+/** null = composição aceita. Faltando cartas, o `completar` enche de aldeões; sobrando, o `sortear` escolhe quais entram. */
 export function validar(n: number, c: Composicao): string | null {
   if (n < 6 || n > 18) return 'De 6 a 18 jogadores.';
   let total = 0, lobos = 0;
@@ -64,15 +64,33 @@ export function validar(n: number, c: Composicao): string | null {
     total += q;
     if (LOBOS.includes(id)) lobos += q;
   }
-  if (total > n) return 'Há mais cartas do que jogadores.';
   if (!lobos) return 'Coloque pelo menos um lobisomem.';
-  if (lobos * 2 >= n) return 'Os lobos precisam ser menos da metade.';
+  // Sobrando cartas, o sorteio é que limita os lobos.
+  if (total <= n && lobos * 2 >= n) return 'Os lobos precisam ser menos da metade.';
   return null;
 }
 
 export function completar(n: number, c: Composicao): Composicao {
   const total = (Object.values(c) as number[]).reduce((s, q) => s + q, 0);
   return total < n ? { ...c, aldeao: (c.aldeao ?? 0) + n - total } : { ...c };
+}
+
+/**
+ * As `n` cartas da partida. Com mais cartas na sala do que jogadores, sorteia: os lobos na quantidade
+ * da combinação sugerida (ou menos, se houver menos), depois os demais; irmãs e irmãos entram juntos.
+ */
+export function sortear(n: number, c: Composicao, embaralhar: <T>(l: T[]) => T[]): Id[] {
+  const cartas = (Object.entries(c) as [Id, number][]).flatMap(([id, q]) => Array<Id>(q).fill(id));
+  if (cartas.length <= n) return [...cartas, ...Array<Id>(n - cartas.length).fill('aldeao')];
+  const m = embaralhar(cartas.filter((id) => LOBOS.includes(id))).slice(0, sugestao(n).lobisomem);
+  const grupos = new Set<Id>(['irmas', 'irmaos']);
+  const blocos = [
+    ...cartas.filter((id) => !LOBOS.includes(id) && !grupos.has(id)).map((id) => [id]),
+    ...[...grupos].filter((id) => c[id]).map((id) => Array<Id>(c[id]!).fill(id)),
+  ];
+  for (const b of embaralhar(blocos)) if (m.length + b.length <= n) m.push(...b);
+  while (m.length < n) m.push('aldeao');
+  return m;
 }
 
 /** Combinação equilibrada para n jogadores. */

@@ -13,6 +13,7 @@ export function OpcoesLobisomem({ n, valor, mudar }: { n: number; valor: LobOpc;
   const [galeria, setGaleria] = useState<Galeria>(null);
   const c = composicao(valor, n);
   const erro = erroLob(valor, n);
+  const total = (Object.values(c) as number[]).reduce((s, q) => s + q, 0);
   const ids = PAPEIS.map((p) => p.id);
   const trocar = (id: Id, d: 1 | -1) => {
     const q = Math.max(0, (c[id] ?? 0) + d * (PASSO[id] ?? 1));
@@ -30,7 +31,8 @@ export function OpcoesLobisomem({ n, valor, mudar }: { n: number; valor: LobOpc;
         </div>
       </fieldset>
       <fieldset>
-        <legend>Papéis ({n} cartas; as que faltam viram aldeões)</legend>
+        <legend>Papéis ({total} cartas para {n} jogadores)</legend>
+        <p className="lobop-nota">{total > n ? `O jogo sorteia ${n} delas a cada partida, sem contar quais ficaram de fora.` : 'As que faltam viram aldeões. Pode escolher mais cartas que jogadores: o jogo sorteia.'}</p>
         <ul className="lobop-papeis">
           {PAPEIS.map((p, i) => {
             const q = c[p.id] ?? 0;

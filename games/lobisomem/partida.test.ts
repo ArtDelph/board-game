@@ -63,6 +63,24 @@ function linchar(g: G, alvo: string, outro = '') {
 const mata = (alvo: string, lobo = '0') => ({ lobos: { [lobo]: { alvo } } });
 
 describe('sala', () => {
+  it('com mais cartas que gente, sorteia uma mesa que funciona', () => {
+    const papeis: Composicao = Object.fromEntries(PAPEIS.map((x) => [x.id, x.id === 'irmas' ? 2 : x.id === 'irmaos' ? 3 : x.id === 'lobisomem' ? 8 : 1]));
+    for (let i = 0; i < 200; i++) {
+      semente = i * 31 + 1;
+      const n = 6 + (i % 13);
+      const g = novo(n, { papeis });
+      expect(g.cfg.papeis).toEqual(papeis);
+      jogar(g, 'comecar', '0');
+      // Com o Ladrão, duas cartas sobram no centro e também fazem parte do sorteio.
+      const saiu = [...Object.values(g.s!.papel), ...g.s!.centro];
+      const lobos = saiu.filter((c) => LOBOS.includes(c)).length;
+      expect(Object.keys(g.s!.papel).length).toBe(n);
+      expect(saiu.length).toBe(n + (saiu.includes('ladrao') ? 2 : 0));
+      expect(lobos).toBe(sugestao(n).lobisomem);
+      expect([0, 2]).toContain(saiu.filter((c) => c === 'irmas').length);
+      expect([0, 3]).toContain(saiu.filter((c) => c === 'irmaos').length);
+    }
+  });
   it('sugestões e combinações prontas são válidas de 6 a 18', () => {
     for (let n = 6; n <= 18; n++) for (const c of PRONTAS) if (n >= c.min && n <= c.max) expect(validar(n, c.papeis(n)), `${c.nome} ${n}`).toBeNull();
   });
@@ -323,10 +341,11 @@ function bot(g: G, p: string) {
 function sorteada(n: number): Composicao {
   for (;;) {
     const c: Composicao = { lobisomem: 1 + Math.floor(rnd() * 2) };
+    const sobra = rnd() < 0.3;
     let soma = c.lobisomem!;
     for (const x of random.Shuffle([...PAPEIS])) {
       const q = x.id === 'irmas' ? 2 : x.id === 'irmaos' ? 3 : 1;
-      if (x.id !== 'lobisomem' && x.id !== 'aldeao' && soma + q <= n && rnd() < 0.45) { c[x.id as Id] = q; soma += q; }
+      if (x.id !== 'lobisomem' && x.id !== 'aldeao' && (sobra || soma + q <= n) && rnd() < 0.45) { c[x.id as Id] = q; soma += q; }
     }
     if (!validar(n, c)) return c;
   }

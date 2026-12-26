@@ -33,7 +33,8 @@ A lista com nome, time, expansão e descrição está em `games/lobisomem/papeis
 
 ## Opções de sala
 `papeis` (quantidade por carta; faltando, completa com aldeões), `xerife`, `eventos`, `revelar` (mostrar a carta dos mortos), `tNoite`, `tDebate`, `tVoto`.
-Validação: pelo menos um lobo, lobos abaixo da metade, Irmãs são 2 cartas, Irmãos 3, as demais cartas especiais são únicas.
+Pode haver mais cartas que jogadores (regra da casa): cada partida sorteia quais entram, com os lobos na quantidade da combinação sugerida; Irmãs e Irmãos entram juntos, e as etapas da noite seguem a sala inteira, para não entregar o que saiu.
+Validação: pelo menos um lobo, lobos abaixo da metade (sem sobra de cartas), Irmãs são 2 cartas, Irmãos 3, as demais cartas especiais são únicas.
 Combinações prontas por número de jogadores: `PRONTAS` / `sugestao(n)`.
 
 ## Eventos (opção, inspirados em Lua Nova)

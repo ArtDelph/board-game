@@ -131,7 +131,7 @@ export function LobisomemBoard({ G, ctx, moves, playerID, matchData }: BoardProp
 
       {guia && (
         <section className="lob-painel" aria-label="Guia de papéis">
-          <p>Cartas desta sala. Toque para ler.</p>
+          <p>{(Object.values(G.cfg.papeis) as number[]).reduce((s, q) => s + q, 0) > G.ordem.length ? `Cartas que podem ter saído (${G.ordem.length} foram sorteadas).` : 'Cartas desta sala.'} Toque para ler.</p>
           <div className="lob-cartas">
             {guiaIds.map((id) => (
               <button key={id} type="button" className="lob-carta-btn" onClick={() => zoom(guiaIds, id)}>
