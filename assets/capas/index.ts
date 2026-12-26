@@ -41,8 +41,10 @@ import meio from './meio.svg';
 import elo from './elo.svg';
 import rabisco from './rabisco.svg';
 import igarape from './igarape.svg';
+import viacao from './viacao.svg';
 
 export const CAPAS_NOVAS: Record<string, string> = {
+  viacao,
   igarape,
   truco,
   trucomineiro,

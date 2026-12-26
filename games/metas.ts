@@ -54,6 +54,7 @@ import { meta as imobiliariaMeta } from './imobiliaria/meta';
 import { meta as monumentosMeta } from './monumentos/meta';
 import { meta as detetiveMeta } from './detetive/meta';
 import { meta as igarapeMeta } from './igarape/meta';
+import { meta as viacaoMeta } from './viacao/meta';
 
 /** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor de todos os jogos no primeiro carregamento. */
 export const catalogo: { meta: GameMeta }[] = [
@@ -112,4 +113,5 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: mochilaoMeta },
   { meta: livreMeta },
   { meta: igarapeMeta },
+  { meta: viacaoMeta },
 ];

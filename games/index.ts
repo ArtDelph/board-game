@@ -110,6 +110,8 @@ import { meta as detetiveMeta } from './detetive/meta';
 import { DetetiveGame } from './detetive/game';
 import { meta as igarapeMeta } from './igarape/meta';
 import { IgarapeGame } from './igarape/game';
+import { meta as viacaoMeta } from './viacao/meta';
+import { ViacaoGame } from './viacao/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -170,4 +172,5 @@ export const games: GameEntry[] = [
   { meta: mochilaoMeta, game: MochilaoGame },
   { meta: livreMeta, game: LivreGame },
   { meta: igarapeMeta, game: IgarapeGame },
+  { meta: viacaoMeta, game: ViacaoGame },
 ];
