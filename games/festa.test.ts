@@ -8,7 +8,7 @@ import { StopGame } from './stop/game';
 import { EloGame, TOTAL, erroDica } from './elo/game';
 import { PALAVRAS_ELO } from './elo/palavras';
 import { RabiscoGame } from './rabisco/game';
-import { codificar, decodificar, pedacoOk } from './rabisco/traco';
+import { BRANCO, Folha, LARG, MAX_BALDES, balde, codificar, decodificar, figura, pedacoOk } from './rabisco/traco';
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 }); });
 afterEach(() => { vi.useRealTimers(); });
@@ -186,6 +186,34 @@ describe('rabisco', () => {
     expect(pedacoOk(s)).toBe(true);
     expect(decodificar(s).pts).toEqual([[0, 0], [1000, 750], [0, 750]]);
     for (const x of ['', 'n00', 'x00aaaa', 'n09aaaa', 'n00aaa', `n00${'aaaa'.repeat(121)}`]) expect(pedacoOk(x)).toBe(false);
+  });
+  it('figuras e balde: formato, pintura e limites', () => {
+    const r = figura('r', 2, 0, [100, 100], [300, 300]);
+    for (const x of [r, figura('R', 0, 2, [0, 0], [9, 9]), figura('l', 0, 0, [0, 0], [9, 9]), figura('E', 0, 0, [0, 0], [9, 9]), balde(3, [5, 5])]) expect(pedacoOk(x)).toBe(true);
+    for (const x of ['b00', 'b01aaaa', 'b00aaaaaaaa', 'l00aaaa', 'r00aaaaaaaaaaaa', 'q00aaaa', 'e03aaaaaaaa', null, {}]) expect(pedacoOk(x)).toBe(false);
+    const f = new Folha(), em = (x: number, y: number) => f.px[y * LARG + x];
+    f.aplicar(r); f.aplicar(balde(3, [200, 200]));
+    expect([em(200, 200), em(100, 200), em(50, 50)]).toEqual([3, 2, BRANCO]);
+    f.aplicar(balde(4, [999, 749]));
+    expect([em(0, 0), em(200, 200)]).toEqual([4, 3]);
+    f.limpar(); f.aplicar(figura('e', 2, 0, [100, 100], [300, 300])); f.aplicar(balde(3, [200, 200]));
+    expect([em(200, 200), em(105, 105)]).toEqual([3, BRANCO]);
+    f.limpar(); f.aplicar(codificar(true, 0, 0, [[10, 10]])); f.aplicar(codificar(false, 0, 0, [[50, 10]]));
+    expect(em(30, 10)).toBe(0);
+  });
+  it('desfazer tira uma figura por vez e o balde tem limite', () => {
+    const c = cena(RabiscoGame, 3, undefined, { voltas: 1 });
+    c.j('0', 'comecar'); c.j('0', 'escolher', 0);
+    c.j('0', 'traco', codificar(true, 0, 0, [[1, 1]]));
+    c.j('0', 'traco', figura('r', 0, 0, [1, 1], [9, 9]));
+    c.j('0', 'desfazer');
+    expect(Object.values(c.G.tracos)).toHaveLength(1);
+    for (let i = 0; i < MAX_BALDES; i++) expect(c.j('0', 'traco', balde(2, [5, 5]))).toBe(true);
+    expect(c.j('0', 'traco', balde(2, [5, 5]))).toBe(false);
+    expect(c.j('1', 'traco', balde(2, [5, 5]))).toBe(false);
+    expect(c.j('0', 'traco', 'b00zz')).toBe(false);
+    c.j('0', 'limpar');
+    expect(c.G.tracos).toEqual({});
   });
   it('partida: esconde a palavra, letras, quase, acertos e fim', () => {
     const c = cena(RabiscoGame, 3, undefined, { voltas: 1 });

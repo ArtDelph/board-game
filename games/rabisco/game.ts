@@ -3,7 +3,7 @@ import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { acabou, chave, em, hora, lideres, limpo, livre, opcao, quase, type ComRelogio } from '../festa';
 import { PALAVRAS } from '../palavras';
 import { meta } from './meta';
-import { MAX_PEDACOS, pedacoOk } from './traco';
+import { MAX_BALDES, MAX_PEDACOS, pedacoOk } from './traco';
 
 export type Fase = 'espera' | 'escolher' | 'desenhar' | 'revelar' | 'fim';
 export interface RabiscoState extends ComRelogio {
@@ -117,13 +117,14 @@ export const RabiscoGame: Game<RabiscoState> = {
     /** O servidor não guarda estes traços no histórico (ver server/storage.ts). */
     traco: livre(({ G, playerID }: C, s: unknown) => {
       if (G.fase !== 'desenhar' || playerID !== G.artista || !pedacoOk(s) || Object.keys(G.tracos).length >= MAX_PEDACOS) return INVALID_MOVE;
+      if (s[0] === 'b' && Object.values(G.tracos).filter((x) => x[0] === 'b').length >= MAX_BALDES) return INVALID_MOVE;
       G.tracos[String(G.seq++)] = s;
     }),
     desfazer: livre(({ G, playerID }: C) => {
       if (G.fase !== 'desenhar' || playerID !== G.artista) return INVALID_MOVE;
       const ks = Object.keys(G.tracos).sort((a, b) => Number(b) - Number(a));
       if (!ks.length) return INVALID_MOVE;
-      for (const k of ks) { const novo = G.tracos[k][0] === 'n'; delete G.tracos[k]; if (novo) break; }
+      for (const k of ks) { const novo = G.tracos[k][0] !== 'c'; delete G.tracos[k]; if (novo) break; }
     }),
     limpar: livre(({ G, playerID }: C) => { if (G.fase !== 'desenhar' || playerID !== G.artista) return INVALID_MOVE; G.tracos = {}; }),
     palpitar: livre(({ G, ctx, playerID }: C, t: unknown) => {

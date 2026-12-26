@@ -11,5 +11,6 @@ export const ajudaRabisco = {
   dicas: [
     'Comece pela forma geral e deixe os detalhes para depois.',
     'O branco funciona como borracha.',
+    'Arraste para fazer linha, retângulo ou elipse; o balde pinta a área fechada onde você tocar.',
   ],
 };
