@@ -1,6 +1,6 @@
 const CHAVE = 'bg:recentes';
 /** Jogos recém-chegados ao site: levam o selo "Novo" até este aparelho abrir uma partida deles. */
-const NOVOS = ['dizai', 'balaio', 'quatro', 'duvido', 'quintal', 'ultima', 'grampo', 'quemsera', 'pavio', 'fileira', 'passo', 'cruzamento', 'ziquizira', 'meio', 'termometro', 'pistaunica', 'varal', 'xepa', 'beirario', 'igarape', 'viacao', 'arraial', 'quitutes', 'encantados'];
+const NOVOS = ['dizai', 'balaio', 'quatro', 'duvido', 'quintal', 'ultima', 'grampo', 'quemsera', 'pavio', 'fileira', 'passo', 'cruzamento', 'ziquizira', 'meio', 'termometro', 'pistaunica', 'varal', 'xepa', 'beirario', 'igarape', 'viacao', 'arraial', 'quitutes', 'encantados', 'barracao'];
 
 /** Jogos abertos neste aparelho, do mais recente ao mais antigo. */
 export const lerRecentes = (): string[] => {

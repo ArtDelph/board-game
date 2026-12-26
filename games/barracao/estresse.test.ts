@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { jogar, malformados, type Cand, type Rng } from '../_teste/util';
 import { SEMENTES, lixo } from '../_teste/lixo';
-import { CARTAS } from './cartas';
+import { CARTAS, ID } from './cartas';
 import { BarracaoGame, tamanhos, type BarracaoState } from './game';
 
 const ids = CARTAS.map((_, i) => i);
@@ -22,7 +22,7 @@ describe('barracão estresse', () => {
         const conta = [...G.banca];
         for (const z of [G.monte, G.mao, G.descarte, G.mesa]) for (const l of Object.values(z)) for (const id of l) conta[id] += 1;
         for (const id of G.lixo) conta[id] += 1;
-        expect(conta).toEqual(tamanhos(n));
+        expect(conta).toEqual(tamanhos(n).map((q, i) => q + n * (i === ID.vaquinha ? 8 : i === ID.ala ? 2 : 0))); // mais o baralho inicial
         expect(G.banca.every((q) => q >= 0)).toBe(true);
       },
       visao: (v: BarracaoState, G: BarracaoState, p) => {

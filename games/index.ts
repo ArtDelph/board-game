@@ -118,6 +118,8 @@ import { meta as quitutesMeta } from './quitutes/meta';
 import { QuitutesGame } from './quitutes/game';
 import { meta as encantadosMeta } from './encantados/meta';
 import { EncantadosGame } from './encantados/game';
+import { meta as barracaoMeta } from './barracao/meta';
+import { BarracaoGame } from './barracao/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -182,4 +184,5 @@ export const games: GameEntry[] = [
   { meta: arraialMeta, game: ArraialGame },
   { meta: quitutesMeta, game: QuitutesGame },
   { meta: encantadosMeta, game: EncantadosGame },
+  { meta: barracaoMeta, game: BarracaoGame },
 ];
