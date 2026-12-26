@@ -60,6 +60,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'cacheta': () => import('./cacheta/Cliente').then((m) => m.CachetaClient),
   'igarape': () => import('./igarape/Cliente').then((m) => m.IgarapeClient),
   'viacao': () => import('./viacao/Cliente').then((m) => m.ViacaoClient),
+  'arraial': () => import('./arraial/Cliente').then((m) => m.ArraialClient),
 };
 
 /** Cliente React por id de jogo. Cada um vira um arquivo próprio, baixado só ao abrir a sala. */

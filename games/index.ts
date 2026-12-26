@@ -112,6 +112,8 @@ import { meta as igarapeMeta } from './igarape/meta';
 import { IgarapeGame } from './igarape/game';
 import { meta as viacaoMeta } from './viacao/meta';
 import { ViacaoGame } from './viacao/game';
+import { meta as arraialMeta } from './arraial/meta';
+import { ArraialGame } from './arraial/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -173,4 +175,5 @@ export const games: GameEntry[] = [
   { meta: livreMeta, game: LivreGame },
   { meta: igarapeMeta, game: IgarapeGame },
   { meta: viacaoMeta, game: ViacaoGame },
+  { meta: arraialMeta, game: ArraialGame },
 ];
