@@ -20,4 +20,4 @@ button.ig-carta:disabled { cursor: default; filter: saturate(.45); opacity: .7; 
 .ig-vaza figcaption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
 .ig-eu, .ig-radio { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(760px, 100%); }
 .ig-radio [aria-pressed="true"] { outline: 4px solid #d8432a; outline-offset: 1px; }
-.xr-icone .ig-carta { width: 40px; padding: 2px 3px 4px; } .xr-icone .ig-carta b { font-size: 1rem; }
+.xr-icone .ig-carta { width: 36px; padding: 2px 3px 4px; } .xr-icone .ig-carta b { font-size: 1rem; }

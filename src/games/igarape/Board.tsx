@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { motion } from 'motion/react';
-import { alta, FASES, LUME, nomeCarta, NAIPES } from '../../../games/igarape/cartas';
+import { alta, FASES, nomeCarta, NAIPES } from '../../../games/igarape/cartas';
 import { radios, status, validas, type IgarapeState, type Missao } from '../../../games/igarape/game';
 import { Assentos, Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { Carta, Simbolo } from './Carta';
@@ -52,7 +52,7 @@ export function IgarapeBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
       </ul>
       {!!G.sinais.length && (
         <ul className="ig-lista ig-radios" aria-label="Mensagens de rádio">
-          {G.sinais.map((s) => <li key={s.p}><Simbolo n={s.naipe} /><span><strong>{quem(s.p)}</strong>: {s.n} {s.tipo === 'quantas' ? 'de' : `alta(s), ${alta(s.naipe)}+, de`} {NAIPES[s.naipe]}</span></li>)}
+          {G.sinais.map((s) => <li key={s.p}><Simbolo n={s.naipe} /><span><strong>{quem(s.p)}</strong>: {s.n} {s.tipo === 'quantas' ? 'de' : `alta(s), ${alta(s.naipe, ctx.numPlayers)}+, de`} {NAIPES[s.naipe]}</span></li>)}
         </ul>
       )}
       {G.etapa === 'resultado' && !fim && (
@@ -77,7 +77,7 @@ export function IgarapeBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
               {canal != null && (
                 <div className="ig-fila">
                   <button type="button" className="ft-btn" onClick={() => { moves.sinal(canal, 'quantas'); setCanal(null); }}>Dizer quantas tenho</button>
-                  <button type="button" className="ft-btn" onClick={() => { moves.sinal(canal, 'altas'); setCanal(null); }}>Dizer quantas são {canal === LUME ? '4+' : '7+'}</button>
+                  <button type="button" className="ft-btn" onClick={() => { moves.sinal(canal, 'altas'); setCanal(null); }}>Dizer quantas são {alta(canal, ctx.numPlayers)}+</button>
                 </div>
               )}
               <p className="fs-mudo">Rádio: escolha um naipe (uma vez por fase).</p>

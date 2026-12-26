@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { MotionConfig, motion } from 'motion/react';
 import { Resumo, usePasso } from './ExplicaResumo';
 import { Carta, Simbolo } from './games/igarape/Carta';
 import './games/igarape/igarape.css';
@@ -14,7 +14,7 @@ const mini = (...cs: number[]) => <span className="ig-fila">{cs.map((c) => <Cart
 export function IgarapeAnimado() {
   const k = usePasso(CENAS.length, 3400);
   return (
-    <Resumo k={k} total={CENAS.length} legenda={CENAS[k][1]} altura={120} cartoes={[
+    <MotionConfig reducedMotion="user"><Resumo k={k} total={CENAS.length} legenda={CENAS[k][1]} altura={120} cartoes={[
       [mini(7, 109), 'Vazas', 'Siga o naipe; a maior carta leva.'],
       [mini(302), 'Lume', 'O trunfo: vence Rio, Mata e Céu.'],
       [mini(203), 'Missões', 'Cooperem para cada um cumprir a sua.'],
@@ -22,6 +22,6 @@ export function IgarapeAnimado() {
       {CENAS[k][0].length
         ? <div className="ig-fila">{CENAS[k][0].map((c) => <motion.div key={c} initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><Carta c={c} /></motion.div>)}</div>
         : <ul className="ig-lista ig-radios"><li><Simbolo n={0} /><span><strong>Ana</strong>: 2 de Rio</span></li></ul>}
-    </Resumo>
+    </Resumo></MotionConfig>
   );
 }

@@ -135,7 +135,7 @@ export const IgarapeGame: Game<IgarapeState> = {
     sinal: livre(({ G, ctx, playerID }: any, s: unknown, tipo: unknown) => {
       if (G.fim || G.etapa !== 'jogo' || G.mesa.length || radios(G, ctx.numPlayers) <= 0 || G.sinais.some((x: Sinal) => x.p === playerID)) return INVALID_MOVE;
       if (!NAIPES.some((_, i) => i === s) || (tipo !== 'quantas' && tipo !== 'altas')) return INVALID_MOVE;
-      const n = G.maos[playerID].filter((c: number) => naipe(c) === s && (tipo === 'quantas' || valor(c) >= alta(s as number))).length;
+      const n = G.maos[playerID].filter((c: number) => naipe(c) === s && (tipo === 'quantas' || valor(c) >= alta(s as number, ctx.numPlayers))).length;
       G.sinais.push({ p: playerID, naipe: s, tipo, n });
     }),
     continuar: livre(({ G, ctx, random }: any) => {

@@ -87,6 +87,12 @@ describe('igarape', () => {
     expect(c.j('1', 'sinal', 0, 'quantas')).toBe(false);
   });
 
+  it('rádio conta Lumes altos também com 3', () => {
+    const c = cena(IgarapeGame, 3, (G: IgarapeState) => { G.maos['1'] = [301, 302, 303]; });
+    expect(c.j('1', 'sinal', 3, 'altas')).toBe(true);
+    expect(c.G.sinais[0].n).toBe(2);
+  });
+
   it('ordem errada falha', () => {
     const ids = ['0', '1', '2'];
     const G = { vazas: [{ p: '0', cartas: [{ p: '0', c: 2 }] }], missoes: [{ p: '1', tipo: 'capturar', carta: 1, ordem: 1 }, { p: '0', tipo: 'capturar', carta: 2, ordem: 2 }] } as unknown as IgarapeState;
