@@ -1,0 +1,23 @@
+.ig-carta { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: clamp(52px, 14vw, 72px); aspect-ratio: 5 / 7; box-sizing: border-box; padding: 4px 5px 6px; border: 2px solid #1b2250; border-radius: 10px; box-shadow: 0 3px 0 #1b2250; background: #bfd6f2; color: #1b2250; }
+.ig-carta[data-naipe="1"] { background: #c9e2c0; }
+.ig-carta[data-naipe="2"] { background: #f4b8a8; }
+.ig-carta[data-naipe="3"] { background: #ffe08a; }
+.ig-carta b { font: 700 1.3rem/1 Fraunces, Georgia, serif; }
+.ig-carta svg { width: 100%; min-height: 0; flex: 1; }
+button.ig-carta { cursor: pointer; touch-action: manipulation; }
+button.ig-carta:disabled { cursor: default; filter: saturate(.45); opacity: .7; }
+.ig-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.ig-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(760px, 100%); }
+.ig-lista li { display: flex; align-items: center; gap: 8px; max-width: 100%; box-sizing: border-box; padding: 6px 10px; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; overflow-wrap: anywhere; }
+.ig-lista li[data-eu] { box-shadow: 0 0 0 3px #f2b632; }
+.ig-lista li[data-status="ok"] { background: #c9e2c0; }
+.ig-lista li[data-status="falha"] { background: #f4b8a8; }
+.ig-lista i { font-style: normal; font-weight: 700; }
+.ig-radios li { border-style: dashed; }
+.ig-radios svg { width: 24px; height: 24px; flex: none; }
+.ig-vaza { display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; min-height: 130px; }
+.ig-vaza figure { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 0; width: clamp(56px, 16vw, 84px); }
+.ig-vaza figcaption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; }
+.ig-eu, .ig-radio { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(760px, 100%); }
+.ig-radio [aria-pressed="true"] { outline: 4px solid #d8432a; outline-offset: 1px; }
+.xr-icone .ig-carta { width: 40px; padding: 2px 3px 4px; } .xr-icone .ig-carta b { font-size: 1rem; }
