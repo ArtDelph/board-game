@@ -10,6 +10,7 @@
 .ab-monte, .ab-descarte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 80px; padding: 2px 0; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; font: 700 .75rem 'DM Sans', sans-serif; touch-action: manipulation; }
 .ab-monte { background: #1b2250; color: #fffdf7; }
 .ab-monte b { font-size: 1.2rem; }
+.ab-monte small, .ab-descarte small { font-size: .7rem; }
 .ab-monte:not(:disabled), .ab-descarte:not(:disabled) { cursor: pointer; outline: 3px solid #d8432a; outline-offset: 1px; }
 .ab-descarte .ab-carta { width: calc(100% - 6px); max-width: 46px; }
 .ab-carta { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 46px; height: 60px; box-sizing: border-box; padding: 0; border: 2px solid #1b2250; border-radius: 9px; color: #1b2250; }
