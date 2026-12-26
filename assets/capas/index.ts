@@ -32,6 +32,7 @@ import pavio from './pavio.svg';
 import passo from './passo.svg';
 import cruzamento from './cruzamento.svg';
 import ziquizira from './ziquizira.svg';
+import meio from './meio.svg';
 import elo from './elo.svg';
 import rabisco from './rabisco.svg';
 
@@ -69,6 +70,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   passo,
   cruzamento,
   ziquizira,
+  meio,
   elo,
   rabisco,
 };

@@ -35,6 +35,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   fileira: ['baralho', 'Jogue a carta, ponha a ficha e faça cinco em linha.'],
   passo: ['baralho', 'Feira de abacaxis: pague uma ficha para passar ou fique com o problema.'],
   ziquizira: ['baralho', 'Livre-se das cartas e fique com poucos pontos; no fim, jogue às cegas.'],
+  meio: ['baralho', 'Cada canteiro é dividido com o vizinho: plante e cumpra os pedidos.'],
   ultima: ['baralho', 'Livre-se das cartas e avise quando sobrar uma. Tem o modo Sem dó.'],
   quintal: ['baralho', 'Duplas e coleções de quintal: pare agora ou arrisque uma última chance.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],

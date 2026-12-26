@@ -52,6 +52,8 @@ import { meta as mochilaoMeta } from './mochilao/meta';
 import { MochilaoGame } from './mochilao/game';
 import { meta as impostorMeta } from './impostor/meta';
 import { ImpostorGame } from './impostor/game';
+import { meta as meioMeta } from './meio/meta';
+import { MeioGame } from './meio/game';
 import { meta as ziquiziraMeta } from './ziquizira/meta';
 import { ZiquiziraGame } from './ziquizira/game';
 import { meta as cruzamentoMeta } from './cruzamento/meta';
@@ -133,6 +135,7 @@ export const games: GameEntry[] = [
   { meta: passoMeta, game: PassoGame },
   { meta: cruzamentoMeta, game: CruzamentoGame },
   { meta: ziquiziraMeta, game: ZiquiziraGame },
+  { meta: meioMeta, game: MeioGame },
   { meta: eloMeta, game: EloGame },
   { meta: rabiscoMeta, game: RabiscoGame },
   { meta: trucoMeta, game: TrucoGame },

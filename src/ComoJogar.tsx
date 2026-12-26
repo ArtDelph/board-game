@@ -25,6 +25,7 @@ const DEMOS: Record<string, ComponentType> = {
   'saboteur': lazy(() => import('./ExplicaSaboteur').then((m) => ({ default: m.SaboteurAnimado }))),
   'ito': lazy(() => import('./ExplicaIto').then((m) => ({ default: m.ItoAnimado }))),
   'impostor': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.ImpostorAnimado }))),
+  'meio': lazy(() => import('./ExplicaMeio').then((m) => ({ default: m.MeioAnimado }))),
   'ziquizira': lazy(() => import('./ExplicaZiquizira').then((m) => ({ default: m.ZiquiziraAnimado }))),
   'cruzamento': lazy(() => import('./ExplicaCruzamento').then((m) => ({ default: m.CruzamentoAnimado }))),
   'passo': lazy(() => import('./ExplicaPasso').then((m) => ({ default: m.PassoAnimado }))),
@@ -76,7 +77,8 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
     const d = ref.current;
     if (!d) return;
     if (aberto) marcarVistas(jogo);
-    if (aberto && !d.open) d.showModal();
+    // O foco vai para o "Entendi", no fim do texto: volta para o começo das regras.
+    if (aberto && !d.open) { d.showModal(); d.scrollTop = 0; }
     if (!aberto && d.open) d.close();
   }, [aberto, jogo]);
   if (!a) return null;
