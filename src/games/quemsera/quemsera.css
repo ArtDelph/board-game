@@ -1,0 +1,24 @@
+/* 4 colunas no celular, 6 (e depois 8) quando há largura. Tudo no fluxo: nada se sobrepõe. */
+.qs-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 420px); }
+@media (min-width: 600px) { .qs-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 660px); } }
+@media (min-width: 1000px) { .qs-grade { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 880px); } }
+.qs-carta { display: block; width: 100%; min-height: 44px; padding: 3px 2px 4px; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 .8rem/1.1 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.qs-carta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-rosto { display: block; width: 100%; height: auto; }
+.qs-carta[data-baixo] { background: #cfc9b8; box-shadow: none; transform: translateY(3px); }
+.qs-carta[data-baixo] .qs-rosto { opacity: .18; filter: grayscale(1); }
+.qs-carta[data-baixo] span { text-decoration: line-through; }
+.qs-carta[data-alvo] { background: #f2b632; outline: 3px solid #d8432a; }
+.qs-segredos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.qs-segredos figure { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 16px 4px 6px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; }
+.qs-segredos .qs-rosto { width: 60px; }
+.qs-segredos strong { display: block; font: 800 1.15rem 'Fraunces', Georgia, serif; }
+.qs-perguntas { display: grid; gap: 8px; }
+.qs-perguntas fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.qs-perguntas legend { width: 100%; margin-bottom: 6px; font-weight: 700; }
+.qs-perguntas button { min-height: 42px; min-width: 64px; padding: 6px 14px; border: 2px solid #1b2250; border-radius: 999px; background: #f7f0df; color: #1b2250; font: 700 .95rem 'DM Sans', sans-serif; cursor: pointer; }
+.qs-perguntas button:disabled { cursor: default; opacity: .55; }
+.qs-perguntas button[data-sim] { opacity: 1; }
+.qs-perguntas button[data-sim='true'] { background: #c9e2c0; }
+.qs-perguntas button[data-sim='false'] { background: #f4b8a8; }
+.qs-historico { list-style: none; margin: 0; max-height: 180px; overflow: auto; text-align: left; font-size: .92rem; line-height: 1.6; }

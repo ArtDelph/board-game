@@ -36,6 +36,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   quintal: ['baralho', 'Duplas e coleções de quintal: pare agora ou arrisque uma última chance.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],
   balaio: ['festa', 'Dados de colheita: guarde as frutas ou arrisque mais uma.'],
+  quemsera: ['tabuleiro', 'Descubra o personagem do outro com perguntas de sim ou não.'],
   grampo: ['festa', 'Duas equipes, códigos secretos e interceptação.'],
   dizai: ['festa', 'Duas categorias na mesa: diga uma coisa para cada uma ou leve a pilha.'],
   stop: ['festa', 'Uma letra, várias categorias e a pressa de gritar Stop.'],
