@@ -65,6 +65,6 @@ html[data-noite] .ui-ajuda,html[data-noite] .ui-ajuda::after{color:#1b2250}
 html[data-texto=grande]:not([data-mesa]){font-size:112.5%}
 html[data-texto=maior]:not([data-mesa]){font-size:125%}
 
-/* Reduzir animacoes (o balao de reacao termina invisivel: sem animacao em vez de curta) */
+/* Reduzir animacoes (balao de reacao e grito do truco terminam invisiveis: sem animacao em vez de curta) */
 html[data-calma] *,html[data-calma] *::before,html[data-calma] *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important;scroll-behavior:auto !important}
-html[data-calma] .rx-balao{animation:none !important}
+html[data-calma] :is(.rx-balao,.tr-grito){animation:none !important}
