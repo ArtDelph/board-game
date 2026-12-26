@@ -69,8 +69,9 @@ const marcarVistas = (jogo: string) => {
 };
 
 /** Botão + janela "Como jogar" com o resumo das regras do jogo. Com `aoFechar`, abre sozinha e sem botão. */
-export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar }: { jogo: string; nome: string; className?: string; children?: ReactNode; aoFechar?: () => void }) {
+export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar, naMesa }: { jogo: string; nome: string; className?: string; children?: ReactNode; aoFechar?: () => void; naMesa?: boolean }) {
   const [aberto, setAberto] = useState(!!aoFechar);
+  const [verDemo, setVerDemo] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   const a = ajuda[jogo];
   const Demo = DEMOS[jogo];
@@ -83,23 +84,34 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
     if (!aberto && d.open) d.close();
   }, [aberto, jogo]);
   if (!a) return null;
+  const visual = (
+    <>
+      {jogo === 'coup' && (
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center', margin: '8px 0 16px' }}>
+          <img src={turno} alt="Resumo de turno do Coup" style={{ width: 'min(100%, 240px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
+          <img src={personagens} alt="Resumo dos personagens do Coup" style={{ width: 'min(100%, 300px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
+        </div>
+      )}
+      {Demo && aberto && <Opcional><Suspense fallback={<p role="status">Montando a demonstração…</p>}><Demo /></Suspense></Opcional>}
+    </>
+  );
   return (
     <>
       {!aoFechar && <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>}
-      <dialog ref={ref} onClose={(e) => { if (e.target !== ref.current) return; setAberto(false); aoFechar?.(); }} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
+      <dialog ref={ref} onClose={(e) => { if (e.target !== ref.current) return; setAberto(false); setVerDemo(false); aoFechar?.(); }} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
         style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>
-        {jogo === 'coup' && (
-          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', justifyContent: 'center', margin: '8px 0 16px' }}>
-            <img src={turno} alt="Resumo de turno do Coup" style={{ width: 'min(100%, 240px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
-            <img src={personagens} alt="Resumo dos personagens do Coup" style={{ width: 'min(100%, 300px)', height: 'auto', borderRadius: 10, boxShadow: '0 4px 12px #0004' }} />
-          </div>
-        )}
-        {Demo && aberto && <Opcional><Suspense fallback={<p role="status">Montando a demonstração…</p>}><Demo /></Suspense></Opcional>}
+        {!naMesa && visual}
         <ol style={{ paddingLeft: 20, display: 'grid', gap: 6 }}>{a.passos.map((p) => <li key={p}>{p}</li>)}</ol>
         <p style={{ marginBottom: 4 }}><strong>Dicas</strong></p>
         <ul style={{ paddingLeft: 20, marginTop: 0 }}>{a.dicas.map((p) => <li key={p}>{p}</li>)}</ul>
+        {naMesa && (Demo || jogo === 'coup') && (
+          <details key={String(aberto)} style={{ marginBottom: 16 }} onToggle={(e) => setVerDemo(e.currentTarget.open)}>
+            <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '10px 0' }}>Ver demonstração</summary>
+            {verDemo && visual}
+          </details>
+        )}
         <button type="button" className="hp-btn hp-btn--azul" autoFocus onClick={() => setAberto(false)}>Entendi</button>
       </dialog>
     </>

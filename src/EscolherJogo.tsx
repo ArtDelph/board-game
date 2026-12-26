@@ -6,6 +6,8 @@ import { atualizarGrupo, chamar, quemJoga, type GrupoEstado, type Identidade } f
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { Ficha } from './inicio/Ficha';
 import { casaBusca, semAcento } from './inicio/busca';
+import { FiltroRitmo, noRitmo, selo, SEM_FILTRO } from './inicio/ritmo';
+import { ehNovo, lerRecentes } from './inicio/recentes';
 import { ComoJogar } from './ComoJogar';
 import { ajuda } from '../games/ajuda';
 
@@ -17,6 +19,8 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   const n = quemJoga(g).length;
   const [tipo, setTipo] = useState<Tipo | ''>('');
   const [busca, setBusca] = useState('');
+  const [ritmo, setRitmo] = useState(SEM_FILTRO);
+  const [recentes] = useState(lerRecentes);
   const [aberto, setAberto] = useState('');
   const [regras, setRegras] = useState('');
   // Mostra o meu pedido na hora, sem esperar a próxima consulta ao servidor.
@@ -30,11 +34,11 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   const cabem = games.filter((x) => cabe(x.meta, n));
   const termo = semAcento(busca);
   const lista = cabem
-    .filter(({ meta }) => (termo ? casaBusca(meta, termo) : !tipo || SOBRE[meta.id]?.[0] === tipo))
+    .filter(({ meta }) => (termo ? casaBusca(meta, termo) : (!tipo || SOBRE[meta.id]?.[0] === tipo) && noRitmo(meta.id, ritmo)))
     .map(({ meta }) => ({ meta, quem: quemPediu(meta.id) }))
     .sort((a, b) => b.quem.length - a.quem.length || a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
   // O Modo livre não entra no sorteio, nem conta para "o mais pedido".
-  const sorteaveis = cabem.filter((x) => x.meta.id !== 'livre');
+  const sorteaveis = cabem.filter((x) => x.meta.id !== 'livre' && noRitmo(x.meta.id, ritmo));
   const maisPedidos = Math.max(0, ...sorteaveis.map((x) => quemPediu(x.meta.id).length));
 
   async function pedir(jogo: string) {
@@ -64,6 +68,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
         <button type="button" aria-pressed={!tipo} onClick={() => setTipo('')}>Tudo</button>
         {TIPOS.map((t) => <button key={t.id} type="button" data-tipo={t.id} aria-pressed={tipo === t.id} onClick={() => setTipo(tipo === t.id ? '' : t.id)}>{t.nome}</button>)}
       </div>
+      <FiltroRitmo f={ritmo} mudar={setRitmo} className="ej-tipos" />
       {msg && <p className="ui-msg" role="status">{msg}</p>}
       {!lista.length && <p className="ui-mudo" role="status">Nenhum jogo assim para {n === 1 ? '1 pessoa' : `${n} pessoas`}.</p>}
       <div className="gr-jogos" role="group" aria-label={lider ? 'Escolher o jogo' : 'Pedir jogos'}>
@@ -71,8 +76,10 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
           <div key={m.id} className="gr-item">
             <button type="button" className="gr-cartao" aria-pressed={lider ? undefined : meus.includes(m.id)} data-pedido={quem.length > 0 || undefined} onClick={() => (lider ? setAberto(m.id) : pedir(m.id))}>
               {CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}<strong>{m.nome}</strong>
+              {g.jogados?.includes(m.id) ? <em className="gr-selo">Jogado hoje</em> : ehNovo(m.id, recentes) && <em className="gr-selo" data-novo>Novo</em>}
               {SOBRE[m.id] && <span>{SOBRE[m.id][1]}</span>}
               <span>{quem.length ? `Pedido por ${quem.join(', ')}` : faixa(m)}</span>
+              {selo(m.id) && <span>{selo(m.id)}</span>}
             </button>
             {ajuda[m.id] && <button type="button" className="gr-regras" aria-label={`Como jogar ${m.nome}`} onClick={() => setRegras(m.id)}>? Regras</button>}
           </div>

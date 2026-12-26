@@ -8,6 +8,8 @@ import { Conta, tokenConta } from './Conta';
 import { API, chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { casaBusca, semAcento } from './inicio/busca';
+import { FiltroRitmo, noRitmo, selo, SEM_FILTRO } from './inicio/ritmo';
+import { ehNovo, lerRecentes } from './inicio/recentes';
 import { Ficha } from './inicio/Ficha';
 import { MesaCadeiras } from './inicio/MesaCadeiras';
 import { navegar } from './nav';
@@ -133,6 +135,8 @@ export function Lobby() {
   const [n, setNSalvo] = useState(lerN);
   const [tipo, setTipo] = useState<Tipo | ''>('');
   const [busca, setBusca] = useState('');
+  const [ritmo, setRitmo] = useState(SEM_FILTRO);
+  const [recentes] = useState(lerRecentes);
   const [todos, setTodosSalvo] = useState(() => localStorage.getItem('bg:todos') === '1');
   const setTodos = (v: boolean) => { setTodosSalvo(v); try { localStorage.setItem('bg:todos', v ? '1' : ''); } catch { /* so nesta visita */ } };
   const [aberto, setAberto] = useState('');
@@ -147,16 +151,19 @@ export function Lobby() {
 
   const termo = semAcento(busca);
   const ordenar = (l: typeof games) => ordenarJogos(l, fav, ordem);
-  const doTipo = games.filter((g) => !tipo || SOBRE[g.meta.id]?.[0] === tipo);
+  const doTipo = games.filter((g) => (!tipo || SOBRE[g.meta.id]?.[0] === tipo) && noRitmo(g.meta.id, ritmo));
   const cabem = doTipo.filter((g) => cabe(g.meta, n));
   const pessoas = n === 1 ? '1 pessoa' : `${n} pessoas`;
   // Buscar pelo nome procura em tudo: quem digita já sabe o que quer.
   const lista = ordenar(termo ? games.filter((g) => casaBusca(g.meta, termo)) : todos ? doTipo : cabem);
   const fora = doTipo.length - cabem.length;
   // Sem busca nem filtro, a lista vem dividida: favoritos primeiro, depois cada tipo.
+  // Até 4 jogados há pouco, fora os favoritos.
+  const ultimos = recentes.filter((id) => !fav.includes(id) && lista.some((g) => g.meta.id === id)).slice(0, 4);
   const secoes = termo || tipo || modoLista ? [{ id: 'lista', nome: '', itens: lista }] : [
     { id: 'fav', nome: 'Seus favoritos', itens: lista.filter((g) => fav.includes(g.meta.id)) },
-    ...TIPOS.map((t) => ({ id: t.id as string, nome: t.nome, itens: lista.filter((g) => !fav.includes(g.meta.id) && SOBRE[g.meta.id]?.[0] === t.id) })),
+    { id: 'rec', nome: 'Jogados recentemente', itens: ultimos.map((id) => lista.find((g) => g.meta.id === id)!) },
+    ...TIPOS.map((t) => ({ id: t.id as string, nome: t.nome, itens: lista.filter((g) => !fav.includes(g.meta.id) && !ultimos.includes(g.meta.id) && SOBRE[g.meta.id]?.[0] === t.id) })),
   ].filter((s) => s.itens.length);
 
   /** Sorteia entre os que cabem: passa alguns nomes na mesa, freando, e abre a ficha do escolhido. */
@@ -194,7 +201,7 @@ export function Lobby() {
             <p>Toque numa cadeira e veja o que dá para jogar. Escolha o jogo, crie a sala e mande o link.</p>
             <div className="hp-cta">
               <button type="button" className="hp-btn hp-btn--vermelho" onClick={sortear} disabled={!!roleta || !cabem.some((g) => g.meta.id !== 'livre')}>{roleta ? 'Sorteando…' : 'Sortear um jogo'}</button>
-              <a className="hp-btn" href="#jogos" onClick={() => { setTodos(true); setBusca(''); setTipo(''); }}>Ver todos os jogos</a>
+              <a className="hp-btn" href="#jogos" onClick={() => { setTodos(true); setBusca(''); setTipo(''); setRitmo(SEM_FILTRO); }}>Ver todos os jogos</a>
               <Aparencia />
             </div>
           </div>
@@ -218,7 +225,8 @@ export function Lobby() {
             </div>
             <input type="search" value={busca} aria-label="Buscar jogo" placeholder="Nome, apelido ou tipo" onChange={(e) => setBusca(e.target.value)} />
           </div>
-          {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo para “${busca.trim()}”. ` : `Nada deste tipo para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); }}>Limpar filtros</button></p>}
+          {!termo && <FiltroRitmo f={ritmo} mudar={(v) => { parar(); setRitmo(v); }} className="hp-ritmo" />}
+          {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo para “${busca.trim()}”. ` : `Nada com esses filtros para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); setRitmo(SEM_FILTRO); }}>Limpar filtros</button></p>}
           {secoes.map(({ nome: titulo, id: sec, itens }) => <Fragment key={sec}>
           {titulo && <h3 className="hp-secao" data-tipo={sec}>{titulo} <small>{itens.length}</small></h3>}
           <ul className="hp-jogos">
@@ -228,7 +236,7 @@ export function Lobby() {
                 <li key={m.id} className="hp-jogo" data-tipo={SOBRE[m.id]?.[0]} data-fora={(!ok && !todos) || undefined} style={{ '--i': Math.min(i, 12) } as CSSProperties}>
                   <button type="button" className="hp-jogo__abrir" aria-haspopup="dialog" onClick={() => { parar(); setAberto(m.id); }}>
                     <span className="hp-jogo__img">{CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}</span>
-                    <span className="hp-jogo__txt"><strong>{m.nome}</strong><span>{SOBRE[m.id]?.[1]}</span><b>{faixa(m)}</b></span>
+                    <span className="hp-jogo__txt"><strong>{m.nome}</strong>{ehNovo(m.id, recentes) && <em className="hp-novo">Novo</em>}<span>{SOBRE[m.id]?.[1]}</span><b>{faixa(m)}</b>{selo(m.id) && <span>{selo(m.id)}</span>}</span>
                   </button>
                   <button type="button" className="hp-fav" aria-pressed={f} aria-label={`Favoritar ${m.nome}`} title={f ? 'Tirar dos favoritos' : 'Favoritar'}
                     onClick={() => mudarPrefs({ fav: f ? fav.filter((x) => x !== m.id) : [...fav, m.id] })}><Estrela cheia={f} /></button>

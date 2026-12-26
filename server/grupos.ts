@@ -33,6 +33,8 @@ export interface Grupo {
   contadas?: string[];
   /** Credencial da cadeira reservada para cada pid na partida atual. Nunca sai em `publico`. */
   chaves?: Record<number, string>;
+  /** Jogos que ja terminaram nesta noite. */
+  jogados?: string[];
   /** Ultima gravacao no banco (ms). */
   salvo?: number;
 }
@@ -48,7 +50,11 @@ const VALE = 6 * 3600_000;
 const grupos = new Map<string, Grupo>();
 const nomeLimpo = (s: unknown) => String(s ?? '').trim().slice(0, 20) || 'Jogador';
 const aqui = (m: Membro) => Date.now() - m.visto < AUSENTE;
-const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo && { ...g.jogo, acabou: g.lugares === null }, v: g.v, partidas: g.partidas, membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
+const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo && { ...g.jogo, acabou: g.lugares === null }, v: g.v, partidas: g.partidas, jogados: g.jogados ?? [], membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
+
+/** Chat do grupo: so na memoria, fora do objeto `Grupo`, para nao ir ao banco. */
+type Fala = { id: number; pid: number; nome: string; texto: string };
+const conversas = new WeakMap<Grupo, Fala[]>();
 
 export const grupoExiste = (id: string) => grupos.has(id);
 
@@ -81,6 +87,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     if (go === undefined) return;
     for (const a of vencedoresDe(go)) { const pid = g.lugares[Number(a)]; if (pid !== undefined) g.vitorias[pid] = (g.vitorias[pid] ?? 0) + 1; }
     (g.contadas ??= []).push(g.jogo.match);
+    if (!(g.jogados ??= []).includes(g.jogo.game)) g.jogados.push(g.jogo.game);
     g.partidas++; g.lugares = null; mudou(g);
   };
   const q = (ctx: any, k: string) => String(ctx.query[k] ?? '');
@@ -136,7 +143,19 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     }
     cuidarLider(g);
     contar(g);
-    ctx.body = publico(g);
+    ctx.body = m ? { ...publico(g), conversa: conversas.get(g) ?? [] } : publico(g);
+  });
+  router.post('/grupo/:id/falar', (ctx) => {
+    const g = achar(ctx);
+    const m = eu(ctx, g);
+    const texto = q(ctx, 'texto').trim().slice(0, 200);
+    if (!texto) ctx.throw(400, 'Mensagem vazia');
+    const l = conversas.get(g) ?? [];
+    const minha = [...l].reverse().find((f) => f.pid === m.pid);
+    if (minha && Date.now() - minha.id < 700) ctx.throw(429, 'Devagar: espere um instante');
+    // O id e o horario (sempre crescente), para o aviso de nao lidas sobreviver a um reinicio.
+    conversas.set(g, [...l, { id: Math.max(Date.now(), (l.at(-1)?.id ?? 0) + 1), pid: m.pid, nome: m.nome, texto }].slice(-40));
+    ctx.body = { ok: true };
   });
   // Partida avulsa que quer trocar de jogo: vira grupo com quem estava na mesa. So entra quem tem lugar nela.
   const grupoDaSala = (match: string) => [...grupos.values()].find((g) => g.de === match);

@@ -8,6 +8,10 @@ export interface GrupoEstado {
   membros: { pid: number; nome: string; vitorias?: number; votos?: string[]; aqui?: boolean; olha?: boolean }[];
   /** Partidas terminadas pelo grupo nesta noite. */
   partidas?: number;
+  /** Ids dos jogos terminados nesta noite. */
+  jogados?: string[];
+  /** Chat do grupo (só para quem é membro). */
+  conversa?: { id: number; pid: number; nome: string; texto: string }[];
   jogo: { game: string; match: string; tema: string; n: number; pids?: number[]; acabou?: boolean } | null;
 }
 export interface Identidade { pid: number; token: string }

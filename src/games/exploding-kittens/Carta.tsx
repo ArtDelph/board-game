@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { def } from '../../../games/exploding-kittens/cartas';
 import { Ampliar } from '../../Ampliar';
 
-const urls = import.meta.glob('../../../assets/exploding-kittens/cartas/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const urls = import.meta.glob('../../../assets/exploding-kittens/cartas/*.webp', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
 const IMG: Record<string, string> = Object.fromEntries(Object.entries(urls).map(([k, v]) => [k.split('/').pop()!.replace('.webp', ''), v]));
 const TIPO: Record<string, string> = { acao: 'Ação', gato: 'Gato', reativa: 'Reação', defuse: 'Defuse', kitten: 'Kitten', especial: 'Especial' };
 

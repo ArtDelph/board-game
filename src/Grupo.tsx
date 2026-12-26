@@ -3,6 +3,7 @@ import { comRetry, msgErro } from './conexao';
 import { catalogo as games } from '../games/metas';
 import { situacao, usePresenca } from './presenca';
 import { tokenConta, Avatar, type Eu } from './Conta';
+import { ChatGrupo } from './ChatGrupo';
 import { EscolherJogo } from './EscolherJogo';
 import { API, atualizarGrupo, chamar, esquecerGrupo, guardarNome, lerId, lerNome, quemJoga, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
 import { irParaMesa, minhaCadeira, saiDaMesa } from './grupoJogo';
@@ -153,6 +154,8 @@ export function Grupo({ id }: { id: string }) {
           </ul>
         </details>
       )}
+
+      <ChatGrupo g={g} eu={eu} />
 
       <section className="ui-card">
         <h2>{lider ? 'Escolha o próximo jogo' : 'Peça o próximo jogo'}</h2>

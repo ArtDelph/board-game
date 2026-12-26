@@ -130,3 +130,14 @@ it('grupo cheio: quem sumiu há tempo cede a vaga', async () => {
     expect((await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET')).membros).toHaveLength(MAX_GRUPO);
   } finally { relogio.mockRestore(); }
 });
+it('grupo: chat só para membros e jogos da noite marcados', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  expect(await chamaGrupo(`/grupo/${ana.id}/falar`, { token: 'x', texto: 'oi' })).toBe(403);
+  await chamaGrupo(`/grupo/${ana.id}/falar`, { token: ana.token, texto: 'oi' });
+  expect(await chamaGrupo(`/grupo/${ana.id}/falar`, { token: ana.token, texto: 'de novo' })).toBe(429);
+  expect((await chamaGrupo(`/grupo/${ana.id}`, { token: ana.token }, 'GET')).conversa).toMatchObject([{ nome: 'Ana', texto: 'oi' }]);
+  expect(await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET')).not.toHaveProperty('conversa');
+  await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: ana.token, game: 'sueca', match: 'j' });
+  fins.j = { winner: '0' };
+  expect((await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET')).jogados).toEqual(['sueca']);
+});

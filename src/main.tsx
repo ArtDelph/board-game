@@ -9,6 +9,7 @@ import { AvisoServidor } from './conexao';
 import { GrupoBarra } from './GrupoBarra';
 import { manterPresenca } from './presenca';
 import { ComoJogar } from './ComoJogar';
+import { marcarRecente } from './inicio/recentes';
 import { importar } from './importar';
 import { Opcional } from './Opcional';
 import { TelaCarregando } from './TelaCarregando';
@@ -35,6 +36,8 @@ function App() {
   const match = q.get('match');
   const grupo = q.get('grupo');
   useEffect(manterPresenca, []);
+  const jogando = match ? q.get('game') ?? 'coup' : '';
+  useEffect(() => { if (jogando) marcarRecente(jogando); }, [jogando]);
   useEffect(() => { document.documentElement.toggleAttribute('data-mesa', !!match); }, [match]);
   return (
     <>
@@ -48,7 +51,7 @@ function App() {
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
       {match && <CopiarLinkBtn />}
-      {match && <ComoJogar jogo={q.get('game') ?? 'coup'} nome={games.find((g) => g.meta.id === (q.get('game') ?? 'coup'))?.meta.nome ?? ''} className="fs-btn ajuda-btn">?</ComoJogar>}
+      {match && <ComoJogar jogo={q.get('game') ?? 'coup'} nome={games.find((g) => g.meta.id === (q.get('game') ?? 'coup'))?.meta.nome ?? ''} className="fs-btn ajuda-btn" naMesa>?</ComoJogar>}
       <FullscreenBtn />
     </>
   );
