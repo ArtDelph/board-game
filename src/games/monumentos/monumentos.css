@@ -84,3 +84,13 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
   .mnt-minha{grid-template-columns:92px minmax(0,1fr)}
   .mnt-etapas{grid-column:1/-1}
 }
+/* Celular: cidades vizinhas viram uma faixa de rolar para o lado, para a mao aparecer ao abrir. */
+@media (max-width:640px){
+  .mnt-outros{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .mnt-assento{flex:0 0 188px}
+  .mnt-assento button{grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:5px 7px}
+  .mnt-assento .mnt-des{display:none}
+  .mnt-assento :is(.mnt-nums,.mnt-prod,.mnt-tipos,.mnt-fez){grid-column:1/-1}
+}
+/* efeito com muitos icones quebra a linha dentro da carta */
+@media (max-width:640px){.mnt-carta .mnt-un{flex-wrap:wrap;justify-content:center}}

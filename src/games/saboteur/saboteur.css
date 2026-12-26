@@ -114,7 +114,7 @@ img.sb-caminho[data-girada]{transform:rotate(180deg)}
 @media (max-width:640px),(max-height:520px){
   .sb-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .sb-status{margin-top:0;padding:4px 12px}
-  .sb-adv{width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
+  .sb-adv{min-height:max-content;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
   .sb-assento{flex:none;min-width:112px;padding:5px 6px;border-width:2px}.sb-pilhinha{display:none}
   .sb-btn.sb-perto{display:inline-block}
   .sb-eu{flex-direction:column-reverse;align-items:center;flex-wrap:nowrap}

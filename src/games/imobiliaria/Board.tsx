@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { CARTAS, CASAS, FIANCA, GRUPOS, HOTEL, hipotecaDe, obraDe, precoDe, resgateDe } from '../../../games/imobiliaria/casas';
@@ -11,6 +11,12 @@ import { MontarTroca, VerTroca, corDaCasa } from './Trocas';
 import { creditoDe, fotoDe } from './fotos';
 import { useImobSom, usePosicoes } from './useImob';
 import './imobiliaria.css';
+
+/** Celular em pe: a ficha nao cabe no miolo do tabuleiro. */
+const ESTREITO = '(max-width:640px) and (max-aspect-ratio:1/1)';
+const useEstreito = () => useSyncExternalStore(
+  (f) => { const m = window.matchMedia?.(ESTREITO); m?.addEventListener('change', f); return () => m?.removeEventListener('change', f); },
+  () => !!window.matchMedia?.(ESTREITO).matches, () => false);
 
 /** Linha e coluna da casa no anel 11x11 (Partida embaixo, a direita; sentido horario). */
 const lugarNaGrade = (i: number) =>
@@ -30,6 +36,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
   useImobSom(G, eu, acabou);
 
   const [sel, setSel] = useState<number | null>(null);
+  const estreito = useEstreito();
   const [trocando, setTrocando] = useState(false);
   const [desistir, setDesistir] = useState(false);
   useEffect(() => { setSel(null); setDesistir(false); }, [G.rolagens, G.turno]);
@@ -135,7 +142,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
             <article key={p} data-assento={p} className="im-assento" data-vez={(!acabou && G.vez === p) || undefined} data-falido={G.jog[p].falido || undefined} style={{ '--cor': corDe(p) } as React.CSSProperties}>
               <Peao p={p} /><strong>{p === eu ? 'Você' : nome(p)}</strong>
               <b>{G.jog[p].falido ? 'Faliu' : <motion.span key={G.jog[p].din} className="im-din" initial={{ scale: 1.18 }} animate={{ scale: 1 }}>{reais(G.jog[p].din)}</motion.span>}</b>
-              <small>{lugaresDe(G, p).length} lugares{G.jog[p].preso ? ' · preso' : ''}{G.jog[p].livres.length ? ` · ${G.jog[p].livres.length} carta` : ''}</small>
+              <small>{lugaresDe(G, p).length} {lugaresDe(G, p).length === 1 ? 'lugar' : 'lugares'}{G.jog[p].preso ? ' · preso' : ''}{G.jog[p].livres.length ? ` · ${G.jog[p].livres.length} carta` : ''}</small>
             </article>
           ))}
         </section>
@@ -146,7 +153,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
             <div className="im-dados">
               {G.dados.map((n, k) => <motion.span key={`${G.rolagens}-${k}`} initial={G.rolagens ? { rotate: k ? 260 : -260, scale: 0.6 } : false} animate={{ rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 18 }}><Dado n={n} /></motion.span>)}
             </div>
-            {ficha !== null ? escritura(ficha) : (
+            {ficha !== null && !estreito ? escritura(ficha) : (
               <AnimatePresence mode="wait" initial={false}>
                 {G.carta
                   ? <motion.div key={G.carta.n} className="im-carta" initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }}><strong>Sorte ou Azar</strong><p>{CARTAS[G.carta.id].txt}</p></motion.div>
@@ -157,12 +164,13 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
         </section>
 
         <section className="im-painel" aria-label="Suas ações">
-          {G.carta && ficha !== null && <p className="im-aviso"><b>Sorte ou Azar</b><br />{CARTAS[G.carta.id].txt}</p>}
+          {G.carta && ficha !== null && !estreito && <p className="im-aviso"><b>Sorte ou Azar</b><br />{CARTAS[G.carta.id].txt}</p>}
           {G.leilao && <p className="im-aviso"><b>Leilão: {CASAS[G.leilao.casa].nome}</b><br />{G.leilao.lider ? `${nome(G.leilao.lider)} lidera com ${reais(G.leilao.lance)}` : 'Sem lances ainda'}</p>}
           {G.troca && <VerTroca G={G} troca={G.troca} nome={nome} />}
           {trocando && eu && minha && podePropor(G, eu) && outrosVivos.length > 0
             ? <MontarTroca G={G} eu={eu} outros={outrosVivos} nome={nome} enviar={(o) => moves.propor(o)} fechar={() => setTrocando(false)} />
             : <div className="im-acoes">{acoes()}</div>}
+          {estreito && ficha !== null && escritura(ficha)}
           {eu && meus.length > 0 && (
             <div className="im-meus"><strong>Seus lugares</strong>
               <div className="im-chips">{meus.map((i) => <button key={i} type="button" aria-pressed={sel === i} data-hip={G.posse[i].hip || undefined} onClick={() => setSel(sel === i ? null : i)}><i style={{ background: corDaCasa(i) }} />{CASAS[i].nome}{G.posse[i].obras > 0 && <Obras n={G.posse[i].obras} />}</button>)}</div>

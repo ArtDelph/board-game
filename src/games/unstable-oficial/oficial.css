@@ -148,7 +148,7 @@ html[data-pano] .uo-mesa{background-origin:border-box!important}
   .uo-mesa,.uo-mesa[data-jogadores]{--z:1;--carta:46px;gap:8px}
   .uo-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .uo-topo__meio{max-width:100%}.uo-status{margin:0;padding:4px 14px}
-  .uo-mesa[data-jogadores] .uo-adv{zoom:1;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px 5px 8px;scrollbar-width:thin}
+  .uo-mesa[data-jogadores] .uo-adv{min-height:max-content;zoom:1;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px 5px 8px;scrollbar-width:thin}
   .uo-adv .uo-estabulo{flex:0 0 min(78%,270px);scroll-snap-align:center}.uo-mesa[data-jogadores="2"] .uo-adv .uo-estabulo{flex-basis:100%}
   .uo-estabulo{min-width:0;padding:6px 8px;gap:4px;border-width:2px}.uo-eu .uo-estabulo{--carta:50px;width:100%}
   .uo-centro{gap:8px;flex-wrap:nowrap}.uo-pilha{width:62px}.uo-pilha small{white-space:normal;text-align:center;line-height:1.15}.uo-pilha>:first-child{width:46px}
@@ -176,3 +176,5 @@ html[data-pano] .uo-mesa{background-origin:border-box!important}
 /* Fim: abaixo dos botoes fixos (50) e da faixa de revanche (.fim, 49), que ficam com espaco proprio em cima e embaixo */
 .uo-fim{grid-template-rows:minmax(0,1fr);padding:54px 8px 126px}.uo-fim__cartao{max-height:100%;overflow:auto}
 @media (max-height:520px){.uo-fim{padding-bottom:112px}.uo-fim__cartao{padding-block:12px}}
+/* toque: area maior que o desenho da lupa */
+@media (pointer:coarse){.uo-carta .ampliar-btn::after{content:'';position:absolute;inset:-9px;border-radius:999px}}

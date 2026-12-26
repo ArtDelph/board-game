@@ -119,3 +119,12 @@ html[data-pano] .im-mesa{background-origin:border-box!important}
 .im-final .im-cartao{align-items:center;min-width:min(90vw,300px);max-height:100%;overflow:auto;padding:16px 20px}
 .im-placar{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:4px}
 .im-placar li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed #1b225044}
+/* Celular em pe: a ficha sai do tabuleiro e o texto do assento ganha linha propria. */
+@media (max-width:640px) and (max-aspect-ratio:1/1){
+  .im-painel>.im-ficha{width:100%;max-width:420px;align-self:center}
+  .im-painel .im-ficha figure img{height:120px}
+  .im-assento{grid-template-columns:30px minmax(0,1fr)}
+  .im-assento .im-peao{grid-row:1/4}
+  .im-assento strong,.im-assento b,.im-assento small{grid-column:2}
+  .im-assento small{text-align:left}
+}

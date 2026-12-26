@@ -159,3 +159,5 @@ html[data-pano] .ek-mesa{background-origin:border-box!important}
 /* Fim: abaixo dos botoes fixos (50) e da faixa de revanche (.fim, 49), que ficam com espaco proprio em cima e embaixo */
 .ek-fim{grid-template-rows:minmax(0,1fr);padding:54px 8px 126px}.ek-fim__cartao{max-height:100%;overflow:auto}
 @media (max-height:520px){.ek-fim{padding-bottom:112px}.ek-fim__cartao{padding-block:12px}}
+/* toque: area maior que o desenho da lupa */
+@media (pointer:coarse){.ek-carta .ampliar-btn::after{content:'';position:absolute;inset:-9px;border-radius:999px}}
