@@ -1,0 +1,37 @@
+/* Comum a Diz Aí, Balaio, Quatro, Duvido, Quintal, Última, Grampo e Quem Será (e aos seus "Como jogar"). */
+/* Fim: a base cresce para a faixa de revanche (.fim) não cobrir a mesa. */
+:root:has(.fim) .fs-mesa { border-bottom-width: 140px; }
+@media (max-width: 480px) { :root:has(.fim) .fs-mesa { border-bottom-width: 194px; } }
+
+/* Ícone ao lado do número de cada assento. */
+.fs-mesa:has(.ic-pena, .ic-fruta, .ic-pato, .ic-carta) .fs-assentos span { display: inline-flex; align-items: center; gap: 4px; }
+.fs-mesa:has(.ic-pena, .ic-fruta, .ic-pato, .ic-carta) .fs-assentos span::after { content: ''; width: 18px; height: 18px; background: center / contain no-repeat; }
+.fs-mesa:has(.ic-pena) .fs-assentos span::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%231b2250' stroke-width='1.8'%3E%3Crect x='4' y='2' width='12' height='16' rx='2.5' fill='%23d8432a'/%3E%3Cpath d='M7.5 10h5' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E"); }
+.fs-mesa:has(.ic-fruta) .fs-assentos span::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%231b2250' stroke-width='1.6'%3E%3Ccircle cx='10' cy='12' r='6.5' fill='%23d8432a'/%3E%3Cpath d='M10 6q0-5 6-5 0 5-6 5z' fill='%238fbe6a'/%3E%3C/svg%3E"); }
+.fs-mesa:has(.ic-pato) .fs-assentos span::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20' stroke='%231b2250' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M18 6l5 1.5-5 2z' fill='%23d8432a'/%3E%3Cpath d='M2 9q4 3 8 1-1-8 4.5-8T19 7q-.5 2-2 3 3 8-6 8T2 9z' fill='%23ffd75e'/%3E%3Ccircle cx='15.5' cy='5.5' r='.6'/%3E%3C/svg%3E"); }
+.fs-mesa:has(.ic-carta) .fs-assentos span::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' stroke='%231b2250' stroke-width='1.6'%3E%3Crect x='3' y='4' width='9' height='13' rx='2' fill='%23fffdf7' transform='rotate(-10 7 10)'/%3E%3Crect x='8' y='3' width='9' height='13' rx='2' fill='%23bfd6f2' transform='rotate(8 12 10)'/%3E%3C/svg%3E"); }
+
+/* Cartas na mão: o número dentro de uma cartinha. */
+.fs-mesa:has(.ic-mao) .fs-assentos em { min-width: 21px; box-sizing: border-box; padding: 3px 5px; border: 2px solid #1b2250; border-radius: 5px; background: #fffdf7; color: #1b2250; font-size: .82rem; line-height: 1.1; text-align: center; }
+
+/* "Como jogar": três cartões de resumo e a demonstração. */
+.xr-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+.xr-resumo li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 10px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; text-align: center; }
+.xr-icone { display: flex; align-items: center; justify-content: center; gap: 4px; height: 62px; }
+.xr-icone .bl-cesto { width: 68px; }
+.xr-resumo strong { display: block; font: 700 1.05rem/1.15 Fraunces, Georgia, serif; }
+.xr-resumo small { font-size: .88rem; line-height: 1.3; }
+.xr-demo { margin-bottom: 18px; padding: 16px 12px 10px; border: 2px dashed #1b2250; border-radius: 16px; background: #fffaf0; }
+.xr-palco { display: grid; align-content: center; justify-items: center; gap: 10px; }
+.xr-legenda { margin: 10px auto 6px; max-width: 46ch; min-height: 2.8em; line-height: 1.4; text-align: center; font-weight: 600; text-wrap: balance; }
+.xr-passos { display: flex; justify-content: center; gap: 6px; }
+.xr-passos i { width: 9px; height: 9px; box-sizing: border-box; border: 2px solid #1b2250; border-radius: 50%; }
+.xr-passos i[data-on] { background: #d8432a; }
+@media (max-width: 560px) {
+  .xr-resumo { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .xr-resumo li { grid-template-columns: 84px minmax(0, 1fr); justify-items: start; align-items: center; align-content: center; gap: 10px; padding: 8px 12px 8px 8px; text-align: left; }
+  .xr-icone { justify-self: center; height: 50px; }
+  .xr-legenda { min-height: 4.2em; }
+}
+/* Nome comprido no placar final não alarga a lista. */
+.fs-mesa .fs-placar { grid-template-columns: minmax(0, 1fr); }

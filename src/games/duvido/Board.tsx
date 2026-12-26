@@ -3,7 +3,9 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { MAXIMO, type DuvidoState } from '../../../games/duvido/game';
 import { Assentos, Avatar, Mesa, nomeDe, useRelogio, useSomAoMudar } from '../festa/Mesa';
+import { Pato } from './Pato';
 import capa from '../../../assets/capas/duvido.svg';
+import '../festa/novos.css';
 import './duvido.css';
 
 const num = (n: number) => n.toLocaleString('pt-BR');
@@ -43,17 +45,17 @@ export function DuvidoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
         : minha ? (G.lance ? 'Aumente ou duvide' : 'Dê o primeiro palpite') : `Vez de ${nome(G.vez)}`;
 
   return (
-    <Mesa titulo="Duvido!" status={status} seg={fim ? null : seg} extra={`A partida acaba com ${patos(G.alvo)}`}>
-      <Assentos ids={Object.keys(G.patos)} nome={nome} eu={eu} vez={fim || G.fase !== 'palpite' ? null : G.vez} marca={(p) => patos(G.patos[p])} />
+    <Mesa titulo="Duvido!" status={status} seg={fim ? null : seg} extra={`Quem juntar ${patos(G.alvo)} encerra a partida`}>
+      <Assentos ids={Object.keys(G.patos)} nome={nome} eu={eu} vez={fim || G.fase !== 'palpite' ? null : G.vez} pontos={G.patos} />
       {G.fase === 'espera' ? (
-        <section className="fs-cartao fs-comecar">
+        <section className="fs-cartao fs-comecar ic-pato">
           <img className="dv-arte" src={capa} alt="" />
           <p>Cada palpite precisa ser maior que o anterior. Não acredita? Diga Duvido!</p>
           {eu != null && <button type="button" className="ft-btn" disabled={!!faltam} onClick={() => moves.comecar()}>Começar</button>}
           {!!faltam && <p className="fs-mudo">{faltam === 1 ? 'Falta 1 pessoa entrar' : `Faltam ${faltam} pessoas entrarem`}</p>}
         </section>
       ) : (
-        <section className="fs-cartao dv-centro">
+        <section className="fs-cartao dv-centro ic-pato">
           <p className="dv-rodada">Pergunta {G.rodada}</p>
           <motion.h3 key={G.rodada} className="dv-pergunta" initial={{ rotateX: -80, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }}>{G.pergunta}</motion.h3>
           {G.fase === 'palpite' && (
@@ -75,10 +77,10 @@ export function DuvidoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
               <motion.b initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.4 }}>{fmt(G.pergunta, r.resposta)}</motion.b>
               <p>
                 {r.duvidou == null
-                  ? `O tempo acabou na vez de ${r.levou === eu ? 'você' : nome(r.levou)}.`
+                  ? r.levou === eu ? 'O seu tempo acabou.' : `O tempo de ${nome(r.levou)} acabou.`
                   : `${quem(r.duvidou)} duvidou de ${fmt(G.pergunta, r.palpite!)}: ${r.palpite! > r.resposta ? 'o palpite passou da resposta' : 'o palpite não passou da resposta'}.`}
               </p>
-              <p className="dv-pato"><Avatar p={r.levou} nome={nome(r.levou)} /> {quem(r.levou)} leva 1 pato</p>
+              <motion.p className="dv-pato" initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5, type: 'spring', bounce: 0.35 }}><Avatar p={r.levou} nome={nome(r.levou)} /> {quem(r.levou)} leva 1 pato <Pato /></motion.p>
               {!fim && eu != null && <button type="button" className="ft-btn" onClick={() => moves.continuar()}>Próxima pergunta</button>}
             </div>
           )}

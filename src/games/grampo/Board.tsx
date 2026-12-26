@@ -5,6 +5,7 @@ import { erroDica, membros, outro, RODADAS, TIMES, type GrampoState, type Regist
 import { chave } from '../../../games/festa';
 import { Mesa, nomeDe, useRelogio, useSomAoMudar } from '../festa/Mesa';
 import capa from '../../../assets/capas/grampo.svg';
+import '../festa/novos.css';
 import './grampo.css';
 
 const NOME: Record<Time, string> = { vermelha: 'Linha Vermelha', azul: 'Linha Azul' };
@@ -22,7 +23,7 @@ function Dicas({ palavras, codigo, onEnviar }: { palavras: string[]; codigo: num
       {codigo.map((n, i) => (
         <label key={i}>
           <span><b>{n}</b> {palavras[n - 1]}</span>
-          <input value={d[i]} maxLength={30} autoFocus={i === 0} autoComplete="off" placeholder={`${i + 1}ª dica`} onChange={(e) => setD(d.map((x, k) => (k === i ? e.target.value : x)))} />
+          <input value={d[i]} maxLength={30} autoComplete="off" placeholder={`${i + 1}ª dica`} onChange={(e) => setD(d.map((x, k) => (k === i ? e.target.value : x)))} />
         </label>
       ))}
       {erro && <p className="fs-erro" role="alert">{erro}</p>}
@@ -105,7 +106,7 @@ export function GrampoBoard({ G, moves, playerID: eu, matchData }: BoardProps<Gr
         </p>
       )}
       <ul>
-        {membros(G, t).map((p) => <li key={p} data-assento={p} data-eu={p === eu || undefined}><strong>{nome(p)}</strong>{!espera && !fim && G.codificador[t] === p && <em>codifica</em>}</li>)}
+        {membros(G, t).map((p) => <li key={p} data-assento={p} data-eu={p === eu || undefined} data-cod={G.codificador[t] === p || undefined}><strong>{nome(p)}</strong>{!espera && !fim && G.codificador[t] === p && <em>codifica</em>}</li>)}
       </ul>
     </section>
   );
@@ -128,7 +129,7 @@ export function GrampoBoard({ G, moves, playerID: eu, matchData }: BoardProps<Gr
 
   return (
     <Mesa titulo="Grampo" status={status} seg={seg} extra={espera || fim ? undefined : `Rodada ${G.rodada} de ${RODADAS}`}>
-      <div className="gp-times">{ordem.map(equipe)}</div>
+      <div className="gp-times" data-jogando={(!espera && !fim) || undefined}>{ordem.map(equipe)}</div>
 
       {espera && (
         <section className="fs-cartao fs-comecar">

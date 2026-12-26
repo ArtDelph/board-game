@@ -1,9 +1,18 @@
-/* 4 colunas no celular, 6 (e depois 8) quando há largura. Tudo no fluxo: nada se sobrepõe. */
-.qs-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: min(100%, 420px); }
-@media (min-width: 600px) { .qs-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 660px); } }
-@media (min-width: 1000px) { .qs-grade { grid-template-columns: repeat(8, minmax(0, 1fr)); width: min(100%, 880px); } }
+/* 6 colunas, para as 24 cartas e as perguntas caberem juntas. No computador as perguntas ficam ao lado. Tudo em grade: nada se sobrepõe. */
+.qs-mesa { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.qs-grade { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; width: min(100%, 460px); }
+@media (min-width: 600px) { .qs-grade { gap: 6px; width: min(100%, 600px); } }
+@media (min-width: 1000px) {
+  .qs-mesa[data-eu] { display: grid; grid-template-columns: minmax(0, 552px) 420px; grid-template-rows: auto auto auto 1fr; grid-template-areas: 'ultima ultima' 'grade segredo' 'grade perguntas' 'botoes historico'; justify-content: center; align-items: start; gap: 12px 22px; }
+  .qs-mesa[data-eu] .qs-ultima { grid-area: ultima; justify-self: center; }
+  .qs-mesa[data-eu] .qs-grade { grid-area: grade; width: 100%; }
+  .qs-mesa[data-eu] .qs-segredos { grid-area: segredo; }
+  .qs-mesa[data-eu] .qs-botoes { grid-area: botoes; }
+  .qs-mesa[data-eu] .qs-perguntas { grid-area: perguntas; width: 100%; }
+  .qs-mesa[data-eu] .qs-historico { grid-area: historico; width: 100%; }
+}
 .qs-carta { display: block; width: 100%; min-height: 44px; padding: 3px 2px 4px; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 .8rem/1.1 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
-.qs-carta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-carta span { display: block; font-size: clamp(.68rem, 3vw, .84rem); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qs-rosto { display: block; width: 100%; height: auto; }
 .qs-carta[data-baixo] { background: #cfc9b8; box-shadow: none; transform: translateY(3px); }
 .qs-carta[data-baixo] .qs-rosto { opacity: .18; filter: grayscale(1); }
@@ -13,12 +22,29 @@
 .qs-segredos figure { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 16px 4px 6px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; }
 .qs-segredos .qs-rosto { width: 60px; }
 .qs-segredos strong { display: block; font: 800 1.15rem 'Fraunces', Georgia, serif; }
-.qs-perguntas { display: grid; gap: 8px; }
-.qs-perguntas fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.qs-perguntas { display: grid; gap: 10px; padding: 12px; }
+.qs-ultima { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; text-align: center; animation: qs-chega .35s ease-out; }
+.qs-ultima b { padding: 2px 12px; border: 2px solid #1b2250; border-radius: 999px; background: #c9e2c0; }
+.qs-ultima b[data-sim='false'] { background: #f4b8a8; }
+@keyframes qs-chega { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .qs-ultima { animation: none; } }
+.qs-perguntas fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .qs-perguntas legend { width: 100%; margin-bottom: 6px; font-weight: 700; }
-.qs-perguntas button { min-height: 42px; min-width: 64px; padding: 6px 14px; border: 2px solid #1b2250; border-radius: 999px; background: #f7f0df; color: #1b2250; font: 700 .95rem 'DM Sans', sans-serif; cursor: pointer; }
+.qs-perguntas button { min-height: 42px; min-width: 60px; padding: 6px 12px; border: 2px solid #1b2250; border-radius: 999px; background: #f7f0df; color: #1b2250; font: 700 .95rem 'DM Sans', sans-serif; cursor: pointer; }
 .qs-perguntas button:disabled { cursor: default; opacity: .55; }
 .qs-perguntas button[data-sim] { opacity: 1; }
 .qs-perguntas button[data-sim='true'] { background: #c9e2c0; }
 .qs-perguntas button[data-sim='false'] { background: #f4b8a8; }
 .qs-historico { list-style: none; margin: 0; max-height: 180px; overflow: auto; text-align: left; font-size: .92rem; line-height: 1.6; }
+@media (max-width: 520px) {
+  .qs-mesa { gap: 10px; }
+  .qs-carta { padding: 2px 0 3px; }
+  .qs-segredos figure { padding: 2px 14px 2px 4px; }
+  .qs-segredos .qs-rosto { width: 42px; }
+  .qs-segredos figcaption { display: flex; align-items: baseline; gap: 8px; }
+  .qs-botoes { gap: 8px; }
+  .qs-botoes .ft-btn { min-height: 44px; padding: 6px 13px; font-size: .92rem; }
+}
+@media (min-width: 1000px) and (max-height: 800px) { .qs-mesa[data-eu] { grid-template-columns: minmax(0, 510px) 420px; gap: 10px 22px; } }
+.qs-carta.qs-mini { width: 54px; min-height: 0; }
+.qs-sinal { display: grid; place-items: center; width: 50px; height: 50px; border: 2px solid #1b2250; border-radius: 50%; background: #f2b632; font: 800 1.8rem/1 Fraunces, Georgia, serif; }

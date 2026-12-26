@@ -9,6 +9,7 @@ export const ajudaDizAi = {
     'O jogo acaba quando alguém leva uma pilha e o monte está vazio. Empate: vence quem tem mais cartas na mão.',
   ],
   dicas: [
+    'Ao lado de cada nome: a carta vermelha conta as penalidades; a branca, as cartas na mão.',
     'Comece pelas respostas óbvias antes que os outros gastem.',
     'Guarde as cartas da mão: a troca salva quando a pilha já está alta.',
   ],

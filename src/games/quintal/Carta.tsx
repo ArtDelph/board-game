@@ -19,11 +19,11 @@ export function Desenho({ tipo }: { tipo: Tipo }) {
   return <svg viewBox="0 0 64 68" stroke="#1b2250" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{desenho(tipo)}</svg>;
 }
 
-export function Carta({ id, marcada, onClick, rotulo }: { id: number; marcada?: boolean; onClick?: () => void; rotulo?: string }) {
+export function Carta({ id, marcada, par, onClick, rotulo }: { id: number; marcada?: boolean; par?: boolean; onClick?: () => void; rotulo?: string }) {
   const { tipo, cor } = BARALHO[id];
   const nome = `${NOMES[tipo]}, ${cor}`;
   const corpo = <><Desenho tipo={tipo} /><span>{NOMES[tipo]}</span><small>{cor}</small></>;
   return onClick
-    ? <button type="button" className="qt-carta" style={{ background: PAPEL[cor] }} data-marcada={marcada || undefined} aria-pressed={marcada} aria-label={rotulo ? `${rotulo}: ${nome}` : nome} title={nome} onClick={onClick}>{corpo}</button>
-    : <span className="qt-carta" style={{ background: PAPEL[cor] }} title={nome}>{corpo}</span>;
+    ? <button type="button" className="qt-carta" style={{ background: PAPEL[cor] }} data-marcada={marcada || undefined} data-par={par || undefined} aria-pressed={marcada} aria-label={rotulo ? `${rotulo}: ${nome}` : nome} title={nome} onClick={onClick}>{corpo}</button>
+    : <span className="qt-carta" style={{ background: PAPEL[cor] }} role="img" aria-label={nome} title={nome}>{corpo}</span>;
 }

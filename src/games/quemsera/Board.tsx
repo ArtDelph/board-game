@@ -4,6 +4,7 @@ import type { QuemSeraState } from '../../../games/quemsera/game';
 import { PERGUNTAS, PERSONAGENS, pergunta } from '../../../games/quemsera/personagens';
 import { Assentos, Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { Rosto } from './Rosto';
+import '../festa/novos.css';
 import './quemsera.css';
 
 const GRUPOS = [...new Set(PERGUNTAS.map((q) => q.grupo))];
@@ -36,6 +37,8 @@ export function QuemSeraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
     : !minha ? `Vez de ${nome(ctx.currentPlayer)}`
     : palpitando ? 'Toque no seu palpite' : 'Sua vez: pergunte ou dê um palpite';
 
+  const ultima = G.historico[G.historico.length - 1];
+
   return (
     <Mesa titulo="Quem Será?" status={status}>
       <Assentos ids={['0', '1']} nome={nome} eu={eu} vez={fim || !comecou ? null : ctx.currentPlayer} />
@@ -46,7 +49,12 @@ export function QuemSeraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
           {eu === ctx.currentPlayer ? <button type="button" className="ft-btn" disabled={faltam} onClick={() => moves.comecar()}>Começar</button> : <p className="fs-mudo">{nome(ctx.currentPlayer)} começa o jogo.</p>}
         </section>
       ) : (
-        <>
+        <div className="qs-mesa" data-eu={(eu != null && !fim) || undefined}>
+          {ultima?.q && (
+            <p className="qs-ultima" key={G.historico.length} role="status">
+              <span>{ultima.p === eu ? 'Você perguntou' : `${nome(ultima.p)} perguntou`}: {pergunta(ultima.q)!.texto}</span> <b data-sim={String(ultima.sim)}>{ultima.sim ? 'Sim' : 'Não'}</b>
+            </p>
+          )}
           <div className="qs-segredos">
             {segredo != null && segredo >= 0 && <figure><Rosto x={PERSONAGENS[segredo]} i={segredo} /><figcaption>Seu personagem<strong>{PERSONAGENS[segredo].nome}</strong></figcaption></figure>}
             {fim && rival >= 0 && <figure><Rosto x={PERSONAGENS[rival]} i={rival} /><figcaption>{eu != null ? 'O do outro' : 'O segundo'}<strong>{PERSONAGENS[rival].nome}</strong></figcaption></figure>}
@@ -63,11 +71,12 @@ export function QuemSeraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
           </ul>
 
           {eu != null && !fim && (
-            <div className="fs-btns">
+            <div className="fs-btns qs-botoes">
               <button type="button" className="ft-btn ft-btn--sec" disabled={!meus.length} onClick={abaixar}>Abaixar pelas respostas</button>
               <button type="button" className="ft-btn ft-btn--sec" disabled={!baixos.length} onClick={() => setBaixos([])}>Levantar todos</button>
               <button type="button" className="ft-btn" disabled={!minha} aria-pressed={palpitando} onClick={() => { setPalpitando(!palpitando); setAlvo(null); }}>{palpitando ? 'Cancelar palpite' : 'Dar palpite'}</button>
               {alvo != null && <button type="button" className="ft-btn ft-btn--verm" onClick={() => moves.palpitar(alvo)}>É {PERSONAGENS[alvo].nome}! (errar perde)</button>}
+              <span className="fs-mudo">{PERSONAGENS.length - baixos.length} de pé</span>
             </div>
           )}
 
@@ -98,7 +107,7 @@ export function QuemSeraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
               ))}
             </ol>
           )}
-        </>
+        </div>
       )}
     </Mesa>
   );

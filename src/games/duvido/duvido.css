@@ -9,3 +9,7 @@
 .dv-revela { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .dv-revela b { color: #b93420; }
 .dv-pato { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+@media (max-width: 520px) { .dv-centro { gap: 10px; } }
+.dv-lance b[data-verm] { color: #b93420; }
+.dv-sinal { padding: 5px 9px; border: 2px solid #1b2250; border-radius: 999px; background: #f2b632; font: 800 1rem 'DM Sans', sans-serif; white-space: nowrap; }
+.dv-sinal[data-verm] { background: #b93420; color: #fff; }

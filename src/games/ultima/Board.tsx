@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { CORES, LIMITE, corDe, podeJogar, temJogada, valorDe, type UltimaState } from '../../../games/ultima/game';
 import { Assentos, Mesa, nomeDe, Placar, useSomAoMudar } from '../festa/Mesa';
 import { Carta, Forma, NOMES_COR, nomeCarta, TINTAS } from './Carta';
+import '../festa/novos.css';
 import './ultima.css';
 
 const ordemMao = (a: string, b: string) => `${corDe(a)} ${valorDe(a)}`.localeCompare(`${corDe(b)} ${valorDe(b)}`);
@@ -32,9 +33,10 @@ export function UltimaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
     grito: (p) => `${quem(p)}: "Última!"`,
     cobrado: (p) => `${quem(p)} esqueceu o "Última!" e comprou 2.`,
   };
+  const podeComprar = minha && !G.comprou && (!!G.pend || !temJogada(G, eu!));
   const status = fim ? `Venceu: ${(ctx.gameover.vencedores as string[]).map(nome).join(' e ')}`
     : faltam ? 'Esperando todos entrarem'
-    : minha ? (G.pend ? `Cubra ou compre ${G.pend}` : G.comprou ? 'Jogue a carta comprada' : 'Sua vez')
+    : minha ? (G.pend ? `Cubra ou compre ${G.pend}` : G.comprou ? 'Jogue a carta comprada' : podeComprar ? 'Sem jogada: compre' : 'Sua vez: jogue uma carta')
     : `Vez de ${nome(G.vez)}`;
 
   const tocar = (c: string) => {
@@ -44,19 +46,18 @@ export function UltimaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   };
   const podeGritar = !fim && !faltam && eu != null && (G.devendo.includes(eu) || (minha && mao.length === 2 && G.gritou !== eu));
   const cobraveis = fim || eu == null || fora ? [] : G.devendo.filter((p) => p !== eu);
-  const podeComprar = minha && !G.comprou && (!!G.pend || !temJogada(G, eu!));
   const ids = Object.keys(G.maos);
 
   return (
-    <Mesa titulo="Última!" status={status} extra={`${G.semdo ? 'Sem dó · ' : ''}${G.rodadas > 1 ? `Mão ${G.rodada}/${G.rodadas} · ` : ''}o número é quantas cartas cada um tem`}>
+    <Mesa titulo="Última!" status={status} extra={[G.semdo && `Sem dó: com ${LIMITE} cartas, sai`, G.rodadas > 1 && `Mão ${G.rodada} de ${G.rodadas}`].filter(Boolean).join(' · ') || undefined}>
       <Assentos ids={ids} nome={nome} eu={eu} vez={fim ? null : G.vez} pontos={Object.fromEntries(ids.map((p) => [p, G.maos[p].length]))}
-        marca={(p) => (G.fora.includes(p) ? 'fora' : G.devendo.includes(p) ? 'calado' : G.rodadas > 1 ? `${G.pontos[p]} pts` : null)} />
+        marca={(p) => (G.fora.includes(p) ? 'fora' : G.devendo.includes(p) ? 'calado' : G.pontos[p] ? `${G.pontos[p]} pts` : null)} />
       {G.aviso && !fim && <p className="ul-aviso" role="status">{AVISOS[G.aviso.t](G.aviso.p, G.aviso.alvo ?? '')}</p>}
       {fim ? (
         <Placar pontos={G.pontos} nome={nome} />
       ) : (
         <>
-          <section className="ul-centro" aria-label="Mesa">
+          <section className="ul-centro ic-carta" aria-label="Mesa">
             <button type="button" className="ul-pilha" disabled={!podeComprar} onClick={() => moves.comprar()}>
               <Carta c="?" />
               <span>{G.pend && minha ? `Comprar ${G.pend}` : 'Comprar'} ({G.monte.length})</span>
@@ -67,7 +68,7 @@ export function UltimaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><Forma cor={G.cor} x={8} y={8} /></svg>{NOMES_COR[G.cor]}
               </span>
             </div>
-            <p className="ul-sentido">{G.dir === 1 ? '↻ horário' : '↺ anti-horário'}{G.pend ? <b> · +{G.pend}</b> : null}</p>
+            <p className="ul-sentido"><motion.span key={G.dir} initial={{ rotate: G.dir * -180 }} animate={{ rotate: 0 }} aria-hidden="true">{G.dir === 1 ? '↻' : '↺'}</motion.span>{G.dir === 1 ? 'horário' : 'anti-horário'}{G.pend ? <b>acumulou +{G.pend}</b> : null}</p>
           </section>
 
           {escolha && minha && (
@@ -87,7 +88,7 @@ export function UltimaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
           </div>
 
           {fora ? <p className="fs-mudo">Você saiu desta mão.</p> : (
-            <ul className="ul-mao" aria-label="Sua mão">
+            <ul className="ul-mao" aria-label="Sua mão" data-minha={minha || undefined}>
               {[...mao].sort(ordemMao).map((c) => {
                 const vale = minha && podeJogar(G, eu!, c);
                 return (

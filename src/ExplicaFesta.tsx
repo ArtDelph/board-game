@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
+import { Resumo } from './ExplicaResumo';
 import { Simbolo } from './games/elo/Board';
 
 const AZUL = '#1b2250';
@@ -58,18 +59,22 @@ export function StopAnimado() {
 
 export function DizAiAnimado() {
   const k = usePasso(4);
+  const sinal = (t: string, fundo: string, cor = AZUL) => <b key={t} style={{ ...caixa, padding: '7px 9px', background: fundo, color: cor, whiteSpace: 'nowrap' }}>{t}</b>;
   return (
-    <Demo resumo={[['Sua vez', 'Uma coisa para cada categoria'], ['Travou?', 'Troque a categoria ou leve a pilha'], ['Juiz', 'Avisa na primeira, penaliza na segunda']]}
-      legenda={['Duas categorias na mesa.', 'Diga uma coisa para cada uma.', 'Travou? Ponha uma carta da mão por cima.', 'Levou a pilha: cada carta conta contra você.'][k]}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+    <Resumo k={k} total={4} altura={96} cartoes={[
+      [sinal('Diz aí…', '#f2b632'), 'Sua vez', 'Uma coisa para cada categoria da mesa.'],
+      [sinal('+2', '#b93420', '#fff'), 'Travou?', 'Troque a categoria ou leve a pilha.'],
+      [<span key="j" style={{ ...caixa, fontSize: 24, lineHeight: 1 }}>⚖</span>, 'Juiz', 'Resposta forçada: avisa na 1ª, penaliza na 2ª.'],
+    ]} legenda={['Duas categorias na mesa.', 'Diga uma coisa para cada uma, sem repetir.', 'Travou? Ponha uma carta da sua mão por cima e responda a nova.', 'Levou a pilha: cada carta conta contra você. Menos cartas vence.'][k]}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10, width: 'min(100%,420px)' }}>
         {[['Fruta amarela', 'manga'], [k < 2 ? 'Capital' : 'Ferramenta', k < 2 ? 'Natal' : 'serrote']].map(([c, r], i) => (
-          <div key={i} style={{ ...caixa, background: k === 3 && i === 1 ? '#f4b8a8' : '#fffaf0', minHeight: 72 }}>
-            <motion.b key={c} initial={{ rotate: -6, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} style={{ display: 'block' }}>{c}</motion.b>
+          <motion.div key={c} initial={{ rotate: -6, y: -20, opacity: 0 }} animate={{ rotate: 0, y: 0, opacity: 1 }} style={{ ...caixa, background: k === 3 && i === 1 ? '#f4b8a8' : '#fffdf7', minHeight: 84, boxShadow: k > 1 && i === 1 ? '5px 5px 0 -1px #f2b632, 5px 5px 0 1px #1b2250' : undefined }}>
+            <b style={{ display: 'block', padding: '5px 4px', marginBottom: 6, borderRadius: 8, background: AZUL, color: '#f7f0df' }}>{c}</b>
             <span>{k === 1 || (k === 2 && i === 1) ? r : k === 3 && i === 1 ? '+2 cartas' : ''}</span>
-          </div>
+          </motion.div>
         ))}
       </div>
-    </Demo>
+    </Resumo>
   );
 }
 

@@ -7,21 +7,22 @@
 .gp-time ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .gp-time li{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:100%;box-sizing:border-box;padding:3px 9px;border:2px solid #1b2250;border-radius:14px;font-size:.83rem}
 .gp-time li strong{font-weight:600;overflow-wrap:anywhere}.gp-time li[data-eu] strong{font-weight:800;text-decoration:underline}
-.gp-time em{font-style:normal;font-size:.7rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#1b2250;color:#fff}
+.gp-time em{font-style:normal;font-size:.74rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#1b2250;color:#fff}
 .gp-palavras ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.gp-palavras li{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:2px solid #1b2250;border-radius:12px;background:#f7f0df}
+.gp-palavras li{display:flex;justify-content:center;align-items:center;gap:8px;min-width:0;padding:8px;border:2px solid #1b2250;border-radius:12px;background:#f7f0df}
 .gp-palavras i{font:800 1rem/1 'Fraunces',Georgia,serif;font-style:normal;color:#b93420}
 .gp-palavras b{font:700 1.1rem/1.15 'Fraunces',Georgia,serif;overflow-wrap:anywhere}
 .gp-codigo{font:800 1.3rem 'Fraunces',Georgia,serif;white-space:nowrap}
 .gp-form{display:grid;gap:12px;justify-items:center}
-.gp-form label{display:grid;gap:4px;width:min(380px,100%);text-align:left}
+.gp-form label{display:grid;grid-template-columns:minmax(84px,130px) minmax(0,1fr);align-items:center;gap:10px;width:min(520px,100%);text-align:left;overflow-wrap:anywhere}
+.gp-form label b{font:800 1.15rem 'Fraunces',Georgia,serif;color:#b93420}
 .gp-form input{width:100%;min-height:48px;box-sizing:border-box;padding:8px 14px;border:2px solid #1b2250;border-radius:14px;background:#fff;color:#1b2250;font:600 1.05rem 'DM Sans',sans-serif}
 .gp-trans{display:grid;gap:10px;justify-items:center;text-align:center}
 .gp-trans ol{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:10px}
-.gp-trans li{display:grid;gap:6px;justify-items:center;padding:8px 4px;border:2px dashed #1b2250;border-radius:12px}
+.gp-trans li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:7px 8px 7px 12px;text-align:left;border:2px dashed #1b2250;border-radius:12px}
 .gp-trans li b{font:700 1.15rem 'Fraunces',Georgia,serif;overflow-wrap:anywhere}
-.gp-nums{display:flex;gap:6px;justify-content:center;width:100%}
-.gp-nums button{flex:1 1 40px;max-width:48px;min-width:40px;height:44px;padding:0;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:800 1.1rem 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
+.gp-nums{display:flex;gap:6px}
+.gp-nums button{flex:none;width:44px;height:44px;padding:0;border:2px solid #1b2250;border-radius:12px;background:#fff;color:#1b2250;font:800 1.1rem 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
 .gp-nums button[aria-pressed=true]{background:#1b2250;color:#fffdf7}
 .gp-resultado p{margin-top:6px}
 .gp-arquivo>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -29,12 +30,24 @@
 .gp-arquivo li{padding:4px;border-radius:8px;background:#f7f0df}
 .gp-arquivo li.gp-cab{background:#1b2250;color:#fffdf7;font-weight:700}
 .gp-capa{width:min(260px,100%);height:auto;border:2px solid #1b2250;border-radius:12px}
-.gp-demo{display:grid;justify-items:center;gap:8px;text-align:center}.gp-demo p{min-height:66px;margin:0}
+.gp-selo{padding:6px 10px;border:2px solid #1b2250;border-radius:10px;background:#f2b632;font:800 .98rem 'DM Sans',sans-serif;white-space:nowrap}.gp-selo[data-cor=vermelha]{background:#b93420;color:#fff}.gp-selo[data-cor=azul]{background:#3b64a3;color:#fff}
+.gp-demo{width:min(100%,440px);display:grid;justify-items:center;gap:8px;text-align:center}
 .gp-demo ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
 .gp-demo li{min-width:0;padding:8px 2px;border:2px solid #1b2250;border-radius:12px;background:#fffaf0;overflow-wrap:anywhere;font-size:.85rem}
 .gp-demo li[data-on]{background:#f2b632}
+/* Quem codifica escreve primeiro; a lista das palavras e o arquivo vêm depois. */
+.fs-mesa:has(.gp-form) .gp-palavras{order:1}.fs-mesa:has(.gp-form) :is(.gp-resultado,.gp-arquivo){order:2}
 @media (max-width:640px){
   .gp-duas{grid-template-columns:minmax(0,1fr)}
   .gp-times{gap:6px}.gp-time{padding:8px}
-  .gp-palavras ol,.gp-arquivo>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-time ul{gap:4px}.gp-time li{padding:1px 7px;border-width:1.5px;font-size:.8rem}
+  .gp-time li strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:118px}
+  .gp-palavras,.gp-arquivo,.gp-trans{padding:10px}
+  .gp-palavras ol,.gp-arquivo>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .gp-palavras li{justify-content:flex-start;padding:6px 10px}
+  /* Em jogo, no celular, basta saber quem codifica. */
+  .gp-times[data-jogando] li:not([data-cod]){display:none}
+  .gp-palavras b{font-size:1rem}
+  .gp-trans li b{font-size:1.02rem}
+  .gp-nums{gap:4px}.gp-nums button{width:40px}
 }

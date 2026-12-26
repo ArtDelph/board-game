@@ -5,6 +5,7 @@ import { BARALHO, bonusCor, DUPLAS, EFEITOS, NOMES, pontos, type Dupla } from '.
 import { MINIMO, type QuintalState } from '../../../games/quintal/game';
 import { Assentos, Mesa, nomeDe, Placar, useSomAoMudar } from '../festa/Mesa';
 import { Carta } from './Carta';
+import '../festa/novos.css';
 import './quintal.css';
 
 export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<QuintalState>) {
@@ -18,7 +19,8 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   const [visto, setVisto] = useState(0);
   useSomAoMudar(`${G.aviso.n}-${G.rodada}-${fim}`, fim ? 'skVitoria' : 'virar');
 
-  const mao = eu != null ? G.maos[eu] : [];
+  // Pelo id, as iguais ficam lado a lado.
+  const mao = eu != null ? [...G.maos[eu]].sort((a, b) => a - b) : [];
   const meus = eu != null ? [...mao, ...G.mesas[eu]] : [];
   const agir = minha && !faltam;
   const marcadas = sel.filter((id) => mao.includes(id));
@@ -26,6 +28,9 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   const jogando = agir && G.fase === 'jogar';
   const semCompra = G.fase === 'comprar' && !G.monte.length && !G.descartes.some((d) => d.length);
   const escolhida = G.fase === 'escolher' && minha ? (G.compra.length === 1 ? 0 : fica) : null;
+  const temPar = (id: number) => DUPLAS.includes(BARALHO[id].tipo as Dupla) && mao.some((x) => x !== id && BARALHO[x].tipo === BARALHO[id].tipo);
+  const podeBaixar = jogando && mao.some(temPar);
+  const escolhendo = minha && G.fase === 'escolher';
   const vitimas = ctx.playOrder.filter((q) => q !== eu && G.maos[q].length);
   const minhocaLivre = dupla === 'minhoca' && G.descartes.some((d) => d.length);
 
@@ -51,34 +56,43 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
     : !minha ? `Vez de ${nome(vez)}`
       : G.fase === 'comprar' ? (semCompra ? 'Não há o que comprar' : 'Compre do monte ou de um descarte')
         : G.fase === 'escolher' ? (escolhida == null ? 'Escolha a carta que fica' : G.compra.length > 1 ? 'Toque no descarte para a outra' : 'Guarde a carta')
-          : minhocaLivre ? 'Toque no descarte que vai cavar' : 'Baixe duplas ou passe a vez';
+          : minhocaLivre ? 'Toque no descarte que vai cavar' : podeBaixar ? 'Baixe uma dupla ou passe a vez' : 'Passe a vez';
   const extra = G.chamada ? `Última chance de ${nome(G.chamada.p)}!` : `Rodada ${G.rodada} · meta ${G.meta}`;
   const r = G.resumo;
+  // O resultado da rodada ocupa a mesa até ser lido.
+  const lendo = !!r && r.rodada !== visto;
 
   return (
     <Mesa titulo="Quintal" status={status} extra={extra}>
-      <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.total} marca={(p) => `${G.maos[p].length} na mão`} />
-      {ctx.playOrder.some((p) => p !== eu && G.mesas[p].length) && (
+      <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.total} marca={(p) => String(G.maos[p].length)} />
+      {!lendo && !fim && ctx.playOrder.some((p) => p !== eu && G.mesas[p].length) && (
         <ul className="qt-rivais" aria-label="Duplas dos adversários">
           {ctx.playOrder.filter((p) => p !== eu && G.mesas[p].length).map((p) => (
             <li key={p}><strong>{nome(p)}</strong><div className="qt-fila qt-mini">{G.mesas[p].map((id) => <Carta key={id} id={id} />)}</div></li>
           ))}
         </ul>
       )}
-      {r && r.rodada !== visto && (
+      {r && lendo && (
         <section className="fs-cartao qt-resumo" aria-label="Resultado da rodada">
           <h3>Rodada {r.rodada}</h3>
           <p>{!r.chamada ? 'O monte acabou: ninguém pontua.' : r.chamada.tipo === 'parar' ? `${nome(r.chamada.p)} disse Parar.` : `${nome(r.chamada.p)} chamou Última chance e ${r.chamada.venceu ? 'venceu' : 'perdeu'}.`}</p>
           {ctx.playOrder.map((p) => (
-            <div key={p}><strong>{nome(p)} +{r.ganho[p]}</strong><div className="qt-fila qt-mini">{r.maos[p].map((id) => <Carta key={id} id={id} />)}</div></div>
+            <div key={p}><strong>{nome(p)} <b>+{r.ganho[p]}</b></strong><div className="qt-fila qt-mini">{r.maos[p].map((id) => <Carta key={id} id={id} />)}</div></div>
           ))}
-          {!fim && <button type="button" className="ft-btn" onClick={() => setVisto(r.rodada)}>Entendi</button>}
+          {!fim && <button type="button" className="ft-btn" onClick={() => setVisto(r.rodada)}>Ir para a rodada {G.rodada}</button>}
         </section>
       )}
-      {fim ? <Placar pontos={G.total} nome={nome} /> : (
+      {fim ? <Placar pontos={G.total} nome={nome} /> : !lendo && (
         <>
-          <section className="qt-centro" aria-label="Monte e descartes">
-            <button type="button" className="qt-carta qt-monte" disabled={!agir || G.fase !== 'comprar' || !G.monte.length} onClick={() => moves.comprarMonte()}><b>{G.monte.length}</b><span>Monte</span></button>
+          <section className="qt-centro ic-mao" aria-label="Monte e descartes">
+            {escolhendo
+              ? (
+                <div className="qt-compra" role="group" aria-label="Cartas compradas">
+                  {G.compra.map((id, i) => <motion.div key={id} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><Carta id={id} marcada={escolhida === i} onClick={() => setFica(i)} rotulo="Ficar com" /></motion.div>)}
+                  <small>{escolhida == null || G.compra.length === 1 ? 'Compradas' : 'A marcada fica'}</small>
+                </div>
+              )
+              : <button type="button" className="qt-carta qt-monte" disabled={!agir || G.fase !== 'comprar' || !G.monte.length} onClick={() => moves.comprarMonte()}><b>{G.monte.length}</b><span>Monte</span></button>}
             {G.descartes.map((d, i) => (
               <div key={i} className="qt-pilha" data-ativa={pilhaAtiva(i) || undefined}>
                 {d.length
@@ -88,22 +102,18 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
               </div>
             ))}
           </section>
-          {G.aviso.texto && <p className="fs-mudo" role="status">{G.aviso.p === eu ? 'Você' : nome(G.aviso.p)} {G.aviso.texto}.</p>}
-          {minha && G.fase === 'escolher' && (
-            <section className="qt-fila" aria-label="Cartas compradas">
-              {G.compra.map((id, i) => <motion.div key={id} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><Carta id={id} marcada={escolhida === i} onClick={() => setFica(i)} rotulo="Ficar com" /></motion.div>)}
-              {G.compra.length === 1 && <button type="button" className="ft-btn" onClick={() => ficar(0)}>Guardar</button>}
-            </section>
-          )}
+          {G.aviso.texto && !escolhendo && <p className="fs-mudo" role="status">{G.aviso.p === eu ? 'Você' : nome(G.aviso.p)} {G.aviso.texto}.</p>}
+          {escolhendo && G.compra.length === 1 && <button type="button" className="ft-btn" onClick={() => ficar(0)}>Guardar</button>}
         </>
       )}
-      {eu != null && !fim && (
+      {eu != null && !fim && !lendo && (
         <section className="qt-eu" aria-label="Minhas cartas">
           {!!G.mesas[eu].length && <div className="qt-fila qt-mini" aria-label="Minhas duplas">{G.mesas[eu].map((id) => <Carta key={id} id={id} />)}</div>}
           <div className="qt-fila">
-            {mao.map((id) => <Carta key={id} id={id} marcada={marcadas.includes(id)} onClick={() => marcar(id)} />)}
+            {mao.map((id) => <Carta key={id} id={id} marcada={marcadas.includes(id)} par={jogando && temPar(id)} onClick={() => marcar(id)} />)}
           </div>
-          <p><b>{pontos(meus)}</b> pontos · bônus de cor {bonusCor(meus)}</p>
+          <p><b>{pontos(meus)}</b> pontos · cor {bonusCor(meus)}{pontos(meus) < MINIMO && ` · encerre com ${MINIMO} ou mais`}</p>
+          {podeBaixar && !dupla && <p className="fs-mudo">Toque em duas cartas iguais para baixar a dupla.</p>}
           {dupla && <p className="fs-mudo">{NOMES[dupla]}: {EFEITOS[dupla]}.</p>}
           {faltam && <p className="fs-mudo">Esperando todos entrarem.</p>}
           <div className="fs-btns">
@@ -114,8 +124,8 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
             {(jogando || (agir && semCompra)) && <button type="button" className="ft-btn ft-btn--sec" onClick={() => moves.passar()}>Passar a vez</button>}
             {jogando && !G.chamada && pontos(meus) >= MINIMO && (
               <>
-                <button type="button" className="ft-btn ft-btn--verm" onClick={() => moves.parar()}>Parar</button>
-                <button type="button" className="ft-btn ft-btn--verm" onClick={() => moves.ultimaChance()}>Última chance</button>
+                <button type="button" className="ft-btn ft-btn--verm qt-fecha" onClick={() => moves.parar()}>Parar<small>todos somam agora</small></button>
+                <button type="button" className="ft-btn ft-btn--verm qt-fecha" onClick={() => moves.ultimaChance()}>Última chance<small>os outros jogam mais 1 vez</small></button>
               </>
             )}
           </div>
