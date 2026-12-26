@@ -97,6 +97,8 @@ function medir() {
     const topo = document.elementFromPoint(x, y);
     const fixo = topo && !a.contains(topo) && fixos.find((f) => f.contains(topo) && !f.contains(a));
     if (fixo) achados.add(`coberto: ${nome(a)} por ${nome(fixo)}`);
+    // Bloco do fluxo passando por cima (cartas em leque aparecem aqui: conferir antes de mexer).
+    else if (topo && !a.contains(topo) && !topo.contains(a) && topo.closest('label')?.control !== a) achados.add(`por baixo de outro: ${nome(a)} sob ${nome(topo)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) achados.add(`a página anda para o lado (${document.documentElement.scrollWidth}px)`);
   return [...achados];

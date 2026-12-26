@@ -30,6 +30,6 @@ Conferido no Chrome sem janela, com toque simulado e servidor em memória, a 375
 ## Roteiro automático (26/12)
 `node tools/celular/conferir.mjs [jogo ...]`, só quando pedido. Abre cada jogo com partida local (sem servidor nem banco), a 360x640, 375x812 e 812x375, com 4 e com o máximo de jogadores, e acusa pelo DOM: fixo que cruza fixo, ação coberta por fixo ou fora da tela, página andando para o lado. Sem prints.
 
-Rodada completa: nenhum problema, inclusive Mochilão, Detetive, Impostor e os jogos da madrugada. Exploding Kittens e Saboteur vão até 5 e 10 (máximo das opções padrão).
+Rodada completa: só as cartas em leque de Buraco, Copas e Sueca em pé (uma carta da mão sob a vizinha, esperado em leque). Nenhum outro achado, inclusive Mochilão, Detetive, Impostor e os jogos da madrugada. Exploding Kittens e Saboteur vão até 5 e 10 (máximo das opções padrão).
 
-Não cobre: meio e fim de partida, janela de espera, botão de voz (depende do servidor), grupo, sobreposição entre itens não fixos e aparelho de verdade.
+Não cobre: meio e fim de partida, janela de espera, botão de voz (depende do servidor), grupo, texto ou desenho coberto que não seja botão e aparelho de verdade.
