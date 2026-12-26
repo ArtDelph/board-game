@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Client } from 'boardgame.io/client';
 import { ExplodingKittensGame, type EkState } from './game';
 import { CARTAS, BARALHOS, EXPANSOES, FORA, qtdTotal, validarSetup, limiteJog, comboValido } from './cartas';
+import { mesa } from '../_teste/util';
 
 function novo(n: number, ajuste?: (G: EkState) => void, setupData?: any): any {
   const game = { ...ExplodingKittensGame, setup: (a: any) => { const G = (ExplodingKittensGame.setup as any)(a, setupData); ajuste?.(G); return G; } };
@@ -264,4 +265,16 @@ describe('Exploding Kittens: auditoria PDFs', () => {
     expect(mv(c, '0', 'jogarGatos', ['tacocat#0', 'godcat#0'], '1')).toBe(false);
     expect(mv(c, '0', 'jogarGatos', ['tacocat#0', 5], '1')).toBe(false);
   });
+});
+
+it('no navegador, jogar e comprar não quebram com as cartas alheias escondidas', () => {
+  const m = mesa(ExplodingKittensGame, 4, 'navegador');
+  const eu = m.inicial.ctx.currentPlayer as string;
+  for (const id of ['skip#9', 'attack-2x#9', 'shuffle#9']) {
+    const s = structuredClone(m.inicial);
+    s.G.maos[eu].push(id);
+    expect(m.mover(s, eu, ['jogar', id]).ok).toBe(true);
+    expect(() => m.prever(s, eu, ['jogar', id])).not.toThrow();
+  }
+  expect(() => m.prever(m.inicial, eu, ['comprar'])).not.toThrow();
 });

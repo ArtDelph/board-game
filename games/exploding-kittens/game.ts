@@ -450,10 +450,8 @@ export const ExplodingKittensGame: Game<EkState> = {
 
   turn: { activePlayers: ActivePlayers.ALL },
 
-  moves: {
-    jogar: embrulhar(jogar) as any, jogarGatos: embrulhar(jogarGatos) as any, nope: embrulhar(nope) as any, passar: embrulhar(passar) as any,
-    comprar: embrulhar(comprar) as any, escolher: embrulhar(escolher) as any,
-  },
+  // client: false -> as regras leem maos alheias e baralho, que no navegador sao '?': prever a jogada la dava erro e ela nem era enviada.
+  moves: Object.fromEntries(Object.entries({ jogar, jogarGatos, nope, passar, comprar, escolher }).map(([k, f]) => [k, { move: embrulhar(f) as any, client: false }])),
 
   endIf: ({ G }) => { const w = vencedor(G); return w !== undefined ? { winner: w } : undefined; },
 
