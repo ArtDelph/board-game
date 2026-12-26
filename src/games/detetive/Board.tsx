@@ -6,18 +6,19 @@ import { CARTAS, COMODOS, PASSAGEM, SUSPEITOS, frase, noComodo, salaDe } from '.
 import { Carta, Dado, Desenho, Peao } from '../../../assets/detetive';
 import { Bloco } from './Bloco';
 import { Tabuleiro } from './Tabuleiro';
+import { ComLupa, Ver, Zoom, type Galeria } from './Zoom';
 import { useSomDetetive } from './useSomDetetive';
 import './detetive.css';
 
 const serie = (ini: number, n: number) => Array.from({ length: n }, (_, i) => ini + i);
 
 /** Escolha de uma carta entre as do mesmo tipo. */
-function Escolha({ titulo, cartas, valor, onEscolher }: { titulo: string; cartas: number[]; valor: number | null; onEscolher: (c: number) => void }) {
+function Escolha({ titulo, cartas, valor, onEscolher, onVer }: { titulo: string; cartas: number[]; valor: number | null; onEscolher: (c: number) => void; onVer: (c: number) => void }) {
   return (
     <fieldset className="det-escolha">
       <legend>{titulo}</legend>
       {cartas.map((c) => (
-        <button key={c} type="button" aria-pressed={valor === c} onClick={() => onEscolher(c)}><Desenho carta={c} /><span>{CARTAS[c]}</span></button>
+        <ComLupa key={c} carta={c} onVer={() => onVer(c)}><button type="button" aria-pressed={valor === c} onClick={() => onEscolher(c)}><Desenho carta={c} /><span>{CARTAS[c]}</span></button></ComLupa>
       ))}
     </fieldset>
   );
@@ -28,6 +29,9 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
   const texto = (t: string) => t.replace(/\{(\d+)\}/g, (_, id) => (id === eu ? 'Você' : nome(id))).replace(/\[(\d+)\]/g, (_, c) => CARTAS[Number(c)]);
   useSomDetetive(G, eu);
+  const [galeria, setGaleria] = useState<Galeria>(null);
+  const ver = (cartas: number[], x: number) => setGaleria({ cartas, i: cartas.indexOf(x) });
+  const verUma = (x: number) => ver([x], x);
 
   const [modo, setModo] = useState<'palpite' | 'acusar' | null>(null);
   const [s, setS] = useState<number | null>(null);
@@ -97,7 +101,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
           {palpite && !formPalpite && modo !== 'acusar' && (
             <div className="det-palpite">
               <small>Palpite {palpite.n}, de {palpite.quem === eu ? 'você' : nome(palpite.quem)}</small>
-              <div className="det-fila">{palpite.trio.map((x) => <Carta key={x} carta={x} />)}</div>
+              <div className="det-fila">{palpite.trio.map((x) => <Ver key={x} carta={x} onVer={() => ver(palpite.trio, x)} />)}</div>
               <p>
                 {palpite.semCarta.length > 0 && <>Sem nenhuma das três: {palpite.semCarta.map((p) => (p === eu ? 'você' : nome(p))).join(', ')}. </>}
                 {palpite.mostrou && <>Mostrou uma carta: <b>{palpite.mostrou === eu ? 'você' : nome(palpite.mostrou)}</b>.</>}
@@ -108,30 +112,30 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
 
           {vista && (
             <motion.div className="det-vista" initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.35 }}>
-              <Carta carta={vista.carta} /><p><b>{nome(vista.de)}</b> mostrou esta carta só para você.</p>
+              <Ver carta={vista.carta} onVer={() => verUma(vista.carta)} /><p><b>{nome(vista.de)}</b> mostrou esta carta só para você.</p>
             </motion.div>
           )}
 
           {respondo && (
             <div className="det-form">
               <p>Toque na carta que quer mostrar. Só {nome(G.vez)} vai ver.</p>
-              <div className="det-fila">{respostas(G.mao[eu!], palpite.trio).map((x) => <button key={x} type="button" className="det-carta-btn" aria-label={`Mostrar ${CARTAS[x]}`} onClick={() => moves.mostrar(x)}><Carta carta={x} /></button>)}</div>
+              <div className="det-fila">{respostas(G.mao[eu!], palpite.trio).map((x) => <ComLupa key={x} carta={x} onVer={() => verUma(x)}><button type="button" className="det-carta-btn" aria-label={`Mostrar ${CARTAS[x]}`} onClick={() => moves.mostrar(x)}><Carta carta={x} /></button></ComLupa>)}</div>
             </div>
           )}
 
           {formPalpite && (
             <div className="det-form">
-              <Escolha titulo="Quem?" cartas={serie(0, 6)} valor={s} onEscolher={setS} />
-              <Escolha titulo="Com qual objeto?" cartas={serie(6, 6)} valor={a} onEscolher={setA} />
+              <Escolha titulo="Quem?" cartas={serie(0, 6)} valor={s} onEscolher={setS} onVer={verUma} />
+              <Escolha titulo="Com qual objeto?" cartas={serie(6, 6)} valor={a} onEscolher={setA} onVer={verUma} />
               <button type="button" className="det-btn" disabled={s === null || a === null} onClick={() => moves.sugerir(s, a)}>Dar palpite {noComodo(sala!)}</button>
             </div>
           )}
 
           {minha && modo === 'acusar' && (
             <div className="det-form" data-acusar>
-              <Escolha titulo="Quem?" cartas={serie(0, 6)} valor={s} onEscolher={setS} />
-              <Escolha titulo="Com qual objeto?" cartas={serie(6, 6)} valor={a} onEscolher={setA} />
-              <Escolha titulo="Onde?" cartas={serie(12, 9)} valor={c} onEscolher={setC} />
+              <Escolha titulo="Quem?" cartas={serie(0, 6)} valor={s} onEscolher={setS} onVer={verUma} />
+              <Escolha titulo="Com qual objeto?" cartas={serie(6, 6)} valor={a} onEscolher={setA} onVer={verUma} />
+              <Escolha titulo="Onde?" cartas={serie(12, 9)} valor={c} onEscolher={setC} onVer={verUma} />
               {s !== null && a !== null && c !== null && <p><b>{frase([s, a, c])}.</b> Só há uma chance.</p>}
               <div className="det-acoes">
                 <button type="button" className="det-btn det-btn--verm" disabled={s === null || a === null || c === null} onClick={() => moves.acusar(s, a, c)}>Confirmar acusação</button>
@@ -158,7 +162,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
         {eu && (
           <section className="det-eu" aria-label="Você">
             {assento(eu)}
-            <div className="det-fila det-mao" aria-label="Suas cartas">{G.mao[eu].map((x) => <Carta key={x} carta={x} />)}</div>
+            <div className="det-fila det-mao" aria-label="Suas cartas">{G.mao[eu].map((x) => <Ver key={x} carta={x} onVer={() => ver(G.mao[eu], x)} />)}</div>
             <Bloco G={G} eu={eu} ordem={ordem} nome={nome} sala={matchID} />
           </section>
         )}
@@ -168,11 +172,12 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
             <div className="det-final__cartao">
               <h2>{status}</h2>
               <p>O envelope dizia: {frase(G.caso)}.</p>
-              <div className="det-fila">{G.caso.map((x) => <Carta key={x} carta={x} />)}</div>
+              <div className="det-fila">{G.caso.map((x) => <Ver key={x} carta={x} onVer={() => ver(G.caso!, x)} />)}</div>
               <a className="det-btn" href={location.pathname}>Voltar ao início</a>
             </div>
           </div>
         )}
+        <Zoom galeria={galeria} mudar={setGaleria} />
       </div>
     </MotionConfig>
   );
