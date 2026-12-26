@@ -46,8 +46,10 @@ import arraial from './arraial.svg';
 import quitutes from './quitutes.svg';
 import encantados from './encantados.svg';
 import barracao from './barracao.svg';
+import abissal from './abissal.svg';
 
 export const CAPAS_NOVAS: Record<string, string> = {
+  abissal,
   barracao,
   encantados,
   quitutes,

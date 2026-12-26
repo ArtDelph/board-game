@@ -66,6 +66,7 @@ const DEMOS: Record<string, ComponentType> = {
   'quitutes': lazy(() => import('./ExplicaQuitutes').then((m) => ({ default: m.QuitutesAnimado }))),
   'encantados': lazy(() => import('./ExplicaEncantados').then((m) => ({ default: m.EncantadosAnimado }))),
   'barracao': lazy(() => import('./ExplicaBarracao').then((m) => ({ default: m.BarracaoAnimado }))),
+  'abissal': lazy(() => import('./ExplicaAbissal').then((m) => ({ default: m.AbissalAnimado }))),
 };
 
 const CHAVE_REGRAS = 'bg:regras';
