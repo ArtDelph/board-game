@@ -9,6 +9,7 @@ const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
   poquer: [60, false], copas: [30, false], maumau: [10, true], blackjack: [10, true], escopa: [30, false], fodinha: [30, false], pife: [10, true],
   'exploding-kittens': [30, true], unstable: [30, false], 'unstable-oficial': [60, false], 'unstable-solo': [30, false], vitrine: [30, false], viravira: [30, true],
   xadrez: [60, false], dama: [30, true], monumentos: [30, false], imobiliaria: [60, false], mochilao: [60, false], quemsera: [10, true],
+  pistaunica: [30, true], varal: [30, false], xepa: [30, false],
 };
 
 export interface Filtro { tempo: 0 | 10 | 30; facil: boolean }

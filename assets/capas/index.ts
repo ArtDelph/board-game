@@ -19,20 +19,22 @@ import imobiliaria from './imobiliaria.svg';
 import mochilao from './mochilao.svg';
 import impostor from './impostor.svg';
 import stop from './stop.svg';
-import dizai from './dizai.svg';
-import balaio from './balaio.svg';
-import quatro from './quatro.svg';
-import duvido from './duvido.svg';
-import quintal from './quintal.svg';
-import ultima from './ultima.svg';
-import grampo from './grampo.svg';
+import dizai from './dizai.webp';
+import balaio from './balaio.webp';
+import quatro from './quatro.webp';
+import duvido from './duvido.webp';
+import quintal from './quintal.webp';
+import ultima from './ultima.webp';
+import grampo from './grampo.webp';
 import termometro from './termometro.svg';
+import xepa from './xepa.svg';
+import varal from './varal.svg';
 import pistaunica from './pistaunica.svg';
-import quemsera from './quemsera.svg';
-import fileira from './fileira.svg';
-import pavio from './pavio.svg';
-import passo from './passo.svg';
-import cruzamento from './cruzamento.svg';
+import quemsera from './quemsera.webp';
+import fileira from './fileira.webp';
+import pavio from './pavio.webp';
+import passo from './passo.webp';
+import cruzamento from './cruzamento.webp';
 import ziquizira from './ziquizira.svg';
 import meio from './meio.svg';
 import elo from './elo.svg';
@@ -67,6 +69,8 @@ export const CAPAS_NOVAS: Record<string, string> = {
   ultima,
   grampo,
   termometro,
+  xepa,
+  varal,
   pistaunica,
   quemsera,
   fileira,

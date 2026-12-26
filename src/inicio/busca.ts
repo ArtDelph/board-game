@@ -9,7 +9,7 @@ const TERMOS: Record<string, string> = {
   fileira: 'sequence sequencia', passo: 'no thanks nao obrigado', meio: 'bohnanza feijao', ultima: 'uno mau mau',
   quintal: 'sea salt paper', quatro: 'lig 4 quatro em linha connect four', balaio: 'dados can\'t stop',
   quemsera: 'cara a cara quem sou eu adivinha quem', grampo: 'codigo secreto decrypto', pavio: 'bomba palavra bomb party',
-  cruzamento: 'crosswords codinomes', dizai: 'tapple categorias', stop: 'adedonha adedanha', pistaunica: 'just one pistas cooperativo', elo: 'codinomes codenames',
+  cruzamento: 'crosswords codinomes', varal: 'hanabi cooperativo deducao bandeirinhas', xepa: 'splendor feira fichas gemas', dizai: 'tapple categorias', stop: 'adedonha adedanha', pistaunica: 'just one pistas cooperativo', elo: 'codinomes codenames',
   rabisco: 'desenhar desenho adivinhar gartic pictionary', 'exploding-kittens': 'gatos explosivos', unstable: 'unicornio', 'unstable-oficial': 'unicornio',
   'unstable-solo': 'unicornio sozinho', vitrine: 'scout', viravira: 'uno flip', buraco: 'canastra', poquer: 'poker holdem',
   blackjack: '21 vinte e um', maumau: 'uno mau mau', escopa: 'escova 15', fodinha: 'oh hell vaza', detetive: 'clue cluedo misterio',
