@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <rect width="320" height="320" fill="#f7f0df"/>
+  <g stroke="#1b2250" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="62" y="70" width="104" height="146" rx="14" fill="#bfd6f2" transform="rotate(-14 114 143)"/>
+    <rect x="154" y="70" width="104" height="146" rx="14" fill="#c9e2c0" transform="rotate(14 206 143)"/>
+    <rect x="102" y="52" width="116" height="164" rx="14" fill="#fffdf7"/>
+    <path d="M160 126C130 100 126 70 138 62c16 8 22 34 22 64zM160 126c30-26 34-56 22-64-16 8-22 34-22 64z" fill="#d8432a"/>
+    <path d="M126 148q34-30 68 0-2 36-22 30l-12-12-12 12q-20 6-22-30z" fill="#f2b632"/>
+    <path d="M142 148h4M174 148h4" fill="none"/>
+    <path d="M40 232h240l-18 28H58z" fill="#d8432a"/>
+  </g>
+  <text x="160" y="302" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="40" text-anchor="middle" fill="#1b2250">Barracão</text>
+</svg>
