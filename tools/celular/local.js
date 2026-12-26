@@ -7,7 +7,10 @@ const fabrica = Local();
 export { Local };
 export const SocketIO = () => (opts) => {
   const n = window.__n || opts.numPlayers;
-  const t = fabrica({ ...opts, numPlayers: n });
+  // Opções de sala escolhidas na página de teste (`npm run testar`).
+  const s = window.__setup;
+  const game = s === undefined ? opts.game : { ...opts.game, setup: (contexto, d) => opts.game.setup(contexto, d ?? s) };
+  const t = fabrica({ ...opts, game, numPlayers: n });
   const ligar = t.connect.bind(t);
   t.connect = () => {
     ligar();

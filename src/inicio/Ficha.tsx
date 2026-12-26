@@ -66,7 +66,8 @@ const numero = (v: unknown, padrao: number) => (String(v).trim() === '' || !Numb
 /** Jogar com um grupo: as cadeiras já têm dono, na ordem de `pids`. */
 type ParaGrupo = { id: string; token: string; pids: number[] };
 /** Ficha do jogo escolhido: opções da sala e o botão de criar. Painel lateral no computador, folha de baixo no celular. */
-export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pessoas: number; grupo?: ParaGrupo; aoFechar: () => void }) {
+/** `aoTestar` (só a página de teste) recebe as opções no lugar de criar uma sala. */
+export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: GameMeta; pessoas: number; grupo?: ParaGrupo; aoFechar: () => void; aoTestar?: (n: number, setup: unknown, tema: string) => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { dlg.current?.showModal(); precarregar(meta.id); }, [meta.id]);
 
@@ -146,6 +147,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pess
     if (busy) return;
     if (!pode(n)) { setMsg(`${meta.nome} aceita ${faixa(meta)} com estas opções.`); return; }
     if (id === 'stop' && temasStop.length < MIN_TEMAS) { setMsg(`Marque pelo menos ${MIN_TEMAS} temas.`); return; }
+    if (aoTestar) { guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc }); aoTestar(n, setupData(), tema); return; }
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
