@@ -59,6 +59,38 @@ describe('dracula', () => {
       expect(m.ctx.currentPlayer).toBe('1');
     }
   });
+  it('poderes 1 e 3 abrem a carta; sem alvo, a vez passa direto', () => {
+    for (const v of [1, 3]) {
+      const m = cena(DraculaGame, 2, (G: DraculaState) => { fixa(G); G.monte = [c(1, 0), c(v, 3)]; });
+      m.j('0', 'comprar'); m.j('0', 'colocar', -1);
+      expect(m.j('0', 'usarPoder', 2)).toBe(true);
+      expect(m.G.maos[v === 1 ? '0' : '1'][2].aberta).toBe(true);
+      const n = cena(DraculaGame, 2, (G: DraculaState) => {
+        fixa(G); G.monte = [c(1, 0), c(v, 3)];
+        for (const s of G.maos[v === 1 ? '0' : '1']) s.aberta = true;
+      });
+      n.j('0', 'comprar'); n.j('0', 'colocar', -1);
+      expect(n.G.poder).toBeNull();
+      expect(n.ctx.currentPlayer).toBe('1');
+    }
+  });
+  it('2 revela o topo até alguém comprar; 5 dá outro turno', () => {
+    const m = cena(DraculaGame, 2, (G: DraculaState) => { fixa(G); G.monte = [c(1, 0), c(3, 1), c(2, 3)]; });
+    m.j('0', 'comprar'); m.j('0', 'colocar', -1);
+    expect(m.G.topo).toBe(true);
+    expect(m.ctx.currentPlayer).toBe('1');
+    m.j('1', 'comprar');
+    expect(m.G.topo).toBe(false);
+    const n = cena(DraculaGame, 2, (G: DraculaState) => { fixa(G); G.monte = [c(1, 0), c(5, 3)]; });
+    n.j('0', 'comprar'); n.j('0', 'colocar', -1);
+    expect(n.ctx.currentPlayer).toBe('0');
+    expect(n.j('0', 'comprar')).toBe(true);
+  });
+  it('monte vazio fecha a rodada; na 5ª Drácula vence sobrevivendo', () => {
+    const m = cena(DraculaGame, 2, (G: DraculaState) => { fixa(G); G.rodada = 5; G.monte = [c(2, 2)]; });
+    m.j('0', 'comprar'); m.j('0', 'colocar', -1);
+    expect(m.G.fim).toEqual({ vencedor: '0', motivo: 'rodadas' });
+  });
   it('argumentos malformados não lançam exceção', () => {
     expect(malformados(DraculaGame, 2, 's')).toEqual([]);
   });

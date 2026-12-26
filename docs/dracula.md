@@ -13,3 +13,14 @@ Interpretações a conferir no manual:
 - Cartas trocadas pelo poder 6 ficam à mostra (os dois as conhecem).
 - O 8 exige 6 cartas já no descarte antes dele.
 - O lado de cada jogador é sorteado.
+
+## Situação dos testes (26/12/2026)
+Coberto em `games/dracula/partida.test.ts`: duelo, poderes 1 a 8, pedido de fim, três formas de vitória, argumentos malformados, 300 partidas simuladas sem vazar carta.
+Pela tela (manual, navegador): partida completa e tamanhos de celular a monitor.
+
+Falta:
+- [ ] Conferir as interpretações acima no manual da editora.
+- [ ] Ver os poderes 2, 5 e 8 pela tela.
+- [ ] Olhar as ilustrações e a mesa (nada foi visto, só medido pelo código).
+- [ ] Jogar num celular de verdade.
+- [ ] Clicar em "Revanche" ao fim da partida.
