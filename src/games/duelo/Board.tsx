@@ -67,6 +67,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
   const lugar = sel === null ? null : G.mesa[sel];
   const escolhida = lugar && !lugar.tirada && lugar.id ? carta[lugar.id] : null;
   const custo = escolhida && eu != null ? custoCarta(G, eu, escolhida.id) : null;
+  const podeJogar = minha && G.fase === 'jogo' && !G.pendentes.length && sel !== null && !!escolhida && livre(G.mesa, sel);
   const jogar = (acao: string, qual?: string) => { moves.jogar(sel, acao, qual); setSel(null); };
   const pend = G.pendentes[0];
   const nomeOpcao = (id: string) => (pend?.tipo === 'ficha' || pend?.tipo === 'biblioteca' ? descoberta[id].nome : carta[id].nome);
@@ -100,8 +101,8 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
           {G.mesa.map((x, i) => x.tirada ? null : (
             <motion.button key={`${G.era}-${i}`} type="button" className="du-carta" style={{ gridRow: x.fila + 1, gridColumn: `${x.col} / span 2`, zIndex: x.fila }}
               initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-              data-cor={x.id ? carta[x.id].cor : undefined} data-virada={!x.id || undefined} data-livre={livre(G.mesa, i) || undefined} data-sel={sel === i || undefined}
-              disabled={!minha || G.fase !== 'jogo' || !!G.pendentes.length || !livre(G.mesa, i)} onClick={() => setSel(sel === i ? null : i)}
+              data-cor={x.id ? carta[x.id].cor : undefined} data-virada={!x.id || undefined} data-livre={livre(G.mesa, i) || undefined} aria-pressed={sel === i} data-sel={sel === i || undefined}
+              disabled={!x.id} onClick={() => setSel(sel === i ? null : i)}
               aria-label={x.id ? `${carta[x.id].nome}, ${NOME_COR[carta[x.id].cor]}` : 'Carta virada'}>
               {x.id ? <Face id={x.id} /> : <span className="du-costas">{ERA[G.era]}</span>}
             </motion.button>
@@ -121,9 +122,14 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
             ))}
           </>
         )}
-        {minha && escolhida && custo && !pend && (
+        {escolhida && (
+          <p>
+            <b>{escolhida.nome}</b> <small>{NOME_COR[escolhida.cor]}</small> <Custo x={escolhida} /> <Efeito x={escolhida} />
+            {escolhida.elo && <small>De graça com {carta[escolhida.elo].nome}</small>}
+          </p>
+        )}
+        {podeJogar && custo && (
           <>
-            <p><b>{escolhida.nome}</b> <Efeito x={escolhida} />{escolhida.elo && <small> Elo: {carta[escolhida.elo].nome}</small>}</p>
             <button type="button" className="du-btn" disabled={custo.total > j.moedas} onClick={() => jogar('construir')}>Construir {custo.elo ? '(de graça)' : custo.total ? <Moeda n={custo.total} /> : ''}</button>
             <button type="button" className="du-btn" onClick={() => jogar('descartar')}>Descartar +<Moeda n={valorDescarte(j)} /></button>
             {j.maravilhas.filter((m) => !m.feita).map((m) => {
