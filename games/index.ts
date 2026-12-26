@@ -134,6 +134,8 @@ import { meta as dueloMeta } from './duelo/meta';
 import { DueloGame } from './duelo/game';
 import { meta as draculaMeta } from './dracula/meta';
 import { DraculaGame } from './dracula/game';
+import { meta as jaipurMeta } from './jaipur/meta';
+import { JaipurGame } from './jaipur/game';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 import { LobisomemGame } from './lobisomem/game';
 
@@ -208,5 +210,6 @@ export const games: GameEntry[] = [
   { meta: novecaudasMeta, game: NoveCaudasGame },
   { meta: dueloMeta, game: DueloGame },
   { meta: draculaMeta, game: DraculaGame },
+  { meta: jaipurMeta, game: JaipurGame },
   { meta: lobisomemMeta, game: LobisomemGame },
 ];

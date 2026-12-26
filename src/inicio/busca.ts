@@ -8,6 +8,7 @@ const TERMOS: Record<string, string> = {
   novecaudas: 'nove caudas kitsu raposa vaza equipes duplas japao',
   ladrilheiro: 'ladrilheiro azul azulejo mosaico ladrilho',
   dracula: 'dracula drácula van helsing vampiro duelo cartas vila',
+  jaipur: 'jaipur mercador camelo troca vender rupias duelo india',
   aceiro: 'aceiro pandemic queimada fogo brigada cooperativo equipe mapa brasil',
   abissal: 'abissal lost cities expedicao mergulho fundo do mar dupla 2 jogadores',
   barracao: 'barracão dominion carnaval samba construcao de baralho mercado',

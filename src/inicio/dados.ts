@@ -47,6 +47,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   novecaudas: ['baralho', 'Duelo de raposas: cada vaza puxa a trilha do seu clã, e você também joga as cartas do rival.'],
   ladrilheiro: ['tabuleiro', 'Pegue ladrilhos por cor e monte o mosaico mais bonito sem deixar sobra no chão.'],
   dracula: ['blefe', 'Duelo de dois: o vampiro quer a vila, o caçador quer o coração dele.'],
+  jaipur: ['tabuleiro', 'Duelo de mercadores: troque, junte camelos e venda na hora certa.'],
   aceiro: ['tabuleiro', 'A brigada joga junta para conter quatro frentes de queimada antes que o fogo tome o mapa do Brasil.'],
   abissal: ['baralho', 'Financie expedições ao fundo do mar: só se avança para números maiores, e toda rota começada tem custo.'],
   barracao: ['baralho', 'Monte sua escola de samba: compre cartas, melhore o baralho e leve o desfile com mais notas.'],
