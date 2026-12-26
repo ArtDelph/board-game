@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { erroDica, membros, outro, RODADAS, TIMES, type GrampoState, type Registro, type Time } from '../../../games/grampo/game';
 import { chave } from '../../../games/festa';
 import { Mesa, nomeDe, useRelogio, useSomAoMudar } from '../festa/Mesa';
-import capa from '../../../assets/capas/grampo.svg';
+import capa from '../../../assets/capas/grampo.webp';
 import '../festa/novos.css';
 import './grampo.css';
 

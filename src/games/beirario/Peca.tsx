@@ -33,7 +33,7 @@ function caminho({ lados }: Trecho) {
 
 export function Chapeu({ p, x, y }: { p: string; x: number; y: number }) {
   return (
-    <g data-assento={p} transform={`translate(${x} ${y})`}>
+    <g data-chapeu={p} transform={`translate(${x} ${y})`}>
       <ellipse cy="5" rx="14" ry="6.5" fill={CORES[Number(p) % 5]} stroke="#1b2250" strokeWidth="2.5" />
       <path d="M-8 4Q-8-11 0-11T8 4Q0 8-8 4Z" fill={CORES[Number(p) % 5]} stroke="#1b2250" strokeWidth="2.5" />
       <text y="2" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff" stroke="#1b2250" strokeWidth="2.5" paintOrder="stroke">{Number(p) + 1}</text>

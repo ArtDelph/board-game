@@ -32,6 +32,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'grampo': () => import('./grampo/Cliente').then((m) => m.GrampoClient),
   'termometro': () => import('./termometro/Cliente').then((m) => m.TermometroClient),
   'xepa': () => import('./xepa/Cliente').then((m) => m.XepaClient),
+  'beirario': () => import('./beirario/Cliente').then((m) => m.BeiraRioClient),
   'varal': () => import('./varal/Cliente').then((m) => m.VaralClient),
   'pistaunica': () => import('./pistaunica/Cliente').then((m) => m.PistaUnicaClient),
   'ultima': () => import('./ultima/Cliente').then((m) => m.UltimaClient),

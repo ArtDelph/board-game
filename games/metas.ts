@@ -35,6 +35,7 @@ import { meta as quemseraMeta } from './quemsera/meta';
 import { meta as grampoMeta } from './grampo/meta';
 import { meta as termometroMeta } from './termometro/meta';
 import { meta as xepaMeta } from './xepa/meta';
+import { meta as beirarioMeta } from './beirario/meta';
 import { meta as varalMeta } from './varal/meta';
 import { meta as pistaunicaMeta } from './pistaunica/meta';
 import { meta as ultimaMeta } from './ultima/meta';
@@ -83,6 +84,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: grampoMeta },
   { meta: termometroMeta },
   { meta: xepaMeta },
+  { meta: beirarioMeta },
   { meta: varalMeta },
   { meta: pistaunicaMeta },
   { meta: quemseraMeta },

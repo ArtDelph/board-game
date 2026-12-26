@@ -72,6 +72,8 @@ import { meta as termometroMeta } from './termometro/meta';
 import { TermometroGame } from './termometro/game';
 import { meta as xepaMeta } from './xepa/meta';
 import { XepaGame } from './xepa/game';
+import { meta as beirarioMeta } from './beirario/meta';
+import { BeiraRioGame } from './beirario/game';
 import { meta as varalMeta } from './varal/meta';
 import { VaralGame } from './varal/game';
 import { meta as pistaunicaMeta } from './pistaunica/meta';
@@ -139,6 +141,7 @@ export const games: GameEntry[] = [
   { meta: grampoMeta, game: GrampoGame },
   { meta: termometroMeta, game: TermometroGame },
   { meta: xepaMeta, game: XepaGame },
+  { meta: beirarioMeta, game: BeiraRioGame },
   { meta: varalMeta, game: VaralGame },
   { meta: pistaunicaMeta, game: PistaUnicaGame },
   { meta: quemseraMeta, game: QuemSeraGame },

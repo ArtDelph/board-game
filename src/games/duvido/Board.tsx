@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { MAXIMO, type DuvidoState } from '../../../games/duvido/game';
 import { Assentos, Avatar, Mesa, nomeDe, useRelogio, useSomAoMudar } from '../festa/Mesa';
 import { Pato } from './Pato';
-import capa from '../../../assets/capas/duvido.svg';
+import capa from '../../../assets/capas/duvido.webp';
 import '../festa/novos.css';
 import './duvido.css';
 

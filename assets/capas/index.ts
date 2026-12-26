@@ -28,6 +28,7 @@ import ultima from './ultima.webp';
 import grampo from './grampo.webp';
 import termometro from './termometro.svg';
 import xepa from './xepa.svg';
+import beirario from './beirario.svg';
 import varal from './varal.svg';
 import pistaunica from './pistaunica.svg';
 import quemsera from './quemsera.webp';
@@ -70,6 +71,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   grampo,
   termometro,
   xepa,
+  beirario,
   varal,
   pistaunica,
   quemsera,

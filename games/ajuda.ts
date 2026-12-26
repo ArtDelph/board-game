@@ -28,6 +28,7 @@ import { ajudaUltima } from './ultima/ajuda';
 import { ajudaGrampo } from './grampo/ajuda';
 import { ajudaTermometro } from './termometro/ajuda';
 import { ajudaXepa } from './xepa/ajuda';
+import { ajudaBeiraRio } from './beirario/ajuda';
 import { ajudaVaral } from './varal/ajuda';
 import { ajudaPistaUnica } from './pistaunica/ajuda';
 import { ajudaFileira } from './fileira/ajuda';
@@ -60,6 +61,7 @@ export const ajuda: Record<string, Ajuda> = {
   grampo: ajudaGrampo,
   termometro: ajudaTermometro,
   xepa: ajudaXepa,
+  beirario: ajudaBeiraRio,
   varal: ajudaVaral,
   pistaunica: ajudaPistaUnica,
   fileira: ajudaFileira,

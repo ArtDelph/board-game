@@ -35,6 +35,7 @@ const DEMOS: Record<string, ComponentType> = {
   'grampo': lazy(() => import('./ExplicaGrampo').then((m) => ({ default: m.GrampoAnimado }))),
   'termometro': lazy(() => import('./ExplicaTermometro').then((m) => ({ default: m.TermometroAnimado }))),
   'xepa': lazy(() => import('./ExplicaXepa').then((m) => ({ default: m.XepaAnimado }))),
+  'beirario': lazy(() => import('./ExplicaBeiraRio').then((m) => ({ default: m.BeiraRioAnimado }))),
   'varal': lazy(() => import('./ExplicaVaral').then((m) => ({ default: m.VaralAnimado }))),
   'pistaunica': lazy(() => import('./ExplicaPistaUnica').then((m) => ({ default: m.PistaUnicaAnimado }))),
   'ultima': lazy(() => import('./ExplicaUltima').then((m) => ({ default: m.UltimaAnimado }))),
