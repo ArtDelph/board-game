@@ -119,6 +119,7 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .ui-assentos li .ui-assento--livre{background:#fff;border-style:dashed;color:var(--mudo);box-shadow:none;cursor:default}
 .ui-assentos .ui-assento{cursor:default}
 .ui-convite{display:grid;gap:10px;width:100%}
+.ui-qr{justify-self:center;width:min(240px,100%);height:auto;aspect-ratio:1;border-radius:12px;background:#fff}
 .ui-convite input{font:600 1.05rem 'DM Sans',sans-serif;text-overflow:ellipsis}
 .ui-ajuda{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;border-radius:50%;border:2px solid var(--azul);background:#fff;color:var(--azul);font:800 .72rem/1 'DM Sans',sans-serif;cursor:help;vertical-align:middle}
 .ui-ajuda:focus-visible{outline:3px solid var(--verm);outline-offset:2px}
@@ -148,13 +149,15 @@ html[data-noite] .tela-carga{background:#151a36;color:#ece3cc}
 html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 /* Grupo: escolha do jogo em cartões com capa */
 .gr-jogos{width:100%;max-height:min(56dvh,460px);overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;padding:4px}
-.gr-jogos button{display:grid;align-content:start;padding:0 0 8px;border-radius:14px;border:2px solid var(--azul);background:#fffdf7;color:#1b2250;font:400 .85rem/1.2 'DM Sans',sans-serif;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.gr-item{display:grid;grid-template-rows:1fr auto;gap:4px;min-width:0}
+.gr-jogos .gr-regras{min-height:40px;border-radius:12px;border:2px solid var(--azul);background:#fffdf7;color:#1b2250;font:700 .85rem 'DM Sans',sans-serif;cursor:pointer;touch-action:manipulation}
+.gr-jogos .gr-cartao{display:grid;align-content:start;padding:0 0 8px;border-radius:14px;border:2px solid var(--azul);background:#fffdf7;color:#1b2250;font:400 .85rem/1.2 'DM Sans',sans-serif;overflow:hidden;cursor:pointer;touch-action:manipulation}
 .gr-jogos img{display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-bottom:2px solid #1b2250}
 .gr-jogos strong{padding:6px 6px 0;font:500 1rem/1.1 'Fraunces',Georgia,serif}
 .gr-jogos span{padding:2px 6px 0;color:#4b5075}
-.gr-jogos button[aria-pressed=true]{background:#f2b632;box-shadow:0 0 0 2px var(--azul)}
-.gr-jogos button[aria-pressed=true] span{color:#1b2250}
-.gr-jogos button:disabled{opacity:.45;cursor:not-allowed}
+.gr-jogos .gr-cartao[aria-pressed=true]{background:#f2b632;box-shadow:0 0 0 2px var(--azul)}
+.gr-jogos .gr-cartao[aria-pressed=true] span{color:#1b2250}
+.gr-jogos .gr-cartao:disabled{opacity:.45;cursor:not-allowed}
 
 
 
@@ -185,7 +188,7 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 .ej-filtros{display:flex;flex-wrap:wrap;gap:8px}
 .ej-filtros input{flex:1 1 180px;min-width:0;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--azul);background:#fff;color:#1b2250;font:400 1rem 'DM Sans',sans-serif}
 .ej .ej-tipos{margin:0;padding:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ej .ej-tipos button{flex:none}
-.gr-jogos button[data-pedido]{background:#f7dc7a}.gr-jogos button[data-pedido] span{color:#1b2250}
+.gr-jogos .gr-cartao[data-pedido]{background:#f7dc7a}.gr-jogos .gr-cartao[data-pedido] span{color:#1b2250}
 .gr-pagina .gr-jogos{max-height:none;overflow:visible}
 .ej-janela{width:min(820px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);margin:auto;padding:0;overflow:auto;overscroll-behavior:contain;border:2px solid #1b2250;border-radius:20px;background:#f7f0df;color:#1b2250;--azul:#1b2250;--mudo:#4b5075;--texto:#1b2250;--bg:#f7f0df;font-family:'DM Sans',sans-serif}
 .ej-janela::backdrop{background:#1b225099}

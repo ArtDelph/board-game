@@ -1,16 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Resumo } from './ExplicaResumo';
+import { Passos, Resumo, usePasso } from './ExplicaResumo';
 import { Simbolo } from './games/elo/Board';
 
 const AZUL = '#1b2250';
 const caixa: CSSProperties = { border: `2px solid ${AZUL}`, borderRadius: 12, background: '#fffaf0', padding: '8px 10px', textAlign: 'center' };
-function usePasso(n: number, ms = 3000) {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % n), ms); return () => clearInterval(id); }, [n, ms]);
-  return k;
-}
-function Demo({ resumo, legenda, children }: { resumo: [string, string][]; legenda: string; children: ReactNode }) {
+function Demo({ resumo, legenda, k, children }: { resumo: [string, string][]; legenda: string; k: number; children: ReactNode }) {
   return (
     <>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
@@ -18,6 +13,7 @@ function Demo({ resumo, legenda, children }: { resumo: [string, string][]; legen
       </div>
       {children}
       <p style={{ textAlign: 'center', minHeight: 44 }}>{legenda}</p>
+      <Passos k={k} total={4} />
     </>
   );
 }
@@ -27,7 +23,7 @@ export function ImpostorAnimado() {
   const k = usePasso(4);
   const gente = [['Ana', 'areia'], ['Beto', 'férias'], ['Caio', 'quente'], ['Duda', 'onda']];
   return (
-    <Demo resumo={[['Dica', 'Uma palavra ou expressão curta'], ['Voto', 'Quem parece não saber?'], ['Chute', 'O impostor pego tenta adivinhar']]}
+    <Demo k={k} resumo={[['Dica', 'Uma palavra ou expressão curta'], ['Voto', 'Quem parece não saber?'], ['Chute', 'O impostor pego tenta adivinhar']]}
       legenda={['Todos recebem "praia". Caio só sabe a categoria (ou recebe uma palavra parecida).', 'Cada um dá uma dica.', 'A mesa vota em quem deu a dica mais vaga.', 'Era o Caio! Ele ainda pode chutar a palavra.'][k]}>
       <div style={linha}>
         {gente.map(([n, d], i) => (
@@ -46,7 +42,7 @@ export function StopAnimado() {
   const l = [['Nome', 'Marina', 'Marina'], ['Animal', 'macaco', 'morcego'], ['Fruta', 'manga', '']];
   const notas = [['5', '5'], ['10', '10'], ['15', '0']];
   return (
-    <Demo resumo={[['10 pontos', 'Resposta única'], ['5 pontos', 'Alguém escreveu igual'], ['15 pontos', 'Só você respondeu']]}
+    <Demo k={k} resumo={[['10 pontos', 'Resposta única'], ['5 pontos', 'Alguém escreveu igual'], ['15 pontos', 'Só você respondeu']]}
       legenda={['Saiu a letra M.', 'Preencha todas as categorias.', 'Terminou? Stop! Os outros têm 5 segundos.', 'A mesa confere e soma os pontos.'][k]}>
       <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><motion.b key={k === 2 ? 's' : 'm'} initial={{ scale: 0.5 }} animate={{ scale: 1 }} style={{ ...caixa, background: k === 2 ? '#b93420' : '#f2b632', color: k === 2 ? '#fff' : AZUL, fontSize: 26, minWidth: 44 }}>{k === 2 ? 'STOP!' : 'M'}</motion.b></div>
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fffaf0' }}>
@@ -83,7 +79,7 @@ export function EloAnimado() {
   const cartas = [['praia', 'sol', 1], ['banco', 'nada', 9], ['onda', 'sol', 2], ['castelo', 'lua', 9], ['vela', 'lua', 3], ['fantasma', 'eclipse', 9], ['pizza', 'nada', 9], ['ilha', 'sol', 9]] as const;
   const COR = { sol: '#f7d372', lua: '#bfd6f2', nada: '#e6dcc8', eclipse: AZUL };
   return (
-    <Demo resumo={[['Guia', 'Vê as cores e dá uma dica e um número'], ['Equipe', 'Aponta e abre uma carta por vez'], ['Eclipse', 'Quem abrir perde na hora']]}
+    <Demo k={k} resumo={[['Guia', 'Vê as cores e dá uma dica e um número'], ['Equipe', 'Aponta e abre uma carta por vez'], ['Eclipse', 'Quem abrir perde na hora']]}
       legenda={['O guia do Sol vê as cores e diz: "mar, 3".', 'A equipe abre "praia": é do Sol, pode continuar.', 'Abre "onda": também é do Sol.', 'Abre "vela": é da Lua. A vez passa.'][k]}>
       <div style={linha}>
         {cartas.map(([t, c, q]) => {
@@ -99,7 +95,7 @@ export function RabiscoAnimado() {
   const k = usePasso(4);
   const t = (n: number) => ({ initial: false as const, animate: { pathLength: k >= n ? 1 : 0, opacity: k >= n ? 1 : 0 }, transition: { duration: k >= n ? 1.2 : 0 } });
   return (
-    <Demo resumo={[['Desenhe', 'Sem letras nem números'], ['Adivinhe', 'Palpites à vontade'], ['Corra', 'Acertar antes vale mais']]}
+    <Demo k={k} resumo={[['Desenhe', 'Sem letras nem números'], ['Adivinhe', 'Palpites à vontade'], ['Corra', 'Acertar antes vale mais']]}
       legenda={['A palavra tem 4 letras.', 'Beto: "caixa". Ainda não.', 'Duda: "cama". Quase!', 'Ana: "casa". Acertou!'][k]}>
       <svg viewBox="0 0 200 120" style={{ display: 'block', width: 'min(100%,320px)', margin: '0 auto', background: '#fff', border: `3px solid ${AZUL}`, borderRadius: 12 }} fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <motion.path d="M60 100V56h80v44z" stroke={AZUL} {...t(1)} />

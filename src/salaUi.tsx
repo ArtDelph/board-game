@@ -26,6 +26,15 @@ export function Ajuda({ dica }: { dica: string }) {
 /** Link de convite grande com Copiar e Compartilhar (quando o aparelho suporta). */
 export function Convite({ link, titulo = 'Convide a turma' }: { link: string; titulo?: string }) {
   const [ok, setOk] = useState('');
+  const [qr, setQr] = useState('');
+  async function mostrarQr() {
+    if (qr) { setQr(''); return; }
+    // O código é gerado no aparelho; a biblioteca só baixa quando pedem.
+    try {
+      const { renderSVG } = await import('uqr');
+      setQr(`data:image/svg+xml,${encodeURIComponent(renderSVG(link, { border: 4 }))}`);
+    } catch { setOk('Não deu para gerar o QR. Use o link.'); }
+  }
   async function copiar() {
     try { await navigator.clipboard.writeText(link); setOk('Link copiado!'); } catch { setOk('Selecione o link e copie.'); }
     setTimeout(() => setOk(''), 2200);
@@ -39,7 +48,9 @@ export function Convite({ link, titulo = 'Convide a turma' }: { link: string; ti
       <div className="ui-link">
         <button type="button" className="ui-btn ui-btn--primario" onClick={copiar}>Copiar link</button>
         {share && <button type="button" className="ui-btn" onClick={() => navigator.share({ title: 'Mesa & Amigos', text: 'Vem jogar comigo!', url: link }).catch(() => {})}>Compartilhar</button>}
+        <button type="button" className="ui-btn" aria-expanded={!!qr} onClick={mostrarQr}>{qr ? 'Esconder QR' : 'Mostrar QR'}</button>
       </div>
+      {qr && <img className="ui-qr" src={qr} alt="QR code do link: aponte a câmera para entrar" width={240} height={240} />}
       <p id="convite-ok" className="ui-msg" role="status" aria-live="polite">{ok}</p>
     </div>
   );

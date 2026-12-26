@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { Abacaxi, Ficha } from './games/passo/Board';
 
 const CENAS: [number, number, string][] = [
@@ -9,8 +9,7 @@ const CENAS: [number, number, string][] = [
 ];
 
 export function PassoAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % CENAS.length), 3000); return () => clearInterval(id); }, []);
+  const k = usePasso(CENAS.length, 3000);
   const [carta, fichas, texto] = CENAS[k];
   return (
     <>
@@ -19,6 +18,7 @@ export function PassoAnimado() {
         <div className="ps-info"><p><Ficha /><b>{fichas}</b> no abacaxi</p></div>
       </div>
       <p style={{ textAlign: 'center', minHeight: 44 }}>{texto}</p>
+      <Passos k={k} total={CENAS.length} />
     </>
   );
 }

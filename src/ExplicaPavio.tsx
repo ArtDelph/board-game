@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { Rojao } from './games/pavio/Rojao';
 import './games/pavio/pavio.css';
 
@@ -10,8 +10,7 @@ const CENAS: [string, string, string][] = [
 ];
 
 export function PavioAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % CENAS.length), 3000); return () => clearInterval(id); }, []);
+  const k = usePasso(CENAS.length, 3000);
   const [trecho, palavra, legenda] = CENAS[k];
   return (
     <div className="pv-centro" style={{ margin: '0 auto', textAlign: 'center' }}>
@@ -19,6 +18,7 @@ export function PavioAnimado() {
       <p className="pv-trecho" style={{ margin: 0 }} aria-hidden="true">{trecho}</p>
       <p className="pv-digitado" style={{ margin: 0 }} aria-hidden="true">{palavra}</p>
       <p style={{ minHeight: 44, margin: 0 }}>{legenda}</p>
+      <Passos k={k} total={CENAS.length} />
     </div>
   );
 }

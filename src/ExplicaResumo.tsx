@@ -1,11 +1,34 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import './games/festa/novos.css';
 
-/** Avança de 0 a n - 1, em volta. */
+const IR = 'xr-passo';
+const parado = () => document.documentElement.hasAttribute('data-calma') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Avança de 0 a n - 1, em volta. Com "reduzir movimento", só troca pelas bolinhas (`Passos`). */
 export function usePasso(n: number, ms = 3000) {
   const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % n), ms); return () => clearInterval(id); }, [n, ms]);
-  return k;
+  // `toques` reinicia o relógio para a cena escolhida durar o tempo inteiro.
+  const [toques, setToques] = useState(0);
+  useEffect(() => {
+    const ir = (e: Event) => { setK((e as CustomEvent<number>).detail % n); setToques((t) => t + 1); };
+    window.addEventListener(IR, ir);
+    return () => window.removeEventListener(IR, ir);
+  }, [n]);
+  useEffect(() => {
+    if (parado()) return;
+    const id = setInterval(() => setK((x) => (x + 1) % n), ms);
+    return () => clearInterval(id);
+  }, [n, ms, toques]);
+  return k % n;
+}
+
+/** Bolinhas de passo; tocar troca a cena. Só há uma demonstração aberta por vez. */
+export function Passos({ k, total }: { k: number; total: number }) {
+  return (
+    <div className="xr-passos" role="group" aria-label="Cenas da demonstração">
+      {Array.from({ length: total }, (_, i) => <button key={i} type="button" aria-label={`Cena ${i + 1} de ${total}`} aria-current={i === k || undefined} onClick={() => window.dispatchEvent(new CustomEvent(IR, { detail: i }))}><i data-on={i === k || undefined} /></button>)}
+    </div>
+  );
 }
 
 /** Três cartões de resumo + demonstração animada com legenda. */
@@ -21,7 +44,7 @@ export function Resumo({ cartoes, k, total, legenda, altura, children }: { carto
       <div className="xr-demo">
         <div className="xr-palco" style={{ minHeight: altura }} aria-hidden="true">{children}</div>
         <p className="xr-legenda">{legenda}</p>
-        <div className="xr-passos" aria-hidden="true">{Array.from({ length: total }, (_, i) => <i key={i} data-on={i === k || undefined} />)}</div>
+        <Passos k={k} total={total} />
       </div>
     </>
   );

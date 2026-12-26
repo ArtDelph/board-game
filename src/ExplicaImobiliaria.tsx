@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { motion } from 'motion/react';
 import { CASAS } from '../games/imobiliaria/casas';
 import { Dado, Desenho, Peao } from './games/imobiliaria/Desenhos';
@@ -19,8 +19,7 @@ const PASSOS = [
 ];
 
 export function ImobiliariaAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % PASSOS.length), 3000); return () => clearInterval(id); }, []);
+  const k = usePasso(PASSOS.length, 3000);
   const p = PASSOS[k];
   return (
     <>
@@ -43,6 +42,7 @@ export function ImobiliariaAnimado() {
           ))}
         </div>
         <p style={{ minHeight: '3em', margin: 0 }}>{p.t}</p>
+        <Passos k={k} total={PASSOS.length} />
       </div>
     </>
   );

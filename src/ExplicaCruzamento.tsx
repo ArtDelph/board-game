@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import './games/cruzamento/cruzamento.css';
 
 const CENAS = [
@@ -9,8 +9,7 @@ const CENAS = [
 ];
 
 export function CruzamentoAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % CENAS.length), 3000); return () => clearInterval(id); }, []);
+  const k = usePasso(CENAS.length, 3000);
   return (
     <>
       <div className="cz-grade" aria-hidden="true" style={{ gridTemplateColumns: '1.25fr 1fr 1fr', maxWidth: 260, margin: '0 auto' }}>
@@ -25,6 +24,7 @@ export function CruzamentoAnimado() {
         <span className="cz-casa" data-minha={k < 2 || undefined} data-foco={k === 2 || undefined} data-ok={k === 3 || undefined}>{k === 3 ? <em>cruzeiro</em> : <small>B2</small>}</span>
       </div>
       <p style={{ textAlign: 'center', minHeight: 44 }}>{CENAS[k]}</p>
+      <Passos k={k} total={CENAS.length} />
     </>
   );
 }

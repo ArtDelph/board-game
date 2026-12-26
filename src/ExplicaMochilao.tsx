@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { motion } from 'motion/react';
 import { CASAS, REGIOES, diaria } from '../games/mochilao/tabuleiro';
 import { Dado, Icone } from './games/mochilao/Icone';
@@ -13,8 +13,7 @@ const PASSOS = [
 ];
 
 export function MochilaoAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % PASSOS.length), 3400); return () => clearInterval(id); }, []);
+  const k = usePasso(PASSOS.length, 3400);
   const p = PASSOS[k];
   return (
     <>
@@ -36,6 +35,7 @@ export function MochilaoAnimado() {
         })}
       </div>
       <p style={{ textAlign: 'center', minHeight: 44 }}>{p.t}</p>
+      <Passos k={k} total={PASSOS.length} />
     </>
   );
 }

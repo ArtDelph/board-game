@@ -5,9 +5,11 @@ import { msgErro } from './conexao';
 import { atualizarGrupo, chamar, quemJoga, type GrupoEstado, type Identidade } from './grupoApi';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { Ficha } from './inicio/Ficha';
+import { casaBusca, semAcento } from './inicio/busca';
+import { ComoJogar } from './ComoJogar';
+import { ajuda } from '../games/ajuda';
 
 const MAX_VOTOS = 3;
-const semAcento = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Próximo jogo do grupo, numa lista só: o líder toca para jogar, os outros tocam para pedir (até 3). Os mais pedidos vêm primeiro. */
 export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
@@ -16,6 +18,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   const [tipo, setTipo] = useState<Tipo | ''>('');
   const [busca, setBusca] = useState('');
   const [aberto, setAberto] = useState('');
+  const [regras, setRegras] = useState('');
   // Mostra o meu pedido na hora, sem esperar a próxima consulta ao servidor.
   const [local, setLocal] = useState<string[] | null>(null);
   const [msg, setMsg] = useState('');
@@ -27,7 +30,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   const cabem = games.filter((x) => cabe(x.meta, n));
   const termo = semAcento(busca);
   const lista = cabem
-    .filter(({ meta }) => (termo ? semAcento(meta.nome).includes(termo) : !tipo || SOBRE[meta.id]?.[0] === tipo))
+    .filter(({ meta }) => (termo ? casaBusca(meta, termo) : !tipo || SOBRE[meta.id]?.[0] === tipo))
     .map(({ meta }) => ({ meta, quem: quemPediu(meta.id) }))
     .sort((a, b) => b.quem.length - a.quem.length || a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
   // O Modo livre não entra no sorteio, nem conta para "o mais pedido".
@@ -54,7 +57,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
         ? `Toque num jogo para levar o grupo. ${cabem.length === 1 ? '1 jogo serve' : `${cabem.length} jogos servem`} para ${n === 1 ? '1 pessoa' : `${n} pessoas`}.`
         : `Peça até ${MAX_VOTOS} jogos. ${g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} vê os pedidos e começa.`}</p>
       <div className="ej-filtros">
-        <input type="search" value={busca} aria-label="Buscar jogo pelo nome" placeholder="Buscar pelo nome" onChange={(e) => setBusca(e.target.value)} />
+        <input type="search" value={busca} aria-label="Buscar jogo" placeholder="Nome, apelido ou tipo" onChange={(e) => setBusca(e.target.value)} />
         {lider && <button type="button" className="ui-btn" disabled={!sorteaveis.length} onClick={sortear}>{maisPedidos ? 'Sortear dos pedidos' : 'Sortear'}</button>}
       </div>
       <div className="hp-chips ej-tipos" role="group" aria-label="Tipo de jogo">
@@ -65,12 +68,17 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
       {!lista.length && <p className="ui-mudo" role="status">Nenhum jogo assim para {n === 1 ? '1 pessoa' : `${n} pessoas`}.</p>}
       <div className="gr-jogos" role="group" aria-label={lider ? 'Escolher o jogo' : 'Pedir jogos'}>
         {lista.map(({ meta: m, quem }) => (
-          <button key={m.id} type="button" aria-pressed={lider ? undefined : meus.includes(m.id)} data-pedido={quem.length > 0 || undefined} onClick={() => (lider ? setAberto(m.id) : pedir(m.id))}>
-            {CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}<strong>{m.nome}</strong>
-            <span>{quem.length ? `Pedido por ${quem.join(', ')}` : faixa(m)}</span>
-          </button>
+          <div key={m.id} className="gr-item">
+            <button type="button" className="gr-cartao" aria-pressed={lider ? undefined : meus.includes(m.id)} data-pedido={quem.length > 0 || undefined} onClick={() => (lider ? setAberto(m.id) : pedir(m.id))}>
+              {CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}<strong>{m.nome}</strong>
+              {SOBRE[m.id] && <span>{SOBRE[m.id][1]}</span>}
+              <span>{quem.length ? `Pedido por ${quem.join(', ')}` : faixa(m)}</span>
+            </button>
+            {ajuda[m.id] && <button type="button" className="gr-regras" aria-label={`Como jogar ${m.nome}`} onClick={() => setRegras(m.id)}>? Regras</button>}
+          </div>
         ))}
       </div>
+      {regras && <ComoJogar key={regras} jogo={regras} nome={games.find((x) => x.meta.id === regras)!.meta.nome} aoFechar={() => setRegras('')} />}
       {ficha && <Ficha key={ficha.id} meta={ficha} pessoas={n} grupo={{ id: g.id, token: eu.token, pids: quemJoga(g).map((m) => m.pid) }} aoFechar={() => setAberto('')} />}
     </div>
   );

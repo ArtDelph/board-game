@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { motion } from 'motion/react';
 import { Carta } from '../assets/detetive';
 import './games/detetive/detetive.css';
@@ -14,8 +14,7 @@ const PASSOS = [
 
 /** Cartões de resumo e uma investigação em 4 passos. */
 export function DetetiveAnimado() {
-  const [i, setI] = useState(0);
-  useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % PASSOS.length), 3000); return () => clearInterval(id); }, []);
+  const i = usePasso(PASSOS.length, 3000);
   return (
     <>
       <div style={{ ...fila, alignItems: 'stretch', marginBottom: 12 }}>
@@ -26,6 +25,7 @@ export function DetetiveAnimado() {
           {PASSOS[i].c.map((c, k) => <motion.span key={k} initial={{ opacity: 0, rotateY: 90 }} animate={{ opacity: 1, rotateY: 0 }} transition={{ delay: k * 0.15, duration: 0.3 }}><Carta carta={c} /></motion.span>)}
         </div>
         <p>{PASSOS[i].t}</p>
+        <Passos k={i} total={PASSOS.length} />
       </div>
     </>
   );

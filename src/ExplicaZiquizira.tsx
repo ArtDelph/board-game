@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { Carta } from './games/ziquizira/Carta';
 import type { Carta as Valor } from '../games/ziquizira/game';
 import './games/festa/novos.css';
@@ -12,8 +12,7 @@ const CENAS: [Valor | null, Valor | null, string][] = [
 ];
 
 export function ZiquiziraAnimado() {
-  const [k, setK] = useState(0);
-  useEffect(() => { const id = setInterval(() => setK((x) => (x + 1) % CENAS.length), 3000); return () => clearInterval(id); }, []);
+  const k = usePasso(CENAS.length, 3000);
   const [topo, jogada, texto] = CENAS[k];
   return (
     <>
@@ -22,10 +21,10 @@ export function ZiquiziraAnimado() {
         <li><span className="xr-icone"><Carta v="B" /><Carta v="F" /></span><span><strong>Especiais</strong><small>Benzedura repete, Figa passa, Chá limpa a pilha.</small></span></li>
         <li><span className="xr-icone"><Carta v={null} /></span><span><strong>Reta final</strong><small>Até 3 cartas: viradas na mesa.</small></span></li>
       </ul>
-      <div className="xr-demo" aria-hidden="true">
-        <div className="xr-palco"><div className="zq-pilhas"><Carta v={topo} /><Carta v={jogada} /></div></div>
+      <div className="xr-demo">
+        <div className="xr-palco" aria-hidden="true"><div className="zq-pilhas"><Carta v={topo} /><Carta v={jogada} /></div></div>
         <p className="xr-legenda">{texto}</p>
-        <div className="xr-passos">{CENAS.map((_, i) => <i key={i} data-on={i === k || undefined} />)}</div>
+        <Passos k={k} total={CENAS.length} />
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Passos, usePasso } from './ExplicaResumo';
 import { motion } from 'motion/react';
 import { Face } from './games/duasfaces/Carta';
 
@@ -7,8 +7,7 @@ const mini = { width: 52, height: 76, display: 'block', fontSize: '.65rem' } as 
 
 /** Cartoes de resumo e demo em 3 passos. */
 function Demo({ passos, resumo }: { passos: { t: string; c: [number, number][] }[]; resumo: [string, string][] }) {
-  const [i, setI] = useState(0);
-  useEffect(() => { const id = setInterval(() => setI((x) => (x + 1) % passos.length), 2600); return () => clearInterval(id); }, [passos.length]);
+  const i = usePasso(passos.length, 2600);
   return (
     <>
       <div style={{ ...fila, alignItems: 'stretch', marginBottom: 10 }}>
@@ -19,6 +18,7 @@ function Demo({ passos, resumo }: { passos: { t: string; c: [number, number][] }
           {passos[i].c.map(([a, b], k) => <span key={k} style={mini}><Face a={a} b={b} /></span>)}
         </motion.div>
         <p>{passos[i].t}</p>
+        <Passos k={i} total={passos.length} />
       </div>
     </>
   );

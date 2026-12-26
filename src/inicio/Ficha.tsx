@@ -17,6 +17,7 @@ import { navegar } from '../nav';
 import { Ajuda } from '../salaUi';
 import { CAPAS, SOBRE } from './dados';
 import { TemasStop, lerTemas } from './TemasStop';
+import { guardarOpcoes, lerOpcoes } from './opcoes';
 
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
 /** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
@@ -70,21 +71,40 @@ export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pess
   const id = meta.id;
   const [nLivre, setN] = useState(cabe(meta, pessoas) ? pessoas : meta.recommended[0]);
   const n = grupo ? grupo.pids.length : nLivre;
-  const [turma, setTurma] = useState<Turma>({ temas: false, fotos: false });
-  const [tema, setTema] = useState('funbox');
-  const [emb, setEmb] = useState<Emb>('');
-  const [duq, setDuq] = useState<Duq>('');
-  const [vars, setVars] = useState<Vars>({});
-  const [s2, setS2] = useState(id === 'saboteur' && n > 10);
-  const [exps, setExps] = useState<string[]>([]);
-  const [exps2, setExps2] = useState<string[]>(() => pacotesPadraoUo());
-  const [edicaoUo, setEdicaoUo] = useState<'2' | '1'>('2'); // edicao do Base: 2a (padrao) ou 1a
-  const [alvoUo, setAlvoUo] = useState<'depois' | 'antes'>('depois'); // livreto: Opcao 2 (padrao) ou 1 (declarar alvo antes do Neigh)
-  const [unModo, setUnModo] = useState<Modo>('classico');
+  // Começa com as opções da última sala deste jogo; o que não existe mais cai no padrão.
+  const [ult] = useState(() => lerOpcoes(id));
+  const [temUltima, setTemUltima] = useState(() => Object.keys(ult).length > 0);
+  const um = <T,>(v: unknown, lista: readonly T[], padrao: T): T => (lista.includes(v as T) ? (v as T) : padrao);
+  const varios = <T,>(v: unknown, lista: readonly T[]) => (Array.isArray(v) ? lista.filter((x) => v.includes(x)) : []);
+  const ekPadrao = () => (BARALHOS.find((b) => b.jog[0] <= n && b.jog[1] >= n) ?? BARALHOS[0]).id;
+  const obj = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const [turma, setTurma] = useState<Turma>(() => ({ temas: obj(ult.turma).temas === true, fotos: obj(ult.turma).fotos === true }));
+  const [tema, setTema] = useState(() => um(ult.tema, TEMAS.map((t) => t.id), 'funbox'));
+  const [emb, setEmb] = useState<Emb>(() => um<Emb>(ult.emb, ['', 'inquisidor', 'bufao', 'benfeitor'], ''));
+  const [duq, setDuq] = useState<Duq>(() => um<Duq>(ult.duq, ['', 'burocrata', 'burgues'], ''));
+  const [vars, setVars] = useState<Vars>(() => Object.fromEntries((['reforma', 'inquisicao', 'desordemIneficaz', 'setup2p'] as const).filter((k) => obj(ult.vars)[k] === true).map((k) => [k, true])));
+  const [s2, setS2] = useState(id === 'saboteur' && (n > 10 || ult.s2 === true));
+  const [exps, setExps] = useState<string[]>(() => varios<string>(ult.exps, PACOTES.map((p) => p.id)));
+  const [exps2, setExps2] = useState<string[]>(() => (Array.isArray(ult.exps2) ? varios<string>(ult.exps2, PACOTES_UO.filter((p) => p.pronto).map((p) => p.id)) : pacotesPadraoUo()));
+  const [edicaoUo, setEdicaoUo] = useState<'2' | '1'>(() => um(ult.edicaoUo, ['2', '1'] as const, '2')); // edicao do Base: 2a (padrao) ou 1a
+  const [alvoUo, setAlvoUo] = useState<'depois' | 'antes'>(() => um(ult.alvoUo, ['depois', 'antes'] as const, 'depois')); // livreto: Opcao 2 (padrao) ou 1 (declarar alvo antes do Neigh)
+  const [unModo, setUnModo] = useState<Modo>(() => um<Modo>(ult.unModo, MODOS.map((m) => m.id), 'classico'));
   // Grupo grande já abre no baralho que comporta todo mundo.
-  const [ekBar, setEkBar] = useState<(typeof BARALHOS)[number]['id']>(() => (BARALHOS.find((b) => b.jog[0] <= n && b.jog[1] >= n) ?? BARALHOS[0]).id);
-  const [ekExp, setEkExp] = useState<string[]>([]);
-  const [opc, setOpc] = useState<Record<string, string | number | boolean>>({});
+  const [ekBar, setEkBar] = useState<(typeof BARALHOS)[number]['id']>(() => BARALHOS.find((b) => b.id === ult.ekBar && b.jog[0] <= n && b.jog[1] >= n)?.id ?? ekPadrao());
+  const [ekExp, setEkExp] = useState<string[]>(() => varios<string>(ult.ekExp, EXPANSOES.map((p) => p.id)));
+  const [opc, setOpc] = useState<Record<string, string | number | boolean>>(() => Object.fromEntries((OPC_BARALHO[id] ?? []).flatMap((o) => {
+    const v = obj(ult.opc)[o.k];
+    const serve = typeof o.padrao === 'boolean' ? typeof v === 'boolean'
+      : o.sel ? o.sel.some(([x]) => x === v)
+        : String(v ?? '').trim() !== '' && Number(v) >= o.num![0] && Number(v) <= o.num![1];
+    return serve ? [[o.k, v as string | number | boolean]] : [];
+  })));
+  function voltarPadrao() {
+    guardarOpcoes(id, null); setTemUltima(false);
+    setTurma({ temas: false, fotos: false }); setTema('funbox'); setEmb(''); setDuq(''); setVars({});
+    setS2(id === 'saboteur' && n > 10); setExps([]); setExps2(pacotesPadraoUo()); setEdicaoUo('2'); setAlvoUo('depois'); setUnModo('classico');
+    setEkBar(ekPadrao()); setEkExp([]); setOpc({});
+  }
   const [temasStop, setTemasStop] = useState<string[]>(() => lerTemas().marcados);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -127,6 +147,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pess
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
+      guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc });
       if (grupo) {
         await chamar(`/grupo/${grupo.id}/jogo`, { token: grupo.token, game: id, match: matchID, tema, pids: grupo.pids.join() });
         await atualizarGrupo(grupo.id); // a barra ou a página do grupo leva todos para a mesa
@@ -280,6 +301,8 @@ export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pess
           <CartasTurma jogo={id} turma={turma} setTurma={setTurma} />
 
           {id === 'coup' && <CoupOpcoes emb={emb} setEmb={setEmb} duq={duq} setDuq={setDuq} tema={tema} vars={vars} setVars={setVars} />}
+
+          {temUltima && <button type="button" className="hp-btn" onClick={voltarPadrao}>Voltar ao padrão</button>}
         </div>
         <footer className="ficha-pe">
           <p className="ficha-resumo">{n === 1 ? '1 jogador' : `${n} jogadores`}{extras && ` · ${extras}`}</p>

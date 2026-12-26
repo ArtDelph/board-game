@@ -7,6 +7,7 @@ import { comRetry, msgErro } from './conexao';
 import { Conta, tokenConta } from './Conta';
 import { API, chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
+import { casaBusca, semAcento } from './inicio/busca';
 import { Ficha } from './inicio/Ficha';
 import { MesaCadeiras } from './inicio/MesaCadeiras';
 import { navegar } from './nav';
@@ -123,7 +124,6 @@ function CriarGrupo() {
   );
 }
 
-const semAcento = (s: string) => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const lerN = () => { const n = Number(localStorage.getItem('bg:pessoas')); return n >= 1 && n <= 12 ? n : 4; };
 const Estrela = ({ cheia }: { cheia: boolean }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill={cheia ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" /></svg>
@@ -151,7 +151,7 @@ export function Lobby() {
   const cabem = doTipo.filter((g) => cabe(g.meta, n));
   const pessoas = n === 1 ? '1 pessoa' : `${n} pessoas`;
   // Buscar pelo nome procura em tudo: quem digita já sabe o que quer.
-  const lista = ordenar(termo ? games.filter((g) => semAcento(g.meta.nome).includes(termo)) : todos ? doTipo : cabem);
+  const lista = ordenar(termo ? games.filter((g) => casaBusca(g.meta, termo)) : todos ? doTipo : cabem);
   const fora = doTipo.length - cabem.length;
   // Sem busca nem filtro, a lista vem dividida: favoritos primeiro, depois cada tipo.
   const secoes = termo || tipo || modoLista ? [{ id: 'lista', nome: '', itens: lista }] : [
@@ -216,9 +216,9 @@ export function Lobby() {
               <button type="button" aria-pressed={!tipo} onClick={() => setTipo('')}>Tudo</button>
               {TIPOS.map((t) => <button key={t.id} type="button" data-tipo={t.id} aria-pressed={tipo === t.id} onClick={() => setTipo(tipo === t.id ? '' : t.id)}>{t.nome}</button>)}
             </div>
-            <input type="search" value={busca} aria-label="Buscar jogo pelo nome" placeholder="Buscar pelo nome" onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" value={busca} aria-label="Buscar jogo" placeholder="Nome, apelido ou tipo" onChange={(e) => setBusca(e.target.value)} />
           </div>
-          {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo chamado “${busca.trim()}”. ` : `Nada deste tipo para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); }}>Limpar filtros</button></p>}
+          {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo para “${busca.trim()}”. ` : `Nada deste tipo para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); }}>Limpar filtros</button></p>}
           {secoes.map(({ nome: titulo, id: sec, itens }) => <Fragment key={sec}>
           {titulo && <h3 className="hp-secao" data-tipo={sec}>{titulo} <small>{itens.length}</small></h3>}
           <ul className="hp-jogos">
