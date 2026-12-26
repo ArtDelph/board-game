@@ -175,17 +175,20 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
       if (!c) throw new Error('Não achei seu lugar nesta sala. Crie um grupo no início.');
       const r = await comRetry(() => chamar<Identidade & { id: string }>(`/sala/${match}/grupo`, { ...c }));
       salvarId(r.id, { pid: r.pid, token: r.token });
+      sessionStorage.setItem(`grupo-de:${match}`, '1');
       navegar(`?grupo=${r.id}`);
     } catch (e) { setErro(msgErro(e)); setBusy(false); }
   }
   // Jogo solo não tem com quem formar grupo.
   const comGente = jogadores.filter((j) => j.name).length > 1;
-  const convite = comGente && grupo.nomes.length > 0;
+  // Quem já foi ao grupo e voltou não recebe convite de si mesmo.
+  const estive = comGente && grupo.nomes.length > 0 && !!sessionStorage.getItem(`grupo-de:${match}`);
+  const convite = comGente && grupo.nomes.length > 0 && !estive;
   return (
     <div className="fim fim--revanche" role="status">
-      <span>{convite ? `Convite de ${grupo.nomes[0]}` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
+      <span>{estive ? 'Seu grupo está aberto' : convite ? `Convite de ${grupo.nomes[0]}` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
       <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={ir}>{busy ? 'Abrindo…' : la.length ? 'Entrar' : 'Revanche'}</button>
-      {comGente && <button type="button" className={`ui-btn${convite ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={continuarEmGrupo}>{convite ? 'Entrar no grupo' : 'Continuar em grupo'}</button>}
+      {comGente && <button type="button" className={`ui-btn${convite ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={continuarEmGrupo}>{estive ? 'Voltar ao grupo' : convite ? 'Entrar no grupo' : 'Continuar em grupo'}</button>}
       <Fechar onClick={() => setFechado(true)} />
       {erro && <span className="fim-erro" role="alert">{erro}</span>}
     </div>
