@@ -34,6 +34,7 @@ const DEMOS: Record<string, ComponentType> = {
   'quemsera': lazy(() => import('./ExplicaQuemSera').then((m) => ({ default: m.QuemSeraAnimado }))),
   'grampo': lazy(() => import('./ExplicaGrampo').then((m) => ({ default: m.GrampoAnimado }))),
   'termometro': lazy(() => import('./ExplicaTermometro').then((m) => ({ default: m.TermometroAnimado }))),
+  'pistaunica': lazy(() => import('./ExplicaPistaUnica').then((m) => ({ default: m.PistaUnicaAnimado }))),
   'ultima': lazy(() => import('./ExplicaUltima').then((m) => ({ default: m.UltimaAnimado }))),
   'quintal': lazy(() => import('./ExplicaQuintal').then((m) => ({ default: m.QuintalAnimado }))),
   'duvido': lazy(() => import('./ExplicaDuvido').then((m) => ({ default: m.DuvidoAnimado }))),
