@@ -3,7 +3,7 @@ import { importar } from '../importar';
 import { catalogo } from '../../games/metas';
 import { lerCred, lobby, sentar } from '../assento';
 import { comRetry, msgErro } from '../conexao';
-import { atualizarGrupo, chamar, lerId, salvarId, useGrupo, type Identidade } from '../grupoApi';
+import { atualizarGrupo, chamar, lerId, quemJoga, salvarId, useGrupo, type Identidade } from '../grupoApi';
 import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
@@ -197,9 +197,10 @@ export function FimDeJogo({ id, jogo, match, eu: assento, n }: { id: string; jog
       <button type="button" className="ui-btn" onClick={() => setTrocar(true)}>Pedir um jogo</button>{janela}</div>
   );
   const fazer = async (f: () => Promise<unknown>) => { setBusy(true); setErro(''); try { await f(); } catch (e) { setErro(msgErro(e)); setBusy(false); } };
-  // Revanche: as mesmas pessoas, nas mesmas cadeiras.
+  // Revanche: as mesmas pessoas, nas mesmas cadeiras. Se alguém saiu do site ou quer só olhar (ou voltou), o líder escolhe o jogo de novo.
   const pids = g.jogo?.pids ?? g.membros.map((m) => m.pid);
-  const mesma = pids.length === n && pids.every((p) => g.membros.some((m) => m.pid === p)) && catalogo.some((c) => c.meta.id === jogo);
+  const aptos = quemJoga(g).map((m) => m.pid);
+  const mesma = pids.length === n && aptos.length === n && pids.every((p) => aptos.includes(p)) && catalogo.some((c) => c.meta.id === jogo);
   return (
     <div className="fim" role="status">
       {mesma && <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={() => fazer(async () => {

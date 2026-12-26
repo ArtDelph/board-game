@@ -8,7 +8,7 @@ export interface GrupoEstado {
   membros: { pid: number; nome: string; vitorias?: number; votos?: string[]; aqui?: boolean; olha?: boolean }[];
   /** Partidas terminadas pelo grupo nesta noite. */
   partidas?: number;
-  jogo: { game: string; match: string; tema: string; n: number; pids?: number[] } | null;
+  jogo: { game: string; match: string; tema: string; n: number; pids?: number[]; acabou?: boolean } | null;
 }
 export interface Identidade { pid: number; token: string }
 
@@ -59,19 +59,27 @@ function fonte(id: string) {
   let f = fontes.get(id);
   if (f) return f;
   let texto = '';
+  // Número do pedido: resposta que chega depois de uma mais nova é descartada (não volta à mesa anterior).
+  let pedidos = 0, aplicado = 0;
   const nova = {
     atual: VAZIA, ouvintes: new Set<() => void>(), timer: 0,
     buscar: async () => {
-      const antes = nova.atual;
+      const n = ++pedidos;
       try {
         const eu = lerId(id);
         const g = await chamar<GrupoEstado>(`/grupo/${id}`, eu ? { token: eu.token } : {}, 'GET');
+        if (n < aplicado) return;
+        aplicado = n;
+        const antes = nova.atual;
         const t = JSON.stringify(g);
         // Nada mudou: não redesenha a tela.
         if (t === texto && !antes.erro && !antes.inexistente) return;
         texto = t;
         nova.atual = { g, erro: '', inexistente: false };
       } catch (e) {
+        if (n < aplicado) return;
+        aplicado = n;
+        const antes = nova.atual;
         nova.atual = { ...antes, erro: textoErro(e), inexistente: (e as ErroApi)?.status === 404 };
         if (antes.erro === nova.atual.erro && antes.inexistente === nova.atual.inexistente) return;
       }
@@ -82,6 +90,8 @@ function fonte(id: string) {
   fontes.set(id, f);
   return f;
 }
+/** Última leitura do grupo, se alguma tela o está acompanhando. */
+export const lerGrupo = (id: string) => fontes.get(id)?.atual.g ?? null;
 /** Consulta já, sem esperar o próximo ciclo (depois de uma ação minha). */
 export const atualizarGrupo = (id: string) => fontes.get(id)?.buscar();
 

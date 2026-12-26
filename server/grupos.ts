@@ -10,6 +10,8 @@ interface Membro {
   visto: number;
   /** Escolheu ficar de fora das proximas partidas. */
   olha?: boolean;
+  /** Identifica o pedido de entrada: repetir (resposta perdida) devolve a mesma pessoa. */
+  chave?: string;
 }
 export interface Grupo {
   id: string;
@@ -27,16 +29,26 @@ export interface Grupo {
   votos: Record<number, string[]>;
   /** Partida avulsa que virou este grupo. */
   de?: string;
+  /** Partidas ja somadas ao placar (republicar uma delas nao conta de novo). */
+  contadas?: string[];
+  /** Credencial da cadeira reservada para cada pid na partida atual. Nunca sai em `publico`. */
+  chaves?: Record<number, string>;
+  /** Ultima gravacao no banco (ms). */
+  salvo?: number;
 }
 export const MAX_GRUPO = 12;
 /** Sem dar sinal por este tempo a pessoa conta como ausente (abas escondidas consultam ate 1x por minuto). */
 export const AUSENTE = 75_000;
+/** Com o grupo cheio, quem sumiu ha este tempo cede a vaga. */
+export const CEDE_VAGA = 5 * 60_000;
+/** A presenca so vive na memoria: de tempos em tempos vai ao banco para o grupo nao expirar no reinicio. */
+export const REGRAVA = 10 * 60_000;
 /** Grupo sem ninguem por este tempo e apagado. */
 const VALE = 6 * 3600_000;
 const grupos = new Map<string, Grupo>();
 const nomeLimpo = (s: unknown) => String(s ?? '').trim().slice(0, 20) || 'Jogador';
 const aqui = (m: Membro) => Date.now() - m.visto < AUSENTE;
-const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo, v: g.v, partidas: g.partidas, membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
+const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo && { ...g.jogo, acabou: g.lugares === null }, v: g.v, partidas: g.partidas, membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
 
 export const grupoExiste = (id: string) => grupos.has(id);
 
@@ -44,12 +56,15 @@ export const grupoExiste = (id: string) => grupos.has(id);
 type Guardar = (id: string, g: Grupo | null) => void;
 /** Repoe os grupos salvos antes de o servidor abrir. */
 export function reporGrupos(l: Grupo[]) {
-  for (const g of l) if (g?.id && Array.isArray(g.membros) && g.membros.length) grupos.set(g.id, g);
+  // Quem estava aqui ganha o prazo de novo: o reinicio nao tira a lideranca de ninguem.
+  for (const g of l) if (g?.id && Array.isArray(g.membros) && g.membros.length) { for (const m of g.membros) m.visto = Date.now(); grupos.set(g.id, g); }
 }
 
 export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => unknown = () => undefined, guardar: Guardar = () => {},
-  salaDe: (match: string) => { players: Record<string, { name?: string; credentials?: string }> } | undefined = () => undefined) {
-  const mudou = (g: Grupo) => { g.v++; guardar(g.id, g); };
+  salaDe: (match: string) => { players: Record<string, { name?: string; credentials?: string }> } | undefined = () => undefined,
+  gravarSala: (match: string, md: any) => void = () => {}) {
+  const gravar = (g: Grupo) => { g.salvo = Date.now(); guardar(g.id, g); };
+  const mudou = (g: Grupo) => { g.v++; gravar(g); };
   /** Lider ausente: passa para quem esta aqui ha mais tempo, para o grupo nao travar. */
   const cuidarLider = (g: Grupo) => {
     const l = g.membros.find((m) => m.pid === g.lider);
@@ -65,6 +80,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const go = fimDe(g.jogo.match);
     if (go === undefined) return;
     for (const a of vencedoresDe(go)) { const pid = g.lugares[Number(a)]; if (pid !== undefined) g.vitorias[pid] = (g.vitorias[pid] ?? 0) + 1; }
+    (g.contadas ??= []).push(g.jogo.match);
     g.partidas++; g.lugares = null; mudou(g);
   };
   const q = (ctx: any, k: string) => String(ctx.query[k] ?? '');
@@ -84,8 +100,20 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     if (m.pid !== g.lider) ctx.throw(403, 'Apenas o lider pode fazer isso');
     return m;
   };
-  const entrar = (g: Grupo, nome: string) => {
-    const m: Membro = { pid: g.prox++, nome, token: randomBytes(12).toString('hex'), visto: Date.now() };
+  const tirar = (g: Grupo, pid: number) => {
+    g.membros = g.membros.filter((x) => x.pid !== pid);
+    delete g.votos[pid];
+  };
+  const entrar = (g: Grupo, nome: string, chave = '') => {
+    const ja = chave ? g.membros.find((m) => m.chave === chave) : undefined;
+    if (ja) return { pid: ja.pid, token: ja.token };
+    if (g.membros.length >= MAX_GRUPO) {
+      // Sai quem sumiu ha mais tempo; as vitorias dele continuam guardadas.
+      const some = g.membros.filter((m) => m.pid !== g.lider && Date.now() - m.visto > CEDE_VAGA).sort((a, b) => a.visto - b.visto)[0];
+      if (!some) throw Object.assign(new Error('Grupo cheio'), { status: 400, expose: true });
+      tirar(g, some.pid);
+    }
+    const m: Membro = { pid: g.prox++, nome, token: randomBytes(12).toString('hex'), visto: Date.now(), ...(chave ? { chave } : {}) };
     g.membros.push(m);
     mudou(g);
     return { pid: m.pid, token: m.token };
@@ -102,7 +130,10 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
   });
   router.get('/grupo/:id', (ctx) => { const g = achar(ctx);
     const m = g.membros.find((x) => x.token === q(ctx, 'token'));
-    if (m) m.visto = Date.now();
+    if (m) {
+      m.visto = Date.now();
+      if (Date.now() - (g.salvo ?? 0) > REGRAVA) gravar(g);
+    }
     cuidarLider(g);
     contar(g);
     ctx.body = publico(g);
@@ -118,13 +149,13 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     if (!p?.credentials || p.credentials !== q(ctx, 'credentials')) return ctx.throw(403, 'Voce nao esta nesta sala');
     let g = grupoDaSala(ctx.params.match);
     if (!g) { g = novoGrupo(); g.de = ctx.params.match; }
-    if (g.membros.length >= MAX_GRUPO) ctx.throw(400, 'Grupo cheio');
-    ctx.body = { id: g.id, ...entrar(g, nomeLimpo(p.name)) };
+    ctx.body = { id: g.id, ...entrar(g, nomeLimpo(p.name), `sala:${q(ctx, 'playerID')}`) };
   });
   router.post('/grupo/:id/entrar', (ctx) => {
     const g = achar(ctx);
-    if (g.membros.length >= MAX_GRUPO) ctx.throw(400, 'Grupo cheio');
-    ctx.body = entrar(g, nomeLimpo(ctx.query.nome));
+    // `sala:` e reservado a quem prova ter a cadeira.
+    const chave = q(ctx, 'chave').slice(0, 40);
+    ctx.body = entrar(g, nomeLimpo(ctx.query.nome), chave.startsWith('sala:') ? '' : chave);
   });
   router.post('/grupo/:id/lider', (ctx) => {
     const g = achar(ctx);
@@ -135,6 +166,27 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     mudou(g);
     ctx.body = publico(g);
   });
+  /** Poe o nome de cada um na sua cadeira: quem abrir o link da sala nao toma o lugar de quem esta chegando. */
+  const reservar = (g: Grupo, match: string, pids: number[]) => {
+    const chaves: Record<number, string> = {};
+    const md = salaDe(match);
+    if (!md) return chaves;
+    pids.forEach((pid, i) => {
+      const lugar = md.players[i];
+      if (!lugar || lugar.name || lugar.credentials) return;
+      lugar.name = g.membros.find((m) => m.pid === pid)!.nome;
+      lugar.credentials = chaves[pid] = randomBytes(16).toString('hex');
+    });
+    gravarSala(match, md);
+    return chaves;
+  };
+  router.post('/grupo/:id/cadeira', (ctx) => {
+    const g = achar(ctx);
+    const m = eu(ctx, g);
+    const credentials = g.chaves?.[m.pid];
+    if (!credentials || !g.jogo || g.jogo.match !== q(ctx, 'match')) return ctx.throw(404, 'Sem cadeira reservada');
+    ctx.body = { playerID: String(g.jogo.pids.indexOf(m.pid)), credentials };
+  });
   router.post('/grupo/:id/jogo', (ctx) => {
     const g = achar(ctx);
     souLider(ctx, g);
@@ -143,8 +195,11 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const todos = g.membros.map((m) => m.pid);
     const pids = q(ctx, 'pids') ? [...new Set(q(ctx, 'pids').split(',').map(Number))] : todos;
     if (pids.some((p) => !todos.includes(p))) ctx.throw(400, 'Alguem saiu do grupo. Tente de novo.');
-    g.lugares = pids;
-    g.jogo = { game: q(ctx, 'game'), match: q(ctx, 'match'), tema: q(ctx, 'tema') || 'funbox', n: pids.length, pids };
+    const match = q(ctx, 'match');
+    // Republicar a mesma mesa nao refaz a reserva das cadeiras.
+    if (g.jogo?.match !== match) g.chaves = reservar(g, match, pids);
+    g.lugares = g.contadas?.includes(match) ? null : pids;
+    g.jogo = { game: q(ctx, 'game'), match, tema: q(ctx, 'tema') || 'funbox', n: pids.length, pids };
     g.votos = {};
     mudou(g);
     ctx.body = publico(g);
@@ -174,15 +229,14 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const g = achar(ctx);
     souLider(ctx, g);
     contar(g);
-    g.jogo = null; g.lugares = null;
+    g.jogo = null; g.lugares = null; g.chaves = {};
     mudou(g);
     ctx.body = publico(g);
   });
   router.post('/grupo/:id/sair', (ctx) => {
     const g = achar(ctx);
     const m = eu(ctx, g);
-    g.membros = g.membros.filter((x) => x.pid !== m.pid);
-    delete g.votos[m.pid];
+    tirar(g, m.pid);
     if (g.lider === m.pid && g.membros.length) g.lider = (g.membros.find(aqui) ?? g.membros[0]).pid;
     if (g.membros.length) mudou(g); else { grupos.delete(g.id); guardar(g.id, null); }
     ctx.body = { ok: true };

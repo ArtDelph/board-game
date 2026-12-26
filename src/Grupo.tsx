@@ -18,6 +18,8 @@ export function Grupo({ id }: { id: string }) {
   const [contaEntra, setContaEntra] = useState(() => !!tokenConta());
   const { g, erro, inexistente } = useGrupo(id);
   const entrando = useRef(false);
+  // A mesma chave em toda tentativa: resposta perdida não cria uma segunda pessoa.
+  const chave = useRef(Math.random().toString(36).slice(2) + Date.now().toString(36));
   const presenca = usePresenca();
   const [amigos, setAmigos] = useState<Pick<Eu, 'id' | 'nome' | 'avatar'>[]>([]);
   const [convidados, setConvidados] = useState<Set<number>>(new Set());
@@ -29,7 +31,7 @@ export function Grupo({ id }: { id: string }) {
   }
   // Jogo escolhido: quem tem cadeira vai direto para a mesa (menos quem saiu dela de propósito).
   const partida = g?.jogo?.match;
-  useEffect(() => { if (partida && !saiDaMesa(partida)) void abrirMesa(); }, [partida, !!eu]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (partida && !g.jogo?.acabou && !saiDaMesa(partida)) void abrirMesa(); }, [partida, !!eu]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (inexistente) esquecerGrupo(id); }, [inexistente, id]);
   useEffect(() => {
@@ -55,7 +57,7 @@ export function Grupo({ id }: { id: string }) {
     if (!nm) { setMsg('Digite seu nome.'); return; }
     setBusy(true); setMsg('');
     try {
-      const r = await comRetry(() => chamar<Identidade>(`/grupo/${id}/entrar`, { nome: nm }));
+      const r = await comRetry(() => chamar<Identidade>(`/grupo/${id}/entrar`, { nome: nm, chave: chave.current }));
       salvarId(id, r); guardarNome(nm);
       setEu(r);
       void atualizarGrupo(id);
@@ -109,9 +111,9 @@ export function Grupo({ id }: { id: string }) {
 
       {g.jogo && jogoAtual && (
         <section className="ui-card gr-agora" role="status">
-          <h2>Jogando {jogoAtual}</h2>
+          <h2>{g.jogo.acabou ? `${jogoAtual}: partida encerrada` : `Jogando ${jogoAtual}`}</h2>
           {minhaCadeira(g, eu) !== null
-            ? <button type="button" className="ui-btn ui-btn--primario" onClick={abrirMesa}>Voltar à mesa</button>
+            ? <button type="button" className="ui-btn ui-btn--primario" onClick={abrirMesa}>{g.jogo.acabou ? 'Ver a mesa' : 'Voltar à mesa'}</button>
             : <p className="ui-mudo">Você entra na próxima partida. Enquanto isso, já pode {lider ? 'escolher' : 'pedir'} o próximo jogo.</p>}
         </section>
       )}

@@ -17,9 +17,11 @@ export function GrupoBarra({ id, match }: { id: string; match: string }) {
     if (!saiu || !g || indo.current) return;
     indo.current = true;
     const paraGrupo = () => navegar(`?grupo=${id}`);
-    if (eu && minhaCadeira(g, eu) !== null) irParaMesa(g, eu).catch(paraGrupo).finally(() => { indo.current = false; });
+    if (eu && minhaCadeira(g, eu) !== null) irParaMesa(g, eu).then((foi) => { if (!foi) paraGrupo(); }, paraGrupo).finally(() => { indo.current = false; });
     else { indo.current = false; paraGrupo(); }
   }, [saiu, g?.jogo?.match]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Jogo trocado ou outra mesa: a janela de troca fecha para todos.
+  useEffect(() => { setAberta(false); }, [match, g?.jogo?.match]);
   if (!g || !eu || inexistente || saiu) return null;
   const lider = g.lider === eu.pid;
   const pedidos = new Set(g.membros.flatMap((m) => m.votos ?? [])).size;

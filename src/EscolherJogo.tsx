@@ -30,7 +30,9 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
     .filter(({ meta }) => (termo ? semAcento(meta.nome).includes(termo) : !tipo || SOBRE[meta.id]?.[0] === tipo))
     .map(({ meta }) => ({ meta, quem: quemPediu(meta.id) }))
     .sort((a, b) => b.quem.length - a.quem.length || a.meta.nome.localeCompare(b.meta.nome, 'pt-BR'));
-  const maisPedidos = Math.max(0, ...cabem.map((x) => quemPediu(x.meta.id).length));
+  // O Modo livre não entra no sorteio, nem conta para "o mais pedido".
+  const sorteaveis = cabem.filter((x) => x.meta.id !== 'livre');
+  const maisPedidos = Math.max(0, ...sorteaveis.map((x) => quemPediu(x.meta.id).length));
 
   async function pedir(jogo: string) {
     const novos = meus.includes(jogo) ? meus.filter((x) => x !== jogo) : [...meus, jogo];
@@ -41,7 +43,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   }
   /** Entre os mais pedidos; sem pedidos, entre todos os que cabem. */
   function sortear() {
-    const op = cabem.filter((x) => x.meta.id !== 'livre' && quemPediu(x.meta.id).length === maisPedidos);
+    const op = sorteaveis.filter((x) => quemPediu(x.meta.id).length === maisPedidos);
     if (op.length) setAberto(op[Math.floor(Math.random() * op.length)].meta.id);
   }
   const ficha = games.find((x) => x.meta.id === aberto)?.meta;
@@ -53,7 +55,7 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
         : `Peça até ${MAX_VOTOS} jogos. ${g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} vê os pedidos e começa.`}</p>
       <div className="ej-filtros">
         <input type="search" value={busca} aria-label="Buscar jogo pelo nome" placeholder="Buscar pelo nome" onChange={(e) => setBusca(e.target.value)} />
-        {lider && <button type="button" className="ui-btn" disabled={!cabem.length} onClick={sortear}>{maisPedidos ? 'Sortear dos pedidos' : 'Sortear'}</button>}
+        {lider && <button type="button" className="ui-btn" disabled={!sorteaveis.length} onClick={sortear}>{maisPedidos ? 'Sortear dos pedidos' : 'Sortear'}</button>}
       </div>
       <div className="hp-chips ej-tipos" role="group" aria-label="Tipo de jogo">
         <button type="button" aria-pressed={!tipo} onClick={() => setTipo('')}>Tudo</button>
@@ -83,6 +85,7 @@ export function TrocarJogo({ g, eu, aoFechar }: { g: GrupoEstado; eu: Identidade
       <div className="ej-dentro">
         <header><h2 id="ej-tit">{g.lider === eu.pid ? 'Trocar de jogo' : 'Pedir outro jogo'}</h2>
           <button type="button" className="ui-btn" onClick={() => dlg.current?.close()}>Voltar à mesa</button></header>
+        {g.lider === eu.pid && g.jogo && !g.jogo.acabou && <p className="ui-msg">Escolher um jogo encerra a partida atual para todos.</p>}
         <EscolherJogo g={g} eu={eu} />
       </div>
     </dialog>

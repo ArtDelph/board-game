@@ -48,7 +48,8 @@ rotasPausa(server.router, {
 });
 rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
 rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
-  (id) => (server.db as any).fetch(id, { metadata: true }).metadata);
+  (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
+  (id, md) => (server.db as any).setMetadata(id, md));
 rotasVoz(server.router);
 rotasContas(server.router);
 rotasAmigos(server.router);

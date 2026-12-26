@@ -3,13 +3,14 @@ import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { rotasPausa } from './pausa';
-import { AUSENTE, rotasGrupos } from './grupos';
+import { AUSENTE, CEDE_VAGA, MAX_GRUPO, rotasGrupos } from './grupos';
 import { rotasErros, type ErroTela } from './erros';
 
 const req = createRequire(import.meta.url);
 const Koa = req('koa'), Router = req('@koa/router');
 const md: any = { players: { 0: { credentials: 'abc' } } };
 const erros: ErroTela[] = [];
+const salas: Record<string, any> = { m: md };
 const fins: Record<string, unknown> = {};
 let srv: Server, url = '';
 
@@ -18,7 +19,7 @@ beforeAll(async () => {
   app.silent = true;
   rotasPausa(r, { metadata: (id) => (id === 'm' ? md : undefined), pausar: (_, sim) => (md.pausadaEm = sim ? 1000 : undefined) ?? null, max: 50 });
   rotasErros(r, async (e) => { erros.push(e); throw new Error('sem tabela'); });
-  rotasGrupos(r, (m) => fins[m], undefined, (id) => (id === 'm' ? md : undefined));
+  rotasGrupos(r, (m) => fins[m], undefined, (id) => salas[id]);
   app.use(r.routes());
   srv = createServer(app.callback()).listen(0);
   await new Promise((ok) => srv.once('listening', ok));
@@ -94,4 +95,38 @@ it('sala avulsa vira um grupo só, e só para quem estava nela', async () => {
   expect(await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'errada' })).toBe(403);
   expect(await chamaGrupo('/sala/nada/grupo', { playerID: '0', credentials: 'abc' })).toBe(403);
   expect((await chamaGrupo('/sala/m/grupo', {}, 'GET')).id).toBe(a.id);
+});
+it('grupo: a cadeira fica guardada para o membro, e a credencial não vaza', async () => {
+  salas.r = { players: { 0: { id: 0 }, 1: { id: 1 } } };
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  const bia = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia' });
+  const g = await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: ana.token, game: 'coup', match: 'r' });
+  expect([salas.r.players[0].name, salas.r.players[1].name]).toEqual(['Ana', 'Bia']);
+  const c = await chamaGrupo(`/grupo/${ana.id}/cadeira`, { token: bia.token, match: 'r' });
+  expect(c).toEqual({ playerID: '1', credentials: salas.r.players[1].credentials });
+  expect(JSON.stringify(g)).not.toContain(c.credentials);
+  expect(await chamaGrupo(`/grupo/${ana.id}/cadeira`, { token: bia.token, match: 'outra' })).toBe(404);
+});
+it('grupo: entrada repetida não duplica, e partida já somada não conta de novo', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  const bia = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia', chave: 'k1' });
+  expect(await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia', chave: 'k1' })).toEqual(bia);
+  const sala = await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'abc' });
+  expect(await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'abc' })).toEqual(sala);
+  fins.p = { winner: '0' };
+  for (let i = 0; i < 2; i++) {
+    await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: ana.token, game: 'coup', match: 'p' });
+    const x = await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET');
+    expect([x.partidas, x.membros[0].vitorias, x.jogo.acabou]).toEqual([1, 1, true]);
+  }
+});
+it('grupo cheio: quem sumiu há tempo cede a vaga', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  for (let i = 1; i < MAX_GRUPO; i++) await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: `P${i}` });
+  expect(await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Novo' })).toBe(400);
+  const relogio = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + CEDE_VAGA + 1);
+  try {
+    expect((await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Novo' })).token).toBeTruthy();
+    expect((await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET')).membros).toHaveLength(MAX_GRUPO);
+  } finally { relogio.mockRestore(); }
 });
