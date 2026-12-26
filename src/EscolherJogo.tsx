@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { catalogo as games } from '../games/metas';
 import { cabe, faixa } from '../games/types';
 import { msgErro } from './conexao';
@@ -95,7 +96,8 @@ export function EscolherJogo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
 export function TrocarJogo({ g, eu, aoFechar }: { g: GrupoEstado; eu: Identidade; aoFechar: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { dlg.current?.showModal(); }, []);
-  return (
+  // Fora da barra e do aviso de fim que a abrem: o CSS deles (ex.: esconder <span> no celular) apagava as opções da ficha.
+  return createPortal(
     <dialog ref={dlg} className="ej-janela" aria-labelledby="ej-tit" onClose={(e) => { if (e.target === dlg.current) aoFechar(); }} onClick={(e) => { if (e.target === dlg.current) dlg.current.close(); }}>
       <div className="ej-dentro">
         <header><h2 id="ej-tit">{g.lider === eu.pid ? 'Trocar de jogo' : 'Pedir outro jogo'}</h2>
@@ -103,6 +105,7 @@ export function TrocarJogo({ g, eu, aoFechar }: { g: GrupoEstado; eu: Identidade
         {g.lider === eu.pid && g.jogo && !g.jogo.acabou && <p className="ui-msg">Escolher um jogo encerra a partida atual para todos.</p>}
         <EscolherJogo g={g} eu={eu} />
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
