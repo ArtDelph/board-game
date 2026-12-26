@@ -140,7 +140,8 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
         <details className="fs-cartao dz-dupla">
           <summary>Uma resposta serve para duas?</summary>
           <p>Vale para “{topo(dois[0][0])}” e “{topo(dois[1][0])}”.</p>
-          {G.tres && pendentes.length > 2 && (
+          {dois[0][0].letra !== dois[1][0].letra && <p className="dz-vale">Letras diferentes ({dois[0][0].letra} e {dois[1][0].letra}): uma resposta só não serve para essas duas.</p>}
+          {(G.tres || G.letra) && pendentes.length > 2 && (
             <div>
               {pendentes.map(([s]) => (
                 <label key={s.id}><input type="checkbox" checked={dois.some(([x]) => x === s)} onChange={() => setPar([...dois.map(([x]) => x.id).filter((x) => x !== s.id), ...(dois.some(([x]) => x === s) ? [] : [s.id])].slice(-2))} /> {topo(s)}</label>
