@@ -23,6 +23,7 @@ const Perfil = lazy(() => importar(() => import('./Perfil')).then((m) => ({ defa
 const Redefinir = lazy(() => importar(() => import('./Redefinir')).then((m) => ({ default: m.Redefinir })));
 const ComoJogar = lazy(() => importar(() => import('./ComoJogar')).then((m) => ({ default: m.ComoJogar })));
 const VozGrupo = lazy(() => import('./games/voz').then((m) => ({ default: m.VozGrupo })));
+const Musica = lazy(() => import('./musica/Musica').then((m) => ({ default: m.Musica })));
 
 function App() {
   const [busca, setBusca] = useState(location.search);
@@ -49,6 +50,8 @@ function App() {
         </Suspense>
       </TelaErro>
       {grupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
+      {/* Playlist: em grupo, a mesma segue de um jogo para o outro. */}
+      {(match || grupo) && <Opcional><Suspense fallback={null}><Musica key={grupo ?? match} game={grupo ? 'grupo' : jogo} match={grupo ?? match!} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
       {match && <CopiarLinkBtn />}

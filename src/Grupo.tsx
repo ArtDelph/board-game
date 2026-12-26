@@ -3,6 +3,7 @@ import { comRetry, msgErro } from './conexao';
 import { catalogo as games } from '../games/metas';
 import { situacao, usePresenca } from './presenca';
 import { tokenConta, Avatar, type Eu } from './Conta';
+import { mudarMusica } from './musica/loja';
 import { ChatGrupo } from './ChatGrupo';
 import { EscolherJogo } from './EscolherJogo';
 import { API, atualizarGrupo, chamar, esquecerGrupo, guardarNome, lerId, lerNome, quemJoga, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
@@ -158,6 +159,7 @@ export function Grupo({ id }: { id: string }) {
       )}
 
       <ChatGrupo g={g} eu={eu} />
+      <button type="button" className="ui-btn" onClick={() => mudarMusica({ aberto: true })}>🎵 Playlist do grupo</button>
 
       <section className="ui-card">
         <h2>{lider ? 'Escolha o próximo jogo' : 'Peça o próximo jogo'}</h2>

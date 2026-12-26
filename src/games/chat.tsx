@@ -13,6 +13,7 @@ const vezNaCabine = (jogo: string, G: any, eu: string): boolean | null => // esl
 import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
 import { playSom, setSom, useSom } from './coup/som';
+import { mudarMusica, useMusica } from '../musica/loja';
 
 const Voz = lazy(() => import('./voz').then((m) => ({ default: m.Voz })));
 
@@ -89,6 +90,10 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
   const fim = useRef<HTMLDivElement>(null);
   const cxRef = useRef<HTMLDivElement>(null);
   const som = useSom();
+  const musica = useMusica();
+  // Chat e playlist usam o mesmo canto: abrir um fecha o outro.
+  useEffect(() => { if (musica.aberto) { setAberto(false); setMenu(false); } }, [musica.aberto]);
+  useEffect(() => { if (aberto || menu) mudarMusica({ aberto: false }); }, [aberto, menu]);
 
   useEffect(() => {
     if (!aberto && !menu) return;
@@ -120,6 +125,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
     som: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', borderBottom: '1px solid #1b2250' },
     marca: { display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, whiteSpace: 'nowrap', cursor: 'pointer' },
     volume: { flex: 1, minWidth: 0, accentColor: '#d8432a' },
+    aba: { minHeight: 40, border: 0, borderBottom: '1px solid #1b2250', background: 'transparent', color: 'inherit', font: '600 13px "DM Sans", sans-serif', cursor: 'pointer' },
     lista: { height: 156, overflowY: 'auto', overscrollBehavior: 'contain', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 },
     form: { display: 'flex', borderTop: '1px solid #1b2250', alignItems: 'stretch' },
     input: { flex: 1, minWidth: 0, minHeight: 44, border: 0, padding: 8, fontSize: 16, background: 'transparent', color: 'inherit' },
@@ -134,6 +140,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
             <label style={estilo.marca}><input type="checkbox" checked={!som.mudo} onChange={(e) => setSom({ mudo: !e.target.checked })} /> Sons</label>
             <input type="range" style={estilo.volume} aria-label="Volume" min={0} max={1} step={0.05} value={som.volume} disabled={som.mudo} onChange={(e) => setSom({ volume: Number(e.target.value) })} onPointerUp={() => playSom('virar')} onKeyUp={() => playSom('virar')} />
           </div>
+          <button type="button" style={estilo.aba} onClick={() => mudarMusica({ aberto: true })}>🎵 Playlist da sala</button>
           <div style={estilo.lista} aria-live="polite">
             {mensagens.map((m) => (
               <div key={m.id} style={{ overflowWrap: 'anywhere' }}><b style={{ color: corDe(jogadores, m.sender) ?? (m.sender === playerID ? '#d8432a' : undefined) }}>{jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`}:</b> {String(m.payload)}</div>
@@ -154,7 +161,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
       <div style={{ display: 'flex', gap: 5, justifyContent: 'flex-end' }}>
         <button type="button" style={estilo.btn} aria-label="Reagir" aria-expanded={menu} onClick={() => { setMenu(!menu); setAberto(false); }}>😀</button>
         <button type="button" style={estilo.btn} aria-expanded={aberto} onClick={() => { setAberto(!aberto); setMenu(false); }}>
-          Chat{novas > 0 ? ` (${novas})` : ''}
+          Chat{musica.tocando ? ' 🎵' : ''}{novas > 0 ? ` (${novas})` : ''}
         </button>
       </div>
     </div>

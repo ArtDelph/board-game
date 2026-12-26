@@ -2,6 +2,7 @@ import { Server, Origins, SocketIO } from 'boardgame.io/server';
 import { jogosServidor } from './jogos';
 import { membroDoGrupo, reporGrupos, rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
+import { rotasMusica } from './musica';
 import { rotasContas, usuarioDe } from './contas';
 import { Entrega } from './entrega';
 import { gruposSalvos, guardarGrupo, PgStorage, PAUSA_MAX } from './storage';
@@ -72,11 +73,14 @@ rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
 rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
   (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
   (id, md) => (server.db as any).setMetadata(id, md));
-rotasVoz(server.router, (game, match, playerID, cred) => {
+/** Quem esta na sala (assento da partida ou membro do grupo): vale para voz e musica. */
+const naSala = (game: string, match: string, playerID: string, cred: string) => {
   if (game === 'grupo') return membroDoGrupo(match, playerID, cred);
   const p = (server.db as any).fetch(match, { metadata: true }).metadata?.players?.[playerID];
   return !!p?.credentials && p.credentials === cred;
-});
+};
+rotasVoz(server.router, naSala);
+rotasMusica(server.router, naSala);
 rotasContas(server.router);
 rotasAmigos(server.router);
 rotasSocial(server.router);
