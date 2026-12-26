@@ -48,11 +48,13 @@ import encantados from './encantados.svg';
 import barracao from './barracao.svg';
 import abissal from './abissal.svg';
 import aceiro from './aceiro.svg';
+import ladrilheiro from './ladrilheiro.svg';
 import lobisomem from './lobisomem.webp';
 
 export const CAPAS_NOVAS: Record<string, string> = {
   lobisomem,
   aceiro,
+  ladrilheiro,
   abissal,
   barracao,
   encantados,

@@ -1,0 +1,49 @@
+/* Tudo no fluxo normal (a mesa rola se faltar altura): nada fica por cima de outro item. */
+.lq-peca { display: block; width: 100%; height: 100%; }
+.lq-outros { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 8px; margin: 0; padding: 0; list-style: none; max-width: 100%; }
+.lq-outros li, .lq-eu { display: grid; justify-items: center; gap: 6px; padding: 8px; box-sizing: border-box; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; max-width: 100%; }
+.lq-outros li[data-vez], .lq-eu[data-vez] { background: #fff1c2; }
+.lq-outros p { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.lq-mercado { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(760px, 100%); --z: clamp(26px, 4.6vmin, 40px); }
+.lq-fabricas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.lq-fabrica { display: grid; grid-template: repeat(2, var(--z)) / repeat(2, var(--z)); gap: 3px; padding: 10px; border: 2px solid #1b2250; border-radius: 50%; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; }
+.lq-fabrica[data-vazia] { opacity: .35; }
+.lq-centro { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; width: 100%; min-height: var(--z); padding: 8px; box-sizing: border-box; border: 2px dashed #1b2250; border-radius: 14px; background: #fffdf7; }
+.lq-rotulo { font-weight: 700; margin-right: 6px; }
+.lq-marca { width: var(--z); height: var(--z); }
+.lq-pega { width: var(--z); height: var(--z); padding: 0; border: 0; border-radius: 7px; background: none; cursor: pointer; }
+.lq-pega:disabled { cursor: default; }
+.lq-pega[data-sel] { outline: 3px solid #d8432a; outline-offset: 1px; }
+.lq-eu { --z: clamp(22px, min(6.6vw, 4.6vh), 38px); }
+.lq-quadro { display: grid; gap: 3px; justify-items: center; }
+.lq-quadro[data-mini] { --z: 13px; gap: 1px; }
+.lq-fileira { display: flex; align-items: center; gap: 4px; }
+.lq-linha { display: flex; justify-content: flex-end; gap: 2px; width: calc(var(--z) * 5 + 14px); padding: 2px; box-sizing: content-box; border: 2px solid transparent; border-radius: 8px; background: none; font: inherit; }
+.lq-mosaico { display: flex; gap: 2px; }
+.lq-casa { display: grid; place-items: center; width: var(--z); height: var(--z); box-sizing: border-box; border-radius: 6px; }
+.lq-casa > * { width: 100%; height: 100%; }
+.lq-casa > small { height: auto; width: auto; font-size: .72rem; color: #4a5076; }
+.lq-linha .lq-casa:empty { border: 2px dashed #1b225066; }
+.lq-casa[data-fantasma] > * { opacity: .22; }
+.lq-seta { font-weight: 800; color: #4a5076; }
+.lq-chao { display: flex; gap: 2px; margin-top: 4px; padding: 3px; border: 2px solid #1b225044; border-radius: 8px; background: #f7f0df; font: inherit; }
+button.lq-linha[data-alvo], button.lq-chao[data-alvo] { border-color: #d8432a; background: #ffe08a; cursor: pointer; }
+.lq-quadro[data-mini] .lq-seta { display: none; }
+.lq-quadro[data-mini] .lq-linha { gap: 1px; width: calc(var(--z) * 5 + 4px); padding: 0; border: 0; }
+.lq-quadro[data-mini] .lq-mosaico, .lq-quadro[data-mini] .lq-chao { gap: 1px; }
+.lq-quadro[data-mini] .lq-casa { border-radius: 2px; }
+.lq-quadro[data-mini] small { display: none; }
+.lq-quadro[data-mini] .lq-chao .lq-casa { border: 1px solid #1b225033; }
+.lq-rodape { display: grid; justify-items: center; gap: 4px; min-height: 36px; font-size: .9rem; text-align: center; }
+/* Telas largas e baixas: fábricas à esquerda, seu quadro à direita. */
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  .fs-mesa:has(.lq-mercado) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'topo topo' 'outros outros' 'mercado eu' 'rodape rodape'; grid-auto-rows: max-content; justify-items: center; align-content: start; column-gap: 16px; }
+  .fs-mesa:has(.lq-mercado) .fs-topo { grid-area: topo; }
+  .lq-outros { grid-area: outros; }
+  .lq-mercado { grid-area: mercado; }
+  .lq-eu { grid-area: eu; }
+  .lq-rodape { grid-area: rodape; }
+}
+/* Fim: a base cresce para a faixa de revanche (.fim) não cobrir a mesa. */
+:root:has(.fim) .fs-mesa:has(.lq-eu) { border-bottom-width: 140px; }
+@media (max-width: 480px) { :root:has(.fim) .fs-mesa:has(.lq-eu) { border-bottom-width: 194px; } }

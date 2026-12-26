@@ -15,7 +15,7 @@ Fora da lista por já existirem parecidos: Codinomes (Elo), Decrypto (Grampo), U
 | 7 | Rodízio | Sushi Go Party! | 2-8 | Escolhe uma carta, passa a mão adiante e pontua combinações após três rodadas. | Partida de 15 minutos, todos jogam ao mesmo tempo. | Baixa (reaproveita Monumentos) |
 | 8 | Sete Diferentes | Flip 7 | 3-12 | Pedir carta ou parar; número repetido zera a rodada, sete diferentes dão bônus. | Sorte e coragem com muita gente. | Baixa (lembra o Balaio) |
 | 9 | Páreo de Jegue | Camel Up | 3-8 | Apostas numa corrida maluca em que os bichos se empilham e carregam uns aos outros. | Viradas absurdas até o último dado. | Média (animação importa) |
-| 10 | Ladrilheiro | Azul | 2-4 | Pega ladrilhos de uma cor em fábricas ou no centro e monta um mosaico; sobra tira ponto. | Simples, bonito e com disputa direta. | Média |
+| 10 | Ladrilheiro (pronto) | Azul | 2-4 | Pega ladrilhos de uma cor em fábricas ou no centro e monta um mosaico; sobra tira ponto. | Simples, bonito e com disputa direta. | Média |
 | 11 | Arraiá | Hanabi | 2-5 | Cooperativo: cada um vê as cartas dos outros, não as suas, e gasta dicas para montar sequências por cor. | Tensão de grupo quando a dica é entendida. | Média |
 | 12 | Nem de Graça | No Thanks! | 3-7 | Recusa a carta pagando uma ficha ou leva carta e fichas; sequências só contam a menor. | Aprende em segundos e dá para provocar. | Muito baixa |
 
