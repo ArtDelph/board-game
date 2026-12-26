@@ -87,8 +87,10 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .fim-x{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
 .fim-x:hover{background:#f7dc7a}
 .fim-erro{flex-basis:100%;color:#b3261e;text-align:center}
-/* Celular: aviso numa linha e botoes na outra; as telas de fim abrem espaco para as duas */
-@media (max-width:480px){.fim--revanche{gap:6px;padding:8px}.fim--revanche>span:first-child{flex-basis:100%;text-align:center}.fim--revanche .ui-btn{padding:6px 12px;font-size:.85rem}
+/* A altura da faixa e fixa: aviso nunca quebra */
+.fim--revanche{max-width:min(94vw,620px)}.fim--revanche>span:first-child{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Telas estreitas: aviso numa linha e botoes na outra; as telas de fim abrem espaco para as duas */
+@media (max-width:700px){.fim--revanche{gap:6px;padding:8px}.fim--revanche>span:first-child{flex-basis:100%;max-width:100%;text-align:center}.fim--revanche .ui-btn{padding:6px 12px;font-size:.85rem}
 :root:has(.fim--revanche) :is(.dx-fim,.df-final,.ek-fim,.ll-final,.sb-fim,.sk-fim,.uo-fim,.un-fim,.det-final,.im-final,.coup-vitoria,.mnt-mesa:has(.mnt-placar)){padding-bottom:164px}
 :root:has(.fim--revanche) .mb{--fixo-base:164px}}
 @keyframes fim-sobe{from{opacity:0;transform:translate(-50%,24px)}}
