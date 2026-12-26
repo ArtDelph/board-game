@@ -49,3 +49,6 @@ Todos com nome, cartas, textos e arte próprios.
 - Feitos: Quatro em Linha, Duvido! (as respostas vão no pacote do navegador; aceito para site privado).
 - Também na fila, um por vez: Grampo, "Quem Será?" (estilo Cara a Cara, personagens próprios) e "Fileira" (estilo Sequence, baralho francês, cinco em linha).
 - Pedidos novos (nomes e arte próprios): 1º "Cruzamento" (estilo Entre Linhas/Cross Clues) e "Passo!" (No Thanks!), em construção; depois "Meio a Meio" (Splito: 3-8, escolha simultânea, cada carta vai para a zona dividida com o vizinho da esquerda ou direita; objetivos por zona) e "Ziquizira" (Mojo: descarte; valor maior compra, igual joga de novo; com 3 cartas ficam viradas; menor pontuação vence). Depois, os de docs/proximos-jogos.md.
+
+## Fechamento
+Todos os jogos pedidos feitos e em commit local; agentes encerrados. Falta: `npm install`, reiniciar o servidor, conferir nas telas (os jogos do fim da fila não passaram pelo navegador), celular de verdade, e o push (só o Arthur).

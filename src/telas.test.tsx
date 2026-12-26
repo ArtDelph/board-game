@@ -68,7 +68,8 @@ it('primeira vez no jogo: as regras abrem antes da espera, e só uma vez por apa
   expect(abrir('truco')).not.toContain('Falta 1 pessoa');
   expect(abrir('truco', { playerID: null })).not.toContain('Como jogar'); // quem assiste nao recebe
   localStorage.setItem('bg:regras', '["truco"]');
-  expect(abrir('truco')).not.toContain('Como jogar');
+  // A espera tem o botão "Como jogar"; o que não pode abrir sozinha é a janela de regras.
+  expect(abrir('truco')).not.toContain('Como jogar Truco');
   expect(abrir('truco')).toContain('Falta 1 pessoa');
   localStorage.setItem('bg:regras', 'lixo');
   expect(regrasNovas('truco')).toBe(true);
