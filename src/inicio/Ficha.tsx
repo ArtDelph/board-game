@@ -34,6 +34,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   impostor: [{ k: 'modo', nome: 'O impostor recebe', padrao: 'dica', sel: [['dica', 'Só uma dica (a categoria)'], ['palavra', 'Outra palavra parecida']] }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 20, 1] }, { k: 'voltas', nome: 'Dicas por pessoa', padrao: 2, num: [1, 3, 1] }, { k: 'impostores', nome: 'Impostores (sempre minoria)', padrao: 1, num: [1, 3, 1] }],
+  ziquizira: [{ k: 'limite', nome: 'Limite de pontos', padrao: 50, num: [20, 200, 5] }],
   ultima: [{ k: 'modo', nome: 'Modo', padrao: 'normal', sel: [['normal', 'Normal'], ['semdo', 'Sem dó']] }, { k: 'acumular', nome: 'Acumular +2 (modo normal)', padrao: 'nao', sel: [['nao', 'Não'], ['sim', 'Sim']] }, { k: 'maos', nome: 'Mãos', padrao: 1, num: [1, 10, 1] }],
   fileira: [{ k: 'times', nome: 'Times (6 ou 12 pessoas)', padrao: '2', sel: [['2', '2 times'], ['3', '3 times']] }],
   quintal: [{ k: 'meta', nome: 'Pontos para vencer (0 = pelo número de jogadores)', padrao: 0, num: [0, 80, 5] }],

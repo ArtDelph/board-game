@@ -1,0 +1,27 @@
+.zq-carta { display: grid; place-items: center; align-content: center; gap: 2px; width: 56px; height: 80px; box-sizing: border-box; padding: 3px; border: 3px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; line-height: 1; }
+.zq-carta b { font: 800 2rem/1 Fraunces, Georgia, serif; }
+.zq-carta small { font-size: .62rem; font-weight: 800; }
+.zq-carta svg { width: 40px; height: 40px; }
+.zq-carta[data-faixa=b] { background: #c9e2c0; }
+.zq-carta[data-faixa=m] { background: #ffe08a; }
+.zq-carta[data-faixa=a] { background: #f4b8a8; }
+.zq-verso { background: #1b2250; box-shadow: inset 0 0 0 3px #f7f0df; }
+.zq-centro { display: grid; gap: 10px; width: min(520px, 100%); }
+.zq-pilhas { display: flex; justify-content: center; align-items: flex-end; gap: clamp(14px, 7vw, 44px); }
+.zq-pilhas figure { display: grid; justify-items: center; gap: 6px; margin: 0; }
+.zq-pilhas figcaption { font-size: .85rem; font-weight: 700; }
+.zq-amuleto { display: grid; place-items: center; width: 56px; height: 56px; margin: 12px 0; box-sizing: border-box; border: 3px solid #1b2250; border-radius: 50%; background: #c9e2c0; font: 800 1.2rem/1 Fraunces, Georgia, serif; }
+.zq-amuleto[data-ruim] { background: #f4b8a8; }
+.zq-eu { display: grid; justify-items: center; gap: 8px; width: min(760px, 100%); font-weight: 600; }
+.zq-mao { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.zq-mao button { display: block; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; box-shadow: 0 4px 0 #1b2250; touch-action: manipulation; }
+.zq-mao button:disabled { cursor: default; opacity: .7; box-shadow: none; }
+@media (hover: hover) { .zq-mao button:hover:not(:disabled) { transform: translateY(-3px); } }
+.zq-resumo { width: min(520px, 100%); box-sizing: border-box; padding: 0 14px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; }
+.zq-resumo summary { min-height: 40px; padding: 10px 0; box-sizing: border-box; cursor: pointer; font-weight: 700; }
+.zq-resumo ul { margin: 0 0 10px; padding: 0; list-style: none; }
+.zq-resumo li { padding: 3px 0; overflow-wrap: anywhere; }
+.xr-icone .zq-carta { width: 36px; height: 50px; border-width: 2px; border-radius: 7px; padding: 1px; }
+.xr-icone .zq-carta b { font-size: 1.35rem; }
+.xr-icone .zq-carta svg { width: 26px; height: 26px; }
+.xr-icone .zq-carta small { display: none; }
