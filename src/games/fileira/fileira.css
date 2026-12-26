@@ -1,3 +1,13 @@
+/* Escolha de times (antes da partida): fluxo normal, sem nada por cima. */
+.fi-times { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; width: min(900px, 100%); }
+.fi-time { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; min-width: 0; padding: 8px; border: 2px solid #1b2250; border-bottom: 5px solid #d8432a; border-radius: 14px; background: #fffdf7; color: #1b2250; }
+.fi-time[data-time='1'] { border-bottom-color: #2b4bb5; }
+.fi-time[data-time='2'] { border-bottom-color: #f2b632; }
+.fi-time h3 { margin: 0; font-size: 1rem; text-align: center; }
+.fi-time .fs-assentos { width: 100%; justify-content: center; }
+.fi-time .fs-assentos li { max-width: 100%; min-width: 0; }
+.fi-time .fs-assentos strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fi-time .ft-btn { margin-top: auto; max-width: 100%; }
 /* Mesa sem rolagem: o tabuleiro ocupa a sobra (largura e altura) de .fi-area; nada fica por cima de outro item. */
 .fs-mesa:has(.fi-area) { display: grid; grid-template: 'topo' auto 'assentos' auto 'tab' minmax(0, 1fr) 'mao' auto 'acoes' auto / minmax(0, 1fr); justify-items: center; align-items: center; gap: 6px; padding: 0 8px 4px; }
 .fs-mesa:has(.fi-area) .fs-topo { grid-area: topo; gap: 4px; }

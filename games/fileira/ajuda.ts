@@ -1,6 +1,7 @@
 export const ajudaFileira = {
   objetivo: 'Alinhar 5 fichas do seu time na horizontal, vertical ou diagonal. Com 2 times, vence quem fechar 2 linhas; com 3 times, basta 1.',
   passos: [
+    'Antes das cartas, cada um escolhe o time (2 ou 3, se o total dividir). Quem abriu a sala pode sortear e começa a partida quando os times estiverem iguais. A vez alterna entre os times.',
     'Na sua vez, escolha uma carta da mão e ponha uma ficha numa das duas casas daquela carta. Depois você compra outra.',
     'Valetes de paus e de ouros são coringas: ficha em qualquer casa livre.',
     'Valetes de copas e de espadas tiram uma ficha adversária, menos as de linha já fechada.',

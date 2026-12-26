@@ -1,11 +1,18 @@
-import type { Game } from 'boardgame.io';
-import { INVALID_MOVE } from 'boardgame.io/core';
+import type { Ctx, Game } from 'boardgame.io';
+import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
+import { livre } from '../festa';
 import { meta } from './meta';
 import { CANTOS, LADO, TABULEIRO } from './tabuleiro';
 
 export interface Linha { time: number; casas: number[] }
 export interface FileiraState {
+  /** 'times' = cada um escolhe o time, antes das cartas. */
+  fase: 'times' | 'jogo';
   times: number;
+  /** Time de cada assento. */
+  equipe: Record<string, number>;
+  /** Ordem dos turnos, alternando os times; [] até começar. */
+  ordem: string[];
   /** Time dono da ficha em cada casa; null = vazia. */
   fichas: (number | null)[];
   linhas: Linha[];
@@ -26,7 +33,9 @@ export const TETO_TURNOS = 1500;
 
 /** Times possíveis para `n` pessoas; o primeiro é o padrão. */
 export const timesPossiveis = (n: number): number[] => [2, 3].filter((t) => n % t === 0);
-export const timeDe = (G: { times: number }, p: string) => Number(p) % G.times;
+export const timeDe = (G: Pick<FileiraState, 'equipe'>, p: string) => G.equipe[p];
+export const membros = (G: Pick<FileiraState, 'equipe'>, t: number) => Object.keys(G.equipe).filter((p) => G.equipe[p] === t).sort((a, b) => Number(a) - Number(b));
+export const timesIguais = (G: Pick<FileiraState, 'equipe' | 'times'>) => Array.from({ length: G.times }, (_, t) => membros(G, t).length).every((n) => n === Object.keys(G.equipe).length / G.times);
 export const linhasParaVencer = (times: number) => (times === 2 ? 2 : 1);
 export const ehCoringa = (c: string) => c === 'club_jack' || c === 'diamond_jack';
 export const ehTira = (c: string) => c === 'heart_jack' || c === 'spade_jack';
@@ -96,6 +105,11 @@ function encerrarVez(G: FileiraState, endTurn?: () => void) {
   endTurn?.();
 }
 
+type C = { G: FileiraState; ctx: Ctx; playerID: string; random: { Shuffle: <T>(a: T[]) => T[] } };
+/** Ajustes da etapa de times que só quem abriu a sala (assento 0) faz. */
+const dono = ({ G, playerID }: C) => G.fase === 'times' && playerID === '0';
+const distribuirTimes = (G: FileiraState, ids: string[]) => { G.equipe = Object.fromEntries(ids.map((p, i) => [p, i % G.times])); };
+
 const naMao = (G: FileiraState, p: string, carta: unknown): carta is string => typeof carta === 'string' && G.maos[p].includes(carta);
 
 export const FileiraGame: Game<FileiraState> = {
@@ -106,16 +120,48 @@ export const FileiraGame: Game<FileiraState> = {
   setup: ({ ctx, random }, setupData?: { times?: number }) => {
     const possiveis = timesPossiveis(ctx.numPlayers);
     const times = possiveis.includes(Number(setupData?.times)) ? Number(setupData!.times) : possiveis[0] ?? 2;
-    const um = ['spade', 'heart', 'club', 'diamond'].flatMap((n) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'].map((v) => `${n}_${v}`));
-    const monte = random.Shuffle([...um, ...um]);
-    const maos = Object.fromEntries(ctx.playOrder.map((p) => [p, monte.splice(0, MAO[ctx.numPlayers] ?? 3)]));
-    return { times, fichas: Array(LADO * LADO).fill(null), linhas: [], maos, monte, descarte: [], trocou: false, ultima: null, passes: 0, turnos: 0, fim: null };
+    const equipe = Object.fromEntries(ctx.playOrder.map((p, i) => [p, i % times]));
+    const maos: Record<string, string[]> = Object.fromEntries(ctx.playOrder.map((p) => [p, []]));
+    return { fase: 'times', times, equipe, ordem: [], fichas: Array(LADO * LADO).fill(null), linhas: [], maos, monte: [], descarte: [], trocou: false, ultima: null, passes: 0, turnos: 0, fim: null };
+  },
+  // As jogadas ficam todas no nível do jogo; cada uma confere a etapa.
+  phases: {
+    times: { start: true, next: 'jogo', turn: { activePlayers: ActivePlayers.ALL }, endIf: ({ G }) => G.fase === 'jogo' },
+    jogo: {
+      turn: {
+        order: { first: () => 0, next: ({ ctx }) => (ctx.playOrderPos + 1) % ctx.numPlayers, playOrder: ({ G }) => G.ordem },
+      },
+    },
   },
   moves: {
+    entrar: livre(({ G, playerID }: C, time: unknown) => {
+      if (G.fase !== 'times' || !Number.isInteger(time) || (time as number) < 0 || (time as number) >= G.times || G.equipe[playerID] === time) return INVALID_MOVE;
+      G.equipe[playerID] = time as number;
+    }),
+    numTimes: livre((c: C, t: unknown) => {
+      if (!dono(c) || t === c.G.times || !timesPossiveis(c.ctx.numPlayers).includes(t as number)) return INVALID_MOVE;
+      c.G.times = t as number;
+      distribuirTimes(c.G, c.ctx.playOrder);
+    }),
+    sortear: livre((c: C) => {
+      if (!dono(c)) return INVALID_MOVE;
+      distribuirTimes(c.G, c.random.Shuffle([...c.ctx.playOrder]));
+    }),
+    comecar: livre((c: C) => {
+      const { G, ctx, random } = c;
+      if (!dono(c) || !timesIguais(G)) return INVALID_MOVE;
+      const um = ['spade', 'heart', 'club', 'diamond'].flatMap((n) => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'].map((v) => `${n}_${v}`));
+      G.monte = random.Shuffle([...um, ...um]);
+      for (const p of ctx.playOrder) G.maos[p] = G.monte.splice(0, MAO[ctx.numPlayers] ?? 3);
+      const t = Array.from({ length: G.times }, (_, i) => membros(G, i));
+      G.ordem = t[0].flatMap((_, i) => t.map((m) => m[i]));
+      G.fase = 'jogo';
+    }),
     // client: false porque a compra depende do monte, que o navegador não vê.
     jogar: {
       client: false,
       move: ({ G, ctx, random, events }, carta: unknown, casa: unknown) => {
+        if (G.fase !== 'jogo') return INVALID_MOVE;
         const p = ctx.currentPlayer, time = timeDe(G, p);
         if (!naMao(G, p, carta) || !Number.isInteger(casa) || !alvos(G, carta, time).includes(casa as number)) return INVALID_MOVE;
         const i = casa as number, tirou = ehTira(carta);
@@ -133,7 +179,7 @@ export const FileiraGame: Game<FileiraState> = {
       client: false,
       move: ({ G, ctx, random }, carta: unknown) => {
         const p = ctx.currentPlayer;
-        if (G.trocou || !naMao(G, p, carta) || alvos(G, carta, timeDe(G, p)).length) return INVALID_MOVE;
+        if (G.fase !== 'jogo' || G.trocou || !naMao(G, p, carta) || alvos(G, carta, timeDe(G, p)).length) return INVALID_MOVE;
         largar(G, p, carta);
         comprar(G, p, (a) => random.Shuffle(a));
         G.trocou = true;
@@ -143,7 +189,7 @@ export const FileiraGame: Game<FileiraState> = {
       client: false,
       move: ({ G, ctx, events }) => {
         const p = ctx.currentPlayer, mao = G.maos[p];
-        if (mao.some((c) => alvos(G, c, timeDe(G, p)).length) || (!G.trocou && mao.length)) return INVALID_MOVE;
+        if (G.fase !== 'jogo' || mao.some((c) => alvos(G, c, timeDe(G, p)).length) || (!G.trocou && mao.length)) return INVALID_MOVE;
         G.passes++;
         encerrarVez(G, events.endTurn);
       },
