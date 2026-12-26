@@ -9,7 +9,7 @@ export type Pendente = 'destruir' | 'brecho' | 'trocar' | 'descartar' | 'ganhar'
 export interface BarracaoState {
   /** Quantas sobram de cada carta (índice = id). */
   banca: number[];
-  /** No navegador o monte e a mão alheia viram -1 (só o tamanho). */
+  /** No navegador o monte, a mão e o descarte alheios viram -1 (só o tamanho). */
   monte: Record<string, number[]>;
   mao: Record<string, number[]>;
   descarte: Record<string, number[]>;
@@ -188,7 +188,7 @@ export const BarracaoGame: Game<BarracaoState> = {
   playerView: ({ G, playerID }) => {
     const tapar = (z: Record<string, number[]>, ve: string | null) => Object.fromEntries(Object.entries(z).map(([p, l]) => [p, p === ve ? l : l.map(() => -1)]));
     // No fim tudo se revela, para o placar contar as notas.
-    return G.fim ? G : { ...G, monte: tapar(G.monte, null), mao: tapar(G.mao, playerID ?? null) };
+    return G.fim ? G : { ...G, monte: tapar(G.monte, null), mao: tapar(G.mao, playerID ?? null), descarte: tapar(G.descarte, playerID ?? null) };
   },
   endIf: ({ G, ctx }) => (G.fim ? { vencedores: vencedores(G, ctx.playOrder) } : undefined),
 };

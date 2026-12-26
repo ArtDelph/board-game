@@ -18,3 +18,5 @@ button.br-carta { cursor: pointer; touch-action: manipulation; }
 .br-texto strong { font-family: Fraunces, Georgia, serif; }
 .br-mao { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(720px, 100%); }
 .br-mao .br-carta { width: 84px; }
+/* Celular: a banca empurra o painel para fora da tela; ele gruda no rodapé da mesa, com faixa própria. */
+@media (max-width: 720px) { .br-painel { position: sticky; bottom: -16px; z-index: 1; box-sizing: border-box; padding: 8px 4px; background: #f7f0df; border-top: 2px solid #1b2250; } }
