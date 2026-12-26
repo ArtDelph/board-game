@@ -1,7 +1,7 @@
 .qt-carta { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; width: clamp(66px, 19vw, 84px); aspect-ratio: 5 / 7; box-sizing: border-box; padding: 5px 3px; border: 2px solid #1b2250; border-radius: 10px; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 .72rem/1.05 'DM Sans', sans-serif; text-align: center; }
 button.qt-carta { cursor: pointer; touch-action: manipulation; }
 button.qt-carta:disabled { cursor: default; }
-.qt-carta svg { width: 100%; min-height: 0; flex: 1; }
+.qt-carta img { width: 100%; height: 0; min-height: 0; flex: 1; object-fit: contain; }
 .qt-carta small { font-size: .7rem; font-weight: 500; }
 .qt-carta[data-par] { box-shadow: 0 3px 0 #1b2250, 0 0 0 4px #f2b632; }
 .qt-carta[data-marcada] { outline: 4px solid #d8432a; outline-offset: 1px; }
