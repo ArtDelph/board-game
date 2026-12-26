@@ -109,3 +109,8 @@ Esforço: P (até umas horas), M (cerca de um dia), G (vários dias). Ordem: val
 
 ## Já em andamento ou anotado (não recontado acima)
 A passagem da noite de 26/12 já lista otimização de `voz`, `index` (421 KB, 129 KB gz) e PNGs grandes (itens 1, 3 e 17 trazem a medida e o caminho) e a conferência dos grupos com três pessoas.
+
+## Situação dos itens 16 a 20 (26/12)
+- 16: conferido pelo roteiro do 20, na cena inicial (ver `relatorio-celular.md`).
+- 17, 18 e 20: feitos. No 18, o botão só mostra e compartilha o resumo; o placar não é zerado.
+- 19: não feito, depende do dono (chaves VAPID no Render, guardar inscrições no banco e uma dependência nova).
