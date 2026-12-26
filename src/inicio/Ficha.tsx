@@ -46,6 +46,9 @@ const TEMAS = [
 ];
 
 /** Ficha do jogo escolhido: opções da sala e o botão de criar. Painel lateral no computador, folha de baixo no celular. */
+/** Campo vazio ou inválido vale o padrão; 0 é uma escolha ("sem limite"). */
+const numero = (v: unknown, padrao: number) => (String(v).trim() === '' || !Number.isFinite(Number(v)) ? padrao : Math.round(Number(v)));
+
 export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: number; aoFechar: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { dlg.current?.showModal(); precarregar(meta.id); }, [meta.id]);
@@ -88,7 +91,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
     if (id === 'unstable') return exps.length || unModo !== 'classico' ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : undefined;
     if (id === 'unstable-oficial') return { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) };
     if (id === 'exploding-kittens') return validarEk({ baralho: ekBar, expansoes: ekExp }, n);
-    if (opcoes) return Object.fromEntries([...(id === 'stop' ? [['categorias', temasStop] as const] : []), ...opcoes.map((o) => [o.k, o.num ? Math.min(o.num[1], Math.max(o.num[0], Math.round(Number(valor(o))) || Number(o.padrao))) : valor(o)] as const)]);
+    if (opcoes) return Object.fromEntries([...(id === 'stop' ? [['categorias', temasStop] as const] : []), ...opcoes.map((o) => [o.k, o.num ? Math.min(o.num[1], Math.max(o.num[0], numero(valor(o), Number(o.padrao)))) : valor(o)] as const)]);
     return setupTurma(id, turma);
   };
   const extras = [

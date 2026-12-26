@@ -2,7 +2,7 @@ import type { BoardProps } from 'boardgame.io/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { chave } from '../../../games/festa';
 import type { ImpostorState } from '../../../games/impostor/game';
-import { Assentos, Comecar, Enviar, Mesa, nomeDe, Placar, useRelogio, useSomAoMudar } from '../festa/Mesa';
+import { Assentos, Avatar, Comecar, Enviar, Mesa, nomeDe, Placar, useRelogio, useSomAoMudar } from '../festa/Mesa';
 import './impostor.css';
 
 const TITULO = { pego: 'Pegaram o impostor!', escapou: 'O impostor escapou!', adivinhou: 'Pegaram, mas ele adivinhou a palavra!' } as const;
@@ -35,7 +35,7 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} pontos={G.pontos} ganho={G.fase === 'resultado' ? G.ganho : undefined} vez={vez}
         marca={(p) => (G.fase === 'voto' && p in G.votos ? 'votou' : G.fase === 'resultado' && G.impostores.includes(p) ? 'impostor' : null)} />
 
-      {G.fase === 'espera' && <Comecar matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
+      {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
 
       {jogando && (
         <motion.section key={G.rodada} className="im-segredo" data-imp={souImp || undefined} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}>
@@ -51,7 +51,7 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
           <p>{G.impostores.length === 1 ? 'Impostor' : 'Impostores'}: <b>{lista(G.impostores)}</b></p>
           {G.acusado ? <p>A mesa acusou {nome(G.acusado)}{G.chute ? `, que chutou "${G.chute}"` : ''}.</p> : <p>A votação empatou, ninguém foi acusado.</p>}
           <ul className="im-votos">{Object.entries(G.votos).map(([p, v]) => <li key={p}>{nome(p)} → {nome(v)}</li>)}</ul>
-          {eu && <button type="button" className="fs-btn" onClick={() => moves.proxima()}>{G.rodada >= G.rodadas ? 'Ver placar final' : 'Próxima rodada'}</button>}
+          {eu && <button type="button" className="ft-btn" onClick={() => moves.proxima()}>{G.rodada >= G.rodadas ? 'Ver placar final' : 'Próxima rodada'}</button>}
         </section>
       )}
 
@@ -60,8 +60,8 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       {G.fase === 'voto' && eu && (
         <section className="fs-cartao">
           <h3>Em quem você vota?</h3>
-          <div className="fs-btns">
-            {G.ordem.filter((p) => p !== eu).map((p) => <button key={p} type="button" className="fs-btn fs-btn--sec" aria-pressed={G.votos[eu] === p} onClick={() => moves.votar(p)}>{nome(p)}</button>)}
+          <div className="im-urna">
+            {G.ordem.filter((p) => p !== eu).map((p) => <button key={p} type="button" className="im-voto" aria-pressed={G.votos[eu] === p} onClick={() => moves.votar(p)}><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span></button>)}
           </div>
         </section>
       )}
@@ -69,8 +69,8 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       {G.fase !== 'espera' && G.fase !== 'fim' && G.dicas.length > 0 && (
         <section className="im-dicas" aria-label="Dicas">
           {G.ordem.map((p) => (
-            <div key={p} className="im-dica">
-              <small>{nome(p)}</small>
+            <div key={p} className="im-dica" data-vez={p === vez || undefined}>
+              <small><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span></small>
               <AnimatePresence initial={false}>
                 {G.dicas.filter((d) => d.p === p).map((d, i) => <motion.b key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>{d.t || '(sem dica)'}</motion.b>)}
               </AnimatePresence>

@@ -1,21 +1,23 @@
 .el-simb{width:18px;height:18px;flex:none}
-.el-dica b{font:700 1.25rem 'Fraunces',Georgia,serif;color:#1b2250}
+.el-dica b{font:800 1.7rem 'Fraunces',Georgia,serif;color:#1b2250}
 .el-times{width:min(900px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.el-time{min-width:0;padding:8px 10px;border:3px solid #1b2250;border-radius:14px;box-sizing:border-box}
-.el-time[data-time=sol]{background:#f7d372}.el-time[data-time=lua]{background:#bfd6f2}.el-time[data-vez]{box-shadow:0 0 0 3px #d8432a}
-.fs-mesa .el-time h3{display:flex;align-items:center;gap:6px;margin:0 0 6px}.el-time h3 span{margin-left:auto;font:700 1rem 'DM Sans',sans-serif}
+.el-time{min-width:0;padding:12px 14px;border:3px solid #1b2250;border-radius:18px;box-sizing:border-box;box-shadow:0 4px 0 #1b2250}
+.el-pontos{display:flex;gap:4px;margin-bottom:10px}.el-pontos i{flex:1 1 0;max-width:26px;height:9px;box-sizing:border-box;border:2px solid #1b2250;border-radius:999px;background:#fffdf7}.el-pontos i[data-cheio]{background:#1b2250}
+.el-time[data-time=sol]{background:#f7d372}.el-time[data-time=lua]{background:#bfd6f2}.el-time[data-vez]{box-shadow:0 0 0 4px #d8432a}
+.fs-mesa .el-time h3{display:flex;align-items:center;gap:6px;margin:0 0 8px}.el-time h3 span{margin-left:auto;font:700 1rem 'DM Sans',sans-serif}
 .el-time ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .el-time li{display:flex;gap:6px;align-items:center;max-width:100%;box-sizing:border-box;padding:3px 9px;border:2px solid #1b2250;border-radius:999px;background:#fffdf7;font-size:.83rem}
 .el-time li strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.el-time li[data-eu] strong{font-weight:800}
 .el-time em{font-style:normal;font-size:.72rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#1b2250;color:#fff}
 .el-grade{list-style:none;margin:0;padding:0;width:min(960px,100%);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;perspective:1200px}
-.el-carta{position:relative;width:100%;height:78px;display:grid;grid-template-rows:18px 1fr 14px;align-items:center;justify-items:center;padding:4px;box-sizing:border-box;border:2px solid #1b2250;border-radius:10px;background:#fffdf7;color:#1b2250;box-shadow:0 3px 0 #1b2250;cursor:pointer;touch-action:manipulation}
+.el-carta{position:relative;width:100%;height:clamp(62px,9dvh,92px);display:grid;grid-template-rows:18px 1fr 14px;align-items:center;justify-items:center;padding:4px;box-sizing:border-box;border:2px solid #1b2250;border-radius:12px;background:#fffdf7;color:#1b2250;box-shadow:0 4px 0 #1b2250;cursor:pointer;touch-action:manipulation}
 .el-carta:disabled{cursor:default}
-.el-carta b{grid-row:2;font:700 clamp(.72rem,2.9vw,1.02rem)/1.1 'DM Sans',sans-serif;max-width:100%;overflow-wrap:anywhere}
+.el-carta b{grid-row:2;font:700 clamp(.74rem,2.9vw,1.18rem)/1.1 'Fraunces',Georgia,serif;max-width:100%;overflow-wrap:anywhere}
 .el-carta .el-simb{grid-row:1;justify-self:end;width:16px;height:16px}
 .el-carta small{grid-row:3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem;font-weight:700}
 .el-carta[data-cor=sol]{background:#f7d372}.el-carta[data-cor=lua]{background:#bfd6f2}.el-carta[data-cor=nada]{background:#e6dcc8}.el-carta[data-cor=eclipse]{background:#1b2250;color:#fffdf7}
-.el-carta[data-aberta]{box-shadow:none}.el-carta[data-aberta] b{text-decoration:line-through;opacity:.75}
+.el-carta[data-aberta]{box-shadow:none;border-style:dashed}.el-carta[data-aberta] b{text-decoration:line-through}
+@media (hover:hover){.el-carta:hover:not(:disabled){background:#ffe6a6}}
 .el-carta[data-minha]{outline:4px solid #d8432a;outline-offset:-2px}
 .el-hist ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}.el-hist li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.el-hist li span{color:#4a5076;font-size:.88rem}
-@media (max-width:640px){.el-grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.el-carta{height:70px}}
+@media (max-width:640px){.el-grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.el-carta{height:74px;border-radius:10px}.el-time{padding:9px 10px;border-radius:14px}}

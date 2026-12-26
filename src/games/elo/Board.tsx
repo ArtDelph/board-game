@@ -28,7 +28,7 @@ function DarDica({ G, onDar }: { G: EloState; onDar: (t: string, n: number) => v
     <form className="fs-form" onSubmit={(e) => { e.preventDefault(); if (t.trim() && !erro) onDar(t.trim(), n); }}>
       <input value={t} maxLength={24} autoFocus autoComplete="off" aria-label="Dica de uma palavra" placeholder="Dica de uma palavra" onChange={(e) => setT(e.target.value)} />
       <select value={n} aria-label="Quantas cartas a dica liga" onChange={(e) => setN(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6, 7, 8].map((x) => <option key={x} value={x}>{x} {x === 1 ? 'carta' : 'cartas'}</option>)}</select>
-      <button type="submit" className="fs-btn" disabled={!t.trim() || !!erro}>Dar dica</button>
+      <button type="submit" className="ft-btn" disabled={!t.trim() || !!erro}>Dar dica</button>
       {erro && <p className="fs-erro" role="alert">{erro}</p>}
     </form>
   );
@@ -56,6 +56,7 @@ export function EloBoard({ G, moves, playerID: eu, matchData }: BoardProps<EloSt
   const equipe = (t: Time) => (
     <section key={t} className="el-time" data-time={t} data-vez={(!espera && G.fase !== 'fim' && G.vez === t) || undefined}>
       <h3><Simbolo cor={t} /> {NOME[t]} <span>{achadas(G, t)}/{alvo(t)}</span></h3>
+      <div className="el-pontos" aria-hidden="true">{Array.from({ length: alvo(t) }, (_, k) => <i key={k} data-cheio={k < achadas(G, t) || undefined} />)}</div>
       <ul>
         {membros(G, t).map((p) => <li key={p} data-assento={p} data-eu={p === eu || undefined}><strong>{nome(p)}</strong>{G.guias[t] === p && <em>guia</em>}</li>)}
       </ul>
@@ -70,11 +71,11 @@ export function EloBoard({ G, moves, playerID: eu, matchData }: BoardProps<EloSt
         <>
           {eu && (
             <div className="fs-btns">
-              <button type="button" className="fs-btn fs-btn--sec" disabled={membros(G, meu!).length <= 1} onClick={() => moves.trocarTime()}>Ir para {meu === 'sol' ? 'a Lua' : 'o Sol'}</button>
-              <button type="button" className="fs-btn fs-btn--sec" disabled={souGuia} onClick={() => moves.serGuia()}>{souGuia ? 'Você é o guia' : 'Quero ser o guia'}</button>
+              <button type="button" className="ft-btn ft-btn--sec" disabled={membros(G, meu!).length <= 1} onClick={() => moves.trocarTime()}>Ir para {meu === 'sol' ? 'a Lua' : 'o Sol'}</button>
+              <button type="button" className="ft-btn ft-btn--sec" disabled={souGuia} onClick={() => moves.serGuia()}>{souGuia ? 'Você é o guia' : 'Quero ser o guia'}</button>
             </div>
           )}
-          <Comecar matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto="Só os guias veem a cor das cartas. Sua equipe precisa achar todas as dela sem abrir o Eclipse." impede={membros(G, 'sol').length < 2 || membros(G, 'lua').length < 2 ? 'Cada equipe precisa de pelo menos 2 pessoas' : null} />
+          <Comecar arte="elo" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto="Só os guias veem a cor das cartas. Sua equipe precisa achar todas as dela sem abrir o Eclipse." impede={membros(G, 'sol').length < 2 || membros(G, 'lua').length < 2 ? 'Cada equipe precisa de pelo menos 2 pessoas' : null} />
         </>
       )}
 
@@ -83,8 +84,8 @@ export function EloBoard({ G, moves, playerID: eu, matchData }: BoardProps<EloSt
           {G.fase === 'dica' && souGuia && meu === G.vez && <section className="fs-cartao"><DarDica key={G.historico.length} G={G} onDar={(t, n) => moves.dica(t, n)} /></section>}
           {palpito && (
             <div className="fs-btns">
-              <button type="button" className="fs-btn" disabled={marcada === undefined} onClick={() => moves.abrir(marcada)}>{marcada === undefined ? 'Toque numa carta' : `Abrir "${G.cartas[marcada].t}"`}</button>
-              <button type="button" className="fs-btn fs-btn--sec" disabled={G.abriu === 0} title={G.abriu === 0 ? 'Abra pelo menos uma carta antes' : undefined} onClick={() => moves.passar()}>Parar por aqui</button>
+              <button type="button" className="ft-btn" disabled={marcada === undefined} onClick={() => moves.abrir(marcada)}>{marcada === undefined ? 'Toque numa carta' : `Abrir "${G.cartas[marcada].t}"`}</button>
+              <button type="button" className="ft-btn ft-btn--sec" disabled={G.abriu === 0} title={G.abriu === 0 ? 'Abra pelo menos uma carta antes' : undefined} onClick={() => moves.passar()}>Parar por aqui</button>
             </div>
           )}
           <ul className="el-grade" aria-label="Cartas">

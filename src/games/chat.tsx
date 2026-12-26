@@ -3,6 +3,7 @@ import { catalogo } from '../../games/metas';
 import { FimDeJogo, QuemCaiu, Revanche, SalaDeEspera, SuaVez, TelaAcesa, type Jogador } from './mesa';
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { corValida } from '../prefs';
+import { vezNaFesta } from '../../games/festa';
 import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
 
@@ -157,7 +158,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
             Reconectando… sua partida está salva
           </div>
         )}
-        {eu !== null && <SuaVez minha={!acabou && (jogo in FRASES ? vezNoTruco(props.G, eu) : !!props.isActive)} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
+        {eu !== null && <SuaVez minha={!acabou && (jogo in FRASES ? vezNoTruco(props.G, eu) : vezNaFesta(jogo, props.G, eu) ?? !!props.isActive)} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
         {!acabou && <TelaAcesa />}
         {regras && <ComoJogar jogo={jogo} nome={catalogo.find((g) => g.meta.id === jogo)?.meta.nome ?? ''} aoFechar={() => setRegras(false)} />}
         {eu !== null && props.matchID && !grupo && !acabou && !regras && <SalaDeEspera jogadores={jogadores} jogo={jogo} match={props.matchID} eu={eu} />}

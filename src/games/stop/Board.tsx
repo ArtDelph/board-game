@@ -25,7 +25,7 @@ function Folha({ G, eu, moves, seg }: { G: StopState; eu: string; moves: BoardPr
             onKeyDown={(e) => { if (e.key !== 'Enter') return; const l = [...e.currentTarget.form!.querySelectorAll('input')]; l[l.indexOf(e.currentTarget) + 1]?.focus(); }} />
         </label>
       ))}
-      {G.fase === 'escrever' && <button type="button" className="fs-btn fs-btn--verm st-stop" disabled={!ok.every(Boolean)} onClick={() => { mandar(); moves.parar(); }}>STOP!</button>}
+      {G.fase === 'escrever' && <button type="button" className="ft-btn ft-btn--verm st-stop" disabled={!ok.every(Boolean)} onClick={() => { mandar(); moves.parar(); }}>STOP!</button>}
     </form>
   );
 }
@@ -49,13 +49,13 @@ export function StopBoard({ G, moves, playerID: eu, matchData }: BoardProps<Stop
     <Mesa titulo="Stop" status={status} seg={seg} extra={G.rodada ? `Rodada ${G.rodada} de ${G.rodadas}` : undefined}>
       <Assentos ids={ids} nome={nome} eu={eu} pontos={G.pontos} marca={(p) => (escrevendo ? `${G.feitas[p]}/${G.categorias.length}` : G.fase === 'votar' && G.pronto.includes(p) ? 'pronto' : null)} />
 
-      {G.fase === 'espera' && <Comecar matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={`Uma letra, ${G.categorias.length} categorias: ${G.categorias.join(', ')}.`} />}
+      {G.fase === 'espera' && <Comecar arte="stop" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={`Uma letra, ${G.categorias.length} categorias: ${G.categorias.join(', ')}.`} />}
 
       {escrevendo && (
-        <>
+        <div className="st-jogo">
           <motion.div key={G.letra} className="st-letra" initial={{ scale: 0.4, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.35, duration: 0.6 }} aria-label={`Letra ${G.letra}`}>{G.letra}</motion.div>
           {eu ? <Folha key={G.rodada} G={G} eu={eu} moves={moves} seg={seg} /> : <p className="fs-mudo">As respostas aparecem na conferência.</p>}
-        </>
+        </div>
       )}
 
       {G.fase === 'votar' && (
@@ -74,7 +74,7 @@ export function StopBoard({ G, moves, playerID: eu, matchData }: BoardProps<Stop
               );
             })}
           </ul>
-          {eu && <button type="button" className="fs-btn" disabled={G.pronto.includes(eu)} onClick={() => moves.pronto(G.cat)}>{G.pronto.includes(eu) ? 'Esperando os outros' : 'Conferi'}</button>}
+          {eu && <button type="button" className="ft-btn" disabled={G.pronto.includes(eu)} onClick={() => moves.pronto(G.cat)}>{G.pronto.includes(eu) ? 'Esperando os outros' : 'Conferi'}</button>}
         </section>
       )}
 
@@ -89,7 +89,7 @@ export function StopBoard({ G, moves, playerID: eu, matchData }: BoardProps<Stop
               ))}</tbody>
             </table>
           </div>
-          {eu && <button type="button" className="fs-btn" onClick={() => moves.proxima()}>{G.rodada >= G.rodadas ? 'Ver placar final' : 'Próxima rodada'}</button>}
+          {eu && <button type="button" className="ft-btn" onClick={() => moves.proxima()}>{G.rodada >= G.rodadas ? 'Ver placar final' : 'Próxima rodada'}</button>}
         </section>
       )}
       {G.fase === 'fim' && <Placar pontos={G.pontos} nome={nome} />}

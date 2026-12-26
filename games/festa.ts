@@ -37,6 +37,15 @@ export const acabou = (G: ComRelogio) => G.fim !== null && Date.now() >= G.fim;
 /** Todos agem ao mesmo tempo: roda só no servidor e não descarta jogada que chegou junto com outra. `redact`: não vai no histórico dos outros. */
 export const livre = (move: unknown, redact = false) => ({ move: move as any, client: false as const, ignoreStaleStateID: true, redact });
 
+/** Todos ficam ativos o tempo todo nos jogos de festa; aqui, se a mesa espera por `eu` (som e título "Sua vez"). null = não é jogo de festa. */
+export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
+  if (jogo === 'impostor') return (G.fase === 'dicas' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'voto' && !(eu in G.votos)) || (G.fase === 'chute' && G.acusado === eu);
+  if (jogo === 'stop') return G.fase === 'escrever' || (G.fase === 'votar' && !G.pronto.includes(eu));
+  if (jogo === 'elo') return G.times[eu] === G.vez && (G.fase === 'dica' ? G.guias[G.vez] === eu : G.fase === 'palpite' && G.guias[G.vez] !== eu);
+  if (jogo === 'rabisco') return G.fase === 'escolher' && G.artista === eu;
+  return null;
+}
+
 export const lideres = (pontos: Record<string, number>) => {
   const max = Math.max(...Object.values(pontos));
   return Object.keys(pontos).filter((p) => pontos[p] === max);

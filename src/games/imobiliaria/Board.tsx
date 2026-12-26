@@ -132,7 +132,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
 
         <section className="im-jogadores" aria-label="Jogadores">
           {ordem.map((p) => (
-            <article key={p} data-assento={p} className="im-assento" data-vez={(!acabou && G.vez === p) || undefined} data-falido={G.jog[p].falido || undefined}>
+            <article key={p} data-assento={p} className="im-assento" data-vez={(!acabou && G.vez === p) || undefined} data-falido={G.jog[p].falido || undefined} style={{ '--cor': corDe(p) } as React.CSSProperties}>
               <Peao p={p} /><strong>{p === eu ? 'Você' : nome(p)}</strong>
               <b>{G.jog[p].falido ? 'Faliu' : <motion.span key={G.jog[p].din} className="im-din" initial={{ scale: 1.18 }} animate={{ scale: 1 }}>{reais(G.jog[p].din)}</motion.span>}</b>
               <small>{lugaresDe(G, p).length} lugares{G.jog[p].preso ? ' · preso' : ''}{G.jog[p].livres.length ? ` · ${G.jog[p].livres.length} carta` : ''}</small>
@@ -157,6 +157,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
         </section>
 
         <section className="im-painel" aria-label="Suas ações">
+          {G.carta && ficha !== null && <p className="im-aviso"><b>Sorte ou Azar</b><br />{CARTAS[G.carta.id].txt}</p>}
           {G.leilao && <p className="im-aviso"><b>Leilão: {CASAS[G.leilao.casa].nome}</b><br />{G.leilao.lider ? `${nome(G.leilao.lider)} lidera com ${reais(G.leilao.lance)}` : 'Sem lances ainda'}</p>}
           {G.troca && <VerTroca G={G} troca={G.troca} nome={nome} />}
           {trocando && eu && minha && podePropor(G, eu) && outrosVivos.length > 0

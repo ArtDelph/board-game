@@ -47,9 +47,10 @@ export function Tabuleiro({ G, destinos, eu, onIr, nomeDoPeao }: { G: DetetiveSt
       {CORREDOR.map((c) => {
         const x = c % LADO, y = Math.floor(c / LADO), seta = setas.get(c), dentro = em(c);
         const conteudo = dentro.length ? dentro : seta ? <span className="det-seta" aria-hidden="true">{seta}</span> : null;
+        const xadrez = (x + y) % 2 ? '' : undefined;
         return pode.has(c)
-          ? <button key={c} type="button" className="det-casa" data-porta={!!seta || undefined} data-vai style={area(x, y)} onClick={() => onIr(c)} aria-label={`Andar até a coluna ${x + 1}, linha ${y + 1}${seta ? ', em frente a uma porta' : ''}`}>{conteudo}</button>
-          : <span key={c} className="det-casa" data-porta={!!seta || undefined} style={area(x, y)}>{conteudo}</span>;
+          ? <button key={c} type="button" className="det-casa" data-escura={xadrez} data-porta={!!seta || undefined} data-vai style={area(x, y)} onClick={() => onIr(c)} aria-label={`Andar até a coluna ${x + 1}, linha ${y + 1}${seta ? ', em frente a uma porta' : ''}`}>{conteudo}</button>
+          : <span key={c} className="det-casa" data-escura={xadrez} data-porta={!!seta || undefined} style={area(x, y)}>{conteudo}</span>;
       })}
     </motion.div>
   );

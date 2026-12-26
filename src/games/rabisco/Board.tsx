@@ -26,11 +26,11 @@ export function RabiscoBoard({ G, moves, playerID: eu, matchData }: BoardProps<R
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} pontos={G.pontos} ganho={G.ganho} vez={G.fase === 'espera' || G.fase === 'fim' ? null : G.artista}
         marca={(p) => (G.fase === 'desenhar' || G.fase === 'revelar' ? (p === G.artista ? 'artista' : G.acertos.includes(p) ? 'acertou' : null) : null)} />
 
-      {G.fase === 'espera' && <Comecar matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto="Um desenha, os outros adivinham. Quem acerta antes ganha mais pontos. Vale desenhar, não vale escrever." />}
+      {G.fase === 'espera' && <Comecar arte="rabisco" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto="Um desenha, os outros adivinham. Quem acerta antes ganha mais pontos. Vale desenhar, não vale escrever." />}
 
       {G.fase === 'escolher' && (
         <section className="fs-cartao">
-          {artista ? <div className="fs-btns">{G.opcoes.map((o, i) => <button key={o} type="button" className="fs-btn" onClick={() => moves.escolher(i)}>{o}</button>)}</div> : <p>Já já começa o desenho…</p>}
+          {artista ? <div className="fs-btns">{G.opcoes.map((o, i) => <button key={o} type="button" className="ft-btn" onClick={() => moves.escolher(i)}>{o}</button>)}</div> : <p>Já já começa o desenho…</p>}
         </section>
       )}
 
@@ -49,7 +49,7 @@ export function RabiscoBoard({ G, moves, playerID: eu, matchData }: BoardProps<R
               {G.palpites.map((x, i) => <li key={i}><b>{nome(x.p)}:</b> {x.t}</li>)}
               {!G.palpites.length && <li className="fs-mudo">Os palpites errados aparecem aqui.</li>}
             </ul>
-            {G.fase === 'revelar' && eu && <button type="button" className="fs-btn" onClick={() => moves.proxima()}>{G.vez >= G.total ? 'Ver placar final' : 'Próximo desenho'}</button>}
+            {G.fase === 'revelar' && eu && <button type="button" className="ft-btn" onClick={() => moves.proxima()}>{G.vez >= G.total ? 'Ver placar final' : 'Próximo desenho'}</button>}
           </div>
         </div>
       )}

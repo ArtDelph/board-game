@@ -48,7 +48,23 @@ export function useSomAoMudar(chave: string | number, som: NomeSom | null) {
   }, [chave]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+/** Cor de papel de cada assento (sempre com texto azul por cima). */
+const PAPEIS = ['#f4b8a8', '#bfd6f2', '#c9e2c0', '#ffe08a', '#e0cbea', '#f6d0a0', '#b9e3dd', '#f7c6d9', '#d9dfa6', '#cfc8f0', '#e8cdb4', '#d5d9e6'];
+export const Avatar = ({ p, nome }: { p: string; nome: string }) => <i className="fs-avatar" style={{ background: PAPEIS[Number(p) % PAPEIS.length] }} aria-hidden="true">{[...nome.trim()][0]?.toUpperCase() ?? '?'}</i>;
+
+const ARTES: Record<string, ReactNode> = {
+  impostor: <><path d="M14 34q34-14 68 0-1 34-22 34-8 0-12-10-4 10-12 10-21 0-22-34z" fill="#d8432a" /><path d="M25 44q9-7 17 2-9 7-17-2zM54 46q8-9 17-2-8 9-17 2z" fill="#fffdf7" /><path d="M48 20v-9M32 22l-5-8M64 22l5-8" /></>,
+  stop: <><path d="M34 8h28l20 20v28L62 76H34L14 56V28z" fill="#d8432a" /><path d="M38 58V36M45 56V26M52 56V26M59 58V32M38 52q-6-8-10-5 3 14 12 20h12q8-3 7-15" stroke="#fffdf7" strokeWidth="5" /></>,
+  elo: <><circle cx="34" cy="42" r="21" fill="#f2b632" /><circle cx="62" cy="42" r="21" fill="#bfd6f2" /><path d="M48 27a21 21 0 0 1 0 30 21 21 0 0 1 0-30z" fill="#1b2250" /></>,
+  rabisco: <><path d="M12 62q12-22 22-8t18-6 14 8" stroke="#d8432a" strokeWidth="5" /><path d="M46 46l28-34 11 9-28 34-14 5z" fill="#f2b632" /><path d="M46 46l11 9M68 19l11 9" /></>,
+};
+const Arte = ({ jogo }: { jogo: string }) => <svg className="fs-arte" viewBox="0 0 96 84" fill="none" stroke="#1b2250" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ARTES[jogo]}</svg>;
+
 export function Mesa({ titulo, status, seg, extra, children }: { titulo: string; status: string; seg?: number | null; extra?: ReactNode; children: ReactNode }) {
+  // A barra enche quando o relógio salta para cima (etapa nova).
+  const relogio = useRef({ total: 1, ant: -1 });
+  if (seg != null && seg > relogio.current.ant) relogio.current.total = Math.max(1, seg);
+  relogio.current.ant = seg ?? -1;
   return (
     <MotionConfig reducedMotion="user">
       <div className="fs-mesa">
@@ -58,6 +74,7 @@ export function Mesa({ titulo, status, seg, extra, children }: { titulo: string;
             <p className="fs-status" role="status" aria-live="polite">{status}</p>
             {seg != null && <span className="fs-seg" data-fim={seg <= 10 || undefined} role="timer" aria-label={`${seg} segundos`}>{seg}s</span>}
           </div>
+          {seg != null && <span className="fs-barra" data-fim={seg <= 10 || undefined} aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, seg / relogio.current.total)})` }} /></span>}
           {extra && <p className="fs-extra">{extra}</p>}
         </header>
         {children}
@@ -74,7 +91,7 @@ export function Assentos({ ids, nome, eu, pontos, ganho, marca, vez }: { ids: st
         const m = marca?.(p);
         return (
           <li key={p} data-assento={p} data-eu={p === eu || undefined} data-vez={p === vez || undefined}>
-            <strong>{nome(p)}</strong>
+            <Avatar p={p} nome={nome(p)} /><strong>{nome(p)}</strong>
             {pontos && <span>{pontos[p]}{ganho?.[p] ? <b> +{ganho[p]}</b> : null}</span>}
             {m && <em>{m}</em>}
           </li>
@@ -85,13 +102,14 @@ export function Assentos({ ids, nome, eu, pontos, ganho, marca, vez }: { ids: st
 }
 
 /** Antes de começar: o tempo só corre depois que alguém aperta, com a mesa completa. */
-export function Comecar({ matchData, eu, onClick, texto, impede }: { matchData: MatchData; eu?: string | null; onClick: () => void; texto: string; impede?: string | null }) {
+export function Comecar({ matchData, eu, onClick, texto, impede, arte }: { arte: string; matchData: MatchData; eu?: string | null; onClick: () => void; texto: string; impede?: string | null }) {
   const faltam = matchData?.filter((m) => !m.name).length ?? 0;
   const aviso = faltam ? (faltam === 1 ? 'Falta 1 pessoa entrar' : `Faltam ${faltam} pessoas entrarem`) : impede;
   return (
     <section className="fs-cartao fs-comecar">
+      <Arte jogo={arte} />
       <p>{texto}</p>
-      {eu != null && <button type="button" className="fs-btn" disabled={!!aviso} onClick={onClick}>Começar</button>}
+      {eu != null && <button type="button" className="ft-btn" disabled={!!aviso} onClick={onClick}>Começar</button>}
       {aviso && <p className="fs-mudo">{aviso}</p>}
     </section>
   );
@@ -105,7 +123,7 @@ export function Placar({ pontos, nome }: { pontos: Record<string, number>; nome:
       <ol className="fs-placar">
         {l.map(([p, v], i) => (
           <motion.li key={p} data-lider={v === l[0][1] || undefined} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-            <strong>{nome(p)}</strong><span>{v} {v === 1 ? 'ponto' : 'pontos'}</span>
+            <em>{l.findIndex((x) => x[1] === v) + 1}º</em><Avatar p={p} nome={nome(p)} /><strong>{nome(p)}</strong><span>{v} {v === 1 ? 'ponto' : 'pontos'}</span>
           </motion.li>
         ))}
       </ol>
@@ -120,7 +138,7 @@ export function Enviar({ rotulo, botao, max, valida, onEnviar, foco }: { rotulo:
   return (
     <form className="fs-form" onSubmit={(e) => { e.preventDefault(); if (!t.trim() || erro) return; onEnviar(t.trim()); setT(''); }}>
       <input value={t} maxLength={max} aria-label={rotulo} placeholder={rotulo} autoComplete="off" autoCapitalize="off" enterKeyHint="send" autoFocus={foco} onChange={(e) => setT(e.target.value)} />
-      <button type="submit" className="fs-btn" disabled={!t.trim() || !!erro}>{botao}</button>
+      <button type="submit" className="ft-btn" disabled={!t.trim() || !!erro}>{botao}</button>
       {erro && <p className="fs-erro" role="alert">{erro}</p>}
     </form>
   );

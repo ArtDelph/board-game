@@ -3,6 +3,7 @@ import { jogosServidor } from './jogos';
 import { rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
 import { rotasContas, usuarioDe } from './contas';
+import { Entrega } from './entrega';
 import { PgStorage, PAUSA_MAX } from './storage';
 import { iniciarDb, ok, sb } from './db';
 import { rotasPausa } from './pausa';
@@ -33,7 +34,7 @@ const server = Server({
   origins,
   db: storage,
   // Proxy do Render: ping frequente mantem o websocket vivo; timeout folgado tolera aba em segundo plano/rede ruim.
-  transport: new SocketIO({ socketOpts: { pingInterval: 20000, pingTimeout: 40000, cors: { origin: origins, credentials: true }, transports: ['websocket', 'polling'] } as any }),
+  transport: new SocketIO({ pubSub: new Entrega() as any, socketOpts: { pingInterval: 20000, pingTimeout: 40000, cors: { origin: origins, credentials: true }, transports: ['websocket', 'polling'] } as any }),
 });
 
 // Leve (sem banco): usado pelo healthCheck do Render, pelo front (acordar) e por ping externo.

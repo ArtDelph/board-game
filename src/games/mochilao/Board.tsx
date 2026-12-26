@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { MAX_PROPOSTAS, cobranca, ofertaValida, patrimonio, podeObra, posses, type MochilaoState, type Oferta } from '../../../games/mochilao/game';
@@ -27,7 +27,10 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   const [foco, setFoco] = useState<number | null>(null);
   const [negocio, setNegocio] = useState<Oferta | null>(null);
+  // Separado do valor: com o campo em branco (0) não dá para saber o lado pelo sinal.
+  const [pedindo, setPedindo] = useState(false);
   const atual = ctx.currentPlayer;
+  useEffect(() => { setNegocio(null); setPedindo(false); }, [atual]);
   const minha = eu === atual && !ctx.gameover && !G.oferta;
   const livre = minha && (G.etapa === 'rolar' || G.etapa === 'livre');
   const aqui = G.casa[atual];
@@ -59,7 +62,7 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mo-mesa">
+      <motion.div className="mo-mesa" layoutScroll>
         <header className="mo-topo">
           <h2>Mochilão</h2>
           <p className="mo-status" role="status" aria-live="polite" data-minha={minha || undefined}>{status}</p>
@@ -83,16 +86,16 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             return (
               <button key={i} type="button" className="mo-casa" style={{ ...lugar(i), '--cor': corCasa(i), '--dono': d ? cor(d) : 'transparent' } as CSSProperties}
                 data-canto={i % 8 === 0 || undefined} data-foco={ver === i || undefined} data-alvo={podeIr || undefined}
-                aria-label={`${c.nome}${d ? `, de ${nome(d)}` : ''}${quem.length ? `, aqui: ${quem.map(nome).join(', ')}` : ''}`} onClick={() => setFoco(i)}>
+                aria-label={`${c.nome}${d ? `, de ${nome(d)}` : ''}${quem.length ? `, aqui: ${quem.map(nome).join(', ')}` : ''}`} onClick={() => { if (podeIr && G.etapa === 'escolher') { setFoco(null); moves.viajar(alvos.indexOf(i)); } else setFoco(i); }}>
                 <span className="mo-faixa">{'●'.repeat(G.nivel[i])}</span>
-                <span className="mo-icone"><Icone i={i} /></span>
+                {FOTOS[c.nome] ? <img className="mo-mini" src={FOTOS[c.nome].src} alt="" decoding="async" draggable={false} /> : <span className="mo-icone"><Icone i={i} /></span>}
                 <span className="mo-nome">{c.nome}</span>
-                <span className="mo-pinos">{quem.map((p) => <motion.i key={p} layoutId={`pino-${p}`} style={{ background: cor(p) }} transition={{ type: 'spring', stiffness: 180, damping: 24 }} />)}</span>
+                <span className="mo-pinos">{quem.map((p) => <motion.i key={p} layoutId={`pino-${p}`} data-vez={p === atual || undefined} style={{ background: cor(p) }} transition={{ type: 'spring', stiffness: 180, damping: 24 }} />)}</span>
               </button>
             );
           })}
           <div className="mo-centro">
-            <small>Rodada {G.rodada} de {G.limite}</small>
+            <small className="mo-rodada">Rodada {G.rodada} de {G.limite}</small>
             {G.dados
               ? <motion.div key={G.dados.join() + atual + G.rodada} className="mo-dados" initial={{ rotate: -25, scale: 0.6 }} animate={{ rotate: 0, scale: 1 }}><Dado v={G.dados[0]} /><Dado v={G.dados[1]} /></motion.div>
               : <p className="mo-lema">Cinco regiões,<br />uma mochila</p>}
@@ -141,12 +144,12 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           {eu && <div className="mo-cartao">
             <strong>Seus bens</strong>
             <div className="mo-bens">{posses(G, eu).map((i) => <button key={i} type="button" aria-pressed={ver === i} onClick={() => setFoco(i)}><i style={{ background: corCasa(i) }} />{CASAS[i].nome}{'●'.repeat(G.nivel[i])}</button>)}{!posses(G, eu).length && <small>Nenhum destino ainda.</small>}</div>
-            {livre && !negocio && parceiros.length > 0 && <button type="button" className="mo-btn mo-btn--sec" disabled={G.propostas >= MAX_PROPOSTAS} title="Troque destinos, transportes e dinheiro" onClick={() => setNegocio({ de: eu, para: parceiros[0], dou: [], quero: [], dinheiro: 0 })}>Negociar</button>}
+            {livre && !negocio && parceiros.length > 0 && <button type="button" className="mo-btn mo-btn--sec" disabled={G.propostas >= MAX_PROPOSTAS} title="Troque destinos, transportes e dinheiro" onClick={() => { setPedindo(false); setNegocio({ de: eu, para: parceiros[0], dou: [], quero: [], dinheiro: 0 }); }}>Negociar</button>}
             {livre && negocio && <form className="mo-negocio" onSubmit={(e) => { e.preventDefault(); moves.propor(negocio.para, negocio.dou, negocio.quero, negocio.dinheiro); setNegocio(null); }}>
               <label>Com quem <select value={negocio.para} onChange={(e) => setNegocio({ ...negocio, para: e.target.value, quero: [] })}>{parceiros.map((p) => <option key={p} value={p}>{nome(p)}</option>)}</select></label>
               {escolhas('dou', eu)}{escolhas('quero', negocio.para)}
-              <label>Dinheiro <select value={negocio.dinheiro < 0 ? 'peco' : 'pago'} onChange={(e) => setNegocio({ ...negocio, dinheiro: Math.abs(negocio.dinheiro) * (e.target.value === 'peco' ? -1 : 1) || (e.target.value === 'peco' ? -10 : 0) })}><option value="pago">Eu pago</option><option value="peco">Eu peço</option></select>
-                <input type="number" inputMode="numeric" aria-label="Valor" min={0} step={1} value={Math.abs(negocio.dinheiro)} onChange={(e) => setNegocio({ ...negocio, dinheiro: Math.abs(Math.trunc(Number(e.target.value) || 0)) * (negocio.dinheiro < 0 ? -1 : 1) })} /></label>
+              <label>Dinheiro <select value={pedindo ? 'peco' : 'pago'} onChange={(e) => { const p = e.target.value === 'peco'; setPedindo(p); setNegocio({ ...negocio, dinheiro: Math.abs(negocio.dinheiro) * (p ? -1 : 1) || 0 }); }}><option value="pago">Eu pago</option><option value="peco">Eu peço</option></select>
+                <input type="number" inputMode="numeric" aria-label="Valor" min={0} step={1} value={Math.abs(negocio.dinheiro) || ''} placeholder="0" onChange={(e) => setNegocio({ ...negocio, dinheiro: Math.abs(Math.trunc(Number(e.target.value) || 0)) * (pedindo ? -1 : 1) || 0 })} /></label>
               <div className="mo-acoes"><button type="submit" className="mo-btn" disabled={!ofertaValida(G, negocio)}>Enviar proposta</button><button type="button" className="mo-btn mo-btn--sec" onClick={() => setNegocio(null)}>Cancelar</button></div>
             </form>}
           </div>}
@@ -163,7 +166,7 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             </div>
           </div>
         )}
-      </div>
+      </motion.div>
     </MotionConfig>
   );
 }

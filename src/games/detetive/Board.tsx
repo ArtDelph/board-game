@@ -3,7 +3,7 @@ import { MotionConfig, motion } from 'motion/react';
 import type { BoardProps } from 'boardgame.io/react';
 import { destinos as calcular, lugarDe, podeSugerir, respostas, type DetetiveState } from '../../../games/detetive/game';
 import { CARTAS, COMODOS, PASSAGEM, SUSPEITOS, frase, noComodo, salaDe } from '../../../games/detetive/regras';
-import { CORES, Carta, Dado, Desenho } from '../../../assets/detetive';
+import { Carta, Dado, Desenho, Peao } from '../../../assets/detetive';
 import { Bloco } from './Bloco';
 import { Tabuleiro } from './Tabuleiro';
 import { useSomDetetive } from './useSomDetetive';
@@ -70,8 +70,9 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
   const ordem = [...ctx.playOrder.slice(base), ...ctx.playOrder.slice(0, base)];
   const assento = (p: string) => (
     <article key={p} data-assento={p} className="det-assento" data-vez={(!fim && ctx.currentPlayer === p) || undefined} data-fora={G.fora[p] || undefined}>
+      <span className="det-ava"><Peao suspeito={G.peao[p]} /></span>
       <strong>{p === eu ? 'Você' : nome(p)}</strong>
-      <small><i className="det-cor" style={{ background: CORES[G.peao[p]] }} />{SUSPEITOS[G.peao[p]]}</small>
+      <small>{SUSPEITOS[G.peao[p]]}</small>
       <small>{G.mao[p].length} cartas{G.fora[p] ? ' · fora do caso' : ''}</small>
     </article>
   );
