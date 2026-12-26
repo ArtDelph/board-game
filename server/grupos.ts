@@ -161,7 +161,8 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
   const grupoDaSala = (match: string) => [...grupos.values()].find((g) => g.de === match);
   router.get('/sala/:match/grupo', (ctx) => {
     const g = grupoDaSala(ctx.params.match);
-    ctx.body = g ? { id: g.id, nomes: g.membros.map((m) => m.nome) } : { id: null, nomes: [] };
+    // Sem o id: com ele qualquer um entraria por /grupo/:id/entrar. Quem tem cadeira o recebe no POST.
+    ctx.body = { nomes: g?.membros.map((m) => m.nome) ?? [] };
   });
   router.post('/sala/:match/grupo', (ctx) => {
     const p = salaDe(ctx.params.match)?.players[q(ctx, 'playerID')];

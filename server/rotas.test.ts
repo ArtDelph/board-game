@@ -94,7 +94,12 @@ it('sala avulsa vira um grupo só, e só para quem estava nela', async () => {
   expect(a.id).toBeTruthy();
   expect(await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'errada' })).toBe(403);
   expect(await chamaGrupo('/sala/nada/grupo', { playerID: '0', credentials: 'abc' })).toBe(403);
-  expect((await chamaGrupo('/sala/m/grupo', {}, 'GET')).id).toBe(a.id);
+  // A consulta não entrega o id: só quem prova ter a cadeira entra, e o segundo clique cai no mesmo grupo.
+  expect(await chamaGrupo('/sala/m/grupo', {}, 'GET')).toEqual({ nomes: ['Jogador'] });
+  md.players[1] = { name: 'Bia', credentials: 'def' };
+  const b = await chamaGrupo('/sala/m/grupo', { playerID: '1', credentials: 'def' });
+  expect([b.id, b.pid === a.pid]).toEqual([a.id, false]);
+  expect((await chamaGrupo('/sala/m/grupo', {}, 'GET')).nomes).toEqual(['Jogador', 'Bia']);
 });
 it('grupo: a cadeira fica guardada para o membro, e a credencial não vaza', async () => {
   salas.r = { players: { 0: { id: 0 }, 1: { id: 1 } } };

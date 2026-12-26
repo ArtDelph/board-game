@@ -139,7 +139,7 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
   const [la, setLa] = useState<string[]>([]);
-  const [grupo, setGrupo] = useState<{ id: string | null; nomes: string[] }>({ id: null, nomes: [] });
+  const [grupo, setGrupo] = useState<{ nomes: string[] }>({ nomes: [] });
   useEffect(() => {
     let vivo = true;
     const ler = async () => {
@@ -167,26 +167,25 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
       navegar(`?${new URLSearchParams({ game: jogo, match: prox, ...(tema ? { tema } : {}) })}`);
     } catch (e) { setErro(msgErro(e)); setBusy(false); }
   }
-  /** Vira grupo com quem estava na mesa: escolhem outro jogo sem mandar link de novo. */
-  async function outroJogo() {
+  /** Vira grupo com quem estava na mesa. O servidor devolve o mesmo grupo para todos e confere a cadeira. */
+  async function continuarEmGrupo() {
     setBusy(true); setErro('');
     try {
       const c = lerCred(jogo, match);
       if (!c) throw new Error('Não achei seu lugar nesta sala. Crie um grupo no início.');
-      let gid = (await chamar<typeof grupo>(`/sala/${match}/grupo`, {}, 'GET')).id;
-      if (!gid || !lerId(gid)) {
-        const r = await comRetry(() => chamar<Identidade & { id: string }>(`/sala/${match}/grupo`, { ...c }));
-        gid = r.id;
-        salvarId(gid, { pid: r.pid, token: r.token });
-      }
-      navegar(`?grupo=${gid}`);
+      const r = await comRetry(() => chamar<Identidade & { id: string }>(`/sala/${match}/grupo`, { ...c }));
+      salvarId(r.id, { pid: r.pid, token: r.token });
+      navegar(`?grupo=${r.id}`);
     } catch (e) { setErro(msgErro(e)); setBusy(false); }
   }
+  // Jogo solo não tem com quem formar grupo.
+  const comGente = jogadores.filter((j) => j.name).length > 1;
+  const convite = comGente && grupo.nomes.length > 0;
   return (
-    <div className="fim" role="status">
-      <span>{grupo.id ? `${grupo.nomes.join(', ')} ${grupo.nomes.length === 1 ? 'foi' : 'foram'} escolher outro jogo` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
+    <div className="fim fim--revanche" role="status">
+      <span>{convite ? `Convite: ${grupo.nomes.join(', ')} ${grupo.nomes.length === 1 ? 'está' : 'estão'} no grupo` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
       <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={ir}>{busy ? 'Abrindo…' : la.length ? 'Entrar' : 'Revanche'}</button>
-      <button type="button" className={`ui-btn${grupo.id ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={outroJogo}>{grupo.id ? 'Ir junto' : 'Outro jogo'}</button>
+      {comGente && <button type="button" className={`ui-btn${convite ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={continuarEmGrupo}>{convite ? 'Entrar no grupo' : 'Continuar em grupo'}</button>}
       <Fechar onClick={() => setFechado(true)} />
       {erro && <span className="fim-erro" role="alert">{erro}</span>}
     </div>
