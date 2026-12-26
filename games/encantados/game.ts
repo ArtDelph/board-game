@@ -145,14 +145,15 @@ export const EncantadosGame: Game<G> = {
         G.fase = 'comprar';
         const dono = G.clareira;
         const forca = n('garra') && n('garra') + (tem(b, 'brasa') ? 1 : 0);
+        const vidaAntes = dono ? G.bichos[dono].vida : 0;
         if (forca) {
           const alvos = dono === eu ? vivos(G).filter((p) => p !== eu) : dono ? [dono] : [];
           for (const p of alvos) ferir(G, p, Math.max(0, forca - (tem(G.bichos[p], 'pegadas') ? 1 : 0)));
         }
         if (!G.clareira) entrar(G, eu);
-        else if (forca && dono !== eu && G.clareira === dono) {
+        else if (dono && dono !== eu && G.clareira === dono && G.bichos[dono].vida < vidaAntes) {
           G.fase = 'recuo';
-          events.setActivePlayers({ value: { [dono!]: 'recuo' } });
+          events.setActivePlayers({ value: { [dono]: 'recuo' } });
         }
       },
     },
