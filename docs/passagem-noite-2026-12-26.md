@@ -29,3 +29,7 @@ Não usar a ferramenta advisor.
 - `npm run server` usa o banco de produção. Para testar, servidor em memória: `npx tsx "C:/Users/ARTHU/AppData/Local/Temp/claude/s/887677315308/scratchpad/prova/srv.mts"` (porta 8000, partidas prontas, credencial `x`). Ele não tem as rotas de grupo; incluir `rotasGrupos` para testar grupos.
 - Não commitar `55 th/` (outro projeto), `.serena/` nem `.claude/launch.json`.
 - Nenhum elemento da tela pode cobrir outro.
+
+## Atualização (sessão do Orca "Jogo Everything Ever" assumiu; a anterior foi encerrada)
+Pedidos somados: rodar sem parar; agente de UI no celular; personalizações no site; jogos novos (pesquisar os melhores; originais, nome e cartas próprios, incluindo o "Diz Aí!", no estilo de Everything Ever); melhorar grupos e troca de jogo; testar os jogos; UI boa; usar Codex e Antigravity (arte com Nano Banana onde a arte importa).
+Estado: 612 testes e tipos passaram; correção do grupo e ajustes de celular commitados; servidores 8200/5175 desligados.
