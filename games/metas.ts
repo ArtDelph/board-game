@@ -63,6 +63,7 @@ import { meta as barracaoMeta } from './barracao/meta';
 import { meta as abissalMeta } from './abissal/meta';
 import { meta as aceiroMeta } from './aceiro/meta';
 import { meta as ladrilheiroMeta } from './ladrilheiro/meta';
+import { meta as novecaudasMeta } from './novecaudas/meta';
 import { meta as draculaMeta } from './dracula/meta';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 
@@ -132,6 +133,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: abissalMeta },
   { meta: aceiroMeta },
   { meta: ladrilheiroMeta },
+  { meta: novecaudasMeta },
   { meta: draculaMeta },
   { meta: lobisomemMeta },
 ];

@@ -47,6 +47,7 @@ function semColocar(G: any, eu: string) {
 
 /** Todos ficam ativos o tempo todo nos jogos de festa; aqui, se a mesa espera por `eu` (som e título "Sua vez"). null = não é jogo de festa. */
 export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
+  if (jogo === 'novecaudas') return G.fase === 'troca' ? !G.troca[eu] : G.fase === 'ficha' ? Number(eu) % 2 === G.pendente : G.vez === eu;
   if (jogo === 'lobisomem') return !!G.mim?.vez;
   if (jogo === 'quitutes') return !G.fim && G.escolhas[eu] === undefined;
   if (jogo === 'arraial') return G.vez === eu || (!!G.oferta && !(eu in G.oferta.resp));

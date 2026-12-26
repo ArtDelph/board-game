@@ -128,6 +128,8 @@ import { meta as aceiroMeta } from './aceiro/meta';
 import { AceiroGame } from './aceiro/game';
 import { meta as ladrilheiroMeta } from './ladrilheiro/meta';
 import { LadrilheiroGame } from './ladrilheiro/game';
+import { meta as novecaudasMeta } from './novecaudas/meta';
+import { NoveCaudasGame } from './novecaudas/game';
 import { meta as draculaMeta } from './dracula/meta';
 import { DraculaGame } from './dracula/game';
 import { meta as lobisomemMeta } from './lobisomem/meta';
@@ -201,6 +203,7 @@ export const games: GameEntry[] = [
   { meta: abissalMeta, game: AbissalGame },
   { meta: aceiroMeta, game: AceiroGame },
   { meta: ladrilheiroMeta, game: LadrilheiroGame },
+  { meta: novecaudasMeta, game: NoveCaudasGame },
   { meta: draculaMeta, game: DraculaGame },
   { meta: lobisomemMeta, game: LobisomemGame },
 ];

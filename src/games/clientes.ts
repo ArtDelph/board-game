@@ -69,6 +69,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'abissal': () => import('./abissal/Cliente').then((m) => m.AbissalClient),
   'aceiro': () => import('./aceiro/Cliente').then((m) => m.AceiroClient),
   'ladrilheiro': () => import('./ladrilheiro/Cliente').then((m) => m.LadrilheiroClient),
+  'novecaudas': () => import('./novecaudas/Cliente').then((m) => m.NoveCaudasClient),
   'dracula': () => import('./dracula/Cliente').then((m) => m.DraculaClient),
 };
 

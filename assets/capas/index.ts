@@ -49,6 +49,7 @@ import barracao from './barracao.svg';
 import abissal from './abissal.svg';
 import aceiro from './aceiro.svg';
 import ladrilheiro from './ladrilheiro.svg';
+import novecaudas from './novecaudas.webp';
 import dracula from './dracula.svg';
 import tierup from './tierup.svg';
 import lobisomem from './lobisomem.webp';
@@ -58,6 +59,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   lobisomem,
   aceiro,
   ladrilheiro,
+  novecaudas,
   dracula,
   abissal,
   barracao,
