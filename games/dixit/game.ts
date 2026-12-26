@@ -3,7 +3,7 @@ import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
 
 // Fonte: dixit_pnp_rules_en.pdf. Cartas = numeros 1..TOTAL_CARTAS (assets/dixit/NN.jpeg).
-export const TOTAL_CARTAS = 61;
+export const TOTAL_CARTAS = 84;
 /** Oficial: 3 jogadores usam 7 cartas na mao e cada nao narrador joga 2 cartas. */
 const tamMao = (n: number) => (n === 3 ? 7 : 6);
 export const META_PONTOS = 30;
