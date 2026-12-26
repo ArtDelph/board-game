@@ -1122,3 +1122,26 @@ describe('Unstable Oficial: pacotes Chaos e Control (Ultimates, respostas, event
     expect(G(c).descarte).toContain('UU-Chao-020#0');
   });
 });
+
+describe('Unstable Oficial: correções da revisão', () => {
+  it('Backpack com todos sem cartas fica onde está (sem ciclo)', () => {
+    const c = novo(2, (g) => { g.maos['0'] = []; g.maos['1'] = []; g.baralho.push('UU-Adv-032#0'); });
+    preparar(c, 2);
+    jogar(c, '0', 'comprar');
+    expect(jogar(c, '0', 'jogar', 'UU-Adv-032#0', '1')).toBe(true);
+    while (G(c).resposta) jogar(c, G(c).resposta!.aguardando[0], 'passarResposta');
+    expect(G(c).estabulos['1']).toContain('UU-Adv-032#0');
+    expect(G(c).pendente?.tarefa.acao.f).not.toBe('mochila');
+  });
+  it('playerView não envia fila nem a tarefa interna', () => {
+    const c = novo(2);
+    const tarefa = { sel: 'basicred#0' };
+    const cheio = { ...G(c), fila: [tarefa], pendente: { tipo: 'lista', jogador: '0', opcoes: ['basicred#0'], tarefa } };
+    for (const playerID of ['0', '1', null]) {
+      const v = (UnstableOficialGame.playerView as any)({ G: cheio, playerID });
+      expect(v.fila).toEqual([]);
+      expect(v.pendente.tarefa).toBeUndefined();
+      expect(JSON.stringify(v.pendente).includes('basicred')).toBe(playerID === '0');
+    }
+  });
+});

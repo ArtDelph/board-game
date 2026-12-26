@@ -620,7 +620,7 @@ function executar(G: UnstableOficialState, E: Env, t: Tarefa, v?: string): R {
     }
     case 'semCompra': G.inicioDisponiveis = []; G.fase = 'acao'; return 'ok'; // Royal Hooves: no lugar da fase de compra
     case 'mochila': { // Extremely Small Backpack: mao vazia -> o dono move para outro estabulo
-      if (donoDe(G, t.origem) !== eu || G.maos[eu].length) return 'ok';
+      if (donoDe(G, t.origem) !== eu || G.maos[eu].length || semCartas(G)) return 'ok';
       const lista = Object.keys(G.estabulos).filter((p) => p !== eu);
       const r = escolher('jogador', `mão vazia: para qual estábulo mover ${nome(t.origem)}?`, lista); if (r) return r;
       sair(G, t.origem, 'mover', v!);
@@ -1216,8 +1216,11 @@ function passarVez(G: UnstableOficialState, E: Env) {
   E.events?.endTurn({ next });
 }
 
+const semCartas = (G: UnstableOficialState) => Object.keys(G.estabulos).every((p) => !G.maos[p].length);
+
 /** Extremely Small Backpack: "If at any time you have no cards in your hand, move this card to another player's Stable." */
 function checarMochila(G: UnstableOficialState) {
+  if (semCartas(G)) return; // ninguem tem cartas: fica onde esta (mover geraria um ciclo sem fim)
   for (const p of Object.keys(G.estabulos)) {
     if (G.maos[p].length) continue;
     // Hex tem o mesmo texto: "If at any time you have no cards in your hand, move this card to any other player's Stable."
@@ -1697,11 +1700,10 @@ export const UnstableOficialGame: Game<UnstableOficialState> = {
     onBegin: ({ G, ctx, random, events }) => { if (G.fase !== 'preparo') iniciarTurno(G, { ctx, random, events: events as unknown as Events }, ctx.currentPlayer); },
   },
 
-  moves: {
-    escolherBebe: escolherBebe as any, usarInicio: usarInicio as any, comprar: comprar as any, comprarAcao: comprarAcao as any,
-    jogar: jogar as any, terminarAcao: terminarAcao as any, responder: responder as any, passarResposta: passarResposta as any,
-    escolher: escolher as any, pular: pular as any,
-  },
+  // client: false -> o navegador nao tem fila/tarefa (playerView) para prever a jogada; redact: a escolha pode ser secreta.
+  moves: Object.fromEntries(Object.entries({
+    escolherBebe, usarInicio, comprar, comprarAcao, jogar, terminarAcao, responder, passarResposta, escolher, pular,
+  }).map(([k, f]) => [k, { move: f as any, client: false, redact: k === 'escolher' }])),
 
   endIf: ({ G, ctx }) => {
     const v = vencedores(G, ctx);
@@ -1720,6 +1722,8 @@ export const UnstableOficialGame: Game<UnstableOficialState> = {
     if (pendente && pendente.jogador !== playerID && (pendente.tipo === 'mao' || pendente.tipo === 'lista')) {
       pendente = { ...pendente, opcoes: pendente.opcoes.map(() => '?') };
     }
-    return { ...G, maos, baralho: G.baralho.map(() => '?'), pendente };
+    // fila e pendente.tarefa guardam dados secretos (cartas vistas/escolhidas): ficam so no servidor.
+    if (pendente) { const { tarefa: _t, ...publico } = pendente; pendente = publico as Escolha; }
+    return { ...G, maos, baralho: G.baralho.map(() => '?'), fila: [], pendente };
   },
 };

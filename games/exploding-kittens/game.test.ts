@@ -278,3 +278,11 @@ it('no navegador, jogar e comprar não quebram com as cartas alheias escondidas'
   }
   expect(() => m.prever(m.inicial, eu, ['comprar'])).not.toThrow();
 });
+
+describe('Exploding Kittens: posição do Kitten é secreta', () => {
+  it('playerView só diz que Clairvoyance pode ser jogada; escolher é omitido do log alheio', () => {
+    const g = { ...G(novo(3)), clarividencia: 7 };
+    for (const playerID of ['0', '1', null]) expect((ExplodingKittensGame.playerView as any)({ G: g, playerID }).clarividencia).toBe(true);
+    expect((ExplodingKittensGame.moves as any).escolher.redact).toBe(true);
+  });
+});

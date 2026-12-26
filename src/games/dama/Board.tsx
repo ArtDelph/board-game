@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { Grade, Jogador } from '../tab/Grade';
-import { fim, legais, type Estado } from '../../../games/dama/regras';
+import { fim, legais, type Estado, type Lance } from '../../../games/dama/regras';
 
 const ehDama = (p: string) => p === p.toUpperCase();
 const descrever = (p: string) => `${ehDama(p) ? 'dama' : 'pedra'} ${p.toLowerCase() === 'w' ? 'branca' : 'preta'}`;
@@ -17,15 +17,24 @@ export function DamaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Est
   const lances = useMemo(() => legais(G), [G]);
   const resultado = fim(G);
   const minhaVez = !!minhaCor && minhaCor === G.vez && !ctx.gameover;
-  const destinos = new Set(sel === null ? [] : lances.filter((l) => l.de === sel).map((l) => l.caminho[l.caminho.length - 1]));
+  // Trajetos que chegam no mesmo destino capturando pecas diferentes: o jogador toca numa casa que os diferencie.
+  const [duvida, setDuvida] = useState<{ G: Estado; lances: Lance[] } | null>(null);
+  const cands = duvida?.G === G ? duvida.lances : null;
+  const casas = (l: Lance) => [...l.caminho, ...l.capt];
+  const destinos = new Set(cands ? cands.flatMap(casas).filter((q) => !cands.every((l) => casas(l).includes(q)))
+    : sel === null ? [] : lances.filter((l) => l.de === sel).map((l) => l.caminho[l.caminho.length - 1]));
   const obrigatoria = lances.some((l) => l.capt.length > 0);
 
   function clicar(sq: number) {
     if (!minhaVez) return;
     if (sel !== null && destinos.has(sq)) {
-      moves.mover(sel, sq);
+      const restam = cands ? cands.filter((l) => casas(l).includes(sq)) : lances.filter((l) => l.de === sel && l.caminho[l.caminho.length - 1] === sq);
+      if (new Set(restam.map((l) => String([...l.capt].sort((a, b) => a - b)))).size > 1) return setDuvida({ G, lances: restam });
+      moves.mover(sel, restam[0].caminho[restam[0].caminho.length - 1], restam[0].caminho);
+      setDuvida(null);
       setSel(null);
     } else {
+      setDuvida(null);
       const p = G.tab[sq];
       setSel(p && p.toLowerCase() === minhaCor && lances.some((l) => l.de === sq) ? sq : null);
     }
@@ -34,7 +43,7 @@ export function DamaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Est
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? (id === '0' ? 'Brancas' : 'Pretas');
   const status = resultado
     ? resultado.tipo === 'vitoria' ? `${nome(resultado.vencedor === 'w' ? '0' : '1')} venceu!` : 'Empate'
-    : minhaVez ? (sel !== null ? 'Toque na casa de destino' : obrigatoria ? 'Captura obrigatória: use uma peça marcada' : 'Sua vez: toque numa peça marcada')
+    : minhaVez ? (cands ? 'Há mais de um trajeto: toque numa casa do caminho desejado' : sel !== null ? 'Toque na casa de destino' : obrigatoria ? 'Captura obrigatória: use uma peça marcada' : 'Sua vez: toque numa peça marcada')
     : `Vez de ${nome(G.vez === 'w' ? '0' : '1')}`;
   const faixa = (id: string) => {
     const cor = id === '0' ? 'w' : 'b', rival = cor === 'w' ? 'b' : 'w';

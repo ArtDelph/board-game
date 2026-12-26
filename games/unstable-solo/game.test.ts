@@ -79,3 +79,13 @@ describe('Caça ao Unicórnio', () => {
     expect(nivel(15)).toBeNull();
   });
 });
+
+describe('Caça ao Unicórnio: campo vazio', () => {
+  it('turno com campo vazio vai direto para a compra', () => {
+    const c = novo((g) => { g.campo = g.campo.map((x, i) => (i ? null : x)); g.baralho = ['shark-with-a-horn', 'rhinocorn']; });
+    jogar(c, 'acaoDestruir', 0);
+    jogar(c, 'comprar');
+    expect(G(c).turno).toBe(2);
+    expect(G(c).fase).toBe('compra');
+  });
+});

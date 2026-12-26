@@ -12,7 +12,7 @@ export interface EkState {
   maos: Record<string, string[]>; baralho: string[]; descarte: string[]; mesa: Record<string, string[]>;
   ordem: string[]; vivos: Record<string, boolean>; dir: 1 | -1; vez: string; pend: number;
   janela: Janela | null; fila: Pend[];
-  vistas: Record<string, string[]>; revelado: string[]; dicas: Record<string, string>; clarividencia: number | false;
+  vistas: Record<string, string[]>; revelado: string[]; dicas: Record<string, string>; clarividencia: number | boolean; // no playerView vira booleano: a posicao e secreta
   marcadas: string[]; tomando: { de: string; para: string }[]; cego: Record<string, boolean>; imploUp: string[];
   mortosGuardam: boolean; log: string[];
   playmat: string[]; torre: string[]; coroa: string | null;
@@ -451,7 +451,7 @@ export const ExplodingKittensGame: Game<EkState> = {
   turn: { activePlayers: ActivePlayers.ALL },
 
   // client: false -> as regras leem maos alheias e baralho, que no navegador sao '?': prever a jogada la dava erro e ela nem era enviada.
-  moves: Object.fromEntries(Object.entries({ jogar, jogarGatos, nope, passar, comprar, escolher }).map(([k, f]) => [k, { move: embrulhar(f) as any, client: false }])),
+  moves: Object.fromEntries(Object.entries({ jogar, jogarGatos, nope, passar, comprar, escolher }).map(([k, f]) => [k, { move: embrulhar(f) as any, client: false, redact: k === 'escolher' }])),
 
   endIf: ({ G }) => { const w = vencedor(G); return w !== undefined ? { winner: w } : undefined; },
 
@@ -465,7 +465,7 @@ export const ExplodingKittensGame: Game<EkState> = {
     const fila = G.fila.map((x) => (x.jogador === playerID ? (x.tipo === 'arm2' ? { ...x, carta: undefined } : x) : { tipo: x.tipo, jogador: x.jogador, para: x.para }));
     const janela = G.janela ? { ...G.janela, aguardando: playerID != null && G.janela.aguardando.includes(playerID) ? [playerID] : [] } : null;
     return {
-      ...G, maos, vistas, dicas, fila, janela, torre: G.torre.map(() => '?'),
+      ...G, clarividencia: G.clarividencia !== false, maos, vistas, dicas, fila, janela, torre: G.torre.map(() => '?'),
       baralho: G.baralho.map(() => '?'), baralhoN: G.baralho.length,
       imploPos: G.imploUp.map((i) => G.baralho.indexOf(i)).filter((i) => i >= 0),
       euAguardo: !!(playerID != null && G.janela?.aguardando.includes(playerID)),

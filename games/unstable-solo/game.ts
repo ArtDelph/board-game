@@ -172,7 +172,8 @@ function avancar(G: SoloState, random: Random) {
       if (!possivel(G, p)) { G.fila.shift(); concluir(G, p, random); continue; }
       return;
     }
-    if (G.fase === 'inicio') { G.fase = 'acao'; return; }
+    // Campo vazio: nao ha o que revelar/destruir, segue direto para a compra.
+    if (G.fase === 'inicio') { G.fase = G.campo.some(Boolean) ? 'acao' : 'compra'; return; }
     if (G.fase === 'resolvendo') {
       // Instant: depois de valer, vai à Pilha de Descarte (§Baralho).
       if (G.resolvendo) { G.descarte.push(G.resolvendo); G.resolvendo = null; }
