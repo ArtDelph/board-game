@@ -1,0 +1,33 @@
+.ar-mapa { width: min(620px, 100%); min-width: 0; overflow: auto; box-sizing: border-box; border: 3px solid #1b2250; border-radius: 16px; background: #fffdf7; box-shadow: 0 5px 0 #1b2250; }
+.ar-mapa svg { display: block; width: 100%; height: auto; margin: 0 auto; font-family: 'DM Sans', sans-serif; }
+@media (max-width: 420px) { .ar-mapa { width: calc(100% + 16px); margin-inline: -8px; border-width: 2px; } }
+.ar-mapa text { font-size: 15px; font-weight: 800; fill: #1b2250; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ar-mapa text[data-quente] { fill: #b93420; }
+.ar-mapa text.ar-dono { font-size: 10px; fill: #fff; }
+.ar-hex { stroke: #1b2250; stroke-width: 2; }
+.ar-ficha { fill: #fffdf7; stroke: #1b2250; stroke-width: 2; }
+.ar-ficha[data-saiu] { fill: #f2b632; }
+.ar-saci path, .ar-saci circle { stroke: #1b2250; stroke-width: 1.5; }
+.ar-feira { fill: none; stroke: #f2b632; stroke-width: 4; stroke-dasharray: 5 3; }
+.ar-alvo { fill: rgb(216 67 42 / .25); stroke: #d8432a; stroke-width: 2; stroke-dasharray: 4 3; cursor: pointer; touch-action: manipulation; }
+.ar-alvo:focus-visible { outline: none; stroke: #1b2250; stroke-width: 4; }
+.ar-legenda, .ar-oferta ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 100%; font-size: .9rem; }
+.ar-legenda i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 5px; color: #fff; font-style: normal; font-weight: 800; font-size: .75rem; }
+.ar-aviso { min-height: 1.4em; margin: 0; text-align: center; }
+.ar-fila, .ar-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.ar-acoes button { display: flex; flex-direction: column; align-items: center; min-height: 48px; }
+.ar-acoes button[aria-pressed='true'] { outline: 3px solid #d8432a; outline-offset: 2px; }
+.ar-acoes small { max-width: 20ch; font-size: .72rem; font-weight: 500; }
+.ar-carta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-height: 80px; box-sizing: border-box; padding: 4px 2px; border: 2px solid #1b2250; border-radius: 10px; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 .7rem/1.05 'DM Sans', sans-serif; text-align: center; }
+.ar-carta b { font: 700 1.4rem Fraunces, Georgia, serif; }
+.ar-carta em { font-style: normal; font-size: .9rem; }
+.ar-oferta { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.ar-troca { width: min(560px, 100%); box-sizing: border-box; }
+.ar-troca summary { min-height: 40px; display: list-item; align-content: center; cursor: pointer; font-weight: 700; }
+.ar-banco { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 12px; padding-top: 10px; }
+.ar-banco label { display: grid; gap: 4px; }
+.ar-banco select { min-height: 42px; font: inherit; }
+.ar-conta { display: grid; gap: 6px; margin: 0; border: 2px solid #1b2250; border-radius: 12px; }
+.ar-conta div { display: grid; grid-template-columns: 40px minmax(100px, 1fr) 40px; align-items: center; gap: 6px; text-align: center; }
+.ar-conta button { width: 40px; height: 40px; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.ar-conta button:disabled { opacity: .4; cursor: default; }
