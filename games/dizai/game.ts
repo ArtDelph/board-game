@@ -162,7 +162,8 @@ export const DizAiGame: Game<DizAiState> = {
       const i = G.mesa.findIndex((s) => s.id === id);
       const d = Number.isInteger(k) ? G.mesa[i]?.ditas[k as number] : undefined;
       if (G.fase !== 'vez' || !d || d.julgada || d.p === playerID) return INVALID_MOVE;
-      d.julgada = true;
+      // Uma resposta que valeu para duas é julgada uma vez só.
+      for (const s of G.mesa) for (const x of s.ditas) if (x.p === d.p && x.t === d.t) x.julgada = true;
       if (!G.avisados.includes(d.p)) { G.avisados.push(d.p); G.recado = `aviso:${d.p}`; return; }
       G.avisados = G.avisados.filter((p) => p !== d.p);
       G.recado = `fora:${d.p}`;

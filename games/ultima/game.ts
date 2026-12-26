@@ -182,7 +182,13 @@ const jogar = ({ G, ctx, playerID: p, random }: C, carta: unknown, extra?: unkno
   G.cor = (curinga ? cor : corDe(carta)) as Cor;
   G.aviso = null;
   dever(G, [p]);
-  if (!G.maos[p].length) return void encerrar(G, ordem, p, 0, true, random);
+  if (!G.maos[p].length) {
+    // Última carta de compra: o próximo compra antes da contagem.
+    const prox = andar(G, ordem, p);
+    if (compraDe(carta)) { comprarAte(G, prox, G.pend + compraDe(carta), random); G.pend = 0; }
+    else if (v === 'caca') comprarAte(G, prox, Infinity, random, (c) => corDe(c) === G.cor);
+    return void encerrar(G, ordem, p, 0, true, random);
+  }
 
   let passos = 1;
   if (v === 'pula') passos = 2;

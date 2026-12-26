@@ -1,6 +1,7 @@
 export const ajudaUltima = {
   objetivo: 'Ser o primeiro a ficar sem cartas.',
   passos: [
+    'Opção "Acumular +2" (modo normal): quem recebe um +2 pode responder com outro +2 e passar a soma adiante.',
     'Na sua vez, jogue uma carta da mesma cor, número ou símbolo da carta do descarte. Curingas entram em qualquer hora.',
     'Sem jogada? Compre 1 carta. Se ela servir, você pode jogá-la na hora.',
     'Cancela pula o próximo, Volta inverte o sentido, +2 e +4 fazem o próximo comprar e perder a vez.',
