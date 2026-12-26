@@ -43,6 +43,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   balaio: [{ k: 'meta', nome: 'Meta de frutas', padrao: 40, num: [20, 100, 5] }],
   grampo: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 180, num: [0, 600, 30] }],
   termometro: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 120, num: [0, 600, 30] }, { k: 'meta', nome: 'Pontos para vencer (4 ou mais)', padrao: 15, num: [5, 50, 5] }, { k: 'rodadas', nome: 'Rodadas (2 ou 3 pessoas)', padrao: 8, num: [3, 24, 1] }],
+  igarape: [{ k: 'fase', nome: 'Começar na fase', padrao: 1, num: [1, 10, 1] }],
   pistaunica: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 90, num: [0, 600, 30] }, { k: 'cartas', nome: 'Cartas na partida', padrao: 13, num: [5, 30, 1] }],
   pavio: [{ k: 'pavio', nome: 'Pavio mínimo (segundos)', padrao: 8, num: [5, 30, 1] }, { k: 'vidas', nome: 'Vidas', padrao: 3, num: [1, 5, 1] }],
   cruzamento: [{ k: 'grade', nome: 'Tamanho da grade', padrao: 4, num: [3, 5, 1] }, { k: 'segundos', nome: 'Segundos da partida (0 = sem limite)', padrao: 0, num: [0, 1800, 60] }],

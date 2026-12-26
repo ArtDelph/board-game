@@ -1,5 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
+  igarape: [30, false],
   coup: [10, false], skull: [30, true], loveletter: [30, true], saboteur: [30, false], detetive: [60, false],
   dixit: [30, true], ito: [30, true], impostor: [10, true], duvido: [30, true], quatro: [10, true], balaio: [30, true],
   grampo: [30, false], termometro: [30, true], pavio: [10, true], cruzamento: [30, true], dizai: [30, true],

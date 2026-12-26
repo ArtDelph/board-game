@@ -43,6 +43,7 @@ import { ajudaDuvido as ajudaDuvido } from './duvido/ajuda';
 import { ajudaElo } from './elo/ajuda';
 import { ajudaRabisco } from './rabisco/ajuda';
 import { ajudaDetetive } from './detetive/ajuda';
+import { ajudaIgarape } from './igarape/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
   truco: ajudaTruco,
@@ -88,6 +89,7 @@ export const ajuda: Record<string, Ajuda> = {
   trucomineiro: ajudaTrucoMineiro,
   blackjack: ajudaBlackjack,
   cacheta: ajudaCacheta,
+  igarape: ajudaIgarape,
   coup: {
     objetivo: 'Seja o último jogador com influência (cartas viradas para baixo). Blefar é permitido!',
     passos: [
