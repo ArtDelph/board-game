@@ -7,6 +7,8 @@ import { atualizarGrupo, chamar, lerId, quemJoga, salvarId, useGrupo, type Ident
 import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
+import { ComoJogar } from '../ComoJogar';
+import { ajuda } from '../../games/ajuda';
 
 export type Jogador = { id: number | string; name?: string; isConnected?: boolean; data?: { cor?: unknown } };
 type Msg = { id: string; sender: string; payload: unknown };
@@ -90,14 +92,16 @@ export function TelaAcesa() {
 export function SalaDeEspera({ jogadores, jogo, match, eu }: { jogadores: Jogador[]; jogo: string; match: string; eu: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [dispensada, setDispensada] = useState(false);
+  const [regras, setRegras] = useState(false);
   const faltam = jogadores.filter((j) => !j.name).length;
   const aberta = faltam > 0 && !dispensada;
+  const nome = catalogo.find((g) => g.meta.id === jogo)?.meta.nome ?? '';
   useEffect(() => { if (aberta && !dlg.current?.open) dlg.current?.showModal(); }, [aberta]);
-  if (!aberta) return null;
   const tema = new URLSearchParams(location.search).get('tema');
   const link = `${location.origin}${location.pathname}?${new URLSearchParams({ game: jogo, match, ...(tema ? { tema } : {}) })}`;
   return (
-    <dialog ref={dlg} className="espera" aria-labelledby="espera-tit" onClose={(e) => { if (e.target === dlg.current) setDispensada(true); }}>
+    <>
+    {aberta && <dialog ref={dlg} className="espera" aria-labelledby="espera-tit" onClose={(e) => { if (e.target === dlg.current) setDispensada(true); }}>
       <h2 id="espera-tit">{faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`}</h2>
       <p>Mande o link. Esta janela fecha quando todos chegarem.</p>
       <ul className="ui-assentos" aria-live="polite">
@@ -106,8 +110,14 @@ export function SalaDeEspera({ jogadores, jogo, match, eu }: { jogadores: Jogado
           : <span className="ui-assento ui-assento--livre">esperando…</span>}</li>)}
       </ul>
       <Convite link={link} titulo="Link da sala" />
-      <button type="button" className="ui-btn" onClick={() => dlg.current?.close()}>Ver a mesa</button>
-    </dialog>
+      <div className="espera-acoes">
+        {jogo in ajuda && <button type="button" className="ui-btn" onClick={() => setRegras(true)}>Como jogar</button>}
+        <button type="button" className="ui-btn" onClick={() => dlg.current?.close()}>Ver a mesa</button>
+      </div>
+    </dialog>}
+    {/* fora do dialog: nao herda o estilo da espera e continua aberta se a sala encher */}
+    {regras && <ComoJogar jogo={jogo} nome={nome} aoFechar={() => setRegras(false)} />}
+    </>
   );
 }
 

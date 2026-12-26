@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Room, RoomEvent, Track, type LocalTrack, type RemoteTrack } from 'livekit-client';
+import type { LocalTrack, RemoteTrack, Room } from 'livekit-client';
 import { API, lerId, useGrupo } from '../grupoApi';
 
 /** Botao de voz/camera (LiveKit). Some se o servidor nao tiver LiveKit configurado. */
@@ -38,6 +38,7 @@ export function Voz({ game, match, playerID, nome, slotDe }: { game: string; mat
     const r = await fetch(`${base}?${new URLSearchParams({ game, match, playerID, ...(nomeRef.current ? { nome: nomeRef.current } : {}) })}`);
     if (!r.ok) return setEstado('indisponivel');
     const { url, token } = await r.json();
+    const { Room, RoomEvent, Track } = await import('livekit-client'); // so baixa ao entrar na voz
     const room = new Room();
     const colocar = (t: RemoteTrack | LocalTrack, identity: string) => {
       const el = t.attach();
