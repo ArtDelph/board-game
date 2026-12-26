@@ -41,3 +41,7 @@
 }
 /* Celular baixo: cartas menores para sobrar tabuleiro. */
 @media (max-height: 700px) and (max-aspect-ratio: 1/1) { .fi-carta { flex-basis: 50px; } }
+/* Fim: a base cresce para a faixa de revanche (.fim) não cobrir a mesa; em pé, a mão sai para sobrar tabuleiro. */
+:root:has(.fim) .fs-mesa:has(.fi-area) { border-bottom-width: 140px; }
+@media (max-width: 480px) { :root:has(.fim) .fs-mesa:has(.fi-area) { border-bottom-width: 194px; } }
+@media (max-aspect-ratio: 1/1) { :root:has(.fim) .fs-mesa:has(.fi-area) :is(.fi-mao, .fi-acoes) { display: none; } }
