@@ -36,8 +36,7 @@ describe('termometro estresse', () => {
     }
   });
   it('lixo no começo', () => expect(malformados(TermometroGame, 4, 's')).toEqual([]));
-  // Falha conhecida: ao corrigir, trocar `it.fails` por `it`.
-  it.fails('ajuda passo 3: sem repetir os extremos, nem dentro de uma frase', () => {
+  it('ajuda passo 3: sem repetir os extremos, nem dentro de uma frase', () => {
     const [a, b] = ESCALAS[0];
     expect(erroDica([a, b], `bem ${b}`)).toBeTruthy();
   });

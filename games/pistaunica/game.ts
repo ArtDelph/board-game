@@ -49,10 +49,10 @@ export function singular(t: string): string {
   return k.replace(/(oes|aes)$/, 'ao').replace(/ns$/, 'm').replace(/([rz])es$/, '$1').replace(/s$/, '');
 }
 export function erroPista(palavra: string, pista: string): string | null {
-  if (!/^[\p{L}\d-]+$/u.test(pista)) return 'Uma palavra só';
+  if (!/^[\p{L}\d-]+$/u.test(pista) || !/\p{L}/u.test(pista)) return 'Uma palavra só';
   const a = singular(pista), b = singular(palavra);
   const [curta, longa] = a.length < b.length ? [a, b] : [b, a];
-  return a === b || (curta.length >= 4 && longa.includes(curta)) ? 'A pista não pode ter a palavra secreta' : null;
+  return a === b || (curta.length >= 3 && longa.includes(curta)) ? 'A pista não pode ter a palavra secreta' : null;
 }
 
 const relogio = (G: PistaUnicaState) => (G.segundos ? em(G.segundos) : null);

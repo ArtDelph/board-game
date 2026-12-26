@@ -48,7 +48,6 @@ describe('pistaunica estresse', () => {
     const { s } = m.mover(m.inicial, '0', ['comecar']);
     expect(argsNoLog(PistaUnicaGame, s, '1', ['pistas', ['zzqx']], '0')).toBeNull();
   });
-  // Falhas conhecidas: passam a quebrar quando a regra for corrigida (trocar `it.fails` por `it`).
-  it.fails('ajuda passo 2: pista é uma palavra; "-" não é palavra', () => expect(erroPista('bola', '-')).toBeTruthy());
-  it.fails('ajuda passo 4: nem parte da palavra secreta (girassol / sol)', () => expect(erroPista('girassol', 'sol')).toBeTruthy());
+  it('ajuda passo 2: pista é uma palavra; "-" não é palavra', () => expect(erroPista('bola', '-')).toBeTruthy());
+  it('ajuda passo 4: nem parte da palavra secreta (girassol / sol)', () => expect(erroPista('girassol', 'sol')).toBeTruthy());
 });

@@ -24,7 +24,7 @@ export function XepaAnimado() {
       <Resumo k={k} total={CENAS.length} legenda={CENAS[k].legenda} altura={110} cartoes={[
         [<>{fichas([0, 1], [1, 1])}</>, 'Fichas', 'Uma ação por vez: fichas, reserva ou compra.'],
         [<Ficha b={2} n={1} />, 'Bancas', 'Dão pontos e desconto permanente.'],
-        [<Ficha b={5} n={1} />, 'Fiado', 'Ganhe ao reservar: vale qualquer mercadoria.'],
+        [<Ficha b={5} n={1} />, 'Fiado', 'Ganhe ao reservar (se ainda houver na pilha): vale qualquer mercadoria.'],
       ]}>
         <motion.div key={k} className="xp-reservas" initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{CENAS[k].corpo}</motion.div>
       </Resumo>

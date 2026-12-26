@@ -1,6 +1,6 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
-import { acabou, chave, em, hora, limpo, livre, opcao, type ComRelogio } from '../festa';
+import { acabou, chave, em, hora, limpo, livre, norm, opcao, type ComRelogio } from '../festa';
 import { ESCALAS } from './escalas';
 import { meta } from './meta';
 
@@ -53,7 +53,8 @@ export function erroDica(escala: [string, string], dica: string): string | null 
   const k = chave(dica);
   if (/\d/.test(dica)) return 'A dica não pode ter números';
   if (!/[a-z]/.test(k)) return 'Escreva uma dica';
-  return escala.some((e) => chave(e) === k) ? 'A dica não pode ser um dos extremos' : null;
+  const frase = ` ${norm(dica)} `;
+  return escala.some((e) => chave(e) === k || frase.includes(` ${norm(e)} `)) ? 'A dica não pode ser um dos extremos' : null;
 }
 const valorOk = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100;
 const relogio = (G: TermometroState) => (G.segundos ? em(G.segundos) : null);

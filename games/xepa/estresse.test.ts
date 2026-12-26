@@ -37,10 +37,9 @@ describe('xepa estresse', () => {
     });
   });
   it('lixo no começo', () => expect(malformados(XepaGame, 3, 's')).toEqual([]));
-  // Falha conhecida: ao corrigir regra ou texto, trocar `it.fails` por `it`.
-  it.fails('ajuda passo 3: reservar dá 1 fiado (pilha de 4 esgotada não dá)', () => {
+  it('ajuda passo 3: com a pilha de fiado esgotada, reservar não dá fiado', () => {
     const c = cena(XepaGame, 2, (G: XepaState) => { G.banca[FIADO] = 0; G.fichas['1'][FIADO] = FIADOS; });
     expect(c.j('0', 'reservar', 0, 0)).toBe(true);
-    expect(c.G.fichas['0'][FIADO]).toBe(1);
+    expect(c.G.fichas['0'][FIADO]).toBe(0);
   });
 });
