@@ -111,7 +111,7 @@ export function LadrilheiroBoard({ G, ctx, moves, playerID: eu, matchData }: Boa
         </section>
       )}
       <div className="lq-rodape">
-        {u && <p>{nome(u.p)} pegou {u.qtd} {CORES[u.cor]} {u.linha < 0 ? 'para o chão' : `para a linha ${u.linha + 1}`}.</p>}
+        {u && <p>{nome(u.p)} pegou {u.qtd} {u.qtd === 1 ? 'ladrilho' : 'ladrilhos'} ({CORES[u.cor]}) {u.linha < 0 ? 'para o chão' : `para a linha ${u.linha + 1}`}.</p>}
         {r && <p>Última rodada: {ctx.playOrder.map((p) => `${nome(p)} +${r[p].ganho}${r[p].perda ? ` −${r[p].perda}` : ''}`).join(' · ')}</p>}
         {G.fim && <p>Bônus do mosaico: {ctx.playOrder.map((p) => `${nome(p)} +${G.fim!.bonus[p]}`).join(' · ')}</p>}
       </div>
