@@ -1,0 +1,32 @@
+.vi-mapa { width: min(1040px, 100%); min-width: 0; max-height: 72dvh; overflow: auto; box-sizing: border-box; border: 3px solid #1b2250; border-radius: 16px; background: #fffdf7; box-shadow: 0 5px 0 #1b2250; }
+.vi-mapa svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: 'DM Sans', sans-serif; }
+.vi-rota { cursor: pointer; }
+.vi-rota rect { stroke: #1b2250; stroke-width: 1.5; }
+.vi-rota .vi-toque { fill: transparent; stroke: none; }
+.vi-rota text { font-size: 12px; font-weight: 800; fill: #1b2250; text-anchor: middle; dominant-baseline: central; }
+.vi-rota text[data-num] { fill: #fff; }
+.vi-rota[data-sel] rect:not(.vi-toque), .vi-rota:focus-visible rect:not(.vi-toque) { stroke: #d8432a; stroke-width: 4; }
+.vi-rota:focus { outline: none; }
+.vi-cidade { pointer-events: none; }
+.vi-cidade circle { fill: #fffdf7; stroke: #1b2250; stroke-width: 3; }
+.vi-cidade[data-alvo] circle { fill: #f2b632; stroke: #d8432a; stroke-width: 5; }
+.vi-cidade text { font-size: 16px; font-weight: 700; fill: #1b2250; text-anchor: middle; dominant-baseline: central; }
+.vi-frota, .vi-meus, .vi-resumo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 100%; font-size: .9rem; }
+.vi-frota i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 4px; border-radius: 5px; color: #fff; font-style: normal; font-weight: 800; font-size: .75rem; }
+.vi-linha { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 96px; max-width: 100%; text-align: center; }
+.vi-fila { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.vi-carta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 62px; min-height: 80px; box-sizing: border-box; padding: 4px 2px; border: 2px solid #1b2250; border-radius: 10px; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 .7rem/1.05 'DM Sans', sans-serif; text-align: center; }
+button.vi-carta { cursor: pointer; touch-action: manipulation; }
+button.vi-carta:disabled { cursor: default; opacity: .65; }
+.vi-carta b { font: 700 1.4rem Fraunces, Georgia, serif; }
+.vi-carta em { font-style: normal; font-size: .9rem; }
+.vi-monte { background: #1b2250; color: #fffdf7; }
+.vi-oferta { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.vi-bilhete { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; color: #1b2250; font: 700 .9rem 'DM Sans', sans-serif; cursor: pointer; }
+.vi-bilhete[aria-pressed='true'] { background: #f2b632; box-shadow: 0 3px 0 #1b2250; }
+.vi-eu { display: flex; flex-direction: column; align-items: center; gap: 12px; width: min(760px, 100%); }
+.vi-meus li { padding: 4px 10px; border: 2px solid #1b2250; border-radius: 999px; background: #fffdf7; }
+.vi-meus li[data-ok] { background: #c9e2c0; }
+.vi-resumo { display: flex; flex-direction: column; gap: 12px; }
+.vi-resumo li[data-ok='true'] b { color: #2a6b3d; }
+.vi-resumo li[data-ok='false'] b { color: #b93420; }
