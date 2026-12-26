@@ -201,7 +201,7 @@ export function LobisomemBoard({ G, ctx, moves, playerID, matchData }: BoardProp
               <button type="button" className="lob-btn" disabled={(a?.tipo === 'cupido' && sel.alvos.length === 1) || (pendenteMinha && !sel.alvos.length)} onClick={() => moves.agir(jogada(a, sel), m)}>
                 {secreta && mim?.pronto ? 'Confirmado ✓ (tocar de novo)' : 'Confirmar'}
               </button>
-              {secreta && <p className="lob-dica">Confirmar sem escolher é passar. Depois, confira sua carta.</p>}
+              {secreta && <p className="lob-dica">Confirmar sem escolher é passar. A noite segue assim que quem tem ação confirmar.</p>}
             </>
           )}
           {G.fase === 'pendente' && !pendenteMinha && <p>Aguardando {nome(G.pendente!.p)}…</p>}
