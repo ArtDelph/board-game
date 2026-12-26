@@ -1,0 +1,29 @@
+.en-bichos { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; width: 100%; max-width: 760px; }
+.en-bichos li { display: flex; align-items: flex-start; gap: 6px; min-width: 0; padding: 8px; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; color: #1b2250; }
+.en-bichos li[data-vez] { box-shadow: 0 0 0 3px #f2b632; }
+.en-bichos li[data-eu] { background: #fff3d1; }
+.en-bichos li[data-fora] { opacity: .5; }
+.en-bichos li > div { min-width: 0; display: grid; gap: 2px; font-size: .75rem; overflow-wrap: anywhere; }
+.en-bichos strong { font-size: .9rem; }
+.en-bichos summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.en-bichos p { margin: 0 0 4px; }
+.en-bicho { flex: none; width: 40px; height: 40px; }
+.en-centro { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; color: #1b2250; }
+.en-clareira { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-weight: 700; text-align: center; }
+.en-aviso { margin: 0; font-size: .9rem; }
+.en-dados { display: grid; grid-template-columns: repeat(5, minmax(0, 68px)); justify-content: center; gap: 6px; width: 100%; }
+.en-dados button { display: grid; justify-items: center; gap: 2px; min-width: 40px; min-height: 56px; padding: 4px 0; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; color: #1b2250; font: inherit; cursor: pointer; touch-action: manipulation; }
+.en-dados button:disabled { cursor: default; }
+.en-dados button[aria-pressed="true"] { background: #f2b632; box-shadow: inset 0 0 0 2px #1b2250; }
+.en-dados small { font-size: .7rem; font-weight: 700; }
+.xr-icone .en-face, .xr-icone .en-bicho { width: 52px; height: 52px; }
+.xr-palco .en-dados { grid-template-columns: repeat(5, 44px); width: auto; }
+.en-face { width: 80%; max-width: 48px; height: auto; }
+.en-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.en-mercado { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.en-mercado li { display: grid; }
+.en-mercado button { display: flex; flex-direction: column; gap: 4px; min-height: 40px; padding: 8px; border: 2px solid #1b2250; border-radius: 12px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: inherit; font-size: .75rem; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.en-mercado button:disabled { cursor: default; box-shadow: none; border-style: dashed; }
+.en-mercado strong { font-size: .85rem; }
+.en-mercado em { margin-top: auto; font-weight: 700; }
+@media (max-width: 440px) { .en-mercado { grid-template-columns: minmax(0, 1fr); } }
