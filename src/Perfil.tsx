@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Avatar, tokenConta, type Eu } from './Conta';
+import { Avatar, publicarEu, tokenConta, type Eu } from './Conta';
+import { navegar, substituirUrl } from './nav';
 import { Ajustes } from './perfil/Ajustes';
 import { Amigos } from './perfil/Amigos';
 import { Conquistas, type Conquista } from './perfil/Conquistas';
@@ -23,7 +24,7 @@ function Resumo({ h, r, eu }: { h: Historico; r: Ranking | null; eu: Eu }) {
   for (const s of h.stats) jogos.set(s.jogo, { ...(jogos.get(s.jogo) ?? { vitoria: 0, derrota: 0, empate: 0 }), [s.resultado]: s.n });
   const total = (x: Record<Resultado, number>) => x.vitoria + x.derrota + x.empate;
   const lista = [...jogos].sort((a, b) => total(b[1]) - total(a[1]));
-  if (!h.partidas.length) return <section className="pf-bloco"><h2>Nenhuma partida ainda</h2><p className="ui-mudo">Jogue com a conta aberta e o resultado aparece aqui.</p><a className="ui-btn ui-btn--primario" href="/">Escolher um jogo</a></section>;
+  if (!h.partidas.length) return <section className="pf-bloco"><h2>Nenhuma partida ainda</h2><p className="ui-mudo">Jogue com a conta aberta e o resultado aparece aqui.</p><button type="button" className="ui-btn ui-btn--primario" onClick={() => navegar('')}>Escolher um jogo</button></section>;
   return (
     <>
       <section className="pf-bloco" aria-labelledby="rk-tit">
@@ -67,13 +68,13 @@ export function Perfil() {
   const presenca = usePresenca();
   useEffect(() => {
     if (!tokenConta()) return setErro('Entre na sua conta, na tela inicial, para ver o perfil.');
-    conta<Eu>('/conta/eu').then(setEu).catch((e) => setErro((e as Error).message === 'Nao logado' ? 'Sua sessão terminou. Entre de novo na tela inicial.' : (e as Error).message));
+    conta<Eu>('/conta/eu').then((u) => { setEu(u); publicarEu(u); }).catch((e) => setErro((e as Error).message === 'Nao logado' ? 'Sua sessão terminou. Entre de novo na tela inicial.' : (e as Error).message));
     conta<Historico>('/historico').then(setH).catch(() => setH({ partidas: [], stats: [] }));
     conta<Ranking>('/ranking').then(setR).catch(() => {});
   }, []);
   const ir = (a: Aba, c: number | null = null) => {
     setAba(a); setCom(c);
-    history.replaceState(null, '', `${location.pathname}?${new URLSearchParams({ perfil: '1', aba: a, ...(c ? { com: String(c) } : {}) })}`);
+    substituirUrl(`?${new URLSearchParams({ perfil: '1', aba: a, ...(c ? { com: String(c) } : {}) })}`);
   };
   const tot = h?.stats.reduce((a, s) => a + s.n, 0) ?? 0;
   const vit = h?.stats.filter((s) => s.resultado === 'vitoria').reduce((a, s) => a + s.n, 0) ?? 0;
@@ -83,7 +84,7 @@ export function Perfil() {
   return (
     <main className="ui-pagina pf-pagina">
       <div className="pf">
-        <p className="ui-sub"><a className="ui-btn" href="/">Voltar ao início</a></p>
+        <p className="ui-sub"><button type="button" className="ui-btn" onClick={() => navegar('')}>Voltar ao início</button></p>
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
         {!eu && !erro && <p className="ui-mudo" role="status">Carregando o perfil…</p>}
         {eu && (
@@ -101,7 +102,7 @@ export function Perfil() {
             {aba === 'resumo' && (h ? <Resumo h={h} r={r} eu={eu} /> : <p className="ui-mudo" role="status">Carregando partidas…</p>)}
             {aba === 'amigos' && <Amigos eu={eu} com={com} abrir={(c) => ir('amigos', c)} />}
             {aba === 'conquistas' && (r ? <Conquistas lista={r.conquistas} /> : <p className="ui-mudo" role="status">Carregando conquistas…</p>)}
-            {aba === 'ajustes' && <Ajustes eu={eu} mudou={setEu} />}
+            {aba === 'ajustes' && <Ajustes eu={eu} mudou={(u) => { setEu(u); publicarEu(u); }} />}
           </>
         )}
       </div>

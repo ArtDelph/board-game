@@ -57,6 +57,8 @@ type Fala = { id: number; pid: number; nome: string; texto: string };
 const conversas = new WeakMap<Grupo, Fala[]>();
 
 export const grupoExiste = (id: string) => grupos.has(id);
+export const membroDoGrupo = (id: string, pid: string, token: string) =>
+  grupos.get(id)?.membros.some((m) => String(m.pid) === pid && m.token === token) ?? false;
 
 /** Onde os grupos ficam guardados (null = apagar). */
 type Guardar = (id: string, g: Grupo | null) => void;
@@ -126,12 +128,25 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     return { pid: m.pid, token: m.token };
   };
 
+  const criacoes = new Map<string, number[]>();
   const novoGrupo = () => {
-    const g: Grupo = { id: randomBytes(4).toString('hex'), lider: 0, membros: [], jogo: null, prox: 0, v: 0, vitorias: {}, partidas: 0, lugares: null, votos: {} };
+    if (grupos.size >= 500) {
+      const maisAntigo = [...grupos.values()].sort((a, b) => Math.max(...a.membros.map((m) => m.visto), 0) - Math.max(...b.membros.map((m) => m.visto), 0))[0];
+      if (maisAntigo && maisAntigo.membros.every((m) => !aqui(m))) { grupos.delete(maisAntigo.id); guardar(maisAntigo.id, null); }
+    }
+    let id = '';
+    do { id = randomBytes(4).toString('hex'); } while (grupos.has(id));
+    const g: Grupo = { id, lider: 0, membros: [], jogo: null, prox: 0, v: 0, vitorias: {}, partidas: 0, lugares: null, votos: {} };
     grupos.set(g.id, g);
     return g;
   };
   router.post('/grupo/criar', (ctx) => {
+    const ip = String(ctx.get('x-forwarded-for') || ctx.ip || '').split(',')[0].trim();
+    if (ip && ip !== '127.0.0.1' && ip !== '::1') {
+      const agora = Date.now(), rec = (criacoes.get(ip) ?? []).filter((t) => agora - t < 60_000);
+      if (rec.length >= 15) ctx.throw(429, 'Muitos grupos criados. Aguarde um instante.');
+      criacoes.set(ip, [...rec, agora]);
+    }
     const g = novoGrupo();
     ctx.body = { id: g.id, ...entrar(g, nomeLimpo(ctx.query.nome)) };
   });

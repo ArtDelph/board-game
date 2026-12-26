@@ -1,6 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
-  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], jaipur: [30, false], aceiro: [30, false],
+  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], jaipur: [30, false], skyteam: [30, false], harmonies: [30, false], aceiro: [30, false],
   abissal: [30, true],
   barracao: [30, true],
   encantados: [30, true],
@@ -17,7 +17,7 @@ const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
   poquer: [60, false], copas: [30, false], maumau: [10, true], blackjack: [10, true], escopa: [30, false], fodinha: [30, false], pife: [10, true],
   'exploding-kittens': [30, true], unstable: [30, false], 'unstable-oficial': [60, false], 'unstable-solo': [30, false], vitrine: [30, false], viravira: [30, true],
   xadrez: [60, false], dama: [30, true], monumentos: [30, false], imobiliaria: [60, false], mochilao: [60, false], quemsera: [10, true],
-  pistaunica: [30, true], varal: [30, false], xepa: [30, false], beirario: [30, false],
+  coroasal: [30, false], pistaunica: [30, true], varal: [30, false], xepa: [30, false], beirario: [30, false],
 };
 
 export interface Filtro { tempo: 0 | 10 | 30; facil: boolean }

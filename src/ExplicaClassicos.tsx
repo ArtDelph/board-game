@@ -34,7 +34,7 @@ function Demo({ resumo, passos }: { resumo: [string, string][]; passos: { t: str
   const [i, setI] = useState(0);
   const reduzido = useReducedMotion();
   useEffect(() => {
-    if (reduzido) return;
+    if (reduzido || document.documentElement.hasAttribute('data-calma')) return;
     const id = setTimeout(() => setI((x) => (x + 1) % passos.length), 3800);
     return () => clearTimeout(id);
   }, [i, reduzido, passos.length]);

@@ -1,0 +1,30 @@
+.hm-outros,.hm-centro,.hm-fileira,.hm-acoes,.hm-mao{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px;max-width:1000px;width:100%}
+.hm-outro{width:220px;box-sizing:border-box;padding:8px;border:2px solid #1b2250;border-radius:14px;background:#fffdf7;text-align:center}
+.hm-outro summary{cursor:pointer;font-weight:700}
+.hm-outro p{font-size:.78rem}
+.hm-monte{display:grid;grid-template-columns:repeat(2,30px);justify-content:center;gap:4px;width:90px;min-height:84px;padding:8px;border:2px solid #1b2250;border-radius:50%;background:#fffdf7;box-shadow:0 3px 0 #1b2250;cursor:pointer}
+.hm-monte:disabled{cursor:default;opacity:.65}
+.hm-carta{display:flex;flex-direction:column;align-items:center;gap:6px;width:150px;box-sizing:border-box;padding:8px;border:2px solid #1b2250;border-radius:14px;background:#fffdf7;box-shadow:0 3px 0 #1b2250;text-align:center}
+.hm-carta img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.hm-carta .ft-btn{min-height:44px;width:100%;padding:6px}
+.hm-pontos{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.hm-pontos li{min-width:24px;border:2px solid #1b2250;border-radius:6px;font-weight:700;font-size:.85rem}
+.hm-pontos li[data-feito]{background:#1b2250;color:#fffdf7}
+.hm-acoes{align-items:center}
+.hm-mao{width:auto;min-height:52px}
+.hm-mao button{padding:4px;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer}
+.hm-mao button[aria-pressed=true]{border-color:#1b2250;background:#f2b632}
+.hm-eu{display:grid;justify-items:center;gap:8px;max-width:520px}
+.hm-eu .hm-tab{width:100%;max-height:70dvh}
+.hm-tab{display:block;width:100%;height:auto}
+.hm-chao{fill:#efe5c8;stroke:#1b2250;stroke-width:1.5}
+.hm-casa[data-pode]{cursor:pointer}
+.hm-marca{fill:transparent;stroke:#d8432a;stroke-width:3;stroke-dasharray:6 4}
+.hm-casa:focus-visible{outline:none}
+.hm-casa:focus-visible .hm-marca{stroke:#1b2250;stroke-dasharray:none}
+.hm-padrao{max-width:100%}
+.hm-placar{overflow-x:auto}
+.hm-placar table{width:100%;border-collapse:collapse}
+.hm-placar th,.hm-placar td{padding:4px 8px;border-bottom:1px solid #1b225033}
+.hm-placar tr:last-child{font-weight:800;font-size:1.15rem}
+@media (max-width:520px){.hm-carta{width:calc(50% - 6px)}.hm-monte{width:80px}}

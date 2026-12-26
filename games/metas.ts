@@ -67,6 +67,9 @@ import { meta as novecaudasMeta } from './novecaudas/meta';
 import { meta as dueloMeta } from './duelo/meta';
 import { meta as draculaMeta } from './dracula/meta';
 import { meta as jaipurMeta } from './jaipur/meta';
+import { meta as skyteamMeta } from './skyteam/meta';
+import { meta as harmoniesMeta } from './harmonies/meta';
+import { meta as coroaSalMeta } from './coroasal/meta';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 
 /** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor de todos os jogos no primeiro carregamento. */
@@ -139,5 +142,8 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: dueloMeta },
   { meta: draculaMeta },
   { meta: jaipurMeta },
+  { meta: skyteamMeta },
+  { meta: harmoniesMeta },
+  { meta: coroaSalMeta },
   { meta: lobisomemMeta },
 ];

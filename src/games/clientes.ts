@@ -73,6 +73,9 @@ const partes: Record<string, () => Promise<unknown>> = {
   'novecaudas': () => import('./novecaudas/Cliente').then((m) => m.NoveCaudasClient),
   'dracula': () => import('./dracula/Cliente').then((m) => m.DraculaClient),
   'jaipur': () => import('./jaipur/Cliente').then((m) => m.JaipurClient),
+  'skyteam': () => import('./skyteam/Cliente').then((m) => m.SkyTeamClient),
+  'harmonies': () => import('./harmonies/Cliente').then((m) => m.HarmoniesClient),
+  'coroasal': () => import('./coroasal/Cliente').then((m) => m.CoroaSalClient),
 };
 
 /** Cliente React por id de jogo. Cada um vira um arquivo próprio, baixado só ao abrir a sala. */

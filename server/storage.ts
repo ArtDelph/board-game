@@ -6,6 +6,7 @@ import { registrarFim } from './historico';
 /** Tempo sem atividade ate apagar a sala, e limite maximo de uma sala pausada. */
 export const OCIOSA_MAX = 30 * 60_000;
 export const PAUSA_MAX = 3 * 3600_000;
+const MAX_LOG = 120;
 const J = (v: unknown) => (v === undefined ? null : v);
 const logErr = (e: unknown) => console.error('[storage]', e);
 
@@ -14,36 +15,46 @@ const GRUPO = 'grupo';
 export const gruposSalvos = async (): Promise<any[]> =>
   (await lista(sb.from('partida_estado').select('state').eq('jogo', GRUPO).gt('atualizado', Date.now() - 6 * 3600_000))).map((r: any) => r.state);
 /** Grava em fila, por grupo: a ultima versao sempre vence. */
-const filas = new Map<string, Promise<unknown>>();
+const filasGrupo = new Map<string, Promise<unknown>>();
 export function guardarGrupo(id: string, g: unknown) {
   const linha = g && { match_id: `grupo:${id}`, jogo: GRUPO, state: structuredClone(g), atualizado: Date.now() };
-  const p = (filas.get(id) ?? Promise.resolve())
+  const p = (filasGrupo.get(id) ?? Promise.resolve())
     .then(() => ok<unknown>(linha ? sb.from('partida_estado').upsert(linha) : sb.from('partida_estado').delete().eq('match_id', `grupo:${id}`)))
     .catch(logErr)
-    .then(() => { if (filas.get(id) === p) filas.delete(id); });
-  filas.set(id, p);
+    .then(() => { if (filasGrupo.get(id) === p) filasGrupo.delete(id); });
+  filasGrupo.set(id, p);
 }
 
-/** Mapas em memoria + espelho no Supabase, gravado em segundo plano: salas sobrevivem a reinicio; grava historico ao fim da partida. */
+/** Mapas em memoria + espelho no Supabase, gravado em fila por sala: salas sobrevivem a reinicio; grava historico ao fim da partida. */
 export class PgStorage extends Sync {
   private state = new Map<string, State>();
-  private initial = new Map<string, State>();
   private metadata = new Map<string, Server.MatchData>();
   private log = new Map<string, LogEntry[]>();
   /** Ultima atividade por sala (ms), para limpar salas abandonadas. */
   private ultimo = new Map<string, number>();
-  /** Carrega as salas salvas; chamar (await) antes de subir o servidor. */
+  /** Filas de escrita por sala: evita corrida entre createMatch/setState/setMetadata/wipe. */
+  private filas = new Map<string, Promise<unknown>>();
+  /** Salvas adiadas (rabiscos): uma por sala. */
+  private adiadas = new Map<string, NodeJS.Timeout>();
+
+  private enfileirar(id: string, fn: () => Promise<unknown>) {
+    const p = (this.filas.get(id) ?? Promise.resolve())
+      .then(fn)
+      .catch(logErr)
+      .then(() => { if (this.filas.get(id) === p) this.filas.delete(id); });
+    this.filas.set(id, p);
+  }
+
+  /** Carrega as salas ativas salvas; chamar (await) antes de subir o servidor. */
   async carregar() {
-    for (const r of await lista(sb.from('partida_estado').select('*').neq('jogo', GRUPO))) {
+    for (const r of await lista(sb.from('partida_estado').select('match_id, state, metadata, log, atualizado').neq('jogo', GRUPO).gt('atualizado', Date.now() - PAUSA_MAX))) {
       if (r.state) this.state.set(r.match_id, r.state);
-      if (r.initial) this.initial.set(r.match_id, r.initial);
       if (r.metadata) this.metadata.set(r.match_id, r.metadata);
-      if (r.log) this.log.set(r.match_id, r.log);
+      if (r.log) this.log.set(r.match_id, Array.isArray(r.log) ? r.log.slice(-MAX_LOG) : []);
       this.ultimo.set(r.match_id, Number(r.atualizado) || Date.now());
     }
   }
-  /** Salvas adiadas (rabiscos): uma por sala. */
-  private adiadas = new Map<string, NodeJS.Timeout>();
+
   private adiar(id: string) {
     this.ultimo.set(id, Date.now());
     if (this.adiadas.has(id)) return;
@@ -51,20 +62,30 @@ export class PgStorage extends Sync {
     t.unref?.();
     this.adiadas.set(id, t);
   }
+
   private salvar(id: string) {
     clearTimeout(this.adiadas.get(id));
     this.adiadas.delete(id);
-    this.ultimo.set(id, Date.now());
+    const agora = Date.now();
+    this.ultimo.set(id, agora);
     const md = this.metadata.get(id);
-    ok(sb.from('partida_estado').upsert({
-      match_id: id, jogo: md?.gameName ?? '', state: J(this.state.get(id)), initial: J(this.initial.get(id)),
-      metadata: J(md), log: J(this.log.get(id)), atualizado: Date.now(),
-    })).catch(logErr);
+    const snap = {
+      match_id: id, jogo: md?.gameName ?? '', state: J(this.state.get(id)), initial: null,
+      metadata: J(md ? structuredClone(md) : undefined), log: J(this.log.get(id)), atualizado: agora,
+    };
+    this.enfileirar(id, () => ok(sb.from('partida_estado').upsert(snap)));
   }
+
+  /** Descarrega imediatamente saves adiados e aguarda escritas pendentes antes de encerrar o processo. */
+  async flush() {
+    for (const id of [...this.adiadas.keys()]) { if (this.metadata.has(id)) this.salvar(id); }
+    await Promise.allSettled([...this.filas.values(), ...filasGrupo.values()]);
+  }
+
   createMatch(id: string, opts: { initialState: State; metadata: Server.MatchData }) {
-    this.initial.set(id, opts.initialState);
-    this.setState(id, opts.initialState);
-    this.setMetadata(id, opts.metadata);
+    this.state.set(id, opts.initialState);
+    this.metadata.set(id, opts.metadata);
+    this.salvar(id);
   }
   setMetadata(id: string, md: Server.MatchData) {
     this.metadata.set(id, md);
@@ -73,7 +94,10 @@ export class PgStorage extends Sync {
   setState(id: string, state: State, deltalog?: LogEntry[]) {
     // Rabisco: são vários traços por segundo. Ficam fora do histórico e vão ao banco juntos, a cada 3 s.
     const traco = !!deltalog?.length && deltalog.every((l) => l.action.payload.type === 'traco');
-    if (deltalog && deltalog.length > 0 && !traco) this.log.set(id, [...(this.log.get(id) ?? []), ...deltalog]);
+    if (deltalog && deltalog.length > 0 && !traco) {
+      const atual = this.log.get(id) ?? [];
+      this.log.set(id, atual.length + deltalog.length > MAX_LOG ? [...atual, ...deltalog].slice(-MAX_LOG) : [...atual, ...deltalog]);
+    }
     this.state.set(id, state);
     const md: any = this.metadata.get(id);
     if (md?.pausadaEm !== undefined) delete md.pausadaEm; // jogada = retomou
@@ -82,12 +106,16 @@ export class PgStorage extends Sync {
     if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go, (state.G as any)?.blefes).catch(logErr);
   }
   wipe(id: string) {
+    clearTimeout(this.adiadas.get(id));
+    this.adiadas.delete(id);
     this.state.delete(id);
-    this.initial.delete(id);
     this.log.delete(id);
     this.ultimo.delete(id);
     this.metadata.delete(id);
-    ok(sb.from('partida_estado').delete().eq('match_id', id)).catch(logErr);
+    this.enfileirar(id, async () => {
+      await ok(sb.from('partida_estado').delete().eq('match_id', id));
+      await ok(sb.from('assento_usuario').delete().eq('match_id', id)).catch(() => {});
+    });
   }
   /** Pausa: a sala fica guardada ate PAUSA_MAX; qualquer jogada despausa. */
   pausar(id: string, pausar: boolean): number | null {

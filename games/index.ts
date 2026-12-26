@@ -135,7 +135,13 @@ import { DueloGame } from './duelo/game';
 import { meta as draculaMeta } from './dracula/meta';
 import { DraculaGame } from './dracula/game';
 import { meta as jaipurMeta } from './jaipur/meta';
+import { meta as skyteamMeta } from './skyteam/meta';
+import { SkyTeamGame } from './skyteam/game';
+import { meta as harmoniesMeta } from './harmonies/meta';
+import { HarmoniesGame } from './harmonies/game';
 import { JaipurGame } from './jaipur/game';
+import { meta as coroaSalMeta } from './coroasal/meta';
+import { CoroaSalGame } from './coroasal/game';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 import { LobisomemGame } from './lobisomem/game';
 
@@ -211,5 +217,8 @@ export const games: GameEntry[] = [
   { meta: dueloMeta, game: DueloGame },
   { meta: draculaMeta, game: DraculaGame },
   { meta: jaipurMeta, game: JaipurGame },
+  { meta: skyteamMeta, game: SkyTeamGame },
+  { meta: harmoniesMeta, game: HarmoniesGame },
+  { meta: coroaSalMeta, game: CoroaSalGame },
   { meta: lobisomemMeta, game: LobisomemGame },
 ];

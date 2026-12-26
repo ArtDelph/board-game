@@ -13,8 +13,8 @@ export const minhaCadeira = (g: GrupoEstado, eu: Identidade): number | null => {
 
 // Quem saiu da mesa de propósito não é puxado de volta para ela.
 const SAI = 'bg:saiDaMesa';
-export const sairDaMesa = (match: string) => sessionStorage.setItem(SAI, match);
-export const saiDaMesa = (match: string) => sessionStorage.getItem(SAI) === match;
+export const sairDaMesa = (match: string) => { try { sessionStorage.setItem(SAI, match); } catch { /* privado */ } };
+export const saiDaMesa = (match: string) => { try { return sessionStorage.getItem(SAI) === match; } catch { return false; } };
 
 /** Pega a cadeira que o servidor guardou para mim; sala sem reserva = senta como qualquer um. */
 async function ocupar(g: GrupoEstado, eu: Identidade, pos: number) {
@@ -27,7 +27,7 @@ async function ocupar(g: GrupoEstado, eu: Identidade, pos: number) {
     await sentar(game, match, String(pos), g.membros.find((m) => m.pid === eu.pid)?.nome ?? 'Jogador');
     return;
   }
-  localStorage.setItem(chaveSala(game, match), JSON.stringify({ ...c, t: Date.now() }));
+  try { localStorage.setItem(chaveSala(game, match), JSON.stringify({ ...c, t: Date.now() })); } catch { /* privado */ }
   const data = dadosJogador();
   if (data) void lobby.updatePlayer(game, match, { ...c, data }).catch(() => {});
   const tk = tokenConta();

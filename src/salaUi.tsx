@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useServidor } from './conexao';
+import { navegar } from './nav';
 
 /** Partida salva no aparelho (credencial em `bg:<jogo>:<match>`). */
 export interface SalaSalva { chave: string; game: string; match: string; playerID: string; t: number }
@@ -15,7 +16,14 @@ export function salasSalvas(): SalaSalva[] {
       if (c?.playerID != null && c?.credentials) out.push({ chave, game: m[1], match: m[2], playerID: String(c.playerID), t: Number(c.t) || 0 });
     } catch { /* entrada corrompida: ignora */ }
   }
-  return out.sort((a, b) => b.t - a.t);
+  out.sort((a, b) => b.t - a.t);
+  // Limpa credenciais muito antigas (> 24h) ou excedentes (> 10) para não acumular lixo no localStorage.
+  const agora = Date.now();
+  return out.filter((s, idx) => {
+    if (idx < 10 && (!s.t || agora - s.t < 86_400_000)) return true;
+    try { localStorage.removeItem(s.chave); } catch { /* sem espaco */ }
+    return false;
+  });
 }
 
 /** Ajuda curta: "?" que mostra a dica ao passar o mouse, focar (Tab) ou tocar. */
@@ -79,4 +87,4 @@ export function Carregando({ texto }: { texto: string }) {
   );
 }
 
-export const voltarLobby = () => { location.href = location.pathname; };
+export const voltarLobby = () => navegar('');

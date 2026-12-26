@@ -1,6 +1,6 @@
 import { Server, Origins, SocketIO } from 'boardgame.io/server';
 import { jogosServidor } from './jogos';
-import { reporGrupos, rotasGrupos } from './grupos';
+import { membroDoGrupo, reporGrupos, rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
 import { rotasContas, usuarioDe } from './contas';
 import { Entrega } from './entrega';
@@ -31,19 +31,26 @@ try {
   await new Promise(() => {});
 }
 
-// Pavio Curto: o "tique" recusado (pavio ainda aceso) não muda o estado; sem isto cada um gravaria no banco.
+// Pavio Curto: o "tique" recusado (pavio ainda aceso) não muda o estado nem os assentos; sem isto cada tique gravaria no banco.
 {
   const setState = storage.setState.bind(storage), setMetadata = storage.setMetadata.bind(storage);
-  let parada = '';
+  const semMudanca = new Set<string>();
   storage.setState = (id, state, log) => {
     const r = storage.fetch(id, { state: true, metadata: true });
-    parada = r.metadata?.gameName === 'pavio' && r.state?._stateID === state._stateID ? id : '';
-    if (!parada) setState(id, state, log);
+    if (r.metadata?.gameName === 'pavio' && r.state?._stateID === state._stateID) semMudanca.add(id);
+    else { semMudanca.delete(id); setState(id, state, log); }
   };
-  storage.setMetadata = (id, md) => { if (parada === id) parada = ''; else setMetadata(id, md); };
+  storage.setMetadata = (id, md) => {
+    if (semMudanca.delete(id)) {
+      const ant = storage.fetch(id, { metadata: true }).metadata;
+      if (ant && JSON.stringify({ ...ant, updatedAt: 0 }) === JSON.stringify({ ...md, updatedAt: 0 })) return;
+    }
+    setMetadata(id, md);
+  };
 }
 
-const origins = [Origins.LOCALHOST, ...(process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean)];
+const permitidas = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
+const origins = permitidas.length && process.env.NODE_ENV === 'production' ? permitidas : [Origins.LOCALHOST, ...permitidas];
 
 const server = Server({
   games: jogosServidor,
@@ -65,11 +72,20 @@ rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
 rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
   (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
   (id, md) => (server.db as any).setMetadata(id, md));
-rotasVoz(server.router);
+rotasVoz(server.router, (game, match, playerID, cred) => {
+  if (game === 'grupo') return membroDoGrupo(match, playerID, cred);
+  const p = (server.db as any).fetch(match, { metadata: true }).metadata?.players?.[playerID];
+  return !!p?.credentials && p.credentials === cred;
+});
 rotasContas(server.router);
 rotasAmigos(server.router);
 rotasSocial(server.router);
 rotasChat(server.router, { usuario: usuarioDe, amizades: amizadesDe, convites: convitesDe, mensagens: mensagensServidor() });
-rotasHistorico(server.router,(id) => (server.db as any).fetch(id, { metadata: true }).metadata);
+rotasHistorico(server.router, (id) => (server.db as any).fetch(id, { metadata: true }).metadata);
 
-server.run(Number(process.env.PORT) || 8000);
+const handle = await server.run(Number(process.env.PORT) || 8000);
+for (const sig of ['SIGTERM', 'SIGINT'] as const) {
+  process.once(sig, () => {
+    storage.flush().finally(() => { server.kill(handle); process.exit(0); });
+  });
+}

@@ -14,7 +14,7 @@ import { ajudaFodinha } from './fodinha/ajuda';
 import { ajudaPife } from './pife/ajuda';
 import { ajudaTrucoMineiro } from './trucomineiro/ajuda';
 import { ajudaLoveLetter } from './loveletter/ajuda';
-import { ajudaVitrine } from './vitrine/ajuda';
+import { ajudaVitrine } from './vitrine/ajuda';
 import { ajudaViraVira } from './viravira/ajuda';
 import { ajudaMonumentos } from './monumentos/ajuda';
 import { ajudaImobiliaria } from './imobiliaria/ajuda';
@@ -58,6 +58,9 @@ import { ajudaNovecaudas } from './novecaudas/ajuda';
 import { ajudaDuelo } from './duelo/ajuda';
 import { ajudaDracula } from './dracula/ajuda';
 import { ajudaJaipur } from './jaipur/ajuda';
+import { ajudaSkyteam } from './skyteam/ajuda';
+import { ajudaHarmonies } from './harmonies/ajuda';
+import { ajudaCoroaSal } from './coroasal/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
   truco: ajudaTruco,
@@ -118,6 +121,9 @@ export const ajuda: Record<string, Ajuda> = {
   duelo: ajudaDuelo,
   dracula: ajudaDracula,
   jaipur: ajudaJaipur,
+  skyteam: ajudaSkyteam,
+  harmonies: ajudaHarmonies,
+  coroasal: ajudaCoroaSal,
   coup: {
     objetivo: 'Seja o último jogador com influência (cartas viradas para baixo). Blefar é permitido!',
     passos: [

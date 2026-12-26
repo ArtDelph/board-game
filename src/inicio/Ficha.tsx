@@ -24,6 +24,7 @@ import { guardarOpcoes, lerOpcoes } from './opcoes';
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
 /** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
 const OPC_BARALHO: Record<string, OpcBar[]> = {
+  harmonies: [{ k: 'lado', nome: 'Terreno', padrao: 'A', sel: [['A', 'Lado A (rios)'], ['B', 'Lado B (ilhas)']] }, { k: 'espiritos', nome: 'Espíritos', padrao: false }],
   truco: [{ k: 'manilha', nome: 'Manilha', padrao: 'virada', sel: [['virada', 'Virada (vira + 1)'], ['fixa', 'Fixa (paulista)']] }, { k: 'onze', nome: 'Mão de onze', padrao: true }],
   buraco: [{ k: 'meta', nome: 'Meta de pontos', padrao: 3000, num: [500, 10000, 500] }],
   sueca: [{ k: 'vitorias', nome: 'Vitórias para ganhar', padrao: 4, num: [1, 10, 1] }],

@@ -3,8 +3,10 @@ import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { rotasPausa } from './pausa';
-import { AUSENTE, CEDE_VAGA, MAX_GRUPO, rotasGrupos } from './grupos';
+import { AUSENTE, CEDE_VAGA, MAX_GRUPO, membroDoGrupo, rotasGrupos } from './grupos';
 import { rotasErros, type ErroTela } from './erros';
+import { imagemValida } from './corpo';
+import { rotasVoz } from './voz';
 
 const req = createRequire(import.meta.url);
 const Koa = req('koa'), Router = req('@koa/router');
@@ -20,6 +22,11 @@ beforeAll(async () => {
   rotasPausa(r, { metadata: (id) => (id === 'm' ? md : undefined), pausar: (_, sim) => (md.pausadaEm = sim ? 1000 : undefined) ?? null, max: 50 });
   rotasErros(r, async (e) => { erros.push(e); throw new Error('sem tabela'); });
   rotasGrupos(r, (m) => fins[m], undefined, (id) => salas[id]);
+  rotasVoz(r, (game, match, playerID, cred) => {
+    if (game === 'grupo') return membroDoGrupo(match, playerID, cred);
+    const p = salas[match]?.players?.[playerID];
+    return !!p?.credentials && p.credentials === cred;
+  });
   app.use(r.routes());
   srv = createServer(app.callback()).listen(0);
   await new Promise((ok) => srv.once('listening', ok));
@@ -145,4 +152,24 @@ it('grupo: chat só para membros e jogos da noite marcados', async () => {
   await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: ana.token, game: 'sueca', match: 'j' });
   fins.j = { winner: '0' };
   expect((await chamaGrupo(`/grupo/${ana.id}`, {}, 'GET')).jogados).toEqual(['sueca']);
+});
+it('segurança: valida assinatura real de imagens e bloqueia token de voz sem credencial', async () => {
+  const pngOk = `data:image/png;base64,${Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]).toString('base64')}`;
+  const htmlFalso = `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`;
+  expect(imagemValida(pngOk)).toBe(true);
+  expect(imagemValida(htmlFalso)).toBe(false);
+
+  const prev = { u: process.env.LIVEKIT_URL, k: process.env.LIVEKIT_API_KEY, s: process.env.LIVEKIT_API_SECRET };
+  process.env.LIVEKIT_URL = 'wss://exemplo.livekit.cloud';
+  process.env.LIVEKIT_API_KEY = 'devkey';
+  process.env.LIVEKIT_API_SECRET = 'secret-de-teste-com-pelo-menos-32-bytes';
+  try {
+    expect((await fetch(`${url}/voz/token?game=coup&match=m&playerID=0`)).status).toBe(403);
+    expect((await fetch(`${url}/voz/token?game=&match=&playerID=`)).status).toBe(400);
+    expect((await fetch(`${url}/voz/token?game=coup&match=m&playerID=0&cred=abc`)).status).toBe(200);
+  } finally {
+    if (prev.u === undefined) delete process.env.LIVEKIT_URL; else process.env.LIVEKIT_URL = prev.u;
+    if (prev.k === undefined) delete process.env.LIVEKIT_API_KEY; else process.env.LIVEKIT_API_KEY = prev.k;
+    if (prev.s === undefined) delete process.env.LIVEKIT_API_SECRET; else process.env.LIVEKIT_API_SECRET = prev.s;
+  }
 });

@@ -16,7 +16,7 @@ export const lerCred = (game: string, match: string): Cred | null => {
 export async function sentar(game: string, match: string, playerID: string, playerName: string): Promise<Cred> {
   const { playerCredentials } = await comRetry(() => lobby.joinMatch(game, match, { playerID, playerName, data: dadosJogador() }));
   const c = { playerID, credentials: playerCredentials };
-  localStorage.setItem(chaveSala(game, match), JSON.stringify({ ...c, t: Date.now() }));
+  try { localStorage.setItem(chaveSala(game, match), JSON.stringify({ ...c, t: Date.now() })); } catch { /* modo privado / quota cheia */ }
   const tk = tokenConta();
   if (tk) fetch(`${API}/conta/assento?${new URLSearchParams({ matchID: match, ...c })}`, { method: 'POST', headers: { authorization: `Bearer ${tk}` } }).catch(() => {});
   return c;

@@ -5,6 +5,10 @@ server/data/
 
 .vercel
 .env*
+!.env.example
+supabase/.temp/
+.serena/
+55 th/
 
 # material de terceiros (pesquisa local, nao publicar)
 assets/originais/unstable/

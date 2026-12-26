@@ -7,14 +7,14 @@ export type Turma = { temas: boolean; fotos: boolean };
 const CHAVE = 'bg:temas-ito';
 let fotosAtuais: string[] = [];
 
-const lerTexto = () => localStorage.getItem(CHAVE) ?? '';
+const lerTexto = () => { try { return localStorage.getItem(CHAVE) ?? ''; } catch { return ''; } };
 /** Uma linha por tema: "tema | o que e 1 | o que e 100". */
 const linhas = (t: string) => t.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((p) => p[0])
   .slice(0, 100).map((p) => [p[0], p[1] || 'pouco', p[2] || 'muito'] as [string, string, string]);
 
 export function setupTurma(jogo: string, turma: Turma) {
   if (jogo === 'ito' && turma.temas && linhas(lerTexto()).length) return { temas: linhas(lerTexto()) };
-  if (jogo === 'dixit' && turma.fotos && fotosAtuais.length) return { fotos: fotosAtuais };
+  if (jogo === 'dixit' && turma.fotos && tokenConta() && fotosAtuais.length) return { fotos: fotosAtuais };
   return undefined;
 }
 
@@ -39,8 +39,10 @@ function Fotos({ usar, setUsar }: { usar: boolean; setUsar: (v: boolean) => void
   const auth = () => ({ authorization: `Bearer ${tokenConta()}` });
   const guardar = (l: string[]) => { fotosAtuais = l; setIds(l); };
   useEffect(() => {
-    if (!tokenConta()) return;
-    fetch(`${API}/fotos`, { headers: auth() }).then((r) => (r.ok ? r.json() : Promise.reject())).then(guardar).catch(() => setMsg('Fotos indisponíveis no servidor.'));
+    if (!tokenConta()) { fotosAtuais = []; setIds([]); return; }
+    let vivo = true;
+    fetch(`${API}/fotos`, { headers: auth() }).then((r) => (r.ok ? r.json() : Promise.reject())).then((l) => { if (vivo) guardar(l); }).catch(() => { if (vivo) setMsg('Fotos indisponíveis no servidor.'); });
+    return () => { vivo = false; };
   }, []);
 
   async function enviar(e: React.ChangeEvent<HTMLInputElement>) {
@@ -83,7 +85,7 @@ function Temas({ usar, setUsar }: { usar: boolean; setUsar: (v: boolean) => void
   return (
     <>
       <textarea className="tu-area" value={texto} aria-label="Temas da turma, um por linha" placeholder={'Um por linha: tema | o que é 1 | o que é 100\nDesculpas pra faltar no rolê | ninguém cai | infalível'}
-        onChange={(e) => { setTexto(e.target.value); localStorage.setItem(CHAVE, e.target.value); }} />
+        onChange={(e) => { setTexto(e.target.value); try { localStorage.setItem(CHAVE, e.target.value); } catch { /* ok */ } }} />
       {n > 0 && <label><input type="checkbox" checked={usar} onChange={(e) => setUsar(e.target.checked)} /> Usar os {n} temas da turma nesta sala</label>}
     </>
   );

@@ -4,6 +4,7 @@ import { sb, ok, lista, porIds } from './db';
 import { amizadesDe } from './amigos';
 import { confronto, conquistasDe, type Feito } from './conquistas';
 import { usuarioDe } from './contas';
+import { corpoBytes, imagemValida } from './corpo';
 
 const MAX_FOTOS = 40;
 type Linha = { partida_id: number; usuario_id: number; resultado: string };
@@ -17,6 +18,8 @@ export function rotasSocial(router: Router<any, any>) {
     const m = r?.img.match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
     if (!m) return ctx.throw(404, 'Foto inexistente');
     ctx.set('Cache-Control', 'public, max-age=31536000, immutable');
+    ctx.set('X-Content-Type-Options', 'nosniff');
+    ctx.set('Content-Security-Policy', "default-src 'none'");
     ctx.type = m[1];
     ctx.body = Buffer.from(m[2], 'base64');
   });
@@ -26,9 +29,8 @@ export function rotasSocial(router: Router<any, any>) {
   });
   router.post('/fotos', async (ctx) => {
     const u = await logado(ctx);
-    let raw = '';
-    for await (const c of ctx.req) { raw += c; if (raw.length > 90_000) ctx.throw(413, 'Imagem grande demais'); }
-    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(raw)) ctx.throw(400, 'Imagem invalida');
+    const raw = (await corpoBytes(ctx, 90_000)).toString('utf8');
+    if (!imagemValida(raw)) ctx.throw(400, 'Imagem invalida');
     const tem = await lista(sb.from('foto_turma').select('id').eq('usuario_id', u.id));
     if (tem.length >= MAX_FOTOS) ctx.throw(409, `Limite de ${MAX_FOTOS} fotos`);
     const id = randomBytes(16).toString('hex');

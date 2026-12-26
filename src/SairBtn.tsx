@@ -5,7 +5,7 @@ export function SairBtn({ grupo, match }: { grupo?: string | null; match?: strin
   const daMesa = !!grupo && !!match;
   const rotulo = daMesa ? 'Voltar ao grupo' : grupo ? 'Ir para o início' : 'Sair da sala';
   const sair = () => {
-    if (daMesa) { sairDaMesa(match!); navegar(`?grupo=${grupo}`); } else location.href = location.pathname;
+    if (daMesa) { sairDaMesa(match!); navegar(`?grupo=${grupo}`); } else navegar('');
   };
   return (
     <button type="button" className="fs-btn sair-btn" onClick={sair} aria-label={rotulo} title={rotulo}>

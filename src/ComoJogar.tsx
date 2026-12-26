@@ -20,6 +20,9 @@ const DEMOS: Record<string, ComponentType> = {
   'lobisomem': lazy(() => import('./ExplicaLobisomem').then((m) => ({ default: m.LobisomemAnimado }))),
   'dracula': lazy(() => import('./ExplicaDracula').then((m) => ({ default: m.DraculaAnimado }))),
   'jaipur': lazy(() => import('./ExplicaJaipur').then((m) => ({ default: m.JaipurAnimado }))),
+  'skyteam': lazy(() => import('./ExplicaSkyTeam').then((m) => ({ default: m.SkyTeamAnimado }))),
+  'harmonies': lazy(() => import('./ExplicaHarmonies').then((m) => ({ default: m.HarmoniesAnimado }))),
+  'coroasal': lazy(() => import('./ExplicaCoroaSal').then((m) => ({ default: m.CoroaSalAnimado }))),
   'detetive': lazy(() => import('./ExplicaDetetive').then((m) => ({ default: m.DetetiveAnimado }))),
   'mochilao': lazy(() => import('./ExplicaMochilao').then((m) => ({ default: m.MochilaoAnimado }))),
   'skull': lazy(() => import('./ExplicaSkull').then((m) => ({ default: m.SkullAnimado }))),
@@ -118,7 +121,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
     <>
       {!aoFechar && <button type="button" className={className} onClick={() => setAberto(true)} {...(children ? { 'aria-label': `Como jogar ${nome}`, title: `Como jogar ${nome}` } : {})}>{children ?? `Como jogar ${nome}`}</button>}
       <dialog ref={ref} onClose={(e) => { if (e.target !== ref.current) return; setAberto(false); setVerDemo(false); aoFechar?.(); }} onClick={(e) => e.target === ref.current && setAberto(false)} aria-label={`Como jogar ${nome}`}
-        style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
+        style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', overscrollBehavior: 'contain', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>
         {!naMesa && visual}
@@ -131,7 +134,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
             {verDemo && visual}
           </details>
         )}
-        <button type="button" className="hp-btn hp-btn--azul" autoFocus onClick={() => setAberto(false)}>Entendi</button>
+        <button type="button" className="hp-btn hp-btn--azul" onClick={() => setAberto(false)}>Entendi</button>
       </dialog>
     </>
   );

@@ -49,6 +49,14 @@ export const ONLINE_MS = 75_000;
 export function rotasChat(router: Router<any, any>, { usuario, amizades, convites, mensagens, agora = Date.now }: Deps) {
   const vistos = new Map<number, { t: number; jogo: string }>();
   const envios = new Map<number, number[]>();
+  setInterval(() => {
+    const t = agora();
+    for (const [id, v] of vistos) if (t - v.t > ONLINE_MS) vistos.delete(id);
+    for (const [id, ts] of envios) {
+      const rec = ts.filter((x) => t - x < 10_000);
+      if (rec.length) envios.set(id, rec); else envios.delete(id);
+    }
+  }, 10 * 60_000).unref?.();
   const logado = async (ctx: any) => (await usuario(ctx)) ?? ctx.throw(401, 'Entre na sua conta');
   const amigo = async (ctx: any, u: { id: number }): Promise<number> => {
     const o = Number(ctx.params.id);

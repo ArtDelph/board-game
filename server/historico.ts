@@ -3,20 +3,25 @@ import { sb, ok, lista, porIds } from './db';
 import { usuarioDe } from './contas';
 import { vencedoresDe } from './vencedores';
 
-/** Chamado pelo storage quando ctx.gameover aparece. Idempotente por match_id (UNIQUE). */
+/** Chamado pelo storage quando ctx.gameover aparece. Idempotente por match_id e reentrante se a etapa de jogadores falhar. */
 export async function registrarFim(matchID: string, jogo: string, go: any, blefes?: Record<string, number>) {
   const vencedores = vencedoresDe(go);
   const empate = !!go?.draw;
-  const p = await lista(
+  let partidaId = (await lista(
     sb.from('partida')
       .upsert({ jogo, match_id: matchID, fim: Date.now(), vencedor_assento: vencedores.size === 1 ? Number([...vencedores][0]) : null }, { onConflict: 'match_id', ignoreDuplicates: true })
       .select('id'),
-  );
-  if (!p.length) return; // ja registrada
+  ))[0]?.id as number | undefined;
+  if (!partidaId) {
+    partidaId = (await ok(sb.from('partida').select('id').eq('match_id', matchID).maybeSingle()))?.id;
+    if (!partidaId) return;
+    const ja = await lista(sb.from('partida_jogador').select('assento').eq('partida_id', partidaId).limit(1));
+    if (ja.length) return; // partida e jogadores ja registrados
+  }
   const lugares = await lista(sb.from('assento_usuario').select('assento, usuario_id').eq('match_id', matchID));
   if (!lugares.length) return;
   await ok(sb.from('partida_jogador').insert(lugares.map((l) => ({
-    partida_id: p[0].id, usuario_id: l.usuario_id, assento: l.assento,
+    partida_id: partidaId, usuario_id: l.usuario_id, assento: l.assento,
     resultado: empate ? 'empate' : vencedores.has(String(l.assento)) ? 'vitoria' : 'derrota',
   }))));
   const b = lugares.filter((l) => blefes?.[l.assento]).map((l) => ({ match_id: matchID, usuario_id: l.usuario_id, n: blefes![l.assento] }));
@@ -25,14 +30,15 @@ export async function registrarFim(matchID: string, jogo: string, go: any, blefe
 }
 
 export function rotasHistorico(router: Router<any, any>, fetchMeta: (id: string) => any) {
-  // Logado vincula o assento recem-ocupado a sua conta (confere credencial do assento).
+  // Logado vincula o assento recem-ocupado a sua conta (confere credencial nao-vazia do assento).
   router.post('/conta/assento', async (ctx) => {
     const u = await usuarioDe(ctx);
     if (!u) { ctx.body = { ok: false }; return; }
     const { matchID, playerID, credentials } = ctx.query as Record<string, string>;
-    const p = fetchMeta(matchID)?.players?.[Number(playerID)];
-    if (!p || p.credentials !== credentials) ctx.throw(403, 'Credencial invalida');
-    await ok(sb.from('assento_usuario').upsert({ match_id: matchID, assento: Number(playerID), usuario_id: u.id }));
+    const assento = Number(playerID);
+    const p = Number.isInteger(assento) && assento >= 0 ? fetchMeta(matchID)?.players?.[assento] : undefined;
+    if (!p?.credentials || p.credentials !== credentials) ctx.throw(403, 'Credencial invalida');
+    await ok(sb.from('assento_usuario').upsert({ match_id: matchID, assento, usuario_id: u.id }));
     ctx.body = { ok: true };
   });
 

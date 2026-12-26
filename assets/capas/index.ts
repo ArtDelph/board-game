@@ -52,19 +52,25 @@ import ladrilheiro from './ladrilheiro.svg';
 import novecaudas from './novecaudas.webp';
 import duelo from './duelo.svg';
 import dracula from './dracula.svg';
+import coroasal from '../coroasal/capa.webp';
 import jaipur from './jaipur.svg';
+import skyteam from '../skyteam/capa.webp';
+import harmonies from '../harmonies/capa.webp';
 import tierup from './tierup.svg';
 import lobisomem from './lobisomem.webp';
 
 export const CAPAS_NOVAS: Record<string, string> = {
+  dracula,
+  coroasal,
+  jaipur,
+  skyteam,
+  harmonies,
   tierup,
   lobisomem,
   aceiro,
   ladrilheiro,
   novecaudas,
   duelo,
-  dracula,
-  jaipur,
   abissal,
   barracao,
   encantados,

@@ -1,0 +1,20 @@
+.cs-mesa { max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: 10px; color: #1b2250; }
+.cs-ficha, .cs-pagina, .cs-log { background: #fffaee; border: 2px solid #1b2250; border-radius: 12px; box-shadow: 3px 3px 0 #1b225033; padding: 12px; }
+.cs-ficha dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0; }
+.cs-ficha dl div { text-align: center; }
+.cs-ficha dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.cs-ficha dd { margin: 0; font: 700 22px Fraunces, Georgia, serif; }
+.cs-ficha dd small { font-size: 12px; opacity: .6; }
+.cs-ficha p { margin: 6px 0; font-size: 13px; text-align: center; }
+.cs-usar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cs-pagina p { font: 17px/1.55 Fraunces, Georgia, serif; margin: 10px 0; }
+.cs-arte { display: block; width: 100%; max-height: 38vh; object-fit: contain; border-radius: 8px; }
+.cs-combate { border-top: 2px dashed #d8432a; }
+.cs-opcoes { display: grid; gap: 8px; }
+.cs-mesa button { font: inherit; color: inherit; background: #f7f0df; border: 2px solid #1b2250; border-radius: 9px; padding: 8px 12px; min-height: 44px; cursor: pointer; }
+.cs-opcoes button { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; text-align: left; }
+.cs-opcoes small { opacity: .75; }
+.cs-mesa button:hover:not(:disabled) { background: #f2b632; }
+.cs-mesa button:focus-visible { outline: 3px solid #d8432a; outline-offset: 2px; }
+.cs-mesa button:disabled { opacity: .5; cursor: not-allowed; }
+.cs-log { margin: 0; list-style: none; font-size: 12px; margin-bottom: 72px; }

@@ -1,16 +1,16 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { catalogo as games } from '../games/metas';
 import { cabe, faixa } from '../games/types';
 import { Aparencia } from './Aparencia';
 import { chaveSala, lobby, semSala } from './assento';
 import { comRetry, msgErro } from './conexao';
-import { Conta, tokenConta } from './Conta';
-import { API, chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
+import { Conta, useEu } from './Conta';
+import { chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
+import { importar } from './importar';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { casaBusca, semAcento } from './inicio/busca';
 import { FiltroRitmo, noRitmo, selo, SEM_FILTRO } from './inicio/ritmo';
 import { ehNovo, lerRecentes } from './inicio/recentes';
-import { Ficha } from './inicio/Ficha';
 import { MesaCadeiras } from './inicio/MesaCadeiras';
 import { navegar } from './nav';
 import { conta, usePresenca } from './presenca';
@@ -19,15 +19,24 @@ import { ordenarJogos } from './perfil/ordem';
 import { salasSalvas, type SalaSalva } from './salaUi';
 import './home.css';
 
+const Ficha = lazy(() => importar(() => import('./inicio/Ficha')).then((m) => ({ default: m.Ficha })));
+
+const irSpa = (e: React.MouseEvent<HTMLAnchorElement>, search: string) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  navegar(search);
+};
+
 /** Aviso de convite de grupo (chega junto com a presença). */
 function ConvitesGrupo() {
   const [fora, setFora] = useState<string[]>([]);
   const c = usePresenca().convites.find((x) => !fora.includes(x.grupo));
   if (!c) return null;
+  const url = `?grupo=${c.grupo}`;
   return (
     <div role="status" className="hp-convite">
       <strong>{c.de} convidou você para um grupo</strong>
-      <a className="hp-btn hp-btn--azul" href={`?grupo=${c.grupo}`}>Entrar</a>
+      <a className="hp-btn hp-btn--azul" href={url} onClick={(e) => irSpa(e, url)}>Entrar</a>
       <button type="button" className="hp-btn" onClick={() => { setFora([...fora, c.grupo]); conta(`/amigos/dispensar?grupo=${c.grupo}`, { post: true }).catch(() => {}); }}>Dispensar</button>
     </div>
   );
@@ -38,7 +47,8 @@ function MeuGrupo({ id, aoSumir }: { id: string; aoSumir: () => void }) {
   const [g, setG] = useState<GrupoEstado | null>(null);
   useEffect(() => {
     let vivo = true;
-    chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET').then((x) => { if (vivo) setG(x); })
+    comRetry(() => chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET'), 3)
+      .then((x) => { if (vivo) setG(x); })
       .catch((e) => { if (vivo && (e as { status?: number })?.status === 404) { esquecerGrupo(id); aoSumir(); } });
     return () => { vivo = false; };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -63,11 +73,11 @@ function Continuar() {
     let vivo = true;
     const tirar = (chave: string) => vivo && setLista((l) => l.filter((x) => x.chave !== chave));
     for (const s of lista) {
-      lobby.getMatch(s.game, s.match).then((m) => {
-        if (m.gameover) return tirar(s.chave);
+      comRetry(() => lobby.getMatch(s.game, s.match), 3).then((m) => {
+        if (m.gameover) { try { localStorage.removeItem(chaveSala(s.game, s.match)); } catch { /* ok */ } return tirar(s.chave); }
         const nomes = m.players.filter((p) => p.name && String(p.id) !== s.playerID).map((p) => p.name).join(', ');
         if (vivo) setQuem((q) => ({ ...q, [s.chave]: nomes ? `com ${nomes}` : 'ninguém mais entrou' }));
-      }).catch((e) => { if (semSala(e)) { localStorage.removeItem(chaveSala(s.game, s.match)); tirar(s.chave); } });
+      }).catch((e) => { if (semSala(e)) { try { localStorage.removeItem(chaveSala(s.game, s.match)); } catch { /* ok */ } tirar(s.chave); } });
     }
     return () => { vivo = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -80,7 +90,7 @@ function Continuar() {
           <li key={s.chave}>
             <div><strong>{nomeDe(s.game)}</strong><span>{quem[s.chave] ?? 'Procurando a sala…'}</span></div>
             <button type="button" className="hp-btn hp-btn--vermelho" onClick={() => navegar(`?game=${s.game}&match=${s.match}`)}>Voltar à mesa</button>
-            <button type="button" className="hp-limpar" aria-label={`Esquecer sala de ${nomeDe(s.game)}`} onClick={() => { localStorage.removeItem(s.chave); setLista((l) => l.filter((x) => x.chave !== s.chave)); }}>Esquecer</button>
+            <button type="button" className="hp-limpar" aria-label={`Esquecer sala de ${nomeDe(s.game)}`} onClick={() => { try { localStorage.removeItem(s.chave); } catch { /* ok */ } setLista((l) => l.filter((x) => x.chave !== s.chave)); }}>Esquecer</button>
           </li>
         ))}
       </ul>
@@ -91,15 +101,10 @@ function Continuar() {
 /** Grupo: todo mundo entra uma vez e troca de jogo junto. */
 function CriarGrupo() {
   const [nome, setNome] = useState(lerNome);
-  const [nomeConta, setNomeConta] = useState('');
+  const nomeConta = useEu()?.nome ?? '';
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
-  // Com conta: o nome vem dela, sem campo para digitar.
-  useEffect(() => {
-    if (!tokenConta()) return;
-    fetch(`${API}/conta/eu`, { headers: { authorization: `Bearer ${tokenConta()}` } })
-      .then((r) => (r.ok ? r.json() : Promise.reject())).then((u) => setNomeConta(u.nome)).catch(() => {});
-  }, []);
+
   async function criar() {
     const nm = (nomeConta || nome).trim();
     if (!nm) { setMsg('Digite seu nome para criar o grupo.'); return; }
@@ -126,7 +131,7 @@ function CriarGrupo() {
   );
 }
 
-const lerN = () => { const n = Number(localStorage.getItem('bg:pessoas')); return n >= 1 && n <= 12 ? n : 4; };
+const lerN = () => { try { const n = Number(localStorage.getItem('bg:pessoas')); return n >= 1 && n <= 12 ? n : 4; } catch { return 4; } };
 const Estrela = ({ cheia }: { cheia: boolean }) => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill={cheia ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" /></svg>
 );
@@ -137,7 +142,7 @@ export function Lobby() {
   const [busca, setBusca] = useState('');
   const [ritmo, setRitmo] = useState(SEM_FILTRO);
   const [recentes] = useState(lerRecentes);
-  const [todos, setTodosSalvo] = useState(() => localStorage.getItem('bg:todos') === '1');
+  const [todos, setTodosSalvo] = useState(() => { try { return localStorage.getItem('bg:todos') === '1'; } catch { return false; } });
   const setTodos = (v: boolean) => { setTodosSalvo(v); try { localStorage.setItem('bg:todos', v ? '1' : ''); } catch { /* so nesta visita */ } };
   const [aberto, setAberto] = useState('');
   const [meuGrupo, setMeuGrupo] = useState(grupoAtivo);
@@ -173,7 +178,7 @@ export function Lobby() {
     if (!opcoes.length) return;
     const sorte = () => opcoes[Math.floor(Math.random() * opcoes.length)].meta;
     const final = sorte();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setAberto(final.id); return; }
+    if (document.documentElement.hasAttribute('data-calma') || matchMedia('(prefers-reduced-motion: reduce)').matches) { setAberto(final.id); return; }
     const passo = (i: number) => {
       setRoleta(i < 9 ? sorte().nome : final.nome);
       giro.current = window.setTimeout(() => { if (i < 9) passo(i + 1); else { setRoleta(''); setAberto(final.id); } }, i < 9 ? 55 + i * i * 3 : 650);
@@ -186,7 +191,10 @@ export function Lobby() {
     <div className="hp">
       <header className="hp-nav">
         <a className="hp-logo" href="#topo"><span className="hp-dot" aria-hidden />Mesa &amp; Amigos</a>
-        <nav aria-label="Seções"><a href={meuGrupo ? `?grupo=${meuGrupo}` : '#grupo'}>Grupo</a><a href="#jogos">Jogos</a></nav>
+        <nav aria-label="Seções">
+          <a href={meuGrupo ? `?grupo=${meuGrupo}` : '#grupo'} onClick={meuGrupo ? (e) => irSpa(e, `?grupo=${meuGrupo}`) : undefined}>Grupo</a>
+          <a href="#jogos">Jogos</a>
+        </nav>
         <Conta />
       </header>
 
@@ -223,7 +231,7 @@ export function Lobby() {
               <button type="button" aria-pressed={!tipo} onClick={() => setTipo('')}>Tudo</button>
               {TIPOS.map((t) => <button key={t.id} type="button" data-tipo={t.id} aria-pressed={tipo === t.id} onClick={() => setTipo(tipo === t.id ? '' : t.id)}>{t.nome}</button>)}
             </div>
-            <input type="search" value={busca} aria-label="Buscar jogo" placeholder="Nome, apelido ou tipo" onChange={(e) => setBusca(e.target.value)} />
+            <input type="search" value={busca} aria-label="Buscar jogo" placeholder="Nome, apelido ou tipo…" onChange={(e) => setBusca(e.target.value)} />
           </div>
           {!termo && <FiltroRitmo f={ritmo} mudar={(v) => { parar(); setRitmo(v); }} className="hp-ritmo" />}
           {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo para “${busca.trim()}”. ` : `Nada com esses filtros para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); setRitmo(SEM_FILTRO); }}>Limpar filtros</button></p>}
@@ -235,7 +243,7 @@ export function Lobby() {
               return (
                 <li key={m.id} className="hp-jogo" data-tipo={SOBRE[m.id]?.[0]} data-fora={(!ok && !todos) || undefined} style={{ '--i': Math.min(i, 12) } as CSSProperties}>
                   <button type="button" className="hp-jogo__abrir" aria-haspopup="dialog" onClick={() => { parar(); setAberto(m.id); }}>
-                    <span className="hp-jogo__img">{CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" loading="lazy" decoding="async" />}</span>
+                    <span className="hp-jogo__img">{CAPAS[m.id] && <img src={CAPAS[m.id]} alt="" width={320} height={200} loading="lazy" decoding="async" />}</span>
                     <span className="hp-jogo__txt"><strong>{m.nome}</strong>{ehNovo(m.id, recentes) && <em className="hp-novo">Novo</em>}<span>{SOBRE[m.id]?.[1]}</span><b>{faixa(m)}</b>{selo(m.id) && <span>{selo(m.id)}</span>}</span>
                   </button>
                   <button type="button" className="hp-fav" aria-pressed={f} aria-label={`Favoritar ${m.nome}`} title={f ? 'Tirar dos favoritos' : 'Favoritar'}
@@ -255,7 +263,11 @@ export function Lobby() {
         <span>Sala parada some em 30 min. Pausada, espera até 3 h.</span>
       </footer>
 
-      {escolhido && <Ficha key={escolhido.meta.id} meta={escolhido.meta} pessoas={n} aoFechar={() => setAberto('')} />}
+      {escolhido && (
+        <Suspense fallback={null}>
+          <Ficha key={escolhido.meta.id} meta={escolhido.meta} pessoas={n} aoFechar={() => setAberto('')} />
+        </Suspense>
+      )}
     </div>
   );
 }

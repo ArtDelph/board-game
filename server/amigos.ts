@@ -9,7 +9,7 @@ const VALE = 30 * 60_000;
 
 const convitesDe = (id: number) => {
   const meus = (convites.get(id) ?? []).filter((c) => Date.now() - c.t < VALE && grupoExiste(c.grupo));
-  convites.set(id, meus);
+  if (meus.length) convites.set(id, meus); else convites.delete(id);
   return meus;
 };
 /** Ids dos amigos e quantos pedidos esperam resposta. */
@@ -22,6 +22,12 @@ export { amizadesDe, convitesDe };
 /** Amizade: linha (a_id = quem pediu, b_id = quem recebeu), status pendente|aceita. */
 export function rotasAmigos(router: Router<any, any>) {
   const logado = async (ctx: any) => (await usuarioDe(ctx)) ?? ctx.throw(401, 'Nao logado');
+  const idAlvo = (ctx: any) => {
+    const o = Number(ctx.query.id);
+    if (!Number.isInteger(o) || o <= 0) ctx.throw(400, 'ID invalido');
+    return o;
+  };
+  setInterval(() => { for (const id of [...convites.keys()]) convitesDe(id); }, 15 * 60_000).unref?.();
 
   router.get('/amigos', async (ctx) => {
     const u = await logado(ctx);
@@ -58,15 +64,14 @@ export function rotasAmigos(router: Router<any, any>) {
   });
 
   router.post('/amigos/aceitar', async (ctx) => {
-    const u = await logado(ctx);
-    await ok(sb.from('amizade').update({ status: 'aceita' }).eq('a_id', Number(ctx.query.id)).eq('b_id', u.id).eq('status', 'pendente'));
+    const u = await logado(ctx), o = idAlvo(ctx);
+    await ok(sb.from('amizade').update({ status: 'aceita' }).eq('a_id', o).eq('b_id', u.id).eq('status', 'pendente'));
     ctx.body = { ok: true };
   });
 
   // Convida um amigo para um grupo existente.
   router.post('/amigos/convidar', async (ctx) => {
-    const u = await logado(ctx);
-    const o = Number(ctx.query.id);
+    const u = await logado(ctx), o = idAlvo(ctx);
     const grupo = String(ctx.query.grupo ?? '');
     if (!grupoExiste(grupo)) return ctx.throw(404, 'Grupo nao encontrado');
     const f = await lista(sb.from('amizade').select('a_id').eq('status', 'aceita').or(`and(a_id.eq.${u.id},b_id.eq.${o}),and(a_id.eq.${o},b_id.eq.${u.id})`));
@@ -77,14 +82,14 @@ export function rotasAmigos(router: Router<any, any>) {
   });
   router.post('/amigos/dispensar', async (ctx) => {
     const u = await logado(ctx);
-    convites.set(u.id, (convites.get(u.id) ?? []).filter((c) => c.grupo !== String(ctx.query.grupo)));
+    const l = (convites.get(u.id) ?? []).filter((c) => c.grupo !== String(ctx.query.grupo));
+    if (l.length) convites.set(u.id, l); else convites.delete(u.id);
     ctx.body = { ok: true };
   });
 
   // Remove amigo, recusa pedido recebido ou cancela pedido enviado.
   router.post('/amigos/remover', async (ctx) => {
-    const u = await logado(ctx);
-    const o = Number(ctx.query.id);
+    const u = await logado(ctx), o = idAlvo(ctx);
     await ok(sb.from('amizade').delete().or(`and(a_id.eq.${u.id},b_id.eq.${o}),and(a_id.eq.${o},b_id.eq.${u.id})`));
     ctx.body = { ok: true };
   });
