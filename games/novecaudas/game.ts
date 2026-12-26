@@ -202,7 +202,7 @@ export const NoveCaudasGame: Game<NoveCaudasState> = {
       G.troca = {};
       G.fase = 'jogo';
       G.vez = G.lider;
-    }),
+    }, true),
     jogar: livre(({ G, ctx, playerID: p, random }: C, id: unknown, extras?: unknown) => {
       if (G.fim || G.fase !== 'jogo' || G.vez !== p) return INVALID_MOVE;
       const x = (extras && typeof extras === 'object' ? extras : {}) as Extras;
@@ -232,7 +232,7 @@ export const NoveCaudasGame: Game<NoveCaudasState> = {
       const n = ctx.playOrder.length;
       if (G.mesa.length >= n * porVaza(n)) return resolver(G, ctx.playOrder, (a) => random.Shuffle(a));
       G.vez = String((Number(p) + 1) % n);
-    }),
+    }, true),
     escolherFicha: livre(({ G, ctx, playerID, random }: C, tipo: unknown, dono: unknown) => {
       if (G.fim || G.fase !== 'ficha' || claDe(playerID) !== G.pendente) return INVALID_MOVE;
       if (!fichasLivres(G).includes(tipo as Ficha) || typeof dono !== 'string' || !ctx.playOrder.includes(dono) || claDe(dono) !== G.pendente) return INVALID_MOVE;
