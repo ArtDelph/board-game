@@ -26,10 +26,11 @@ export function ComLupa({ carta, onVer, children }: { carta: number; onVer: () =
 export function Zoom({ galeria, mudar }: { galeria: Galeria; mudar: (g: Galeria) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const x0 = useRef<number | null>(null);
+  const fechar = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (galeria && !d.open) d.showModal();
+    if (galeria && !d.open) { d.showModal(); fechar.current?.focus(); }
     if (!galeria && d.open) d.close();
   }, [galeria]);
   const carta = galeria ? galeria.cartas[galeria.i] : null;
@@ -50,7 +51,7 @@ export function Zoom({ galeria, mudar }: { galeria: Galeria; mudar: (g: Galeria)
           </div>
           <div className="det-acoes">
             {varias && <button type="button" className="det-btn det-btn--sec" aria-label="Carta anterior" onClick={() => passar(-1)}>‹</button>}
-            <button type="button" className="det-btn" autoFocus onClick={() => mudar(null)}>Fechar</button>
+            <button type="button" ref={fechar} className="det-btn" onClick={() => mudar(null)}>Fechar</button>
             {varias && <button type="button" className="det-btn det-btn--sec" aria-label="Próxima carta" onClick={() => passar(1)}>›</button>}
           </div>
         </div>
