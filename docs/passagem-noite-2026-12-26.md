@@ -40,3 +40,9 @@ Estado: 612 testes e tipos passaram; correção do grupo e ajustes de celular co
 3. [ ] "Termômetro": festa, equipe adivinha a posição numa escala pela dica (temas próprios).
 4. [x] "Balaio" (games/balaio): falta conferir na tela. Revisão do Antigravity em ~/.cache/bg-noite/codex/agy-revisao.md.
 5. [ ] Otimização (voz, index, PNGs grandes), partidas simuladas, testes e build finais.
+
+## Jogos pedidos, um de cada vez ("pode ir criando aos poucos")
+Todos com nome, cartas, textos e arte próprios.
+- Em construção: Duvido!, Quintal, Última! (com modo "Sem dó").
+- Próximo, quando esses forem integrados: Grampo (equipes, códigos e interceptação).
+- Depois: outros entre os mais votados do BoardGameGeek (a página recusou acesso automático), um por vez.
