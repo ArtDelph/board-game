@@ -1,6 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
-  novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], aceiro: [30, false],
+  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], aceiro: [30, false],
   abissal: [30, true],
   barracao: [30, true],
   encantados: [30, true],
