@@ -38,7 +38,7 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
   const falou = useRef(false);
   useEffect(() => { if (falou.current && minha) lista.current?.querySelector('input')?.focus(); falou.current = false; }, [pendentes.length, minha]);
 
-  // Com mais de duas pendentes e categorias pessoais, dá para escolher o par.
+  // Com mais de duas pendentes, dá para escolher o par.
   const escolhido = pendentes.filter(([s]) => par.includes(s.id));
   const dois = escolhido.length === 2 ? escolhido : pendentes.slice(0, 2);
   const dupla = (premio: 'descartar' | 'terceira') => {
@@ -70,7 +70,7 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
       {G.fase === 'espera' && (
         <>
           <Comecar arte="dizai" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={[
-            G.tres ? 'Na sua vez, responda às duas do centro e à sua categoria.' : 'Na sua vez, diga uma coisa para cada categoria da mesa.',
+            G.tres ? `Na sua vez, responda ${G.centro === 1 ? 'à categoria do centro' : `às ${G.centro} do centro`} e à sua categoria.` : 'Na sua vez, diga uma coisa para cada categoria da mesa.',
             G.letra ? 'A resposta começa com a letra sorteada.' : '',
             G.casual ? 'Travou? Troque a categoria ou passe. Sem pontos: é só pela conversa.' : 'Travou? Troque a categoria ou leve a pilha. Menos cartas vence.',
           ].filter(Boolean).join(' ')} />
@@ -136,12 +136,12 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
         </>
       )}
 
-      {minha && pendentes.length >= 2 && (
+      {minha && G.centro > 1 && pendentes.length >= 2 && (
         <details className="fs-cartao dz-dupla">
           <summary>Uma resposta serve para duas?</summary>
           <p>Vale para “{topo(dois[0][0])}” e “{topo(dois[1][0])}”.</p>
           {dois[0][0].letra !== dois[1][0].letra && <p className="dz-vale">Letras diferentes ({dois[0][0].letra} e {dois[1][0].letra}): uma resposta só não serve para essas duas.</p>}
-          {(G.tres || G.letra) && pendentes.length > 2 && (
+          {(G.tres || G.letra || G.centro > 2) && pendentes.length > 2 && (
             <div>
               {pendentes.map(([s]) => (
                 <label key={s.id}><input type="checkbox" checked={dois.some(([x]) => x === s)} onChange={() => setPar([...dois.map(([x]) => x.id).filter((x) => x !== s.id), ...(dois.some(([x]) => x === s) ? [] : [s.id])].slice(-2))} /> {topo(s)}</label>
@@ -151,7 +151,7 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
           <input value={ambas} maxLength={60} aria-label="Resposta que serve para as duas" placeholder="Resposta para as duas" onChange={(e) => setAmbas(e.target.value)} />
           <div>
             {!G.casual && <button type="button" className="ft-btn" disabled={!ambasOk || !G.penas[eu!]} onClick={() => dupla('descartar')}>Descartar 1 penalidade</button>}
-            <button type="button" className="ft-btn" disabled={!ambasOk || G.mesa.length > 2 || G.restam < 2} onClick={() => dupla('terceira')}>Comprar e abrir 3ª categoria</button>
+            <button type="button" className="ft-btn" disabled={!ambasOk || G.mesa.length > G.centro || G.restam < 2} onClick={() => dupla('terceira')}>Comprar e abrir {G.centro + 1}ª categoria</button>
           </div>
         </details>
       )}

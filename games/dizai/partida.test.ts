@@ -161,3 +161,34 @@ describe('diz aí: opções de sala', () => {
     }
   });
 });
+
+describe('diz aí: categorias no centro', () => {
+  it.each([1, 2, 3, 4])('%i no centro', (centro) => {
+    const c = iniciar(2, { centro });
+    expect(c.G.mesa).toHaveLength(centro);
+    expect(c.G.monte).toHaveLength(4);
+    const a = c.G.vez;
+    c.G.mesa.forEach((_: unknown, i: number) => c.j(a, 'falar', i, `r${i}`));
+    expect(c.G.vez).not.toBe(a);
+  });
+
+  it('dupla abre uma extra, que não é reposta; com 1 no centro não há dupla', () => {
+    const c = iniciar(3, { centro: 3 });
+    const a = c.G.vez;
+    c.j(a, 'dupla', 0, 1, 'x', 'terceira');
+    expect(c.G.mesa).toHaveLength(4);
+    c.j(a, 'pagar', c.G.mesa[2].id);
+    expect(c.G.mesa).toHaveLength(3);
+
+    const um = iniciar(2, { centro: 1, tres: true });
+    um.j(um.G.vez, 'dupla', 0, 1, 'x', 'terceira');
+    expect(daVez(um.G).every((s: any) => !s.ditas.length)).toBe(true);
+  });
+
+  it('fora do limite vale a borda; tudo junto vai até o fim', () => {
+    expect(iniciar(2, { centro: 9 }).G.mesa).toHaveLength(4);
+    const c = iniciar(10, { centro: 4, tres: true, casual: true, letra: true, mao: 5 });
+    for (let k = 0; k < 200 && c.G.fase === 'vez'; k++) c.j(c.G.vez, 'pagar', daVez(c.G).find((x: any) => !x.feita)!.id);
+    expect(c.G.fase).toBe('fim');
+  });
+});

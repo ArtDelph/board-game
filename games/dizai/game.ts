@@ -12,6 +12,8 @@ export interface DizAiState extends ComRelogio {
   fase: 'espera' | 'vez' | 'fim';
   segundos: number;
   naMao: number;
+  /** Categorias no centro (1 a 4). */
+  centro: number;
   vez: string;
   mesa: Pilha[];
   /** Vazio na visão de quem não é o dono. */
@@ -81,9 +83,9 @@ function levar(G: DizAiState, ctx: Ctx, p: string, id: number, random: Random) {
   if (!G.casual) G.penas[p] += (dono === null ? G.mesa[i] : G.pessoais[dono]).cartas.length;
   const vazio = !G.monte.length;
   const nova = () => ({ ...pilha(G, G.monte.pop()!, random), feita: p === G.vez });
-  // A terceira categoria não é reposta. Quem paga não precisa responder a nova; quem está na vez, se não pagou, precisa.
+  // A categoria extra (prêmio) não é reposta. Quem paga não precisa responder a nova; quem está na vez, se não pagou, precisa.
   if (dono !== null) { if (!vazio) G.pessoais[dono] = nova(); }
-  else if (G.mesa.length > 2) G.mesa.splice(i, 1);
+  else if (G.mesa.length > G.centro) G.mesa.splice(i, 1);
   else if (!vazio) G.mesa[i] = nova();
   contar(G);
   if (vazio) return acabar(G);
@@ -100,7 +102,7 @@ export const DizAiGame: Game<DizAiState> = {
   maxPlayers: meta.maxPlayers,
   disableUndo: true,
   setup: ({ ctx }, d?: unknown) => ({
-    fase: 'espera', segundos: opcao(d, 'segundos', 30, 0, 120), naMao: opcao(d, 'mao', 3, 1, 5), vez: ctx.playOrder[0], mesa: [],
+    fase: 'espera', segundos: opcao(d, 'segundos', 30, 0, 120), naMao: opcao(d, 'mao', 3, 1, 5), centro: opcao(d, 'centro', 2, 1, 4), vez: ctx.playOrder[0], mesa: [],
     maos: Object.fromEntries(ctx.playOrder.map((p) => [p, []])), cartasNaMao: Object.fromEntries(ctx.playOrder.map((p) => [p, 0])),
     monte: [], restam: 0, penas: Object.fromEntries(ctx.playOrder.map((p) => [p, 0])), avisados: [], turma: [], recado: '',
     proximoId: 1, vencedores: [], fim: null, pessoais: {},
@@ -124,14 +126,14 @@ export const DizAiGame: Game<DizAiState> = {
     comecar: livre(({ G, ctx, random }: C) => {
       if (G.fase !== 'espera') return INVALID_MOVE;
       const n = ctx.numPlayers;
-      const total = n * G.naMao + n * (G.tres ? 4 : 3);
+      const total = n * G.naMao + n * (G.tres ? 4 : 3) + G.centro - 2;
       const turma = G.turma.slice(0, total);
       const resto = random.Shuffle(CATEGORIAS.filter((c) => !turma.some((t) => chave(t) === chave(c)))).slice(0, total - turma.length);
       const baralho = random.Shuffle([...turma, ...resto]);
       for (const p of ctx.playOrder) G.maos[p] = baralho.splice(0, G.naMao);
-      // Monte: 3 cartas por jogador, contando as 2 que abrem a mesa.
+      // Monte: 3 cartas por jogador, contando as que abrem a mesa (além de 2 no centro, entra uma a mais por categoria).
       G.monte = baralho;
-      G.mesa = [pilha(G, G.monte.pop()!, random), pilha(G, G.monte.pop()!, random)];
+      G.mesa = Array.from({ length: G.centro }, () => pilha(G, G.monte.pop()!, random));
       if (G.tres) for (const p of ctx.playOrder) G.pessoais[p] = pilha(G, G.monte.pop()!, random);
       G.vez = random.Shuffle([...ctx.playOrder])[0];
       G.fase = 'vez';
@@ -148,23 +150,23 @@ export const DizAiGame: Game<DizAiState> = {
       G.recado = '';
       passar(G, ctx);
     }),
-    /** Uma resposta que serve para duas categorias: descarta uma penalidade ou compra uma carta e abre a terceira. */
+    /** Uma resposta que serve para duas categorias: descarta uma penalidade ou compra uma carta e abre uma extra no centro. Não existe com 1 no centro. */
     dupla: livre(({ G, ctx, playerID, random }: C, i: unknown, j: unknown, t: unknown, premio: unknown) => {
       const c = limpo(t, 60);
-      if (!minhaVez(G, playerID) || i === j || !pendente(G, i) || !pendente(G, j) || !chave(c)) return INVALID_MOVE;
-      // Guardadas antes: abrir a 3ª do centro muda o índice da pessoal.
+      if (G.centro < 2 || !minhaVez(G, playerID) || i === j || !pendente(G, i) || !pendente(G, j) || !chave(c)) return INVALID_MOVE;
+      // Guardadas antes: abrir a extra do centro muda o índice da pessoal.
       const alvos = [daVez(G)[i], daVez(G)[j]];
       if (alvos.some((s) => jaDita(s, c) || !serve(s, c))) return INVALID_MOVE;
       if (premio === 'descartar') {
         if (!G.penas[playerID]) return INVALID_MOVE;
         G.penas[playerID] -= 1;
       } else if (premio === 'terceira') {
-        if (G.mesa.length > 2 || G.monte.length < 2) return INVALID_MOVE;
+        if (G.mesa.length > G.centro || G.monte.length < 2) return INVALID_MOVE;
         G.maos[playerID].push(G.monte.pop()!);
         G.mesa.push({ ...pilha(G, G.monte.pop()!, random), feita: true });
       } else return INVALID_MOVE;
       for (const s of alvos) { s.ditas.push({ t: c, p: playerID }); s.feita = true; }
-      G.recado = premio === 'terceira' ? 'Valeu para as duas: agora são três categorias!' : 'Valeu para as duas: uma penalidade a menos!';
+      G.recado = premio === 'terceira' ? `Valeu para as duas: agora são ${G.mesa.length} categorias no centro!` : 'Valeu para as duas: uma penalidade a menos!';
       contar(G);
       passar(G, ctx);
     }),
