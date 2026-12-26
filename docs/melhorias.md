@@ -21,7 +21,7 @@ Esforço: P (até umas horas), M (cerca de um dia), G (vários dias). Ordem: val
 | 13 | Tempo e dificuldade em cada jogo | descoberta | M |
 | 14 | "Jogados recentemente" e "Nunca jogamos" | descoberta | M |
 | 15 | Chat e reações na tela do grupo | diversão | M |
-| 16 | Fechar os três defeitos de celular já vistos | celular | M |
+| 16 | Conferir na tela as correções de celular | celular | M |
 | 17 | Cartas do baralho em WebP | desempenho | M |
 | 18 | Resumo da noite para compartilhar | diversão | M |
 | 19 | Aviso de "sua vez" com o celular no bolso | celular / diversão | G |
@@ -60,7 +60,7 @@ Esforço: P (até umas horas), M (cerca de um dia), G (vários dias). Ordem: val
 - **Fazer:** em `inicio/dados.ts`, uma lista de termos por jogo; buscar em nome, termos e frase de `SOBRE`.
 
 ## 9. Lembrar as opções da última sala (P)
-- **Problema:** `src/inicio/Ficha.tsx` começa sempre do padrão (`useState` sem `localStorage`). Quem joga com expansões ou variantes remarca tudo toda vez.
+- **Problema:** `src/inicio/Ficha.tsx` começa sempre do padrão (`useState` sem `localStorage`). Só os temas do Stop são lembrados (`inicio/TemasStop.tsx`); expansões e variantes precisam ser remarcadas.
 - **Fazer:** salvar por jogo ao criar, restaurar validando os limites e oferecer "Voltar ao padrão".
 
 ## 10. QR code do link (P)
@@ -87,9 +87,9 @@ Esforço: P (até umas horas), M (cerca de um dia), G (vários dias). Ordem: val
 - **Problema:** o chat é montado por `comChat`, só dentro das partidas. Em `src/Grupo.tsx` há voz, mas quem está sem microfone não consegue conversar enquanto se escolhe o jogo.
 - **Fazer:** chat do grupo com espaço próprio na página (não flutuante sobre a lista), sem cobrir a voz.
 
-## 16. Fechar os três defeitos de celular já vistos (M)
-- **Problema:** já anotados em `docs/relatorio-celular.md`: Mochilão com 4 ou mais abre rolado para baixo; no Detetive o quarto adversário empurra as ações; no Impostor as dicas ficam fora da tela na votação.
-- **Fazer:** corrigir em `src/games/{mochilao,detetive,impostor}/` e conferir a 375x812 e 360x640.
+## 16. Conferir na tela as correções de celular (M)
+- **Problema:** os defeitos de `docs/relatorio-celular.md` no Mochilão, no Detetive e no Impostor têm correção no diff atual, ainda sem commit e sem conferência visual registrada.
+- **Fazer:** conferir a 375x812 e 360x640 (Mochilão também deitado, 812x375), com 4 ou mais jogadores, antes de publicar.
 
 ## 17. Cartas do baralho em WebP (M)
 - **Problema:** `assets/baralho/*.png` soma 3,5 MB em 76 arquivos (figuras de 107 a 123 KB), usados por todos os jogos de baralho (`games/baralho/Carta.tsx`).
