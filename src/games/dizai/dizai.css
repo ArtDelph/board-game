@@ -5,6 +5,13 @@
 .dz-pilha[data-funda] { box-shadow: 5px 5px 0 -1px #f2b632, 5px 5px 0 1px #1b2250; }
 .dz-pilha[data-feita] { opacity: .65; }
 .dz-carta { margin: 0; padding: 12px 8px; border-radius: 10px; background: #1b2250; color: #f7f0df; font: 700 clamp(1.05rem, 4vw, 1.35rem)/1.2 Fraunces, Georgia, serif; text-align: center; overflow-wrap: anywhere; }
+.dz-dono, .dz-letra { align-self: center; max-width: 100%; text-align: center; overflow-wrap: anywhere; font-weight: 700; }
+.dz-letra b { display: inline-block; min-width: 28px; line-height: 28px; border: 2px solid #1b2250; border-radius: 8px; background: #f2b632; }
+.dz-outros .dz-carta { padding: 8px; font-size: 1rem; }
+.dz-mao select { width: 100%; min-width: 0; min-height: 40px; border: 2px solid #1b2250; border-radius: 10px; background: #f7f0df; color: #1b2250; font: 700 16px 'DM Sans', sans-serif; }
+.dz-dupla label { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; overflow-wrap: anywhere; }
+.dz-dupla label input { width: auto; }
+.dz-encerrar { align-self: center; margin: 0 auto; padding: 0 16px; }
 .dz-vale { align-self: center; color: #b93420; font-weight: 700; }
 .dz-ditas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 176px; overflow-y: auto; }
 .dz-ditas li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-bottom: 1px dashed #1b225044; overflow-wrap: anywhere; }
@@ -15,7 +22,7 @@
 .dz-turma ul { margin: 0; padding-left: 18px; }
 .dz-dupla { width: 100%; max-width: 620px; margin: 0 auto; box-sizing: border-box; }
 .dz-dupla summary { cursor: pointer; font-weight: 700; min-height: 44px; line-height: 44px; }
-.dz-dupla input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 10px; border: 2px solid #1b2250; border-radius: 10px; font: inherit; font-size: 16px; }
+.dz-dupla input:not([type=checkbox]) { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 10px; border: 2px solid #1b2250; border-radius: 10px; font: inherit; font-size: 16px; }
 .dz-dupla div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .dz-mao { width: 100%; max-width: 920px; margin: 0 auto; color: #1b2250; }
 .dz-mao h3 { margin: 0 0 8px; font-size: 1rem; text-align: center; }

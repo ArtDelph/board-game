@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cena, malformados } from '../_teste/util';
 import { chave } from '../festa';
 import { CATEGORIAS } from './categorias';
-import { DizAiGame, topo } from './game';
+import { daVez, DizAiGame, LETRAS, topo } from './game';
+import { lixo, SEMENTES } from '../_teste/lixo';
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 }); });
 afterEach(() => { vi.useRealTimers(); });
@@ -82,5 +83,81 @@ describe('diz aí', () => {
     const c = iniciar(4);
     for (let k = 0; k < 12; k++) responder(c, `r${k}`);
     expect(c.G.fase).toBe('vez');
+  });
+});
+
+describe('diz aí: opções de sala', () => {
+  const tudo = { tres: true, casual: true, letra: true };
+  const resto = (c: ReturnType<typeof iniciar>) => c.G.vez === '0' ? '1' : '0';
+
+  it('desligadas por padrão e com lixo', () => {
+    const c = iniciar(2, { tres: 'sim', casual: 1, letra: {} });
+    expect([c.G.tres, c.G.casual, c.G.letra]).toEqual([false, false, false]);
+    expect(c.G.pessoais).toEqual({});
+    expect(c.G.mesa[0].letra).toBeUndefined();
+  });
+
+  it('três categorias: responde 3, cobre a de outro e paga a própria', () => {
+    const c = iniciar(3, { tres: true });
+    const a = c.G.vez, b = c.ctx.playOrder.find((p: string) => p !== a)!;
+    expect(Object.keys(c.G.pessoais)).toHaveLength(3);
+    const carta = c.G.maos[a][0];
+    c.j(a, 'trocar', null, 0, '__proto__');
+    c.j(a, 'trocar', null, 0, b);
+    expect(topo(c.G.pessoais[b])).toBe(carta);
+    c.j(a, 'falar', 0, 'um');
+    c.j(a, 'falar', 1, 'dois');
+    expect(c.G.vez).toBe(a);
+    c.j(a, 'pagar', c.G.pessoais[a].id);
+    expect(c.G.penas[a]).toBe(1);
+    expect(c.G.vez).not.toBe(a);
+  });
+
+  it('casual: sem pena nem juiz; encerra sem vencedor', () => {
+    const c = iniciar(2, { casual: true });
+    const a = c.G.vez, b = resto(c);
+    c.j(a, 'falar', 0, 'um');
+    c.j(b, 'juiz', c.G.mesa[0].id, 0);
+    expect(c.G.avisados).toEqual([]);
+    c.j(a, 'pagar', c.G.mesa[1].id);
+    expect(c.G.penas[a]).toBe(0);
+    expect(c.G.vez).toBe(b);
+    c.j(a, 'encerrar');
+    expect(c.G.fase).toBe('fim');
+    expect(c.G.vencedores).toEqual([]);
+  });
+
+  it('letra: só vale resposta que começa com ela, sem acento', () => {
+    const c = iniciar(2, { letra: true });
+    const a = c.G.vez, l = c.G.mesa[0].letra!;
+    expect(LETRAS).toContain(l);
+    c.j(a, 'falar', 0, 'Xis');
+    expect(c.G.mesa[0].ditas).toHaveLength(0);
+    c.j(a, 'falar', 0, `${l === 'A' ? 'Á' : l === 'E' ? 'É' : l.toLowerCase()}bc`);
+    expect(c.G.mesa[0].ditas).toHaveLength(1);
+  });
+
+  it.each([2, 10])('as três juntas com %i jogadores vão até o fim', (n) => {
+    const c = iniciar(n, { ...tudo, mao: 5 });
+    for (let k = 0; k < 200 && c.G.fase === 'vez'; k++) {
+      const s = daVez(c.G).find((x: any) => !x.feita)!;
+      c.j(c.G.vez, 'pagar', s.id);
+    }
+    expect(c.G.fase).toBe('fim');
+  });
+
+  it('argumentos malformados com tudo ligado', () => {
+    expect(malformados(DizAiGame, 3, 's', tudo)).toEqual([]);
+    const gerar = lixo(['falar', 'dupla', 'trocar', 'pagar', 'juiz'], ['falar']);
+    for (const seed of SEMENTES) {
+      const c = cena(DizAiGame, 3, undefined, { tres: true, letra: true }, seed);
+      c.j('0', 'comecar');
+      let n = seed.charCodeAt(0);
+      const r = { int: (m: number) => (n = (n * 31 + 7) % 1009) % m, r: () => 0 };
+      for (let k = 0; k < 80; k++) {
+        const [p, nome, ...args] = gerar(c.G, c.ctx, r as any) as unknown as [string, string, ...any[]];
+        expect(() => c.j(p, nome, ...args)).not.toThrow();
+      }
+    }
   });
 });

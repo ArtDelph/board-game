@@ -7,6 +7,9 @@ export const ajudaDizAi = {
     'Uma resposta que serve para duas categorias dá um prêmio: descartar 1 penalidade, ou comprar 1 carta e abrir uma terceira categoria.',
     'Resposta forçada ou errada? Toque na balança (carta de juiz). A primeira vez é um aviso; na segunda, o autor leva a pilha.',
     'O jogo acaba quando alguém leva uma pilha e o monte está vazio. Empate: vence quem tem mais cartas na mão.',
+    'Opção "Três categorias": cada um tem uma categoria própria aberta e responde a 3 na vez. A carta da mão também cobre a de outra pessoa, e quem leva uma categoria pessoal é o dono dela.',
+    'Opção "Letra obrigatória": cada categoria nova sorteia uma letra, e a resposta precisa começar com ela (acento não conta).',
+    'Opção "Casual": sem juiz nem pontos. Travou ou o tempo acabou, a categoria troca e a vez passa. Acaba quando alguém toca em "Encerrar partida" ou o monte esvazia.',
   ],
   dicas: [
     'Ao lado de cada nome: a carta vermelha conta as penalidades; a branca, as cartas na mão.',

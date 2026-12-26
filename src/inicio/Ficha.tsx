@@ -47,7 +47,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   pistaunica: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 90, num: [0, 600, 30] }, { k: 'cartas', nome: 'Cartas na partida', padrao: 13, num: [5, 30, 1] }],
   pavio: [{ k: 'pavio', nome: 'Pavio mínimo (segundos)', padrao: 8, num: [5, 30, 1] }, { k: 'vidas', nome: 'Vidas', padrao: 3, num: [1, 5, 1] }],
   cruzamento: [{ k: 'grade', nome: 'Tamanho da grade', padrao: 4, num: [3, 5, 1] }, { k: 'segundos', nome: 'Segundos da partida (0 = sem limite)', padrao: 0, num: [0, 1800, 60] }],
-  dizai: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 30, num: [0, 120, 5] }, { k: 'mao', nome: 'Cartas na mão', padrao: 3, num: [1, 5, 1] }],
+  dizai: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 30, num: [0, 120, 5] }, { k: 'mao', nome: 'Cartas na mão', padrao: 3, num: [1, 5, 1] }, { k: 'tres', nome: 'Três categorias (uma própria por pessoa)', padrao: false }, { k: 'casual', nome: 'Casual (sem juiz nem pontos)', padrao: false }, { k: 'letra', nome: 'Letra obrigatória', padrao: false }],
   stop: [{ k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
   elo: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 120, num: [0, 300, 30] }],
   rabisco: [{ k: 'voltas', nome: 'Desenhos por pessoa', padrao: 2, num: [1, 5, 1] }, { k: 'segundos', nome: 'Segundos por desenho', padrao: 90, num: [40, 180, 10] }],
