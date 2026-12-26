@@ -38,5 +38,5 @@ Estado: 612 testes e tipos passaram; correção do grupo e ajustes de celular co
 1. [x] "Diz Aí!" (games/dizai): falta conferir na tela.
 2. [ ] Integrar agentes (celular, grupos, personalização) e achados do Codex (~/.cache/bg-noite/codex/revisao.md).
 3. [ ] "Termômetro": festa, equipe adivinha a posição numa escala pela dica (temas próprios).
-4. [ ] "Balaio": dados de arriscar ou guardar, 2 a 8 (regra e arte próprias).
+4. [x] "Balaio" (games/balaio): falta conferir na tela. Revisão do Antigravity em ~/.cache/bg-noite/codex/agy-revisao.md.
 5. [ ] Otimização (voz, index, PNGs grandes), partidas simuladas, testes e build finais.
