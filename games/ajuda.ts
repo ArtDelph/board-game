@@ -24,6 +24,8 @@ import { ajudaStop } from './stop/ajuda';
 import { ajudaDizAi } from './dizai/ajuda';
 import { ajudaBalaio } from './balaio/ajuda';
 import { ajudaQuatro } from './quatro/ajuda';
+import { ajudaUltima } from './ultima/ajuda';
+import { ajudaQuintal as ajudaQuintal } from './quintal/ajuda';
 import { ajudaDuvido as ajudaDuvido } from './duvido/ajuda';
 import { ajudaElo } from './elo/ajuda';
 import { ajudaRabisco } from './rabisco/ajuda';
@@ -42,6 +44,8 @@ export const ajuda: Record<string, Ajuda> = {
   dizai: ajudaDizAi,
   balaio: ajudaBalaio,
   quatro: ajudaQuatro,
+  ultima: ajudaUltima,
+  quintal: ajudaQuintal,
   duvido: ajudaDuvido,
   elo: ajudaElo,
   rabisco: ajudaRabisco,

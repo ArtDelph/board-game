@@ -1,0 +1,22 @@
+.ul-carta { display: block; width: 100%; height: auto; }
+.ul-centro { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12px 24px; width: min(520px, 100%); box-sizing: border-box; padding: 14px; border: 3px solid #1b2250; border-radius: 18px; background: #fffdf7; box-shadow: 0 5px 0 #1b2250; }
+.ul-pilha { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 104px; padding: 0; border: 0; background: none; color: #1b2250; font: 700 .85rem 'DM Sans', sans-serif; }
+.ul-pilha > svg, .ul-pilha > div { width: 80px; }
+button.ul-pilha { cursor: pointer; touch-action: manipulation; }
+button.ul-pilha:disabled { cursor: default; }
+button.ul-pilha:not(:disabled) span { padding: 4px 10px; border: 2px solid #1b2250; border-radius: 999px; background: #f2b632; box-shadow: 0 3px 0 #1b2250; }
+.ul-cor { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 3px solid; border-radius: 999px; }
+.ul-sentido { flex: 1 0 100%; text-align: center; font-weight: 700; font-size: .85rem; }
+.ul-sentido b { color: #b93420; font-size: 1rem; }
+.ul-aviso { padding: 6px 14px; border: 2px dashed #1b2250; border-radius: 12px; background: #fffdf7; font-weight: 600; text-align: center; }
+.ul-escolha, .ul-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; max-width: 520px; }
+.ul-escolha strong { flex: 1 0 100%; text-align: center; }
+.ul-acoes:empty { display: none; }
+.fs-mesa .ul-corbtn { color: #fff; }
+.ul-mao { list-style: none; margin: 0; padding: 6px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 6px; max-width: 760px; }
+.ul-mao li { width: clamp(52px, 15vw, 76px); }
+.ul-mao button { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; touch-action: manipulation; transition: transform .12s; }
+.ul-mao button:disabled { cursor: default; filter: saturate(.55) brightness(.9); }
+.ul-mao button[data-vale] { transform: translateY(-5px); filter: drop-shadow(0 4px 0 #f2b632); }
+.ul-mao button[aria-pressed='true'] { outline: 3px solid #d8432a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ul-mao button { transition: none; } }
