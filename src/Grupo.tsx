@@ -8,6 +8,7 @@ import { EscolherJogo } from './EscolherJogo';
 import { API, atualizarGrupo, chamar, esquecerGrupo, guardarNome, lerId, lerNome, quemJoga, salvarId, textoErro, useGrupo, type Identidade } from './grupoApi';
 import { irParaMesa, minhaCadeira, saiDaMesa } from './grupoJogo';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
+import { ResumoNoite } from './ResumoNoite';
 import { TelaCarregando } from './TelaCarregando';
 
 /** Página do grupo: quem está, o link e a escolha do próximo jogo. A mesa abre sozinha para todos. */
@@ -137,6 +138,7 @@ export function Grupo({ id }: { id: string }) {
             );
           })}
         </ul>
+        {!!g.partidas && <ResumoNoite noite={{ partidas: g.partidas, jogados: g.jogados ?? [], membros: g.membros }} />}
         <Convite link={link} titulo="Link do grupo" />
         {msg && <p className="ui-msg ui-msg--erro" role="alert">{msg}</p>}
       </section>
