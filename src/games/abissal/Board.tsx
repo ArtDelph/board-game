@@ -25,7 +25,7 @@ export function AbissalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   const eles = ctx.playOrder.find((p) => p !== (eu ?? '0'))!;
   const meu = eu ?? '0';
 
-  const status = fim ? `Venceu: ${(ctx.gameover.vencedores as string[]).map(nome).join(' e ')}`
+  const status = fim ? (ctx.gameover.vencedores.length > 1 ? 'Empate' : `Venceu: ${nome(ctx.gameover.vencedores[0])}`)
     : eu !== vez ? `Vez de ${nome(vez)}`
       : faltam ? 'Esperando todos entrarem'
         : G.fase === 'jogar' ? 'Jogue ou descarte uma carta' : 'Compre: monte ou descarte';
