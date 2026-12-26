@@ -1,0 +1,15 @@
+.vr-carta { display: block; width: clamp(44px, 13vw, 62px); padding: 2px; border: 3px solid transparent; border-radius: 10px; background: none; box-sizing: content-box; }
+button.vr-carta { cursor: pointer; touch-action: manipulation; }
+.vr-carta[data-marcada] { border-color: #d8432a; background: #fffdf7; }
+.vr-carta svg { display: block; width: 100%; }
+.vr-rivais { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(760px, 100%); }
+.vr-mao, .vr-centro { display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box; max-width: 100%; padding: 8px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; }
+.vr-mao[data-vez] { background: #fff0bd; }
+.vr-mao > strong { max-width: 100%; overflow-wrap: anywhere; }
+.vr-fila { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 2px 4px; max-width: 100%; }
+.vr-lugar { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.vr-lugar small { min-height: 1.3em; max-width: 66px; font-size: .7rem; font-weight: 700; text-align: center; line-height: 1.3; }
+.vr-descarte { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; max-width: 100%; margin: 0; padding: 0; list-style: none; font-size: .85rem; }
+.vr-descarte li { padding: 2px 8px; border-radius: 8px; font-weight: 700; }
+/* Cartões do "Como jogar": a bandeirinha cabe na altura do ícone. */
+.xr-icone .vr-carta { width: 36px; padding: 0; border-width: 0; }
