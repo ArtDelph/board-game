@@ -72,7 +72,7 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   }
   if (jogo === 'pavio') return G.fase === 'jogo' && G.vez === eu;
   if (jogo === 'cruzamento') return G.fase === 'jogo' && (G.dica ? G.vez !== eu : G.vez === eu);
-  if (jogo === 'tierup') return (G.fase === 'escrever' && G.respostas[eu] === undefined) || (G.fase === 'ajustar' && !G.usou[eu]) || (G.fase === 'montar' && semColocar(G, eu));
+  if (jogo === 'tierup') return (G.fase === 'escrever' && G.respostas[eu] === undefined) || (G.fase === 'ajustar' && !G.pronto[eu]) || (G.fase === 'montar' && semColocar(G, eu));
   if (jogo === 'meio') return !G.resultado && !G.escolhas[eu];
   if (jogo === 'rabisco') return G.fase === 'escolher' && G.artista === eu;
   return null;

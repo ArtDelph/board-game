@@ -22,8 +22,8 @@ export interface TierUpState {
   respostas: Record<string, string>;
   /** Onde a mesa pôs a resposta de cada um. */
   posicoes: Record<string, Nivel>;
-  /** Quem já gastou a seta (mexendo ou não). */
-  usou: Record<string, boolean>;
+  /** Quem já fechou o debate. Qualquer movimento zera. */
+  pronto: Record<string, boolean>;
   ultimo: { p: string; alvo: string; para: Nivel } | null;
   acertos: number;
   jogadas: number;
@@ -43,7 +43,7 @@ function nova({ G, ctx, random }: Pick<C, 'G' | 'ctx' | 'random'>) {
   G.niveis = Object.fromEntries(ctx.playOrder.map((p, i) => [p, quadros[i]]));
   G.respostas = {};
   G.posicoes = {};
-  G.usou = {};
+  G.pronto = {};
   G.ultimo = null;
 }
 
@@ -59,7 +59,7 @@ function avancar(G: TierUpState, ctx: Ctx, forcar = false) {
     // Resposta que ninguém pôs entra no meio, para aparecer e poder ser movida.
     for (const p of emJogo) G.posicoes[p] ??= 'B';
     G.fase = 'ajustar';
-  } else if (G.fase === 'ajustar' && ((forcar && de === 'ajustar') || todos(G.usou))) {
+  } else if (G.fase === 'ajustar' && ((forcar && de === 'ajustar') || todos(G.pronto))) {
     G.fase = 'revelado';
     G.jogadas += emJogo.length;
     G.acertos += emJogo.filter((p) => G.posicoes[p] === G.niveis[p]).length;
@@ -79,7 +79,7 @@ export const TierUpGame: Game<TierUpState> = {
   disableUndo: true,
   setup: ({ random }, d?: unknown) => ({
     fase: 'espera', rodadas: opcao(d, 'rodadas', 5, 1, 10), rodada: 0, tema: '', baralho: random.Shuffle([...TEMAS]),
-    niveis: {}, respostas: {}, posicoes: {}, usou: {}, ultimo: null, acertos: 0, jogadas: 0,
+    niveis: {}, respostas: {}, posicoes: {}, pronto: {}, ultimo: null, acertos: 0, jogadas: 0,
   }),
   turn: { activePlayers: ActivePlayers.ALL },
   playerView: ({ G, playerID }) => {
@@ -117,21 +117,22 @@ export const TierUpGame: Game<TierUpState> = {
       G.posicoes[alvo] = nivel as Nivel;
       avancar(G, ctx);
     }),
-    /** Gasta a seta: sobe (-1) ou desce (+1) um nível a resposta de outra pessoa. `de` recusa clique sobre posição velha. */
+    /** Depois de tudo colocado, todos sobem (-1) ou descem (+1) respostas dos outros à vontade. `de` recusa clique sobre posição velha. */
     ajustar: livre(({ G, ctx, playerID }: C, alvo: unknown, de: unknown, dir: unknown) => {
-      if (G.fase !== 'ajustar' || G.usou[playerID] || typeof alvo !== 'string' || alvo === playerID || !ctx.playOrder.includes(alvo)) return INVALID_MOVE;
+      if (G.fase !== 'ajustar' || typeof alvo !== 'string' || alvo === playerID || !ctx.playOrder.includes(alvo)) return INVALID_MOVE;
       const atual = G.posicoes[alvo];
       if (!atual || atual !== de || (dir !== 1 && dir !== -1)) return INVALID_MOVE;
       const para = NIVEIS[NIVEIS.indexOf(atual) + dir];
       if (!para) return INVALID_MOVE;
       G.posicoes[alvo] = para;
-      G.usou[playerID] = true;
+      G.pronto = {};
       G.ultimo = { p: playerID, alvo, para };
-      avancar(G, ctx);
     }),
-    manter: livre(({ G, ctx, playerID }: C) => {
-      if (G.fase !== 'ajustar' || G.usou[playerID]) return INVALID_MOVE;
-      G.usou[playerID] = true;
+    /** Alterna "pronto"; com todos prontos, revela. */
+    pronto: livre(({ G, ctx, playerID }: C) => {
+      if (G.fase !== 'ajustar') return INVALID_MOVE;
+      if (G.pronto[playerID]) delete G.pronto[playerID];
+      else G.pronto[playerID] = true;
       avancar(G, ctx);
     }),
     /** Alguém caiu: o grupo segue sem esperar. `fase` recusa clique atrasado. */

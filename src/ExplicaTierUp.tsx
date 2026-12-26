@@ -4,7 +4,7 @@ import './games/tierup/tierup.css';
 const CENAS = [
   'Tema: sabores de pizza. Em segredo, você tirou S e escreve "calabresa".',
   'Outra pessoa põe a sua resposta na tier list.',
-  'No debate, alguém gasta a seta e sobe um nível.',
+  'No debate, todos podem mexer: alguém sobe um nível.',
   'Revelou: estava no nível certo. Ponto para o grupo!',
 ];
 
@@ -14,7 +14,7 @@ export function TierUpAnimado() {
   return (
     <Resumo k={k} total={CENAS.length} legenda={CENAS[k]} cartoes={[
       [<b style={{ font: '800 2rem Fraunces, serif' }}>S–F</b>, 'Nível secreto', 'Escreva algo do tema que combine com ele.'],
-      [<b style={{ font: '800 2rem Fraunces, serif' }}>▲▼</b>, 'Uma seta', 'Sobe ou desce a resposta de outra pessoa.'],
+      [<b style={{ font: '800 2rem Fraunces, serif' }}>▲▼</b>, 'Debate livre', 'Todos sobem ou descem as respostas dos outros.'],
       [<b style={{ font: '800 2rem Fraunces, serif' }}>+1</b>, 'Acerto', 'Cada resposta no nível certo vale 1 ponto.'],
     ]}>
       <ol className="tu-lista" aria-hidden="true" style={{ maxWidth: 320 }}>

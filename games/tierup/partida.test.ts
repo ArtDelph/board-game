@@ -30,13 +30,13 @@ describe('tierup', () => {
     for (const p of ['0', '1', '2']) expect(c.j(p, 'responder', `r${p}`)).toBe(true);
     for (const p of ['0', '1', '2']) expect(c.j(p, 'colocar', c.G.niveis[alvoDe(['0', '1', '2'], p)])).toBe(true);
     expect(c.G.fase).toBe('ajustar');
-    for (const p of ['0', '1', '2']) expect(c.j(p, 'manter')).toBe(true);
+    for (const p of ['0', '1', '2']) expect(c.j(p, 'pronto')).toBe(true);
     expect([c.G.fase, c.G.acertos]).toEqual(['revelado', 3]);
     expect(c.j('0', 'proxima', 1)).toBe(true);
     expect(c.ctx.gameover).toMatchObject({ acertos: 3, total: 3, vencedores: ['0', '1', '2'] });
   });
 
-  it('seta: uma por pessoa, um nível, nunca na própria', () => {
+  it('debate livre: todos movem os outros, nunca a própria; mover zera os prontos', () => {
     const c = comecada();
     for (const p of ['0', '1', '2']) c.j(p, 'responder', 'x');
     for (const p of ['0', '1', '2']) c.j(p, 'colocar', NIVEIS[0]);
@@ -46,7 +46,9 @@ describe('tierup', () => {
     expect(c.j('0', 'ajustar', '1', 'S', 1)).toBe(true);
     expect(c.G.posicoes['1']).toBe('A');
     expect(c.j('2', 'ajustar', '1', 'S', 1)).toBe(false);
-    expect(c.j('0', 'manter')).toBe(false);
+    expect(c.j('2', 'pronto')).toBe(true);
+    expect(c.j('0', 'ajustar', '1', 'A', 1)).toBe(true);
+    expect(c.G.pronto).toEqual({});
   });
 
   it('seguir sem quem caiu deixa a resposta ausente fora da conta', () => {
@@ -58,7 +60,7 @@ describe('tierup', () => {
     expect(c.G.fase).toBe('montar');
     expect(c.j('0', 'colocar', 'S')).toBe(true);
     expect(c.j('1', 'colocar', 'S')).toBe(true);
-    for (const p of ['0', '1', '2']) c.j(p, 'manter');
+    for (const p of ['0', '1', '2']) c.j(p, 'pronto');
     expect([c.G.fase, c.G.jogadas]).toEqual(['revelado', 2]);
   });
 });

@@ -15,21 +15,22 @@ export function TierUpBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const respondeu = (p: string) => G.respostas[p] !== undefined;
   const meuNivel = eu != null ? G.niveis[eu] : undefined;
   const alvo = eu != null && fase === 'montar' ? paraColocar(G, ctx.playOrder, eu) : null;
-  const posso = fase === 'ajustar' && eu != null && !G.usou[eu];
+  const posso = fase === 'ajustar' && eu != null;
+  const euPronto = eu != null && !!G.pronto[eu];
   const naRodada = ctx.playOrder.filter(respondeu);
   const certos = naRodada.filter((p) => G.posicoes[p] === G.niveis[p]).length;
 
   // Quem ainda falta agir: se alguém daí caiu, a mesa pode seguir sem a pessoa.
   const pendentes = fase === 'escrever' ? ctx.playOrder.filter((p) => !respondeu(p))
     : fase === 'montar' ? ctx.playOrder.filter((p) => { const a = paraColocar(G, ctx.playOrder, p); return a && !G.posicoes[a]; })
-    : fase === 'ajustar' ? ctx.playOrder.filter((p) => !G.usou[p]) : [];
+    : fase === 'ajustar' ? ctx.playOrder.filter((p) => !G.pronto[p]) : [];
   const caiu = pendentes.some((p) => matchData?.find((m) => String(m.id) === p)?.isConnected === false);
 
   const status = fim ? `${G.acertos} de ${G.jogadas} no nível certo`
     : fase === 'espera' ? 'Aguardando o começo'
     : fase === 'escrever' ? (eu != null && !respondeu(eu) ? 'Escreva algo do tema que seja do seu nível' : 'Aguardando as respostas')
     : fase === 'montar' ? (alvo ? `Onde vai "${G.respostas[alvo]}", de ${nome(alvo)}?` : 'Montando a tier list')
-    : fase === 'ajustar' ? (posso ? 'Debatam: você tem uma seta' : 'Aguardando as outras setas')
+    : fase === 'ajustar' ? (euPronto ? 'Aguardando os outros marcarem Pronto' : 'Debatam e mexam à vontade; depois marquem Pronto')
     : `${certos} de ${naRodada.length} no nível certo`;
 
   const ficha = (p: string, nivel: Nivel) => {
@@ -51,7 +52,7 @@ export function TierUpBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   return (
     <Mesa titulo="Tier Up" status={status} extra={fase === 'espera' ? undefined : `Rodada ${G.rodada} de ${G.rodadas} · ${G.acertos} pontos do grupo`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu}
-        marca={(p) => (fase === 'escrever' && respondeu(p) ? 'respondeu' : fase === 'ajustar' && G.usou[p] ? 'usou a seta' : null)} />
+        marca={(p) => (fase === 'escrever' && respondeu(p) ? 'respondeu' : fase === 'ajustar' && G.pronto[p] ? 'pronto' : null)} />
       {fase === 'espera' ? (
         <Comecar arte="tierup" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={`Cooperativo, ${G.rodadas} rodada(s): cada um escreve no seu nível secreto e a mesa monta a tier list.`} />
       ) : (
@@ -81,7 +82,7 @@ export function TierUpBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
           )}
 
           <div className="fs-btns">
-            {posso && <button type="button" className="ft-btn" onClick={() => moves.manter()}>Não vou mexer</button>}
+            {posso && <button type="button" className="ft-btn" aria-pressed={euPronto} onClick={() => moves.pronto()}>{euPronto ? 'Cancelar pronto' : 'Pronto'}</button>}
             {fase === 'revelado' && eu != null && <button type="button" className="ft-btn" onClick={() => moves.proxima(G.rodada)}>{G.rodada >= G.rodadas ? 'Ver resultado' : 'Próxima rodada'}</button>}
             {caiu && eu != null && <button type="button" className="ft-btn ft-btn--sec" onClick={() => moves.seguir(fase, G.rodada)}>Alguém caiu: seguir</button>}
           </div>
