@@ -39,3 +39,5 @@
   .fi-carta { flex-basis: calc(25% - 4px); max-width: 80px; }
   .fs-mesa:has(.fi-area) .fs-assentos:has(li:nth-child(7)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Celular baixo: cartas menores para sobrar tabuleiro. */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) { .fi-carta { flex-basis: 50px; } }
