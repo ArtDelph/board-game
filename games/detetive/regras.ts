@@ -16,7 +16,7 @@ export const noComodo = (sala: number) => NO_COMODO[sala];
 /** "Dona Carmim, com a corda, na Cozinha". */
 export const frase = ([s, a, c]: Trio) => `${CARTAS[s]}, ${COM_ARMA[a - 6]}, ${NO_COMODO[c - 12]}`;
 
-// Mapa 24x24 de planta irregular. Cada cômodo é a união de retângulos [x, y, largura, altura]; o primeiro é o principal (nome e peões).
+// Mapa 24x24 no arranjo clássico: nove cômodos retangulares em volta da escada. Cada cômodo é uma lista de retângulos [x, y, largura, altura]; o primeiro é o principal (nome e peões).
 // Lugar = número: casa do corredor (y*LADO+x) ou SALA + índice do cômodo.
 export const LADO = 24;
 export const SALA = 1000;
@@ -24,18 +24,18 @@ export const casa = (x: number, y: number) => y * LADO + x;
 export const salaDe = (lugar: number): number | null => (lugar >= SALA ? lugar - SALA : null);
 export type Ret = [x: number, y: number, w: number, h: number];
 export const PLANTA: Ret[][] = [
-  [[18, 0, 6, 7], [17, 0, 1, 4]],
-  [[17, 10, 7, 6], [19, 9, 5, 1], [18, 16, 6, 1]],
-  [[0, 20, 6, 4], [0, 19, 4, 1]],
-  [[8, 19, 8, 5], [10, 18, 5, 1]],
-  [[0, 0, 7, 5], [0, 5, 5, 1]],
-  [[0, 8, 6, 5]],
-  [[18, 19, 6, 5], [20, 18, 4, 1]],
-  [[9, 0, 6, 6]],
-  [[0, 15, 5, 3], [5, 15, 1, 2]],
+  [[0, 0, 6, 6]],
+  [[8, 0, 8, 6]],
+  [[18, 0, 6, 5]],
+  [[0, 9, 7, 7]],
+  [[17, 13, 7, 5]],
+  [[17, 7, 7, 5]],
+  [[0, 18, 6, 6]],
+  [[9, 17, 6, 7]],
+  [[18, 19, 6, 5]],
 ];
 /** Área central (escada e envelope): ninguém passa. */
-export const CENTRO: Ret[] = [[10, 9, 5, 7], [9, 10, 1, 5]];
+export const CENTRO: Ret[] = [[9, 9, 6, 6]];
 const dentroDe = (rets: Ret[], x: number, y: number) => rets.some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
 /** Cômodo que cobre a casa (x, y), ou -1. */
 export const salaEm = (x: number, y: number) => PLANTA.findIndex((s) => dentroDe(s, x, y));
@@ -44,23 +44,23 @@ export const ehCorredor = (c: number) => Number.isInteger(c) && c >= 0 && c < LA
 /** Portas: casa do corredor em frente (fora) e casa do cômodo do outro lado do vão (dentro). */
 export const VAOS: { sala: number; fora: [number, number]; dentro: [number, number] }[] = (
   [
-    [0, 19, 7, 19, 6],
-    [1, 20, 8, 20, 9], [1, 16, 12, 17, 12], [1, 20, 17, 20, 16],
-    [2, 4, 19, 4, 20],
-    [3, 7, 20, 8, 20], [3, 12, 17, 12, 18], [3, 16, 21, 15, 21],
-    [4, 7, 2, 6, 2], [4, 3, 6, 3, 5],
-    [5, 6, 9, 5, 9], [5, 2, 13, 2, 12],
-    [6, 19, 18, 19, 19], [6, 17, 21, 18, 21],
-    [7, 8, 4, 9, 4], [7, 11, 6, 11, 5], [7, 15, 3, 14, 3],
-    [8, 6, 15, 5, 15],
+    [0, 3, 6, 3, 5],
+    [1, 7, 3, 8, 3], [1, 16, 3, 15, 3], [1, 10, 6, 10, 5], [1, 13, 6, 13, 5],
+    [2, 17, 3, 18, 3],
+    [3, 7, 11, 6, 11], [3, 3, 16, 3, 15],
+    [4, 16, 15, 17, 15], [4, 20, 12, 20, 13],
+    [5, 16, 9, 17, 9], [5, 21, 12, 21, 11],
+    [6, 4, 17, 4, 18],
+    [7, 11, 16, 11, 17], [7, 12, 16, 12, 17], [7, 8, 20, 9, 20],
+    [8, 19, 18, 19, 19],
   ] as const
 ).map(([sala, a, b, c, d]) => ({ sala, fora: [a, b], dentro: [c, d] }));
 /** Casas do corredor em frente às portas de cada cômodo. */
 export const PORTAS: number[][] = PLANTA.map((_, i) => VAOS.filter((v) => v.sala === i).map((v) => casa(...v.fora)));
-/** Passagens secretas entre cantos opostos (Biblioteca-Estar, Cozinha-Jardim). */
-export const PASSAGEM: Record<number, number> = { 4: 6, 6: 4, 0: 2, 2: 0 };
+/** Passagens secretas entre cantos em diagonal (Cozinha-Escritório, Jardim-Estar). */
+export const PASSAGEM: Record<number, number> = { 0: 8, 8: 0, 2: 6, 6: 2 };
 /** Casa inicial de cada suspeito, nas bordas. */
-export const INICIO = [casa(7, 0), casa(16, 0), casa(23, 7), casa(16, 23), casa(7, 23), casa(0, 13)];
+export const INICIO = [casa(7, 0), casa(16, 0), casa(23, 6), casa(16, 23), casa(7, 23), casa(0, 16)];
 
 const portaPara = (c: number) => PORTAS.findIndex((p) => p.includes(c));
 function vizinhas(c: number) {

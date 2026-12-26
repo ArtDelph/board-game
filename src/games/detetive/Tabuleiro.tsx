@@ -37,14 +37,24 @@ function linhas(nome: string, largura: number) {
 
 /** Desenho fixo da mansão: pisos, paredes, portas com soleira, passagens, escada central e nomes. */
 function Planta({ pode }: { pode: Set<number> }) {
+  const arte = imagem('tabuleiro'); // com a pintura, o código só desenha o que precisa ser exato
   return (
-    <svg viewBox={`0 0 ${LADO} ${LADO}`} className="det-planta" aria-hidden="true">
+    <svg viewBox={`0 0 ${LADO} ${LADO}`} className="det-planta" data-arte={arte ? true : undefined} aria-hidden="true">
       <defs>
         <pattern id="det-piso" width="2" height="2" patternUnits="userSpaceOnUse"><path fill="#e9d6a9" d="M0 0h1v1H0zM1 1h1v1H1z" /></pattern>
         {PLANTA.map((r, i) => <clipPath key={i} id={`det-clip-${i}`}>{rets(r)}</clipPath>)}
       </defs>
-      <rect width={LADO} height={LADO} fill="#fbf1d8" />
-      <rect width={LADO} height={LADO} fill="url(#det-piso)" />
+      {arte ? (
+        <>
+          <image href={arte} width={LADO} height={LADO} preserveAspectRatio="none" />
+          <g fill="none" stroke="#1b225030" strokeWidth=".04">{CORREDOR.map((c) => <rect key={c} x={c % LADO} y={Math.floor(c / LADO)} width="1" height="1" />)}</g>
+        </>
+      ) : (
+        <>
+          <rect width={LADO} height={LADO} fill="#fbf1d8" />
+          <rect width={LADO} height={LADO} fill="url(#det-piso)" />
+        </>
+      )}
       {PLANTA.map((r, i) => {
         const [x, y, w, h] = r[0], foto = imagem(`m${i}`), box = caixa(r), nome = linhas(COMODOS[i], w);
         const meio = y + h * 0.4 - (nome.length - 1) * 0.45;
@@ -52,12 +62,12 @@ function Planta({ pode }: { pode: Set<number> }) {
         return (
           <g key={i}>
             <g clipPath={`url(#det-clip-${i})`}>
-              <rect {...box} fill={PISOS[i]} />
-              {foto ? <image href={foto} {...box} preserveAspectRatio="xMidYMid slice" />
-                : <svg x={x + w / 2 - 1.2} y={y + h - 2.5} width="2.4" height="2.4" viewBox="0 0 100 100" opacity=".6">{ARTE_COMODOS[i]}</svg>}
+              {!arte && <rect {...box} fill={PISOS[i]} />}
+              {!arte && (foto ? <image href={foto} {...box} preserveAspectRatio="xMidYMid slice" />
+                : <svg x={x + w / 2 - 1.2} y={y + h - 2.5} width="2.4" height="2.4" viewBox="0 0 100 100" opacity=".6">{ARTE_COMODOS[i]}</svg>)}
               {pode.has(SALA + i) && <rect {...box} className="det-realce" />}
             </g>
-            <path d={PAREDES[i]} fill="none" stroke={T} strokeWidth=".24" strokeLinecap="square" />
+            {!arte && <path d={PAREDES[i]} fill="none" stroke={T} strokeWidth=".24" strokeLinecap="square" />}
             {nome.map((l, k) => <text key={l} x={x + w / 2} y={meio + k * 0.95} fontSize=".9">{l}</text>)}
             {outro !== undefined && (
               // Alçapão no canto de fora, com a seta apontando para o canto oposto.
@@ -81,14 +91,18 @@ function Planta({ pode }: { pode: Set<number> }) {
           </g>
         );
       })}
-      <g fill="#8a5a3b" stroke="#8a5a3b" strokeWidth=".3" strokeLinejoin="round">{rets(CENTRO)}</g>
-      <path d="M10.3 9.8h4.4M10.3 10.5h4.4M10.3 11.2h4.4" stroke="#f3e0b0" strokeWidth=".22" />
+      {!arte && (
+        <>
+          <g fill="#8a5a3b" stroke="#8a5a3b" strokeWidth=".3" strokeLinejoin="round">{rets(CENTRO)}</g>
+          <path d="M9.8 9.8h4.4M9.8 10.5h4.4M9.8 11.2h4.4" stroke="#f3e0b0" strokeWidth=".22" />
+        </>
+      )}
       <g stroke={T} strokeWidth=".14" strokeLinejoin="round">
-        <path d="M10.6 12.2h3.2v2.1h-3.2z" fill="#fffaf0" />
-        <path d="M10.6 12.2l1.6 1.2 1.6-1.2" fill="none" />
-        <circle cx="12.2" cy="13.45" r=".34" fill="#d8432a" />
+        <path d="M10.4 11.6h3.2v2.1h-3.2z" fill="#fffaf0" />
+        <path d="M10.4 11.6l1.6 1.2 1.6-1.2" fill="none" />
+        <circle cx="12" cy="12.85" r=".34" fill="#d8432a" />
       </g>
-      <text x="12.2" y="15.4" fontSize=".85">O Caso</text>
+      <text x="12" y="14.6" fontSize=".85">O Caso</text>
     </svg>
   );
 }
