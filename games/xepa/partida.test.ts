@@ -47,13 +47,13 @@ describe('xepa', () => {
   });
 
   it('desconto e fiado entram no pagamento', () => {
-    const c = cena(XepaGame, 2, (G: XepaState) => { G.fichas['0'] = [0, 0, 0, 0, 0, 3]; });
-    // Banca de tomate, molde "3 couves"; a primeira carta comprada dá desconto de couve.
-    const alvo = CARTAS.findIndex((x) => x.nivel === 0 && x.custo[2] === 3 && soma(x.custo) === 3);
-    expect(pagamento(c.G, '0', alvo)).toEqual([0, 0, 0, 0, 0, 3]);
+    const c = cena(XepaGame, 2, (G: XepaState) => { G.fichas['0'] = [0, 0, 0, 0, 2, 3]; });
+    // Banca de tomate que custa 3 couves e 2 peixes.
+    const alvo = CARTAS.findIndex((x) => x.nivel === 0 && x.custo[2] === 3 && soma(x.custo) === 5);
+    expect(pagamento(c.G, '0', alvo)).toEqual([0, 0, 0, 0, 2, 3]);
     const couve = CARTAS.findIndex((x) => x.bem === 2);
     c.G.compradas['0'].push(couve);
-    expect(pagamento(c.G, '0', alvo)).toEqual([0, 0, 0, 0, 0, 2]);
+    expect(pagamento(c.G, '0', alvo)).toEqual([0, 0, 0, 0, 2, 2]);
   });
 
   it('a rodada é completada depois da meta e o freguês vem sozinho', () => {

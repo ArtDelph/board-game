@@ -29,7 +29,7 @@ button.xp-carta { cursor: pointer; touch-action: manipulation; }
 .xp-monte:not(:disabled) { cursor: pointer; }
 .xp-estoque { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(460px, 100%); }
 .xp-pilha { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 6px 0; border: 2px solid #1b2250; border-radius: 12px; box-shadow: 0 3px 0 #1b2250; color: #1b2250; font: 700 1rem/1.1 'DM Sans', sans-serif; touch-action: manipulation; }
-.xp-pilha small { max-width: 100%; overflow: hidden; font-size: .6rem; font-weight: 600; }
+.xp-pilha small { max-width: 100%; overflow-wrap: anywhere; font-size: .58rem; font-weight: 600; text-align: center; }
 .xp-pilha:not(:disabled) { cursor: pointer; }
 .xp-pilha[data-sel] { outline: 4px solid #d8432a; outline-offset: 0; }
 .xp-pilha[data-sel="2"] { outline-style: double; outline-width: 6px; }
