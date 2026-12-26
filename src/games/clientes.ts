@@ -22,6 +22,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'exploding-kittens': () => import('./exploding-kittens/Cliente').then((m) => m.ExplodingKittensClient),
   'ito': () => import('./ito/Cliente').then((m) => m.ItoClient),
   'impostor': () => import('./impostor/Cliente').then((m) => m.ImpostorClient),
+  'quatro': () => import('./quatro/Cliente').then((m) => m.QuatroClient),
   'balaio': () => import('./balaio/Cliente').then((m) => m.BalaioClient),
   'dizai': () => import('./dizai/Cliente').then((m) => m.DizAiClient),
   'stop': () => import('./stop/Cliente').then((m) => m.StopClient),
