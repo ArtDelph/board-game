@@ -18,5 +18,6 @@ export const TOKENS_CAPAS: Record<string, { fundo: string; apoio: string[] }> = 
   xadrez: { fundo: '#f7f0df', apoio: ['#1b2250', '#d8432a', '#bfd6f2'] },
   dama: { fundo: '#b8613f', apoio: ['#f3d3a2', '#fffaf0', '#1b2250', '#f2b632'] },
   livre: { fundo: '#f7dc7a', apoio: ['#d8432a', '#bfd6f2', '#b9d6bd', '#f4b8a8'] },
+  monumentos: { fundo: '#f4b8a8', apoio: ['#fffaf0', '#4f8f72', '#d8432a', '#f2b632', '#bfd6f2'] },
   imobiliaria: { fundo: '#bfd6f2', apoio: ['#4f8f72', '#fffaf0', '#d8432a', '#f2b632'] },
 };

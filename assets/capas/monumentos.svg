@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="mon-titulo" stroke="#1b2250" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<title id="mon-titulo">Monumentos</title>
+<rect width="320" height="200" fill="#f4b8a8" stroke="none"/>
+<circle cx="160" cy="78" r="62" fill="#fffaf0" stroke="none"/>
+<path d="M-10 200V168Q60 138 130 164T330 158V200Z" fill="#4f8f72"/>
+<path d="M126 170L136 128H184L194 170Z" fill="#fffaf0"/><path d="M138 128L144 82H176L182 128ZM141 105H179" fill="#d8432a"/>
+<path d="M143 82V54L160 36L177 54V82Z" fill="#f2b632"/><path d="M126 60L98 50M194 60L222 50M124 74H92M196 74H228" fill="none"/>
+<path d="M22 178V150H48V132H74V112H100V178Z" fill="#bfd6f2"/><path d="M48 150V178M74 132V178" fill="none"/>
+<path d="M226 176V96H238V176M288 176V96H300V176M218 96H308" fill="#fffaf0"/><path d="M244 150Q252 142 252 126Q252 108 263 108T274 126Q274 142 282 150Z" fill="#f2b632"/><circle cx="263" cy="157" r="5" fill="#d8432a"/>
+</svg>

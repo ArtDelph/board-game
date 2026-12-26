@@ -66,6 +66,8 @@ import { meta as viraviraMeta } from './viravira/meta';
 import { ViraViraGame } from './viravira/game';
 import { meta as imobiliariaMeta } from './imobiliaria/meta';
 import { ImobiliariaGame } from './imobiliaria/game';
+import { meta as monumentosMeta } from './monumentos/meta';
+import { MonumentosGame } from './monumentos/game';
 import { meta as detetiveMeta } from './detetive/meta';
 import { DetetiveGame } from './detetive/game';
 
@@ -77,6 +79,7 @@ export const games: GameEntry[] = [
   { meta: detetiveMeta, game: DetetiveGame },
   { meta: xadrezMeta, game: XadrezGame },
   { meta: damaMeta, game: DamaGame },
+  { meta: monumentosMeta, game: MonumentosGame },
   { meta: imobiliariaMeta, game: ImobiliariaGame },
   { meta: dixitMeta, game: DixitGame },
   { meta: skullMeta, game: SkullGame },

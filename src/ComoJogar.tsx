@@ -15,6 +15,7 @@ const DEMOS: Record<string, ComponentType> = {
   'unstable-solo': lazy(() => import('./ExplicaClassicos').then((m) => ({ default: m.UnstableSoloAnimado }))),
   'vitrine': lazy(() => import('./ExplicaDuasFaces').then((m) => ({ default: m.VitrineAnimado }))),
   'viravira': lazy(() => import('./ExplicaDuasFaces').then((m) => ({ default: m.ViraViraAnimado }))),
+  'monumentos': lazy(() => import('./ExplicaMonumentos').then((m) => ({ default: m.MonumentosAnimado }))),
   'imobiliaria': lazy(() => import('./ExplicaImobiliaria').then((m) => ({ default: m.ImobiliariaAnimado }))),
   'detetive': lazy(() => import('./ExplicaDetetive').then((m) => ({ default: m.DetetiveAnimado }))),
   'mochilao': lazy(() => import('./ExplicaMochilao').then((m) => ({ default: m.MochilaoAnimado }))),

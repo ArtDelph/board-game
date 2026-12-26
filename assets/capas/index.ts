@@ -14,6 +14,7 @@ import pife from './pife.svg';
 import xadrez from './xadrez.svg';
 import dama from './dama.svg';
 import livre from './livre.svg';
+import monumentos from './monumentos.svg';
 import imobiliaria from './imobiliaria.svg';
 import mochilao from './mochilao.svg';
 import impostor from './impostor.svg';
@@ -37,6 +38,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   xadrez,
   dama,
   livre,
+  monumentos,
   imobiliaria,
   mochilao,
   impostor,
