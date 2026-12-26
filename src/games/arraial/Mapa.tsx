@@ -14,7 +14,7 @@ export function Mapa({ G, tipo, alvos, onAlvo }: { G: ArraialState; tipo: Alvo |
   const soma = G.dados ? G.dados[0] + G.dados[1] : null;
   return (
     <div className="ar-mapa" tabIndex={0} role="region" aria-label="Mapa">
-      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} style={{ minWidth: LARGURA }}>
+      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`}>
         {HEXES.map((h, i) => {
           const t = G.terrenos[i];
           return (
@@ -33,14 +33,14 @@ export function Mapa({ G, tipo, alvos, onAlvo }: { G: ArraialState; tipo: Alvo |
         })}
         {FEIRAS.map((v) => {
           const { x, y } = seloFeira(v);
-          return <g key={v} aria-label="Feira: troca 3 por 1"><circle className="ar-feira" cx={x} cy={y} r={6} /><text className="ar-dono ar-tres" x={x} y={y}>3</text></g>;
+          return <g key={v} aria-label="Feira: troca 3 por 1"><circle className="ar-feira" cx={x} cy={y} r={8} /><text className="ar-dono ar-tres" x={x} y={y}>3</text></g>;
         })}
         {G.trilhas.map((d, e) => {
           if (d === null) return null;
           const a = VERTICES[ARESTAS[e].a], b = VERTICES[ARESTAS[e].b], m = meio(e);
           return (
             <g key={e}>
-              <line x1={a.x + (m.x - a.x) * 0.55} y1={a.y + (m.y - a.y) * 0.55} x2={b.x + (m.x - b.x) * 0.55} y2={b.y + (m.y - b.y) * 0.55} stroke={DONO[Number(d)]} strokeWidth={9} strokeLinecap="butt" />
+              <line x1={a.x + (m.x - a.x) * 0.55} y1={a.y + (m.y - a.y) * 0.55} x2={b.x + (m.x - b.x) * 0.55} y2={b.y + (m.y - b.y) * 0.55} stroke={DONO[Number(d)]} strokeWidth={13} strokeLinecap="butt" />
               <text className="ar-dono" x={m.x} y={m.y}>{Number(d) + 1}</text>
             </g>
           );
@@ -51,8 +51,8 @@ export function Mapa({ G, tipo, alvos, onAlvo }: { G: ArraialState; tipo: Alvo |
             <text className="ar-dono" y={3}>{Number(x.p) + 1}</text>
           </g>
         ))}
-        {tipo === 'vertice' && alvos.map((v) => alvo(v, VERTICES[v].x, VERTICES[v].y, 20, `Ponta junto de ${VERTICES[v].hexes.map(rotulo).join(', ')}`))}
-        {tipo === 'aresta' && alvos.map((e) => alvo(e, meio(e).x, meio(e).y, 20, `Caminho ${e + 1}, junto de ${VERTICES[ARESTAS[e].a].hexes.map(rotulo).join(', ')}`))}
+        {tipo === 'vertice' && alvos.map((v) => alvo(v, VERTICES[v].x, VERTICES[v].y, 22.5, `Ponta junto de ${VERTICES[v].hexes.map(rotulo).join(', ')}`))}
+        {tipo === 'aresta' && alvos.map((e) => alvo(e, meio(e).x, meio(e).y, 22.5, `Caminho ${e + 1}, junto de ${VERTICES[ARESTAS[e].a].hexes.map(rotulo).join(', ')}`))}
         {tipo === 'hex' && alvos.map((h) => alvo(h, HEXES[h].x, HEXES[h].y, 30, `Levar o Saci para ${rotulo(h)}`))}
       </svg>
     </div>

@@ -120,12 +120,12 @@ export function ArraialBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
         <>
           <div className="ar-acoes">
             {construir.map(([m, t, custo, pode]) => (
-              <button key={m} type="button" className="ft-btn" aria-pressed={modo === m} disabled={!pode} onClick={() => setModo(modo === m ? null : m)}>{t}<small>{lista([...custo])}</small></button>
+              <button key={m} type="button" className="ft-btn" aria-pressed={modo === m && !!tipo} disabled={!pode} onClick={() => setModo(modo === m ? null : m)}>{t}<small>{lista([...custo])}</small></button>
             ))}
             <button type="button" className="ft-btn" disabled={G.festas[vez] >= MAX_FESTAS || !tem(mao, CUSTO.festa)} onClick={() => moves.festejar()}>Festa<small>1 de cada</small></button>
             <button type="button" className="ft-btn ft-btn--sec" onClick={() => { setModo(null); moves.passar(); }}>Passar a vez</button>
           </div>
-          {modo && <p className="fs-mudo">Toque num círculo do mapa.</p>}
+          {modo && tipo && <p className="fs-mudo">Toque num círculo do mapa.</p>}
           <details className="fs-cartao ar-troca">
             <summary>Trocar com o banco ({taxa(G, vez)} por 1)</summary>
             <div className="ar-banco">

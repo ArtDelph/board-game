@@ -1,9 +1,10 @@
 .ar-mapa { width: min(620px, 100%); min-width: 0; overflow: auto; box-sizing: border-box; border: 3px solid #1b2250; border-radius: 16px; background: #fffdf7; box-shadow: 0 5px 0 #1b2250; }
 .ar-mapa svg { display: block; width: 100%; height: auto; margin: 0 auto; font-family: 'DM Sans', sans-serif; }
-@media (max-width: 420px) { .ar-mapa { width: calc(100% + 16px); margin-inline: -8px; border-width: 2px; } }
+@media (min-width: 700px) { .ar-mapa { width: min(620px, 100%, max(440px, calc((100dvh - 150px) * .82))); flex: none; } }
+@media (max-width: 420px) { .ar-mapa { width: calc(100% + 20px); margin-inline: -10px; border-width: 2px 0; border-radius: 0; } }
 .ar-mapa text { font-size: 15px; font-weight: 800; fill: #1b2250; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .ar-mapa text[data-quente] { fill: #b93420; }
-.ar-mapa text.ar-dono { font-size: 10px; fill: #fff; }
+.ar-mapa text.ar-dono { font-size: 12px; fill: #fff; }
 .ar-hex { stroke: #1b2250; stroke-width: 2; }
 .ar-ficha { fill: #fffdf7; stroke: #1b2250; stroke-width: 2; }
 .ar-ficha[data-saiu] { fill: #f2b632; }

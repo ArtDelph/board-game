@@ -8,7 +8,7 @@ export const TERRENOS = [...Array(4).fill(0), ...Array(3).fill(1), ...Array(3).f
 export const NUMEROS = [2, 3, 3, 4, 4, 5, 5, 6, 8, 9, 9, 10, 10, 11, 11, 12];
 
 /** Lado do hexágono em unidades do SVG e margens (a de cima e a de baixo guardam as feiras). */
-export const S = 52, M = 10, MY = 34;
+export const S = 52, M = 20, MY = 34;
 const W = Math.sqrt(3) * S;
 export const HEXES = [3, 4, 3, 4, 3].flatMap((n, lin) => Array.from({ length: n }, (_, col) => ({
   x: M + (n === 4 ? W / 2 : W) + col * W, y: MY + S + lin * 1.5 * S,
