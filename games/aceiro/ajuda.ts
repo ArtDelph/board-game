@@ -3,6 +3,8 @@ export const ajudaAceiro = {
   passos: [
     'Na sua vez, faça até 4 ações: andar, voar, apagar, abrir base, passar carta ou conter uma frente.',
     'Andar vai a uma cidade ligada (de base para base também). Voar gasta a carta da cidade de destino.',
+    'Passar carta: os dois na mesma cidade e só a carta dessa cidade (a Radialista dá ou recebe qualquer uma). Quem recebe não pode passar de 7.',
+    'Abrir base gasta a carta da cidade onde você está (a Engenheira não gasta). São no máximo 5 bases.',
     'Conter uma frente: numa base, entregue 4 cartas da mesma região. Contidas as quatro, o grupo vence.',
     'Numa frente contida, uma ação apaga todos os focos dela na cidade. Sem nenhum foco no mapa, ela não volta.',
     'Depois das ações você compra 2 cartas (limite de 7 na mão) e o fogo avança.',
