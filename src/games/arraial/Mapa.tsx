@@ -1,5 +1,5 @@
 import type { ArraialState } from '../../../games/arraial/game';
-import { ALTURA, ARESTAS, CANTOS, FEIRAS, HEXES, LAGOA, LARGURA, meio, NOME_TERRENO, PAPEL, SIMBOLO, VERTICES } from '../../../games/arraial/mapa';
+import { ALTURA, ARESTAS, CANTOS, FEIRAS, HEXES, LAGOA, LARGURA, meio, NOME_TERRENO, PAPEL, seloFeira, SIMBOLO, VERTICES } from '../../../games/arraial/mapa';
 
 /** Cor de cada jogador (sempre com o número dele por cima). */
 export const DONO = ['#b93420', '#1b5fa8', '#2a6b3d', '#7a3d94'];
@@ -27,17 +27,20 @@ export function Mapa({ G, tipo, alvos, onAlvo }: { G: ArraialState; tipo: Alvo |
                   <text x={h.x} y={h.y + 27}>{SIMBOLO[t]}</text>
                 </>
               )}
-              {G.saci === i && <g className="ar-saci" transform={`translate(${h.x} ${h.y - 25})`} aria-hidden="true"><circle r={8} cy={3} fill="#3a241a" /><path d="M-9 1Q-6-13 11-8L5 0z" fill="#d8432a" /></g>}
+              {G.saci === i && <g className="ar-saci" transform={`translate(${h.x} ${h.y - 26})`} aria-hidden="true"><circle r={8} cy={3} fill="#3a241a" /><path d="M-9 1Q-6-13 11-8L5 0z" fill="#d8432a" /></g>}
             </g>
           );
         })}
-        {FEIRAS.map((v) => <circle key={v} className="ar-feira" cx={VERTICES[v].x} cy={VERTICES[v].y} r={11}><title>Feira: troca 3 por 1</title></circle>)}
+        {FEIRAS.map((v) => {
+          const { x, y } = seloFeira(v);
+          return <g key={v} aria-label="Feira: troca 3 por 1"><circle className="ar-feira" cx={x} cy={y} r={6} /><text className="ar-dono ar-tres" x={x} y={y}>3</text></g>;
+        })}
         {G.trilhas.map((d, e) => {
           if (d === null) return null;
           const a = VERTICES[ARESTAS[e].a], b = VERTICES[ARESTAS[e].b], m = meio(e);
           return (
             <g key={e}>
-              <line x1={a.x + (m.x - a.x) * 0.3} y1={a.y + (m.y - a.y) * 0.3} x2={b.x + (m.x - b.x) * 0.3} y2={b.y + (m.y - b.y) * 0.3} stroke={DONO[Number(d)]} strokeWidth={9} strokeLinecap="round" />
+              <line x1={a.x + (m.x - a.x) * 0.55} y1={a.y + (m.y - a.y) * 0.55} x2={b.x + (m.x - b.x) * 0.55} y2={b.y + (m.y - b.y) * 0.55} stroke={DONO[Number(d)]} strokeWidth={9} strokeLinecap="butt" />
               <text className="ar-dono" x={m.x} y={m.y}>{Number(d) + 1}</text>
             </g>
           );

@@ -7,13 +7,13 @@ export const LAGOA = 5;
 export const TERRENOS = [...Array(4).fill(0), ...Array(3).fill(1), ...Array(3).fill(2), ...Array(3).fill(3), ...Array(3).fill(4), LAGOA] as number[];
 export const NUMEROS = [2, 3, 3, 4, 4, 5, 5, 6, 8, 9, 9, 10, 10, 11, 11, 12];
 
-/** Lado do hexágono em unidades do SVG e margem em volta. */
-export const S = 52, M = 10;
+/** Lado do hexágono em unidades do SVG e margens (a de cima e a de baixo guardam as feiras). */
+export const S = 52, M = 10, MY = 34;
 const W = Math.sqrt(3) * S;
 export const HEXES = [3, 4, 3, 4, 3].flatMap((n, lin) => Array.from({ length: n }, (_, col) => ({
-  x: M + (n === 4 ? W / 2 : W) + col * W, y: M + S + lin * 1.5 * S,
+  x: M + (n === 4 ? W / 2 : W) + col * W, y: MY + S + lin * 1.5 * S,
 })));
-export const LARGURA = Math.ceil(4 * W + 2 * M), ALTURA = 8 * S + 2 * M;
+export const LARGURA = Math.ceil(4 * W + 2 * M), ALTURA = 8 * S + 2 * MY;
 
 export interface Ponto { x: number; y: number; hexes: number[]; vizinhos: number[]; arestas: number[] }
 export const VERTICES: Ponto[] = [];
@@ -34,9 +34,6 @@ for (const cantos of CANTOS) cantos.forEach((a, k) => {
 });
 export const meio = (e: number) => ({ x: (VERTICES[ARESTAS[e].a].x + VERTICES[ARESTAS[e].b].x) / 2, y: (VERTICES[ARESTAS[e].a].y + VERTICES[ARESTAS[e].b].y) / 2 });
 
-/** Quatro feiras nas pontas da costa (troca 3 por 1), espalhadas pelos quatro lados. */
-export const FEIRAS = ([[0, 0], [1, 0], [0, 1], [1, 1]] as const).map(([dx, dy]) => {
-  const alvo = { x: dx * LARGURA, y: ALTURA * (0.2 + 0.6 * dy) };
-  const costa = VERTICES.map((v, i) => ({ v, i })).filter(({ v }) => v.hexes.length < 3);
-  return costa.sort((a, b) => Math.hypot(a.v.x - alvo.x, a.v.y - alvo.y) - Math.hypot(b.v.x - alvo.x, b.v.y - alvo.y))[0].i;
-});
+/** Quatro feiras (troca 3 por 1): duas pontas do alto e duas de baixo, com o selo no mar. */
+export const FEIRAS = [CANTOS[0][0], CANTOS[2][0], CANTOS[14][3], CANTOS[16][3]];
+export const seloFeira = (v: number) => ({ x: VERTICES[v].x, y: VERTICES[v].y + (VERTICES[v].y < ALTURA / 2 ? -27 : 27) });

@@ -27,7 +27,7 @@ export interface ArraialState {
   fila: string[];
   novo: number | null;
   dados: number[] | null;
-  oferta: { da: number[]; quer: number[]; resp: Record<string, boolean> } | null;
+  oferta: { da: number[]; quer: number[]; n: number; resp: Record<string, boolean> } | null;
   ofertas: number;
   turnos: number;
   aviso: { p: string; texto: string; n: number };
@@ -205,16 +205,16 @@ export const ArraialGame: Game<ArraialState> = {
     }),
     propor: jogada('agir', ({ G, playerID: p }, da: unknown, quer: unknown) => {
       if (G.oferta || G.ofertas >= MAX_OFERTAS || !quantias(da) || !quantias(quer) || da.some((n, r) => n && quer[r]) || !tem(G.maos[p], da)) return INVALID_MOVE;
-      G.oferta = { da: [...da], quer: [...quer], resp: {} };
+      G.oferta = { da: [...da], quer: [...quer], n: G.aviso.n + 1, resp: {} };
       G.ofertas += 1;
       avisar(G, p, 'propôs uma troca');
     }),
     responder: {
       client: false,
       ignoreStaleStateID: true,
-      move: ({ G, ctx, playerID: p }: any, aceita: unknown) => {
+      move: ({ G, ctx, playerID: p }: any, aceita: unknown, n: unknown) => {
         const o = (G as ArraialState).oferta;
-        if (G.vencedores || !o || p === ctx.currentPlayer || !(p in G.maos) || p in o.resp || typeof aceita !== 'boolean') return INVALID_MOVE;
+        if (G.vencedores || !o || p === ctx.currentPlayer || !(p in G.maos) || p in o.resp || n !== o.n || typeof aceita !== 'boolean') return INVALID_MOVE;
         if (aceita && !tem(G.maos[p], o.quer)) return INVALID_MOVE;
         o.resp[p] = aceita;
       },

@@ -26,7 +26,7 @@ export function ArraialAnimado() {
             <circle cx={80} cy={60} r={17} fill="#fffdf7" stroke="#1b2250" strokeWidth={2} />
             <text x={80} y={66} textAnchor="middle" fontSize={18} fontWeight={800} fill="#b93420">8</text>
             <g transform="translate(36 35)"><path d={casa} fill="#b93420" stroke="#1b2250" strokeWidth={2} /></g>
-            <motion.path d="M43 89L73 106" stroke="#b93420" strokeWidth={8} strokeLinecap="round" initial={false} animate={{ opacity: k >= 2 ? 1 : 0 }} />
+            <motion.path d="M43 89L66 102" stroke="#b93420" strokeWidth={8} strokeLinecap="round" initial={false} animate={{ opacity: k >= 2 ? 1 : 0 }} />
             <motion.g initial={false} animate={{ opacity: k >= 2 ? 1 : 0 }}><g transform="translate(80 110) scale(.85)"><path d={k === 3 ? 'M-13 11V-7L-6-14 1-7H13V11z' : casa} fill="#b93420" stroke="#1b2250" strokeWidth={2} /></g></motion.g>
           </svg>
           <div className="ar-fila" style={{ minHeight: 80 }}>

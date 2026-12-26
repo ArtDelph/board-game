@@ -5,7 +5,7 @@ import { ALTURA, ARESTAS, FEIRAS, HEXES, LARGURA, S, VERTICES, meio } from './ma
 
 const um = (i: number) => [0, 1, 2, 3, 4].map((r) => (r === i ? 1 : 0));
 const candidatos = (G: ArraialState, ctx: any, p: string): Cand[][] => {
-  if (p !== ctx.currentPlayer) return G.oferta && !(p in G.oferta.resp) ? [[['responder', true], ['responder', false]]] : [];
+  if (p !== ctx.currentPlayer) return G.oferta && !(p in G.oferta.resp) ? [[['responder', true, G.oferta.n], ['responder', false, G.oferta.n]]] : [];
   if (G.fase === 'rolar') return [[['rolar']]];
   if (G.fase === 'saci') return [HEXES.flatMap((_, h) => [...vitimas(G, h, p).map((q) => ['saci', h, q]), ['saci', h, null]])];
   const povoar = povoaveis(G, p).map((v) => ['povoar', v]);
@@ -51,12 +51,16 @@ describe('arraial: partidas', () => {
   it('fora da vez só dá para responder; a troca fecha com quem aceitou', () => {
     const c = cena(ArraialGame, 3, (G: ArraialState) => { G.fase = 'agir'; G.maos = { '0': [0], '1': [1], '2': [] }; });
     expect(c.j('1', 'passar')).toBe(false);
-    expect(c.j('1', 'responder', true)).toBe(false);
+    expect(c.j('1', 'responder', true, c.G.oferta?.n)).toBe(false);
     expect(c.j('0', 'propor', um(0), um(1))).toBe(true);
-    expect(c.j('0', 'responder', true)).toBe(false);
-    expect(c.j('2', 'responder', true)).toBe(false);
-    expect(c.j('2', 'responder', false)).toBe(true);
-    expect(c.j('1', 'responder', true)).toBe(true);
+    const velha = c.G.oferta.n;
+    expect(c.j('0', 'cancelar')).toBe(true);
+    expect(c.j('0', 'propor', um(0), um(1))).toBe(true);
+    expect(c.j('1', 'responder', true, velha)).toBe(false);
+    expect(c.j('0', 'responder', true, c.G.oferta?.n)).toBe(false);
+    expect(c.j('2', 'responder', true, c.G.oferta?.n)).toBe(false);
+    expect(c.j('2', 'responder', false, c.G.oferta.n)).toBe(true);
+    expect(c.j('1', 'responder', true, c.G.oferta?.n)).toBe(true);
     expect(c.j('1', 'fechar', '1')).toBe(false);
     expect(c.j('0', 'fechar', '2')).toBe(false);
     expect(c.j('0', 'fechar', '1')).toBe(true);

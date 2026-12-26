@@ -8,7 +8,8 @@
 .ar-ficha { fill: #fffdf7; stroke: #1b2250; stroke-width: 2; }
 .ar-ficha[data-saiu] { fill: #f2b632; }
 .ar-saci path, .ar-saci circle { stroke: #1b2250; stroke-width: 1.5; }
-.ar-feira { fill: none; stroke: #f2b632; stroke-width: 4; stroke-dasharray: 5 3; }
+.ar-feira { fill: #f2b632; stroke: #1b2250; stroke-width: 1.5; }
+.ar-mapa text.ar-tres { fill: #1b2250; }
 .ar-alvo { fill: rgb(216 67 42 / .25); stroke: #d8432a; stroke-width: 2; stroke-dasharray: 4 3; cursor: pointer; touch-action: manipulation; }
 .ar-alvo:focus-visible { outline: none; stroke: #1b2250; stroke-width: 4; }
 .ar-legenda, .ar-oferta ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; max-width: 100%; font-size: .9rem; }

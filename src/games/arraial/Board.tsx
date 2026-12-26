@@ -40,6 +40,7 @@ export function ArraialBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   else if (agindo && modo === 'vila' && podeErguer(G, vez)) [tipo, alvos] = ['vertice', erguiveis(G, vez)];
 
   const onAlvo = (i: number) => {
+    setHex(null);
     if (tipo === 'hex') {
       const q = vitimas(G, i, vez);
       if (q.length > 1) return setHex(i);
@@ -99,8 +100,8 @@ export function ArraialBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
           <p><strong>{nome(vez)}</strong> dá {lista(G.oferta.da)} e quer {lista(G.oferta.quer)}.</p>
           {eu != null && eu !== vez && !(eu in G.oferta.resp) && (
             <div className="fs-btns">
-              <button type="button" className="ft-btn" disabled={!tem(mao, G.oferta.quer)} onClick={() => moves.responder(true)}>Aceitar</button>
-              <button type="button" className="ft-btn ft-btn--sec" onClick={() => moves.responder(false)}>Recusar</button>
+              <button type="button" className="ft-btn" disabled={!tem(mao, G.oferta.quer)} onClick={() => moves.responder(true, G.oferta!.n)}>Aceitar</button>
+              <button type="button" className="ft-btn ft-btn--sec" onClick={() => moves.responder(false, G.oferta!.n)}>Recusar</button>
             </div>
           )}
           <ul>{Object.entries(G.oferta.resp).map(([p, ok]) => <li key={p}>{nome(p)}: {ok ? 'aceita' : 'recusa'}</li>)}</ul>
