@@ -111,8 +111,10 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 
 .aviso-servidor{margin:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 4px) auto 0;width:fit-content;max-width:92vw;padding:6px 14px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);font:600 .85rem 'DM Sans',sans-serif;text-align:center}
 .aviso-servidor button{margin-left:6px;border:0;background:none;color:var(--verm);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
-/* Paginas de sala/grupo: conteudo comeca abaixo da fileira de botoes fixos do topo */
-.ui-pagina{padding-top:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 14px)}
+/* Paginas de sala/grupo: a borda reserva a fileira de botoes fixos do topo (o conteudo nunca rola por baixo deles) */
+.ui-pagina{border:0 solid transparent;border-top-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);padding-top:6px;background-origin:border-box}
+/* Sala de espera de um grupo: idem para a Voz, fixa na base */
+:root:has(.grupo-barra) .ui-pagina:not(.gr-pagina){border-bottom-width:60px;padding-bottom:6px}
 .ui-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .ui-btn:focus-visible{outline:3px solid var(--verm);outline-offset:2px}
 .ui-form{display:grid;gap:12px;width:100%;justify-items:center}
