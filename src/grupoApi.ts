@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 export const API: string = import.meta.env.VITE_API_URL || `http://${location.hostname}:8000`;
 export interface GrupoEstado {
@@ -87,13 +87,18 @@ export const atualizarGrupo = (id: string) => fontes.get(id)?.buscar();
 
 /** Estado do grupo. `inexistente` = servidor respondeu 404 (grupo acabou). */
 export function useGrupo(id: string): Leitura {
-  return useSyncExternalStore((ouvir) => {
+  // Assinatura estável: refazê-la a cada desenho zeraria a leitura.
+  const assinar = useCallback((ouvir: () => void) => {
     const f = fonte(id);
     f.ouvintes.add(ouvir);
     if (f.ouvintes.size === 1) { void f.buscar(); f.timer = window.setInterval(f.buscar, 1500); }
     return () => {
       f.ouvintes.delete(ouvir);
-      if (!f.ouvintes.size) { clearInterval(f.timer); fontes.delete(id); }
+      if (f.ouvintes.size) return;
+      clearInterval(f.timer);
+      // A leitura fica para a próxima tela do mesmo grupo (página para mesa) não piscar.
+      setTimeout(() => { if (!f.ouvintes.size && fontes.get(id) === f) fontes.delete(id); }, 5000);
     };
-  }, () => fonte(id).atual, () => VAZIA);
+  }, [id]);
+  return useSyncExternalStore(assinar, () => fonte(id).atual, () => VAZIA);
 }
