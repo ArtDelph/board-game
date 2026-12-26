@@ -35,7 +35,7 @@ it('partidas automáticas sempre terminam', () => {
     for (let i = 0; i < 300 && !c.getState()!.ctx.gameover; i++) {
       const { G } = c.getState()!;
       const s = SECOES[G.secao];
-      if (G.combate) c.moves.atacar();
+      if (G.combate) { if (G.heroi!.ene <= 0) c.moves.render(); else c.moves.atacar(); }
       else if (s.teste) c.moves.testar();
       else {
         const livres = s.opcoes!.map((o, j) => [o, j] as const).filter(([o]) => !bloqueio(G.heroi!, o));

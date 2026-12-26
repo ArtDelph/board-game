@@ -18,6 +18,8 @@ import monumentos from './monumentos.svg';
 import imobiliaria from './imobiliaria.svg';
 import mochilao from './mochilao.svg';
 import impostor from './impostor.svg';
+import letreiro from './letreiro.svg';
+import namedida from './namedida.svg';
 import stop from './stop.svg';
 import dizai from './dizai.webp';
 import balaio from './balaio.webp';
@@ -54,6 +56,7 @@ import duelo from './duelo.svg';
 import dracula from './dracula.svg';
 import coroasal from '../coroasal/capa.webp';
 import jaipur from './jaipur.svg';
+import cripta from './cripta.svg';
 import skyteam from '../skyteam/capa.webp';
 import harmonies from '../harmonies/capa.webp';
 import tierup from './tierup.svg';
@@ -63,9 +66,12 @@ export const CAPAS_NOVAS: Record<string, string> = {
   dracula,
   coroasal,
   jaipur,
+  cripta,
   skyteam,
   harmonies,
   tierup,
+  letreiro,
+  namedida,
   lobisomem,
   aceiro,
   ladrilheiro,

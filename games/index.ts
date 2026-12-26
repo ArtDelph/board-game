@@ -72,6 +72,10 @@ import { meta as grampoMeta } from './grampo/meta';
 import { GrampoGame } from './grampo/game';
 import { meta as termometroMeta } from './termometro/meta';
 import { TermometroGame } from './termometro/game';
+import { meta as letreiroMeta } from './letreiro/meta';
+import { LetreiroGame } from './letreiro/game';
+import { meta as namedidaMeta } from './namedida/meta';
+import { NaMedidaGame } from './namedida/game';
 import { meta as xepaMeta } from './xepa/meta';
 import { XepaGame } from './xepa/game';
 import { meta as beirarioMeta } from './beirario/meta';
@@ -135,11 +139,13 @@ import { DueloGame } from './duelo/game';
 import { meta as draculaMeta } from './dracula/meta';
 import { DraculaGame } from './dracula/game';
 import { meta as jaipurMeta } from './jaipur/meta';
+import { meta as criptaMeta } from './cripta/meta';
 import { meta as skyteamMeta } from './skyteam/meta';
 import { SkyTeamGame } from './skyteam/game';
 import { meta as harmoniesMeta } from './harmonies/meta';
 import { HarmoniesGame } from './harmonies/game';
 import { JaipurGame } from './jaipur/game';
+import { CriptaGame } from './cripta/game';
 import { meta as coroaSalMeta } from './coroasal/meta';
 import { CoroaSalGame } from './coroasal/game';
 import { meta as lobisomemMeta } from './lobisomem/meta';
@@ -176,6 +182,8 @@ export const games: GameEntry[] = [
   { meta: ultimaMeta, game: UltimaGame },
   { meta: grampoMeta, game: GrampoGame },
   { meta: termometroMeta, game: TermometroGame },
+  { meta: letreiroMeta, game: LetreiroGame },
+  { meta: namedidaMeta, game: NaMedidaGame },
   { meta: xepaMeta, game: XepaGame },
   { meta: beirarioMeta, game: BeiraRioGame },
   { meta: varalMeta, game: VaralGame },
@@ -217,6 +225,7 @@ export const games: GameEntry[] = [
   { meta: dueloMeta, game: DueloGame },
   { meta: draculaMeta, game: DraculaGame },
   { meta: jaipurMeta, game: JaipurGame },
+  { meta: criptaMeta, game: CriptaGame },
   { meta: skyteamMeta, game: SkyTeamGame },
   { meta: harmoniesMeta, game: HarmoniesGame },
   { meta: coroaSalMeta, game: CoroaSalGame },

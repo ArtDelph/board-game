@@ -9,4 +9,4 @@ export function mudarMusica(novo: Partial<typeof estado>) {
   estado = n;
   ouvintes.forEach((f) => f());
 }
-export const useMusica = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; }, () => estado);
+export const useMusica = () => useSyncExternalStore((f) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; }, () => estado, () => estado);

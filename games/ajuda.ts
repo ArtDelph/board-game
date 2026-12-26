@@ -27,6 +27,8 @@ import { ajudaQuatro } from './quatro/ajuda';
 import { ajudaUltima } from './ultima/ajuda';
 import { ajudaGrampo } from './grampo/ajuda';
 import { ajudaTermometro } from './termometro/ajuda';
+import { ajudaLetreiro } from './letreiro/ajuda';
+import { ajudaNaMedida } from './namedida/ajuda';
 import { ajudaXepa } from './xepa/ajuda';
 import { ajudaBeiraRio } from './beirario/ajuda';
 import { ajudaVaral } from './varal/ajuda';
@@ -58,6 +60,7 @@ import { ajudaNovecaudas } from './novecaudas/ajuda';
 import { ajudaDuelo } from './duelo/ajuda';
 import { ajudaDracula } from './dracula/ajuda';
 import { ajudaJaipur } from './jaipur/ajuda';
+import { ajudaCripta } from './cripta/ajuda';
 import { ajudaSkyteam } from './skyteam/ajuda';
 import { ajudaHarmonies } from './harmonies/ajuda';
 import { ajudaCoroaSal } from './coroasal/ajuda';
@@ -78,6 +81,8 @@ export const ajuda: Record<string, Ajuda> = {
   ultima: ajudaUltima,
   grampo: ajudaGrampo,
   termometro: ajudaTermometro,
+  letreiro: ajudaLetreiro,
+  namedida: ajudaNaMedida,
   xepa: ajudaXepa,
   beirario: ajudaBeiraRio,
   varal: ajudaVaral,
@@ -121,6 +126,7 @@ export const ajuda: Record<string, Ajuda> = {
   duelo: ajudaDuelo,
   dracula: ajudaDracula,
   jaipur: ajudaJaipur,
+  cripta: ajudaCripta,
   skyteam: ajudaSkyteam,
   harmonies: ajudaHarmonies,
   coroasal: ajudaCoroaSal,

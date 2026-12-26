@@ -9,6 +9,7 @@ const TERMOS: Record<string, string> = {
   ladrilheiro: 'ladrilheiro azul azulejo mosaico ladrilho',
   dracula: 'dracula drácula van helsing vampiro duelo cartas vila',
   jaipur: 'jaipur mercador camelo troca vender rupias duelo india',
+  cripta: 'cripta vaza trunfo veneno gemas bau masmorra choque shock cartas',
   skyteam: 'sky team aviao pouso piloto copiloto dados cooperativo montreal dupla',
   harmonies: 'harmonies harmonia paisagem animais hexagono arvore montanha rio natureza solo',
   aceiro: 'aceiro pandemic queimada fogo brigada cooperativo equipe mapa brasil',
@@ -34,6 +35,8 @@ const TERMOS: Record<string, string> = {
   mochilao: 'mochilão banco imobiliario viagem monopoly',
   ziquizira: 'ziquizira',
   termometro: 'termômetro',
+  letreiro: 'letreiro palavras cruzadas pecas letras dicionario scrabble',
+  namedida: 'na medida tamanho comparar animais objetos size',
 };
 
 /** O termo (já sem acento) aparece no nome, nos apelidos ou na frase do jogo. */

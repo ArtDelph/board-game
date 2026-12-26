@@ -14,10 +14,14 @@ import { amizadesDe, convitesDe, rotasAmigos } from './amigos';
 import { rotasChat } from './chat';
 import { mensagensServidor } from './mensagens';
 import { rotasSocial } from './social';
-import { ligarDicionario } from '../games/pavio/dicionario';
+import { carregarDicionario } from '../games/pavio/dicionario';
+import { definirDicionario as dicionarioPavio } from '../games/pavio/game';
+import { definirDicionario as dicionarioLetreiro } from '../games/letreiro/game';
 
-// Pavio Curto: o dicionário fica só aqui no servidor.
-ligarDicionario();
+// Bomb Party e Letreiro: o dicionário (um só) fica aqui no servidor.
+const dicionario = carregarDicionario();
+dicionarioPavio(dicionario);
+dicionarioLetreiro(dicionario.existe);
 const storage = new PgStorage();
 try {
   await iniciarDb();

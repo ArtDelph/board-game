@@ -4,7 +4,7 @@ import { meta } from './meta';
 import { SECOES, ITENS, type Item, type Opcao } from './historia';
 
 export type Atributo = 'hab' | 'ene' | 'sorte';
-export interface Heroi { hab: number; habMax: number; ene: number; eneMax: number; sorte: number; sorteMax: number; ouro: number; prov: number; pocao: Atributo | null; itens: Item[] }
+export interface Heroi { hab: number; habMax: number; ene: number; eneMax: number; sorte: number; sorteMax: number; ouro: number; prov: number; pocao: Atributo | null; doses: number; itens: Item[] }
 export interface Combate { indice: number; ene: number; rodada: number; /** Último golpe ainda pode ser ajustado pela sorte. */ golpe: 'deu' | 'levou' | null }
 export interface CoroaSalState {
   heroi: Heroi | null;
@@ -68,7 +68,7 @@ export const CoroaSalGame: Game<CoroaSalState> = {
     criar: ({ G, random }, pocao: Atributo) => {
       if (G.heroi || !['hab', 'ene', 'sorte'].includes(pocao)) return INVALID_MOVE;
       const hab = random.D6() + 6, ene = random.D6() + random.D6() + 12, sorte = random.D6() + 6;
-      G.heroi = { hab, habMax: hab, ene, eneMax: ene, sorte, sorteMax: sorte, ouro: 8, prov: 5, pocao, itens: [] };
+      G.heroi = { hab, habMax: hab, ene, eneMax: ene, sorte, sorteMax: sorte, ouro: 8, prov: 10, pocao, doses: 2, itens: [] };
       anotar(G, `Ficha: Habilidade ${hab}, Energia ${ene}, Sorte ${sorte}.`);
       entrar(G, 1);
     },
@@ -99,6 +99,7 @@ export const CoroaSalGame: Game<CoroaSalState> = {
       const h = G.heroi;
       const s = SECOES[G.secao].combate;
       if (!h || G.resultado || !c || !s) return INVALID_MOVE;
+      if (h.ene <= 0) return INVALID_MOVE;
       const inimigo = s.inimigos[c.indice];
       const meu = random.D6() + random.D6() + h.hab;
       const dele = random.D6() + random.D6() + inimigo.hab;
@@ -112,9 +113,10 @@ export const CoroaSalGame: Game<CoroaSalState> = {
         return;
       }
       c.golpe = 'levou';
-      h.ene = Math.max(0, h.ene - 2);
+      h.ene -= 2;
       anotar(G, `Rodada ${c.rodada}: ${meu} a ${dele}, você é ferido (-2).`);
-      morrer(G);
+      // Como nos livros: com a Energia em 0, ainda dá para tentar a sorte antes de cair.
+      if (h.ene < 0 || h.sorte <= 0) morrer(G);
     },
 
     /** Sorte no golpe: ao acertar, +2 de dano (azar: -1); ao ser ferido, recupera 1 (azar: perde mais 1). */
@@ -138,10 +140,16 @@ export const CoroaSalGame: Game<CoroaSalState> = {
       }
     },
 
+    /** Desistir do último teste de sorte depois de um golpe fatal. */
+    render: ({ G }) => {
+      if (!G.heroi || G.resultado || G.heroi.ene > 0) return INVALID_MOVE;
+      morrer(G);
+    },
+
     fugir: ({ G }) => {
       const s = SECOES[G.secao].combate;
       const h = G.heroi;
-      if (!h || G.resultado || !G.combate || s?.foge == null) return INVALID_MOVE;
+      if (!h || G.resultado || !G.combate || s?.foge == null || h.ene <= 0) return INVALID_MOVE;
       h.ene = Math.max(0, h.ene - 2);
       anotar(G, 'Você foge e leva um golpe nas costas (-2).');
       if (!morrer(G)) entrar(G, s.foge);
@@ -157,9 +165,12 @@ export const CoroaSalGame: Game<CoroaSalState> = {
 
     beber: ({ G }) => {
       const h = G.heroi;
-      if (!h || G.resultado || !h.pocao) return INVALID_MOVE;
+      if (!h || G.resultado || !h.pocao || h.doses <= 0 || h.ene <= 0) return INVALID_MOVE;
+      // A poção de Sorte também aumenta a Sorte inicial em 1.
+      if (h.pocao === 'sorte') h.sorteMax += 1;
       h[h.pocao] = h[`${h.pocao}Max`];
-      h.pocao = null;
+      h.doses -= 1;
+      if (!h.doses) h.pocao = null;
       anotar(G, 'Você bebe a poção.');
     },
   },

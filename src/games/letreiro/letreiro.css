@@ -1,0 +1,23 @@
+.fs-mesa .lt-ultima{min-height:1.4em;font-weight:600;text-align:center}
+.lt-quadro{width:min(600px,100%,max(360px,calc(100dvh - 380px)));container-type:inline-size;margin-inline:auto}
+.lt-tab{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:.3cqw;padding:.8cqw;border:2px solid #1b2250;border-radius:2cqw;background:#1b2250;box-shadow:0 5px 0 #1b225044}
+.lt-casa{position:relative;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:.8cqw;background:#fffdf7;color:#1b2250;font:700 2.4cqw/1 'DM Sans',sans-serif;cursor:pointer;container-type:inline-size;touch-action:manipulation}
+.lt-casa:disabled{cursor:default;color:#1b2250;opacity:1}
+.lt-casa[data-b=L2]{background:#d5e8c8}.lt-casa[data-b=L3]{background:#9cc985}.lt-casa[data-b=P2]{background:#e0cbea}.lt-casa[data-b=P3]{background:#bfa3dc}
+.lt-casa[data-recente]{outline:2px solid #d8432a;z-index:1}
+.lt-peca{position:absolute;inset:0;display:grid;place-items:center;box-sizing:border-box;border:1px solid #1b2250;border-radius:inherit;background:#ffe9b0;color:#1b2250;font:800 58cqw/1 'Fraunces',Georgia,serif;container-type:normal}
+.lt-peca small{position:absolute;right:6%;bottom:4%;font:700 26cqw/1 'DM Sans',sans-serif}
+.lt-peca[data-coringa]{color:#b0331c}
+.lt-casa[data-posta] .lt-peca{background:#f2b632;border-width:2px}
+.lt-base{display:grid;gap:8px;justify-items:center;width:min(600px,100%)}
+.lt-mao{display:flex;gap:6px;justify-content:center;width:100%}
+.lt-slot{position:relative;flex:1 1 0;max-width:52px;aspect-ratio:1;padding:0;border:2px dashed #1b225066;border-radius:10px;background:transparent;cursor:pointer;container-type:inline-size;touch-action:manipulation;transition:transform .12s}
+.lt-slot[aria-pressed=true]{transform:translateY(-6px);border:3px solid #d8432a}
+.lt-slot[aria-pressed=true] .lt-peca{background:#f2b632}
+.lt-slot:disabled{cursor:default}
+.lt-letras{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fs-mesa .lt-letras p{flex:1 0 100%;text-align:center;font-weight:700}
+.lt-letras button{width:38px;height:38px;border:2px solid #1b2250;border-radius:8px;background:#fffdf7;color:#1b2250;font:800 1.1rem 'Fraunces',Georgia,serif;cursor:pointer}
+.fs-mesa .lt-previa{min-height:1.4em;text-align:center;font-weight:700;font-size:.92rem}
+@media (max-width:520px){.fs-mesa:has(.lt-tab){padding-inline:4px}.lt-mao{gap:4px}.lt-base .ft-btn{min-height:40px;padding:6px 12px;font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){.lt-slot{transition:none}}

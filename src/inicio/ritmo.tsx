@@ -1,6 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
-  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], jaipur: [30, false], skyteam: [30, false], harmonies: [30, false], aceiro: [30, false],
+  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], jaipur: [30, false], cripta: [30, false], skyteam: [30, false], harmonies: [30, false], aceiro: [30, false],
   abissal: [30, true],
   barracao: [30, true],
   encantados: [30, true],
@@ -11,7 +11,7 @@ const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
   coup: [10, false], skull: [30, true], loveletter: [30, true], saboteur: [30, false], detetive: [60, false], lobisomem: [60, false],
   dixit: [30, true], ito: [30, true], impostor: [10, true], duvido: [30, true], quatro: [10, true], balaio: [30, true],
   grampo: [30, false], termometro: [30, true], pavio: [10, true], cruzamento: [30, true], tierup: [30, true], dizai: [30, true],
-  stop: [30, true], elo: [30, true], rabisco: [30, true],
+  letreiro: [60, true], namedida: [10, true], stop: [30, true], elo: [30, true], rabisco: [30, true],
   fileira: [30, true], passo: [30, true], ziquizira: [30, false], meio: [60, false], ultima: [30, true], quintal: [30, false],
   truco: [30, false], trucomineiro: [30, false], buraco: [60, false], sueca: [30, false], cacheta: [30, false],
   poquer: [60, false], copas: [30, false], maumau: [10, true], blackjack: [10, true], escopa: [30, false], fodinha: [30, false], pife: [10, true],

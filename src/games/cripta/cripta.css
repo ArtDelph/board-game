@@ -1,0 +1,54 @@
+/* Cripta: papel, tinta e pequenas gravuras de exploração. */
+.cr-mesa{--cr-l:76px;--cr-ink:#1b2250;width:min(100%,1040px);display:flex;flex-direction:column;gap:18px;color:var(--cr-ink);font-family:'DM Sans',system-ui,sans-serif;min-width:0}
+.cr-mesa *{box-sizing:border-box}
+.cr-rivais{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;width:100%}
+.cr-assento{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 16px;background:#fffaf0;border:1px solid #1b2250;border-radius:4px;box-shadow:3px 3px 0 #1b2250;font-size:.8rem;line-height:1.35}
+.cr-assento:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#d8432a}
+.cr-assento strong{font:700 1.05rem 'Fraunces',Georgia,serif;overflow-wrap:anywhere}
+.cr-assento[data-vez]{outline:3px solid #f2b632;outline-offset:2px}
+.cr-assento:not([data-status=dentro]){opacity:.72}
+.cr-venenos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-height:1.25em}
+.cr-venenos>span{display:inline-flex;align-items:center;gap:3px}
+.cr-icone{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:1.25em;vertical-align:middle;flex:none}
+.cr-gravura{display:block;width:100%;height:100%}
+.cr-centro{display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,3fr) minmax(100px,1fr);gap:10px;width:100%;padding:14px;background:#e9dfc7;border:1px solid #1b2250;border-radius:5px}
+.cr-pilha{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;padding:12px 8px;background:#f7f0df;border:1px solid #b5a98c;border-radius:3px}
+.cr-mesa .cr-pilha h3{margin:0;text-align:center;font:700 .83rem 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.cr-vaza{background:#fdf9ef}
+.cr-fila,.cr-mao,.cr-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cr-fila{align-items:flex-start;width:100%}
+.cr-fila p{margin:18px 0;color:#706c68;font-size:.85rem;text-align:center}
+.cr-fila figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;max-width:var(--cr-l);font-size:.7rem;text-align:center;overflow-wrap:anywhere}
+.cr-eu{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-width:0}
+.cr-eu .cr-assento{align-self:stretch;background:#f7f0df}
+.cr-mao{width:100%;align-items:flex-start}
+/* Default also applies to the illustrated rules outside the table. */
+.cr-carta{--cr-card-width:var(--cr-l,64px);position:relative;display:flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:var(--cr-card-width);aspect-ratio:5/7;overflow:hidden;border:1.5px solid #1b2250;border-radius:5px;background:#fffaf0;color:#1b2250;box-shadow:2px 2px 0 #1b225033;font-family:'DM Sans',sans-serif;line-height:1}
+.cr-carta:before{content:'';position:absolute;inset:3px;border:1px solid currentColor;opacity:.25;border-radius:2px;pointer-events:none}
+.cr-carta[data-naipe=erva]{background:#dce8cf;color:#294d3a}.cr-carta[data-naipe=osso]{background:#f4e9d2;color:#1b2250}.cr-carta[data-naipe=chave]{background:#d7e4e8;color:#1b2250}.cr-carta[data-naipe=tocha]{background:#f6d3bd;color:#a32f21}
+.cr-carta[data-naipe=veneno]{background:#e7dccb;color:#833b35}.cr-carta[data-naipe=gema]{background:#f9df97;color:#1b2250}
+.cr-carta-canto{position:absolute;top:7%;left:9%;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:calc(var(--cr-card-width) * .13)}
+.cr-carta b{font:700 calc(var(--cr-card-width) * .23)/1 'Fraunces',Georgia,serif}
+.cr-carta-figura{display:flex;width:52%;height:48%;align-items:center;justify-content:center}
+.cr-carta-figura .cr-icone{width:100%;height:100%}
+.cr-carta-marcas{position:absolute;right:8%;bottom:6%;display:flex;gap:2px;font-size:calc(var(--cr-card-width) * .18)}
+.cr-verso{background:#1b2250;color:#f2b632}
+.cr-bau-verso{background:#b93f2c;color:#f7e4b6}
+.cr-verso:before{inset:5px;opacity:.8;border:1px solid currentColor}
+.cr-verso-arte{display:flex;align-items:center;justify-content:center;width:65%;height:65%;border:1px solid currentColor;transform:rotate(45deg)}
+.cr-verso-arte .cr-gravura{width:78%;height:78%;transform:rotate(-45deg)}
+.cr-carta-bau{gap:4%;padding:8% 4%}
+.cr-bau-titulo{font-size:calc(var(--cr-card-width) * .085);font-weight:800;letter-spacing:.1em}
+.cr-carta-bau small{font-size:calc(var(--cr-card-width) * .11);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.cr-gema-valor{display:flex;align-items:center;justify-content:center;width:75%;gap:3px}
+.cr-gema-valor .cr-gravura{width:55%;height:auto}
+.cr-gema-valor b{font-size:calc(var(--cr-card-width) * .27)}
+.cr-botao-carta{padding:0;border:0;background:none;cursor:pointer;border-radius:5px}
+.cr-botao-carta:disabled{cursor:default;opacity:.5}
+.cr-botao-carta:not(:disabled):hover,.cr-botao-carta:not(:disabled):focus-visible{transform:translateY(-4px)}
+.cr-botao-carta:focus-visible,.cr-acoes button:focus-visible{outline:3px solid #d8432a;outline-offset:4px}
+.cr-acoes{width:100%;padding:4px 0 8px}
+.cr-acoes:empty{display:none}
+.cr-acoes button{font:700 .9rem 'DM Sans',system-ui,sans-serif;color:#1b2250;background:#f2b632;border:1.5px solid #1b2250;border-radius:4px;box-shadow:3px 3px 0 #1b2250;padding:11px 16px;cursor:pointer}
+@media(max-width:600px){.cr-mesa{--cr-l:58px;gap:14px}.cr-rivais{grid-template-columns:repeat(2,minmax(0,1fr))}.cr-assento{padding:10px 12px;font-size:.75rem}.cr-centro{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px}.cr-vaza{grid-column:1/-1;grid-row:2}.cr-pilha{padding:10px 5px}.cr-fila{gap:7px}.cr-mao{gap:8px}}
+@media(max-width:340px){.cr-mesa{--cr-l:50px}.cr-rivais{grid-template-columns:1fr}}

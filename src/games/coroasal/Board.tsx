@@ -24,12 +24,12 @@ export function CoroaSalBoard({ G, moves, playerID: eu }: BoardProps<CoroaSalSta
       {!h ? <section className="cs-pagina">
         <Gravura nome="capa" />
         <p>O mar não desce há sete noites. Escolha uma poção e role os dados da sua ficha.</p>
-        <div className="cs-opcoes">{POCOES.map(([k, nome, d]) => <button type="button" key={k} disabled={eu == null} onClick={() => moves.criar(k)}><strong>{nome}</strong><small>{d} uma vez</small></button>)}</div>
+        <div className="cs-opcoes">{POCOES.map(([k, nome, d]) => <button type="button" key={k} disabled={eu == null} onClick={() => moves.criar(k)}><strong>{nome}</strong><small>{d}, 2 doses</small></button>)}</div>
       </section> : <>
         <section className="cs-ficha" data-assento="0" aria-label="Sua ficha">
           <dl>
             <div><dt>Habilidade</dt><dd>{h.hab}<small>/{h.habMax}</small></dd></div>
-            <div><dt>Energia</dt><dd>{h.ene}<small>/{h.eneMax}</small></dd></div>
+            <div><dt>Energia</dt><dd>{Math.max(0, h.ene)}<small>/{h.eneMax}</small></dd></div>
             <div><dt>Sorte</dt><dd>{h.sorte}<small>/{h.sorteMax}</small></dd></div>
             <div><dt>Moedas</dt><dd>{h.ouro}</dd></div>
             <div><dt>Comida</dt><dd>{h.prov}</dd></div>
@@ -37,7 +37,7 @@ export function CoroaSalBoard({ G, moves, playerID: eu }: BoardProps<CoroaSalSta
           <p>{h.itens.length ? h.itens.map((i) => ITENS[i]).join(' · ') : 'Mochila sem itens especiais'}</p>
           <div className="cs-usar">
             <button type="button" disabled={!jogo || !!c || h.prov <= 0 || h.ene >= h.eneMax} onClick={() => moves.comer()} title="Recupera 4 de Energia; fora de combate">Comer (+4)</button>
-            <button type="button" disabled={!jogo || !h.pocao} onClick={() => moves.beber()} title="Uma vez por aventura">{h.pocao ? POCOES.find((p) => p[0] === h.pocao)![1] : 'Poção usada'}</button>
+            <button type="button" disabled={!jogo || !h.pocao || h.ene <= 0} onClick={() => moves.beber()} title="Duas doses por aventura">{h.pocao ? `${POCOES.find((p) => p[0] === h.pocao)![1]} (${h.doses})` : 'Poção acabou'}</button>
           </div>
         </section>
         <motion.section key={G.secao} className="cs-pagina" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
@@ -47,9 +47,10 @@ export function CoroaSalBoard({ G, moves, playerID: eu }: BoardProps<CoroaSalSta
           {c && inimigo && jogo && <div className="cs-combate">
             <p><strong>{inimigo.nome}</strong> · Habilidade {inimigo.hab} · Energia {c.ene}/{inimigo.ene}</p>
             <div className="cs-opcoes">
-              <button type="button" onClick={() => moves.atacar()}><strong>Atacar</strong><small>2 dados + Habilidade de cada lado</small></button>
+              <button type="button" disabled={h.ene <= 0} onClick={() => moves.atacar()}><strong>Atacar</strong><small>2 dados + Habilidade de cada lado</small></button>
               <button type="button" disabled={!c.golpe || h.sorte <= 0} onClick={() => moves.sorteCombate()}><strong>Usar a sorte</strong><small>{c.golpe === 'deu' ? 'Tentar ferir mais' : c.golpe === 'levou' ? 'Tentar aliviar o ferimento' : 'Depois de um golpe'}</small></button>
-              {s.combate!.foge != null && <button type="button" onClick={() => moves.fugir()}><strong>Fugir</strong><small>Perde 2 de Energia</small></button>}
+              {s.combate!.foge != null && <button type="button" disabled={h.ene <= 0} onClick={() => moves.fugir()}><strong>Fugir</strong><small>Perde 2 de Energia</small></button>}
+              {h.ene <= 0 && <button type="button" onClick={() => moves.render()}><strong>Aceitar o fim</strong><small>Golpe fatal: só a sorte salva</small></button>}
             </div>
           </div>}
           {s.teste && jogo && <div className="cs-opcoes"><button type="button" onClick={() => moves.testar()}><strong>Testar {s.teste.tipo === 'sorte' ? 'a Sorte' : 'a Habilidade'}</strong><small>Role 2 dados: igual ou menor passa</small></button></div>}

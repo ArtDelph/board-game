@@ -35,6 +35,8 @@ import { meta as fileiraMeta } from './fileira/meta';
 import { meta as quemseraMeta } from './quemsera/meta';
 import { meta as grampoMeta } from './grampo/meta';
 import { meta as termometroMeta } from './termometro/meta';
+import { meta as letreiroMeta } from './letreiro/meta';
+import { meta as namedidaMeta } from './namedida/meta';
 import { meta as xepaMeta } from './xepa/meta';
 import { meta as beirarioMeta } from './beirario/meta';
 import { meta as varalMeta } from './varal/meta';
@@ -67,6 +69,7 @@ import { meta as novecaudasMeta } from './novecaudas/meta';
 import { meta as dueloMeta } from './duelo/meta';
 import { meta as draculaMeta } from './dracula/meta';
 import { meta as jaipurMeta } from './jaipur/meta';
+import { meta as criptaMeta } from './cripta/meta';
 import { meta as skyteamMeta } from './skyteam/meta';
 import { meta as harmoniesMeta } from './harmonies/meta';
 import { meta as coroaSalMeta } from './coroasal/meta';
@@ -101,6 +104,8 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: ultimaMeta },
   { meta: grampoMeta },
   { meta: termometroMeta },
+  { meta: letreiroMeta },
+  { meta: namedidaMeta },
   { meta: xepaMeta },
   { meta: beirarioMeta },
   { meta: varalMeta },
@@ -142,6 +147,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: dueloMeta },
   { meta: draculaMeta },
   { meta: jaipurMeta },
+  { meta: criptaMeta },
   { meta: skyteamMeta },
   { meta: harmoniesMeta },
   { meta: coroaSalMeta },
