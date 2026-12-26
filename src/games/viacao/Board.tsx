@@ -45,7 +45,7 @@ export function ViacaoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const extra = G.restam !== null && !fim ? `Última volta: ${G.restam} jogada${G.restam > 1 ? 's' : ''}` : `Última volta com ${RESERVA} ônibus ou menos`;
 
   return (
-    <Mesa titulo="Viação" status={status} extra={extra}>
+    <Mesa titulo="Ticket to Ride" status={status} extra={extra}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.pontos} marca={(p) => String(G.maos[p].length)} />
       <ul className="vi-frota ic-mao" aria-label="Ônibus restantes">
         {ctx.playOrder.map((p) => <li key={p}><i style={{ background: DONO[Number(p)] }}>{Number(p) + 1}</i>{nome(p)}: {G.pecas[p]} ônibus</li>)}

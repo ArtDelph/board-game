@@ -12,7 +12,6 @@ export const TIMES = ['Vermelho', 'Azul', 'Ouro'];
 export function FileiraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<FileiraState>) {
   const nome = nomeDe(matchData);
   const [sel, setSel] = useState<number | null>(null);
-  const [zoom, setZoom] = useState(false);
   const fim = ctx.gameover as { time?: number; draw?: boolean } | undefined;
   const faltam = !!matchData?.some((m) => !m.name);
   const minha = !fim && !faltam && eu === ctx.currentPlayer;
@@ -36,11 +35,10 @@ export function FileiraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   };
 
   return (
-    <Mesa titulo="Fileira" status={status} extra={`Linhas: ${linhas}`}>
+    <Mesa titulo="Sequence" status={status} extra={`Linhas: ${linhas}`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : ctx.currentPlayer} marca={(p) => TIMES[timeDe(G, p)]} />
-      <button type="button" className="fi-btn fi-zoom" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? 'Ver tabuleiro inteiro' : 'Ampliar tabuleiro'}</button>
-      <div className="fi-rolagem">
-        <div className="fi-tabuleiro" data-zoom={zoom || undefined}>
+      <div className="fi-area">
+        <div className="fi-tabuleiro">
           {TABULEIRO.map((face, i) => {
             const f = G.fichas[i];
             const [naipe] = face.split('_') as [Naipe];

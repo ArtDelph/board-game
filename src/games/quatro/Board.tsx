@@ -17,7 +17,7 @@ export function QuatroBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const queda = (c: number) => Array.from({ length: LINHAS }, (_, l) => l * COLUNAS + c).filter((i) => !G.casas[i]).pop();
 
   return (
-    <Mesa titulo="Quatro em Linha" status={status}>
+    <Mesa titulo="Lig 4" status={status}>
       <Assentos ids={['0', '1']} nome={nome} eu={eu} vez={fim ? null : ctx.currentPlayer} marca={(p) => (p === '0' ? 'vermelho' : 'amarelo')} />
       <div className="qt-tabuleiro" data-eu={eu ?? undefined} data-fim={fim?.winner ? true : undefined}>
         {Array.from({ length: COLUNAS }, (_, c) => (

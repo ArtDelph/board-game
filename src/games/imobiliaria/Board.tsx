@@ -157,7 +157,7 @@ export function ImobiliariaBoard({ G, ctx, moves, playerID, matchData }: BoardPr
               <AnimatePresence mode="wait" initial={false}>
                 {G.carta
                   ? <motion.div key={G.carta.n} className="im-carta" initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} exit={{ opacity: 0 }}><strong>Sorte ou Azar</strong><p>{CARTAS[G.carta.id].txt}</p></motion.div>
-                  : <motion.div key="marca" className="im-marca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><h2>Imobiliária Brasil</h2><p>Toque numa casa para ver os detalhes.</p></motion.div>}
+                  : <motion.div key="marca" className="im-marca" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><h2>Banco Imobiliário</h2><p>Toque numa casa para ver os detalhes.</p></motion.div>}
               </AnimatePresence>
             )}
           </div>

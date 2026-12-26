@@ -42,7 +42,7 @@ export function QuitutesBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
   );
 
   return (
-    <Mesa titulo="Quitutes" status={status} extra={`Rodada ${G.rodada} de ${RODADAS}`}>
+    <Mesa titulo="Sushi Go!" status={status} extra={`Rodada ${G.rodada} de ${RODADAS}`}>
       <Assentos ids={ordem} nome={nome} eu={eu} pontos={G.pontos} marca={(p) => (!fim && G.escolhas[p] !== undefined ? 'pronto' : null)} />
       {fim && <><Placar pontos={G.pontos} nome={nome} />{r && linhas(r.mesas, r.ganho)}</>}
       {r && lendo && (

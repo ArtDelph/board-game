@@ -13,5 +13,5 @@
     <path d="M254 108l14-8 6 18-12-2z" fill="#5f9e45"/>
     <path d="M160 44v140" stroke-width="7" stroke="#f2b632" stroke-dasharray="14 10" stroke-linecap="round" fill="none"/>
   </g>
-  <text x="160" y="28" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="28" font-weight="800" fill="#1b2250" stroke="#f7f0df" stroke-width="8" paint-order="stroke">Meio a Meio</text>
+  <text x="160" y="28" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="28" font-weight="800" fill="#1b2250" stroke="#f7f0df" stroke-width="8" paint-order="stroke">Splito</text>
 </svg>

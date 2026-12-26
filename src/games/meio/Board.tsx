@@ -64,7 +64,7 @@ export function MeioBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps
   const plantar = (l: Lado) => { if (carta) { moves.plantar(carta, l); setSel(null); } };
 
   return (
-    <Mesa titulo="Meio a Meio" status={status} extra={fim ? 'Pedidos conferidos em cada canteiro' : `Carta ${G.turno} de ${NA_MAO}`}>
+    <Mesa titulo="Splito" status={status} extra={fim ? 'Pedidos conferidos em cada canteiro' : `Carta ${G.turno} de ${NA_MAO}`}>
       <Assentos ids={ordem} nome={nome} eu={eu} pontos={fim ? G.pontos : undefined} marca={(p) => (!fim && G.escolhas[p] ? '✓' : null)} />
       {fim && <Placar pontos={G.pontos} nome={nome} />}
       {lados.length > 0 && (

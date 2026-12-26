@@ -12,5 +12,5 @@
     <circle cx="92" cy="224" r="22" fill="#fffdf7"/>
     <circle cx="212" cy="224" r="22" fill="#fffdf7"/>
   </g>
-  <text x="160" y="296" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="46" text-anchor="middle" fill="#1b2250">Viação</text>
+  <text x="160" y="296" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="38" text-anchor="middle" fill="#1b2250">Ticket to Ride</text>
 </svg>

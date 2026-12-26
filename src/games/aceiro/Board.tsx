@@ -29,7 +29,7 @@ export function AceiroBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const Botao = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => <button type="button" className="ft-btn ft-btn--sec" onClick={onClick}>{children}</button>;
 
   return (
-    <Mesa titulo="Aceiro" status={status} extra={extra}>
+    <Mesa titulo="Pandemic" status={status} extra={extra}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} marca={(p) => String(G.maos[p].length)} />
       <ul className="ac-painel ic-mao" aria-label="Situação">
         <li>Alastramentos {G.surtos}/{SURTOS}</li>

@@ -63,7 +63,7 @@ export function XepaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps
   };
 
   return (
-    <Mesa titulo="Xepa" status={status} extra={G.ultima && !fim ? 'Última rodada!' : `Meta: ${META} pontos`}>
+    <Mesa titulo="Splendor" status={status} extra={G.ultima && !fim ? 'Última rodada!' : `Meta: ${META} pontos`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.total} />
       {!fim && (
         <ul className="xp-rivais" aria-label="Adversários">

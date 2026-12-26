@@ -38,7 +38,7 @@ export function TermometroBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const assentos = (ids: string[]) => <Assentos ids={ids} nome={nome} eu={eu} vez={espera || fim ? null : G.guia} marca={(p) => (!espera && !fim && p === G.guia ? 'dica' : null)} />;
 
   return (
-    <Mesa titulo="Termômetro" status={status} seg={seg} extra={espera || fim ? undefined : G.times ? `Rodada ${G.rodada} · meta ${G.meta}` : `Rodada ${G.rodada} de ${G.rodadas}`}>
+    <Mesa titulo="Wavelength" status={status} seg={seg} extra={espera || fim ? undefined : G.times ? `Rodada ${G.rodada} · meta ${G.meta}` : `Rodada ${G.rodada} de ${G.rodadas}`}>
       {G.times ? (
         <div className="tm-placar">
           {TIMES.map((x) => <section key={x} className="tm-time" data-time={x}><h3>{NOME[x]}: {G.pontos[x]}</h3>{assentos(membros(G, x))}</section>)}

@@ -46,7 +46,7 @@ export function PistaUnicaBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const ultimo = G.historico[G.historico.length - 1];
 
   return (
-    <Mesa titulo="Pista Única" status={status} seg={seg} extra={espera ? undefined : `${G.acertos} de ${objetivo(G.cartas)} acertos · ${G.restantes} ${G.restantes === 1 ? 'carta' : 'cartas'}`}>
+    <Mesa titulo="Just One" status={status} seg={seg} extra={espera ? undefined : `${G.acertos} de ${objetivo(G.cartas)} acertos · ${G.restantes} ${G.restantes === 1 ? 'carta' : 'cartas'}`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={espera || fim ? null : G.adivinhador}
         marca={(p) => (espera || fim ? null : p === G.adivinhador ? 'adivinha' : G.fase === 'dica' && G.prontos.includes(p) ? 'pronto' : null)} />
 

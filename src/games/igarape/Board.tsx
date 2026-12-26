@@ -42,7 +42,7 @@ export function IgarapeBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
         : minha ? (G.mesa.length ? 'Sua vez' : 'Sua vez: abra a vaza') : `Vez de ${nome(G.vez)}`;
 
   return (
-    <Mesa titulo="Igarapé" status={status_} extra={`Fase ${G.fase}/${FASES.length}: ${fase.nome}${G.tentativa > 1 ? ` · tentativa ${G.tentativa}` : ''} · rádios: ${Math.max(0, livres)}`}>
+    <Mesa titulo="The Crew" status={status_} extra={`Fase ${G.fase}/${FASES.length}: ${fase.nome}${G.tentativa > 1 ? ` · tentativa ${G.tentativa}` : ''} · rádios: ${Math.max(0, livres)}`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={jogando ? G.vez : null} marca={(p) => String(G.maos[p].length)} />
       <ul className="ig-lista" aria-label="Missões">
         {G.missoes.map((m, i) => {

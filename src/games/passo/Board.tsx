@@ -72,7 +72,7 @@ export function PassoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
   const placar = fim ? ids.map((p) => [p, total(G.cartas[p], G.fichas[p] ?? 0)] as const).sort((a, b) => a[1] - b[1]) : [];
 
   return (
-    <Mesa titulo="Passo!" status={status} extra={fim ? 'Vence o menor total' : recado ?? 'Passe o abacaxi adiante'}>
+    <Mesa titulo="No Thanks!" status={status} extra={fim ? 'Vence o menor total' : recado ?? 'Passe o abacaxi adiante'}>
       <ul className="ps-outros" aria-label="Jogadores">{ids.filter((p) => p !== eu).map(jogador)}</ul>
 
       {fim ? (

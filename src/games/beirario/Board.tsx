@@ -68,7 +68,7 @@ export function BeiraRioBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
   const aviso = G.ganhos.map((g) => `${g.quem.map(nome).join(' e ')}: +${g.pts} (${TIPO[g.t]})`).join(' · ');
 
   return (
-    <Mesa titulo="Beira-Rio" status={status} extra={`Peças no monte: ${G.monte.length}`}>
+    <Mesa titulo="Carcassonne" status={status} extra={`Peças no monte: ${G.monte.length}`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : ctx.currentPlayer} pontos={G.pontos} marca={(p) => `${Number(p) + 1} · ${G.reserva[p]} chapéus`} />
       {aviso && <p role="status">{aviso}</p>}
       {fim && <Placar pontos={G.pontos} nome={nome} />}

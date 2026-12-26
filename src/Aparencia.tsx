@@ -53,7 +53,7 @@ export function Aparencia({ className = 'hp-btn' }: { className?: string }) {
             </div>
           </fieldset>
           <fieldset>
-            <legend>Formato das peças (damas e Fileira de quatro)</legend>
+            <legend>Formato das peças (damas e Lig 4)</legend>
             <div className="ap-linha">
               {FICHAS.map(([id, nome]) => <button key={id} type="button" className="ap-op" aria-pressed={p.ficha === id} onClick={() => mudarPrefs({ ficha: id })}><span className="ap-ficha" data-forma={id} />{nome}</button>)}
             </div>

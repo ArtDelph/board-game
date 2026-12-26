@@ -18,7 +18,7 @@ export function BalaioBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const status = fim ? `Venceu: ${(ctx.gameover.vencedores as string[]).map(nome).join(' e ')}` : minha ? (G.balaio ? 'Guardar ou colher mais?' : 'Sua vez: colha') : `Vez de ${nome(vez)}`;
 
   return (
-    <Mesa titulo="Balaio" status={status} extra={G.ultima && !fim ? 'Última volta! Vence quem tiver mais frutas' : `Meta: ${G.meta} frutas`}>
+    <Mesa titulo="Can't Stop" status={status} extra={G.ultima && !fim ? 'Última volta! Vence quem tiver mais frutas' : `Meta: ${G.meta} frutas`}>
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.pontos} />
       {fim ? (
         <Placar pontos={G.pontos} nome={nome} />

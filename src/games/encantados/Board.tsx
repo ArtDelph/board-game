@@ -28,7 +28,7 @@ export function EncantadosBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
     : `Vez de ${nome(vez)}`;
 
   return (
-    <Mesa titulo="Encantados" status={status} extra={`${META_FAMA} de fama vence`}>
+    <Mesa titulo="King of Tokyo" status={status} extra={`${META_FAMA} de fama vence`}>
       <ul className="en-bichos" aria-label="Jogadores">
         {Object.entries(G.bichos).map(([p, x]) => (
           <li key={p} data-assento={p} data-eu={p === eu || undefined} data-vez={(!fim && p === vez) || undefined} data-fora={!x.vida || undefined}>

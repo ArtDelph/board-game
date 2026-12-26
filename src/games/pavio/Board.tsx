@@ -92,7 +92,7 @@ export function PavioBoard({ G, ctx, moves, playerID: eu, matchData, chatMessage
 
   return (
     <div className="pv-raiz" data-teclado={teclado ? '' : undefined} style={teclado ?? undefined}>
-      <Mesa titulo="Pavio Curto" status={status} extra={jogando ? `${vivos(G, ctx).length} na roda` : undefined}>
+      <Mesa titulo="Bomb Party" status={status} extra={jogando ? `${vivos(G, ctx).length} na roda` : undefined}>
         {G.fase === 'espera' && (
           <section className="fs-cartao pv-centro">
             <Rojao />

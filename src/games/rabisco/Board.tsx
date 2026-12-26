@@ -22,7 +22,7 @@ export function RabiscoBoard({ G, moves, playerID: eu, matchData }: BoardProps<R
   const letras = (G.forma.match(/[^\s-]/g) ?? []).length;
 
   return (
-    <Mesa titulo="Rabisco" status={status} seg={seg} extra={G.vez ? `Desenho ${G.vez} de ${G.total}` : undefined}>
+    <Mesa titulo="Gartic" status={status} seg={seg} extra={G.vez ? `Desenho ${G.vez} de ${G.total}` : undefined}>
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} pontos={G.pontos} ganho={G.ganho} vez={G.fase === 'espera' || G.fase === 'fim' ? null : G.artista}
         marca={(p) => (G.fase === 'desenhar' || G.fase === 'revelar' ? (p === G.artista ? 'artista' : G.acertos.includes(p) ? 'acertou' : null) : null)} />
 

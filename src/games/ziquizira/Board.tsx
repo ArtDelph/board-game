@@ -23,7 +23,7 @@ export function ZiquiziraBoard({ G, ctx, moves, playerID: eu, matchData }: Board
   const placar = Object.entries(G.pontos).sort((a, b) => a[1] - b[1]);
 
   return (
-    <Mesa titulo="Ziquizira" status={status} extra={`Rodada ${G.rodada} · fim aos ${G.limite} pontos, vence o menor`}>
+    <Mesa titulo="Mojo" status={status} extra={`Rodada ${G.rodada} · fim aos ${G.limite} pontos, vence o menor`}>
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.pontos}
         marca={(p) => `${G.maos[p].length}${G.reta[p] ? ' viradas' : ' cartas'}`} />
 

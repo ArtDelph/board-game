@@ -47,7 +47,7 @@ export function AbissalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   );
 
   return (
-    <Mesa titulo="Abissal" status={status} extra={`Rodada ${G.rodada} de ${RODADAS} · monte: ${G.monte.length}`}>
+    <Mesa titulo="Lost Cities" status={status} extra={`Rodada ${G.rodada} de ${RODADAS} · monte: ${G.monte.length}`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.total} />
       {fim && <Placar pontos={G.total} nome={nome} />}
       {rotas(eles)}

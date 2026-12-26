@@ -62,3 +62,4 @@ Jogos novos (nome no site ← inspiração): Termômetro ← Wavelength; Pista �
 - Antes de testar: `npm install` (dicionário e `uqr`) e reiniciar `npm run server`. Nada publicado.
 - Sem conferir: aparelho real, voz/câmera, contas, pausa, aparência e som.
 - Conferidor de telas no celular: `node tools/celular/conferir.mjs [jogo]`.
+- A pedido do dono, o site exibe os nomes originais dos jogos (ids, pastas e código seguem os antigos; os antigos valem na busca).

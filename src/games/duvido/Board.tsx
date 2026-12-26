@@ -45,7 +45,7 @@ export function DuvidoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
         : minha ? (G.lance ? 'Aumente ou duvide' : 'Dê o primeiro palpite') : `Vez de ${nome(G.vez)}`;
 
   return (
-    <Mesa titulo="Duvido!" status={status} seg={fim ? null : seg} extra={`Quem juntar ${patos(G.alvo)} encerra a partida`}>
+    <Mesa titulo="Nem a Pato" status={status} seg={fim ? null : seg} extra={`Quem juntar ${patos(G.alvo)} encerra a partida`}>
       <Assentos ids={Object.keys(G.patos)} nome={nome} eu={eu} vez={fim || G.fase !== 'palpite' ? null : G.vez} pontos={G.patos} />
       {G.fase === 'espera' ? (
         <section className="fs-cartao fs-comecar ic-pato">

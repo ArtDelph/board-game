@@ -40,7 +40,7 @@ export function QuemSeraBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
   const ultima = G.historico[G.historico.length - 1];
 
   return (
-    <Mesa titulo="Quem Será?" status={status}>
+    <Mesa titulo="Cara a Cara" status={status}>
       <Assentos ids={['0', '1']} nome={nome} eu={eu} vez={fim || !comecou ? null : ctx.currentPlayer} />
 
       {!comecou ? (

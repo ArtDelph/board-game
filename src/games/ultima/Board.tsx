@@ -49,7 +49,7 @@ export function UltimaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
   const ids = Object.keys(G.maos);
 
   return (
-    <Mesa titulo="Última!" status={status} extra={[G.semdo && `Sem dó: com ${LIMITE} cartas, sai`, G.rodadas > 1 && `Mão ${G.rodada} de ${G.rodadas}`].filter(Boolean).join(' · ') || undefined}>
+    <Mesa titulo="Uno" status={status} extra={[G.semdo && `Sem dó: com ${LIMITE} cartas, sai`, G.rodadas > 1 && `Mão ${G.rodada} de ${G.rodadas}`].filter(Boolean).join(' · ') || undefined}>
       <Assentos ids={ids} nome={nome} eu={eu} vez={fim ? null : G.vez} pontos={Object.fromEntries(ids.map((p) => [p, G.maos[p].length]))}
         marca={(p) => (G.fora.includes(p) ? 'fora' : G.devendo.includes(p) ? 'calado' : G.pontos[p] ? `${G.pontos[p]} pts` : null)} />
       {G.aviso && !fim && <p className="ul-aviso" role="status">{AVISOS[G.aviso.t](G.aviso.p, G.aviso.alvo ?? '')}</p>}

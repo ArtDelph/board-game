@@ -79,7 +79,7 @@ export function ArraialBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   const propostaOk = da.some(Boolean) && quer.some(Boolean) && !da.some((n, r) => n && quer[r]) && tem(mao, da);
 
   return (
-    <Mesa titulo="Arraial" status={status} extra={extra}>
+    <Mesa titulo="Catan" status={status} extra={extra}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={placar(G)} marca={(p) => String(G.maos[p].length)} />
       <ul className="ar-legenda ic-mao" aria-label="Cor de cada pessoa no mapa">
         {ctx.playOrder.map((p) => <li key={p}><i style={{ background: DONO[Number(p)] }}>{Number(p) + 1}</i>{nome(p)}{G.sortido === p ? ' · sortido +2' : ''}{G.festas[p] ? ` · festas ${G.festas[p]}` : ''}</li>)}

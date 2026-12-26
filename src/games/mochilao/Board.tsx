@@ -64,7 +64,7 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
     <MotionConfig reducedMotion="user">
       <motion.div className="mo-mesa" layoutScroll>
         <header className="mo-topo">
-          <h2>Mochilão</h2>
+          <h2>Monopoly</h2>
           <p className="mo-status" role="status" aria-live="polite" data-minha={minha || undefined}>{status}</p>
         </header>
 

@@ -64,7 +64,7 @@ export function EloBoard({ G, moves, playerID: eu, matchData }: BoardProps<EloSt
   );
 
   return (
-    <Mesa titulo="Elo" status={status} seg={seg} extra={G.dica ? <span className="el-dica"><b>{G.dica.t}</b> liga {G.dica.n} · {G.restam === 1 ? 'resta 1 palpite' : `restam ${G.restam} palpites`}</span> : undefined}>
+    <Mesa titulo="Codenames" status={status} seg={seg} extra={G.dica ? <span className="el-dica"><b>{G.dica.t}</b> liga {G.dica.n} · {G.restam === 1 ? 'resta 1 palpite' : `restam ${G.restam} palpites`}</span> : undefined}>
       <div className="el-times">{equipe('sol')}{equipe('lua')}</div>
 
       {espera && (

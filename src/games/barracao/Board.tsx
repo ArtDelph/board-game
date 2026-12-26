@@ -46,7 +46,7 @@ export function BarracaoBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
   const pontos = fim ? Object.fromEntries(ctx.playOrder.map((p) => [p, notasDe(G, p)])) : undefined;
 
   return (
-    <Mesa titulo="Barracão" status={status}>
+    <Mesa titulo="Dominion" status={status}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={pontos}
         marca={(p) => (fim ? null : `${G.mao[p].length} na mão`)} />
       {pontos ? <Placar pontos={pontos} nome={nome} /> : (

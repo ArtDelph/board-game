@@ -30,7 +30,7 @@ export function VaralBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
   const eus = eu != null ? G.maos[eu] : null;
 
   return (
-    <Mesa titulo="Varal do Arraial" status={status} extra={G.restam != null && !fim ? `Monte acabou: faltam ${G.restam} jogadas` : `${pontosDe(G)} de 25 bandeirinhas`}>
+    <Mesa titulo="Hanabi" status={status} extra={G.restam != null && !fim ? `Monte acabou: faltam ${G.restam} jogadas` : `${pontosDe(G)} de 25 bandeirinhas`}>
       <div className="vr-rivais">
         {ctx.playOrder.filter((p) => p !== eu).map((p) => {
           const marcado = s?.p === p ? G.maos[p].find((c) => c.uid === s.uid) : undefined;

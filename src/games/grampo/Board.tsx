@@ -128,7 +128,7 @@ export function GrampoBoard({ G, moves, playerID: eu, matchData }: BoardProps<Gr
   };
 
   return (
-    <Mesa titulo="Grampo" status={status} seg={seg} extra={espera || fim ? undefined : `Rodada ${G.rodada} de ${RODADAS}`}>
+    <Mesa titulo="Decrypto" status={status} seg={seg} extra={espera || fim ? undefined : `Rodada ${G.rodada} de ${RODADAS}`}>
       <div className="gp-times" data-jogando={(!espera && !fim) || undefined}>{ordem.map(equipe)}</div>
 
       {espera && (

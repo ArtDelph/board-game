@@ -63,7 +63,7 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
   const lendo = !!r && r.rodada !== visto;
 
   return (
-    <Mesa titulo="Quintal" status={status} extra={extra}>
+    <Mesa titulo="Sea Salt & Paper" status={status} extra={extra}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} vez={fim ? null : vez} pontos={G.total} marca={(p) => String(G.maos[p].length)} />
       {!lendo && !fim && ctx.playOrder.some((p) => p !== eu && G.mesas[p].length) && (
         <ul className="qt-rivais" aria-label="Duplas dos adversários">

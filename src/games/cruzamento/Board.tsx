@@ -28,7 +28,7 @@ export function CruzamentoBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const status = fim ? `${G.acertos} de ${total}: ${nota(G.acertos / total)}` : G.fase === 'espera' ? 'Aguardando o começo' : foco ? `Onde fica "${G.dicas[foco]!.texto}"?` : minha ? 'Esperando o grupo' : carta != null ? 'Escreva sua dica' : 'Esperando dicas';
 
   return (
-    <Mesa titulo="Cruzamento" status={status} seg={jogando ? seg : null} extra={`${G.acertos} acertos · ${G.erros} erros · ${G.restam} no baralho`}>
+    <Mesa titulo="Entre Linhas" status={status} seg={jogando ? seg : null} extra={`${G.acertos} acertos · ${G.erros} erros · ${G.restam} no baralho`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} marca={(p) => (G.dicas[p] ? 'deu dica' : null)} />
       {G.fase === 'espera' ? (
         <section className="fs-cartao fs-comecar">

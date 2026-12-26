@@ -43,7 +43,7 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
   const ambasOk = !!ambas.trim() && pendentes.length >= 2 && !jaDita(pendentes[0][0], ambas) && !jaDita(pendentes[1][0], ambas);
 
   return (
-    <Mesa titulo="Diz Aí!" status={status} seg={G.fase === 'vez' ? seg : null} extra={G.fase === 'vez' ? `${G.restam} ${G.restam === 1 ? 'carta' : 'cartas'} no monte` : undefined}>
+    <Mesa titulo="Cada Coisa Que Existe" status={status} seg={G.fase === 'vez' ? seg : null} extra={G.fase === 'vez' ? `${G.restam} ${G.restam === 1 ? 'carta' : 'cartas'} no monte` : undefined}>
       <Assentos ids={ids} nome={nome} eu={eu} vez={G.fase === 'vez' ? G.vez : null} pontos={G.fase === 'espera' ? undefined : G.penas}
         marca={(p) => (G.fase === 'espera' ? null : `${G.cartasNaMao[p]}${G.avisados.includes(p) ? ' ⚖' : ''}`)} />
 
