@@ -1,5 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
+  aceiro: [30, false],
   abissal: [30, true],
   barracao: [30, true],
   encantados: [30, true],

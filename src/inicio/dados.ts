@@ -43,6 +43,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   quemsera: ['tabuleiro', 'Descubra o personagem do outro com perguntas de sim ou não.'],
   grampo: ['festa', 'Duas equipes, códigos secretos e interceptação.'],
   termometro: ['festa', 'Uma dica, um ponto secreto entre dois opostos: quão perto vocês chegam?'],
+  aceiro: ['tabuleiro', 'A brigada joga junta para conter quatro frentes de queimada antes que o fogo tome o mapa do Brasil.'],
   abissal: ['baralho', 'Financie expedições ao fundo do mar: só se avança para números maiores, e toda rota começada tem custo.'],
   barracao: ['baralho', 'Monte sua escola de samba: compre cartas, melhore o baralho e leve o desfile com mais notas.'],
   encantados: ['tabuleiro', 'Criaturas do folclore rolam dados, brigam pela Clareira e compram poderes.'],

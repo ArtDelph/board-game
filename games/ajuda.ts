@@ -50,6 +50,7 @@ import { ajudaQuitutes } from './quitutes/ajuda';
 import { ajudaEncantados } from './encantados/ajuda';
 import { ajudaBarracao } from './barracao/ajuda';
 import { ajudaAbissal } from './abissal/ajuda';
+import { ajudaAceiro } from './aceiro/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
   truco: ajudaTruco,
@@ -102,6 +103,7 @@ export const ajuda: Record<string, Ajuda> = {
   encantados: ajudaEncantados,
   barracao: ajudaBarracao,
   abissal: ajudaAbissal,
+  aceiro: ajudaAceiro,
   coup: {
     objetivo: 'Seja o último jogador com influência (cartas viradas para baixo). Blefar é permitido!',
     passos: [

@@ -122,6 +122,8 @@ import { meta as barracaoMeta } from './barracao/meta';
 import { BarracaoGame } from './barracao/game';
 import { meta as abissalMeta } from './abissal/meta';
 import { AbissalGame } from './abissal/game';
+import { meta as aceiroMeta } from './aceiro/meta';
+import { AceiroGame } from './aceiro/game';
 
 export type { GameMeta };
 export interface GameEntry { meta: GameMeta; game: Game }
@@ -188,4 +190,5 @@ export const games: GameEntry[] = [
   { meta: encantadosMeta, game: EncantadosGame },
   { meta: barracaoMeta, game: BarracaoGame },
   { meta: abissalMeta, game: AbissalGame },
+  { meta: aceiroMeta, game: AceiroGame },
 ];
