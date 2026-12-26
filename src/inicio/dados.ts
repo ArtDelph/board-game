@@ -42,6 +42,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   balaio: ['festa', 'Dados de colheita: guarde as frutas ou arrisque mais uma.'],
   quemsera: ['tabuleiro', 'Descubra o personagem do outro com perguntas de sim ou não.'],
   grampo: ['festa', 'Duas equipes, códigos secretos e interceptação.'],
+  termometro: ['festa', 'Uma dica, um ponto secreto entre dois opostos: quão perto vocês chegam?'],
   pavio: ['festa', 'Digite uma palavra com o trecho antes de o pavio acabar.'],
   cruzamento: ['festa', 'Cooperativo: uma palavra que liga a linha e a coluna.'],
   dizai: ['festa', 'Duas categorias na mesa: diga uma coisa para cada uma ou leve a pilha.'],

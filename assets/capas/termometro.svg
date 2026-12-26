@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="termometro-titulo">
+<title id="termometro-titulo">Termômetro</title>
+<rect width="320" height="200" fill="#f7f0df"/><path d="M160 0h160v200H160z" fill="#f2b632"/>
+<g stroke="#1b2250" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M70 82h194a22 22 0 0 1 0 44H70" fill="#fffdf7"/>
+<circle cx="66" cy="104" r="38" fill="#d8432a"/>
+<path d="M98 104h100" stroke="#d8432a" stroke-width="20"/>
+<path d="M120 82v12M150 82v12M180 82v12M210 82v12M240 82v12" fill="none"/>
+<path d="M222 62l-14-24h28z" fill="#1b2250"/>
+<path d="M66 30v20M46 40h40" stroke="#4a74b4" fill="none"/>
+<path d="M262 148c14 18 12 30 0 30s-14-12 0-30z" fill="#d8432a"/>
+</g>
+</svg>

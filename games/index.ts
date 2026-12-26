@@ -68,6 +68,8 @@ import { meta as quemseraMeta } from './quemsera/meta';
 import { QuemSeraGame } from './quemsera/game';
 import { meta as grampoMeta } from './grampo/meta';
 import { GrampoGame } from './grampo/game';
+import { meta as termometroMeta } from './termometro/meta';
+import { TermometroGame } from './termometro/game';
 import { meta as ultimaMeta } from './ultima/meta';
 import { UltimaGame } from './ultima/game';
 import { meta as quintalMeta } from './quintal/meta';
@@ -129,6 +131,7 @@ export const games: GameEntry[] = [
   { meta: quintalMeta, game: QuintalGame },
   { meta: ultimaMeta, game: UltimaGame },
   { meta: grampoMeta, game: GrampoGame },
+  { meta: termometroMeta, game: TermometroGame },
   { meta: quemseraMeta, game: QuemSeraGame },
   { meta: fileiraMeta, game: FileiraGame },
   { meta: pavioMeta, game: PavioGame },

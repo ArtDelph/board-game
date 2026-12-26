@@ -33,6 +33,7 @@ import { meta as pavioMeta } from './pavio/meta';
 import { meta as fileiraMeta } from './fileira/meta';
 import { meta as quemseraMeta } from './quemsera/meta';
 import { meta as grampoMeta } from './grampo/meta';
+import { meta as termometroMeta } from './termometro/meta';
 import { meta as ultimaMeta } from './ultima/meta';
 import { meta as quintalMeta } from './quintal/meta';
 import { meta as duvidoMeta } from './duvido/meta';
@@ -77,6 +78,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: quintalMeta },
   { meta: ultimaMeta },
   { meta: grampoMeta },
+  { meta: termometroMeta },
   { meta: quemseraMeta },
   { meta: fileiraMeta },
   { meta: pavioMeta },
