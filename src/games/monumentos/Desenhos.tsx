@@ -50,10 +50,22 @@ export function Simbolos({ e }: { e: Efeito }) {
   );
 }
 
+/** Pequenas gravuras originais para identificar cada família de construções. */
+const CENAS: Record<Tipo, ReactNode> = {
+  materia: <><path d="M4 65L28 37L44 53L67 24L96 65Z" fill="#c59b72"/><path d="M4 65H96M17 55L25 46M62 39L68 31M74 48L79 53"/><path d="M12 65V49M8 53L12 45L16 53M84 65V50M80 54L84 47L88 54"/></>,
+  cultura: <><path d="M15 65H85M22 60H78M26 57V35H74V57M20 34L50 18L80 34Z" fill="#f4b8a8"/><path d="M34 57V38M45 57V38M55 57V38M66 57V38M46 26H54"/><circle cx="50" cy="26" r="2" fill="#f2b632"/></>,
+  comercio: <><path d="M15 64H85M23 64V36H77V64M18 36L24 24H76L82 36Q76 42 70 36Q63 42 56 36Q50 42 44 36Q37 42 30 36Q24 42 18 36Z" fill="#f2b632"/><path d="M31 64V48H46V64M55 47H69V56H55Z"/><circle cx="62" cy="51" r="2" fill="#fffaf0"/></>,
+  guarda: <><path d="M17 65H83M25 65V24H33V31H41V24H50V31H59V24H67V31H75V65Z" fill="#d87860"/><path d="M42 65V52Q50 43 58 52V65M32 40H36M64 40H68"/></>,
+  saber: <><path d="M15 64H85M22 64V40Q22 16 50 16T78 40V64Z" fill="#bfd6f2"/><path d="M27 64V42Q27 22 50 22T73 42V64M50 26V57M40 34L60 49M60 34L40 49"/><circle cx="50" cy="42" r="9" fill="#fffaf0"/><circle cx="50" cy="42" r="3" fill="#f2b632"/></>,
+  festa: <><path d="M10 23Q50 43 90 23M14 25L21 39L28 30L35 44L42 34L50 47L58 34L65 44L72 30L79 39L86 25" fill="#b9d6bd"/><path d="M20 65H80M28 65V55Q50 42 72 55V65M37 65V55M63 65V55"/><circle cx="50" cy="55" r="4" fill="#f2b632"/></>,
+};
+const Cena = ({ tipo }: { tipo: Tipo }) => <svg className="mnt-cena" viewBox="0 0 100 72" fill="none" stroke="#1b2250" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="50" cy="38" r="29" fill="#fffaf0" opacity=".65"/>{CENAS[tipo]}</svg>;
+
 /** Rosto da carta: faixa do tipo com custo, efeito e nome. */
 export const Rosto = ({ c }: { c: Carta }) => (
   <>
     <span className="mnt-faixa" style={{ background: COR_TIPO[c.tipo] }}><Icone n={c.tipo} /><span className="mnt-custo">{c.moedas > 0 && <><b>{c.moedas}</b><Icone n="moeda" /></>}<Recursos u={c.custo} />{!c.custo && !c.moedas && <b>grátis</b>}</span></span>
+    <Cena tipo={c.tipo} />
     <Simbolos e={c.ef} />
     <strong>{c.nome}</strong>
   </>

@@ -94,3 +94,60 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 }
 /* efeito com muitos icones quebra a linha dentro da carta */
 @media (max-width:640px){.mnt-carta .mnt-un{flex-wrap:wrap;justify-content:center}}
+
+/* Caderno de viagem: todos os painéis permanecem no fluxo da mesa. */
+.mnt-mesa{--z:1;gap:12px;padding-inline:clamp(8px,2vw,24px);background-color:#f7f0df;background-image:radial-gradient(#1b22500b 1px,transparent 1px),linear-gradient(135deg,#fff8e9aa,#e9dcc466);background-size:13px 13px,auto;line-height:1.35}
+.mnt-mesa>*{max-width:1200px;min-width:0}
+.mnt-topo{order:0;gap:7px}
+.mnt-marca{font:700 .7rem/1 'DM Sans',sans-serif;letter-spacing:.18em;color:#7a5c3d}
+.mnt-marca span{color:var(--verm);padding:0 5px}
+.mnt-status{border-radius:10px;padding:7px 20px;font-family:'Fraunces',Georgia,serif;font-size:1.05rem;box-shadow:0 3px 0 var(--azul)}
+.mnt-topo>small{padding:4px 12px;border-radius:999px;background:#fffaf0dd;font-weight:700}
+.mnt-outros{order:1;display:flex;overflow-x:auto;align-items:stretch;padding:2px 2px 7px;gap:10px;scrollbar-width:thin}
+.mnt-assento{flex:1 0 calc(185px * var(--z));border-radius:12px;background:#fffaf0;box-shadow:0 3px 0 #1b225033}
+.mnt-assento[data-viz]{box-shadow:0 0 0 2px var(--ouro),0 3px 0 #1b225033}
+.mnt-assento button{grid-template-columns:calc(54px * var(--z)) minmax(0,1fr);gap:4px 7px}
+.mnt-assento .mnt-des{display:block;grid-row:1/3;width:100%}
+.mnt-assento :is(.mnt-nums,.mnt-prod,.mnt-tipos,.mnt-fez){grid-column:1/-1}
+.mnt-pronto{grid-column:2}
+.mnt-quem :is(strong,small){white-space:normal;overflow-wrap:anywhere}
+.mnt-cartao:not(.mnt-minha):not(.mnt-placar){order:2}
+.mnt-mao{order:3;gap:10px;padding:14px 10px;border:2px solid #1b225033;border-radius:18px;background:#e8d9b999}
+.mnt-carta{width:calc(150px * var(--z));min-width:0;min-height:calc(210px * var(--z));gap:5px;padding-bottom:9px;border-radius:10px;background:#fffaf0;box-shadow:0 4px 0 #1b225055}
+.mnt-carta[data-pode]{box-shadow:0 0 0 3px var(--ouro),0 4px 0 #1b225055}
+.mnt-carta[aria-pressed=true]{box-shadow:0 0 0 3px var(--verm),0 4px 0 #1b225055}
+.mnt-faixa{min-height:36px;padding:4px 7px}
+.mnt-cena{display:block;width:calc(100% - 14px);height:calc(74px * var(--z));flex:none;border-bottom:1px solid #1b225033}
+.mnt-carta .mnt-ef{min-height:28px;padding:0 5px}
+.mnt-carta strong{font-size:clamp(.75rem,calc(.9rem * var(--z)),.9rem);overflow-wrap:anywhere}
+.mnt-minha{order:5;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 #1b225033}
+.mnt-cid>strong{font-size:1.4rem}
+.mnt-etapas li{background:#f7f0df;border-radius:8px;min-width:0}
+.mnt-etapas li>span,.mnt-etapas .mnt-ef{max-width:100%;flex-wrap:wrap;justify-content:center}
+.mnt-etapas li[data-feita]{background:#dcebdd}
+.mnt-etapas li[data-prox]{background:#fff0c2}
+.mnt-acao{order:4;border-style:solid;background:#fffaf0;box-shadow:0 3px 0 #d8432a55}
+.mnt-placar{order:6}
+.mnt-log{order:7;padding:12px 14px;border:1px solid #1b225055;border-radius:12px;background:#fffaf0cc;line-height:1.5}
+.mnt-log::before{content:'CRÔNICA DA PARTIDA';display:block;margin-bottom:4px;color:#1b2250;font-weight:800;letter-spacing:.1em;font-size:.7rem}
+.mnt-mesa :focus-visible{outline:3px solid var(--verm);outline-offset:2px}
+@media (max-width:900px),(max-height:700px){.mnt-mesa{--z:.9}}
+@media (max-width:640px),(max-height:520px){.mnt-mesa{--z:.8}.mnt-assento{flex-basis:180px}.mnt-assento button{grid-template-columns:44px minmax(0,1fr)}.mnt-minha{grid-template-columns:80px minmax(0,1fr)}.mnt-etapas{grid-column:1/-1}.mnt-carta{width:calc(50% - 5px);max-width:150px;min-height:175px}.mnt-carta .mnt-un{white-space:normal}.mnt-botoes>*{flex:1 1 150px}}
+@media (max-width:380px){.mnt-mesa{--z:.7}.mnt-mao{padding:10px 6px}.mnt-carta{width:calc(50% - 5px)}.mnt-etapas{grid-template-columns:1fr}.mnt-etapas li{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);align-items:center}}
+@media (prefers-reduced-motion:reduce){.mnt-mesa *,.mnt-mesa *::before,.mnt-mesa *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Conte?do vari?vel cresce no fluxo, inclusive com nomes e custos longos. */
+.mnt-topo,.mnt-cid,.mnt-acao,.mnt-log,.mnt-feita{overflow-wrap:anywhere}
+.mnt-carta{max-width:100%;height:auto;flex-shrink:0}
+.mnt-carta .mnt-ef,.mnt-custo,.mnt-etapas .mnt-ef{max-width:100%;min-width:0}
+.mnt-carta .mnt-un,.mnt-etapas .mnt-un{max-width:100%;white-space:normal;flex-wrap:wrap;justify-content:center}
+.mnt-faixa{flex:none}
+.mnt-botoes>*{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.mnt-cid,.mnt-feitas,.mnt-pilha{min-width:0}
+.mnt-placar table{min-width:max-content}
+@media (max-width:280px){
+  .mnt-carta{width:100%;max-width:150px}
+  .mnt-minha{grid-template-columns:minmax(0,1fr)}
+  .mnt-minha>.mnt-des{width:min(100%,130px);justify-self:center}
+  .mnt-etapas li{grid-template-columns:1fr}
+}

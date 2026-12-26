@@ -102,8 +102,8 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
   return (
     <MotionConfig reducedMotion="user">
       <div className="mnt-mesa">
-        <header className="mnt-topo"><p className="mnt-status" role="status" aria-live="polite" data-minha={podeAgir || undefined}>{status}</p>
-          <small>Era {G.era} de 3 · carta {G.rodada} de 6 · mãos passam para a {G.era === 2 ? 'direita ▶' : 'esquerda ◀'} · confronto vale {VITORIA[G.era]}</small></header>
+        <header className="mnt-topo"><p className="mnt-marca">MONUMENTOS <span>✦</span> CRÔNICA DAS CIDADES</p><p className="mnt-status" role="status" aria-live="polite" data-minha={podeAgir || undefined}>{status}</p>
+          <motion.small key={`${G.era}-${G.rodada}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>Era {G.era} de 3 · carta {G.rodada} de 6 · mãos passam para a {G.era === 2 ? 'direita ▶' : 'esquerda ◀'} · confronto vale {VITORIA[G.era]}</motion.small></header>
 
         <section className="mnt-outros" aria-label="Outras cidades">
           {outros.map((p) => (
@@ -130,7 +130,7 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
                   return (
                     <motion.button key={`${G.era}-${G.rodada}-${i}`} type="button" className="mnt-carta" data-pode={pode || undefined} aria-pressed={sel === i || minhaEscolha?.id === id} disabled={!podeAgir}
                       aria-label={`${c.nome}, ${NOME_TIPO[c.tipo]}. ${descrever(c.ef)}. ${pode ? 'Dá para construir' : 'Não dá para construir agora'}`}
-                      initial={{ x: G.era === 2 ? -60 : 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ ...mola, delay: i * 0.04 }}
+                      initial={{ opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ ...mola, delay: i * 0.04 }}
                       onClick={() => setSel(sel === i ? null : i)}><Rosto c={c} /></motion.button>
                   );
                 })}
