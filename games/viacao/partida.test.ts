@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cena, jogar, malformados, type Cand } from '../_teste/util';
 import { BONUS, LIVRES, POR_COR, ViacaoGame, coresPara, type ViacaoState } from './game';
-import { BILHETES, CIDADES, CORES, LIVRE, ROTAS, ROTULOS, batem, caixaCidade, noSegmento } from './mapa';
+import { BILHETES, CIDADES, CORES, LIVRE, MEIA, ROTAS, ROTULOS, TRACOS, batem, caixaCidade, noSegmento } from './mapa';
 
 const candidatos = (G: ViacaoState, _c: unknown, p: string): Cand[][] => {
   if (G.ofertas[p].length) return [[['ficar', [0, 1]], ['ficar', [0]]]];
@@ -22,6 +22,25 @@ describe('viacao: mapa', () => {
     ROTAS.forEach((r, i) => {
       ROTAS.forEach((_, j) => { if (j > i && cruzam(i, j)) ruins.push(`rotas ${i} x ${j}`); });
       CIDADES.forEach((c, k) => { if (k !== r.a && k !== r.b && noSegmento(caixaCidade(k), r, 6)) ruins.push(`rota ${i} passa em ${c[0]}`); });
+    });
+    // Os retângulos desenhados de duas linhas não se tocam, e cada trecho tem tamanho visível.
+    const eixo = ROTAS.map((r) => {
+      const [, x1, y1] = CIDADES[r.a], [, x2, y2] = CIDADES[r.b], d = Math.hypot(x2 - x1, y2 - y1);
+      return { x1, y1, cos: (x2 - x1) / d, sen: (y2 - y1) / d };
+    });
+    ROTAS.forEach((r, i) => {
+      const { ini, fim } = TRACOS[i], e = eixo[i];
+      if ((fim - ini) / r.n < 16) ruins.push(`trecho curto na rota ${i}: ${Math.round((fim - ini) / r.n)}`);
+      ROTAS.forEach((_, j) => {
+        if (j === i) return;
+        const o = eixo[j];
+        const toca = Array.from({ length: 101 }, (_, k) => ini + 2 + (fim - ini - 4) * (k / 100)).some((u) => [-MEIA, 0, MEIA].some((v) => {
+          const x = e.x1 + u * e.cos - v * e.sen - o.x1, y = e.y1 + u * e.sen + v * e.cos - o.y1;
+          const uj = x * o.cos + y * o.sen, vj = -x * o.sen + y * o.cos;
+          return uj > TRACOS[j].ini + 2 && uj < TRACOS[j].fim - 2 && Math.abs(vj) < MEIA;
+        }));
+        if (toca) ruins.push(`rotas coladas ${i} e ${j}`);
+      });
     });
     ROTULOS.forEach((r, i) => { if (!r.livre) ruins.push(`nome sem lugar: ${CIDADES[i][0]}`); });
     ROTULOS.forEach((r, i) => ROTULOS.forEach((s, j) => { if (j > i && batem(r, s)) ruins.push(`nomes ${i} x ${j}`); }));

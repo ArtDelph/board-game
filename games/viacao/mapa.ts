@@ -59,6 +59,22 @@ export function ligadas(a: number, b: number, rotas: number[]) {
   return visto.has(b);
 }
 
+// Desenho: cada linha recua das cidades o bastante para não encostar na vizinha que sai da mesma cidade.
+export const MEIA = 7;
+const angulo = (de: number, para: number) => Math.atan2(CIDADES[para][2] - CIDADES[de][2], CIDADES[para][1] - CIDADES[de][1]);
+function recuo(i: number, cidade: number, outra: number) {
+  let r = 13;
+  ROTAS.forEach((s, j) => {
+    if (j === i || (s.a !== cidade && s.b !== cidade)) return;
+    const d = Math.abs(angulo(cidade, outra) - angulo(cidade, s.a === cidade ? s.b : s.a));
+    const t = Math.min(d, 2 * Math.PI - d);
+    if (t < Math.PI) r = Math.max(r, MEIA / Math.tan(t / 2) + 2);
+  });
+  return r;
+}
+/** Onde começa e acaba o desenho de cada linha, medido a partir da cidade `a`. */
+export const TRACOS = ROTAS.map((r, i) => ({ ini: recuo(i, r.a, r.b), fim: dist(r.a, r.b) - recuo(i, r.b, r.a) }));
+
 // Nomes: cada um vai para a primeira posição em volta da cidade que não bate em nada.
 export interface Caixa { x: number; y: number; w: number; h: number }
 export const noSegmento = (c: Caixa, r: Rota, folga = 9) => {

@@ -1,4 +1,4 @@
-import { A, CIDADES, L, PAPEL_COR, RAIO, ROTAS, ROTULOS, SIMBOLO, NOME_COR } from '../../../games/viacao/mapa';
+import { A, CIDADES, L, PAPEL_COR, MEIA, RAIO, ROTAS, ROTULOS, TRACOS, SIMBOLO, NOME_COR } from '../../../games/viacao/mapa';
 
 /** Cor de cada jogador no mapa (sempre com o número dele por cima). */
 export const DONO = ['#b93420', '#1b5fa8', '#2a6b3d', '#7a3d94', '#8a5a00'];
@@ -14,22 +14,22 @@ export function Mapa({ donos, sel, onSel, alvos }: { donos: (string | null)[]; s
         {ROTAS.map((r, i) => {
           const [, x1, y1] = CIDADES[r.a], [, x2, y2] = CIDADES[r.b];
           const d = Math.hypot(x2 - x1, y2 - y1), ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-          const passo = (d - 2 * RAIO - 4) / r.n, dono = donos[i];
+          const { ini, fim } = TRACOS[i], passo = (fim - ini) / r.n, dono = donos[i];
           return (
             <g key={i} className="vi-rota" data-sel={sel === i || undefined} data-dono={dono ?? undefined} role="button" tabIndex={0} aria-pressed={sel === i}
               aria-label={`${descricao(i)}${dono === null ? '' : `, do jogador ${Number(dono) + 1}`}`}
               onClick={() => onSel(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSel(i); } }}
               transform={`translate(${x1} ${y1}) rotate(${ang})`}>
               {Array.from({ length: r.n }, (_, k) => {
-                const x = RAIO + 2 + k * passo, meio = x + passo / 2;
+                const x = ini + k * passo, meio = x + passo / 2;
                 return (
                   <g key={k}>
-                    <rect x={x + 2} y={-7} width={passo - 4} height={14} rx={4} fill={dono !== null ? DONO[Number(dono)] : r.cor < 0 ? '#e6dcc3' : PAPEL_COR[r.cor]} />
+                    <rect x={x + 2} y={-MEIA} width={passo - 4} height={2 * MEIA} rx={4} fill={dono !== null ? DONO[Number(dono)] : r.cor < 0 ? '#e6dcc3' : PAPEL_COR[r.cor]} />
                     <text x={meio} y={0} transform={ang > 90 || ang < -90 ? `rotate(180 ${meio} 0)` : undefined} data-num={dono !== null || undefined}>{dono !== null ? Number(dono) + 1 : r.cor < 0 ? '' : SIMBOLO[r.cor]}</text>
                   </g>
                 );
               })}
-              <rect className="vi-toque" x={RAIO} y={-13} width={d - 2 * RAIO} height={26} />
+              <rect className="vi-toque" x={ini} y={-13} width={fim - ini} height={26} />
             </g>
           );
         })}
