@@ -68,12 +68,12 @@ export function MochilaoBoard({ G, ctx, moves, playerID, matchData }: BoardProps
           <p className="mo-status" role="status" aria-live="polite" data-minha={minha || undefined}>{status}</p>
         </header>
 
-        <section className="mo-jogadores" aria-label="Viajantes">
+        <section className="mo-jogadores" data-n={ctx.playOrder.length} aria-label="Viajantes">
           {ctx.playOrder.map((p) => (
             <article key={p} data-assento={p} className="mo-assento" data-vez={(p === atual && !ctx.gameover) || undefined} data-fora={G.fora.includes(p) || undefined} style={{ '--cor': cor(p) } as CSSProperties}>
               <header><strong>{p === eu ? 'Você' : nome(p)}</strong></header>
               <b>R$ {G.saldo[p]}</b>
-              <small>{G.fora.includes(p) ? 'Voltou para casa' : `Patrimônio ${patrimonio(G, p)}${G.pula[p] ? ' · parado' : ''}`}</small>
+              <small>{G.fora.includes(p) ? 'Voltou para casa' : <>Patrimônio <span>{patrimonio(G, p)}{G.pula[p] ? ' · parado' : ''}</span></>}</small>
             </article>
           ))}
         </section>

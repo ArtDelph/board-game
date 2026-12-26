@@ -101,6 +101,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
         </div>
       </section>
 
+      <div className="un-dir">
       {eu && (
         <section className="un-eu" aria-label="Você">
           {estabulo(eu)}
@@ -169,6 +170,7 @@ export function UnstableBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             )}
         </div>
       </section>
+      </div>
 
       {fim && (
         <div className="un-fim" role="alertdialog" aria-modal="true" aria-labelledby="un-fim-t">

@@ -72,7 +72,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
     <article key={p} data-assento={p} className="det-assento" data-vez={(!fim && ctx.currentPlayer === p) || undefined} data-fora={G.fora[p] || undefined}>
       <span className="det-ava"><Peao suspeito={G.peao[p]} /></span>
       <strong>{p === eu ? 'Você' : nome(p)}</strong>
-      <small>{SUSPEITOS[G.peao[p]]}</small>
+      <small className="det-quem">{SUSPEITOS[G.peao[p]]}</small>
       <small>{G.mao[p].length} cartas{G.fora[p] ? ' · fora do caso' : ''}</small>
     </article>
   );
@@ -85,7 +85,7 @@ export function DetetiveBoard({ G, ctx, moves, playerID, matchID, matchData }: B
           <p className="det-status" role="status" aria-live="polite" data-minha={minha || respondo || undefined}>{status}</p>
         </header>
 
-        <section className="det-adv" aria-label="Adversários">{ordem.filter((p) => p !== eu).map(assento)}</section>
+        <section className="det-adv" data-n={ordem.length - (eu ? 1 : 0)} aria-label="Adversários">{ordem.filter((p) => p !== eu).map(assento)}</section>
 
         <section className="det-centro" ref={centro} aria-label="Tabuleiro">
           <Tabuleiro G={G} destinos={destinos} eu={eu} onIr={(l) => moves.andar(l)} nomeDoPeao={(x) => { const p = ctx.playOrder.find((q) => G.peao[q] === x); return p === undefined ? null : p === eu ? 'você' : nome(p); }} />

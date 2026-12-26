@@ -99,14 +99,14 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
 
   const estilo = {
     box: { position: 'fixed', right: 12, bottom: 12, zIndex: 50, font: '14px "DM Sans", sans-serif' },
-    btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, padding: '10px clamp(9px, 2.6vw, 16px)', whiteSpace: 'nowrap', cursor: 'pointer' },
+    btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, minWidth: 40, minHeight: 40, padding: '10px clamp(9px, 2.6vw, 16px)', whiteSpace: 'nowrap', cursor: 'pointer' },
     painel: { width: 260, background: '#f7f0df', border: '2px solid #1b2250', borderRadius: 12, display: 'flex', flexDirection: 'column', marginBottom: 8, color: '#1b2250' },
     som: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', borderBottom: '1px solid #1b2250' },
     marca: { display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, whiteSpace: 'nowrap', cursor: 'pointer' },
     volume: { flex: 1, minWidth: 0, accentColor: '#d8432a' },
     lista: { height: 156, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 },
     form: { display: 'flex', borderTop: '1px solid #1b2250' },
-    input: { flex: 1, border: 0, padding: 8, background: 'transparent', color: 'inherit', outline: 'none' },
+    input: { flex: 1, minWidth: 0, minHeight: 44, border: 0, padding: 8, fontSize: 16, background: 'transparent', color: 'inherit', outline: 'none' },
   } as const;
 
   return (
@@ -160,7 +160,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
       <>
         <Board {...props} />
         {props.isConnected === false && (
-          <div role="status" aria-live="polite" style={{ position: 'fixed', top: 'calc(max(6px, env(safe-area-inset-top)) + clamp(36px, 5.5vmin, 44px) + 6px)', left: '50%', transform: 'translateX(-50%)', zIndex: 60, maxWidth: '92vw', borderRadius: 999, background: '#d8432a', color: '#f7f0df', textAlign: 'center', padding: '5px 14px', font: '600 13px "DM Sans", sans-serif', boxShadow: '0 2px 0 #1b2250' }}>
+          <div role="status" aria-live="polite" style={{ position: 'fixed', top: 'calc(max(6px, env(safe-area-inset-top)) + clamp(40px, 5.5vmin, 44px) + 6px)', left: '50%', transform: 'translateX(-50%)', zIndex: 60, maxWidth: '92vw', borderRadius: 999, background: '#d8432a', color: '#f7f0df', textAlign: 'center', padding: '5px 14px', font: '600 13px "DM Sans", sans-serif', boxShadow: '0 2px 0 #1b2250' }}>
             Reconectando… sua partida está salva
           </div>
         )}

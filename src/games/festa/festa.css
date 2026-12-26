@@ -1,6 +1,6 @@
 /* Mesa dos jogos de festa. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas.
    Botao daqui e .ft-btn: .fs-btn ja e o botao fixo do canto da tela (src/index.css). */
-.fs-mesa{height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 16px;display:flex;flex-direction:column;align-items:center;gap:16px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.fs-mesa{height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 16px;display:flex;flex-direction:column;align-items:center;gap:16px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
 .fs-mesa>*{flex:none}
 html[data-pano] .fs-mesa{background-origin:border-box!important}
 .fs-mesa p{margin:0}.fs-mesa h3{margin:0 0 12px;font:700 1.25rem/1.2 'Fraunces',Georgia,serif}

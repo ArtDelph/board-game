@@ -1,5 +1,5 @@
 /* Mesa do Ito. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas. */
-.ito-mesa{--c:84px;--slot:38px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.ito-mesa{--c:84px;--slot:38px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
 .ito-mesa>*{flex:none}
 html[data-pano] .ito-mesa{background-origin:border-box!important}
 @media (max-height:760px),(max-width:700px){.ito-mesa{--c:66px}}
@@ -40,7 +40,7 @@ html[data-pano] .ito-mesa{background-origin:border-box!important}
 .ito-minhas .ito-cbtn{grid-row:1/span 3;--c:58px}
 .ito-minhas input{width:100%;min-height:42px;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:2px solid #1b2250;background:#fff;color:inherit;font:inherit}
 .ito-minhas input:disabled{opacity:.6}
-.ito-estado{font-size:.82rem;color:#4a5076}.ito-link{min-height:32px;padding:4px 0;border:0;background:none;color:#b0331c;text-decoration:underline;cursor:pointer;font:600 .85rem 'DM Sans',sans-serif;text-align:left}
+.ito-estado{font-size:.82rem;color:#4a5076}.ito-link{min-height:40px;padding:4px 0;border:0;background:none;color:#b0331c;text-decoration:underline;cursor:pointer;font:600 .85rem 'DM Sans',sans-serif;text-align:left}
 .ito-resultado{width:min(760px,100%);padding:12px 16px;border-radius:14px;border:3px solid #1b2250;text-align:center;background:#fffdf7;box-shadow:0 4px 0 #1b2250}
 .ito-resultado--vitoria{background:#dff3e3}.ito-resultado--derrota{background:#fbe0da}.ito-resultado p{margin:0 0 8px;font-weight:600}
 .ito-base{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}.ito-base:empty{display:none}

@@ -1,11 +1,12 @@
 /* Mesa do Exploding Kittens. Linhas: topo > adversarios > centro (pilhas, vez, Nope, futuro) > eu (mao) > base (historico + acoes).
    Espacos reservados: topo = botoes fixos do canto (--topo-fixo); base = Chat (dir.) e Voz (esq.) via --base-fixa. */
 .ek-mesa{--z:1;--carta:96px;--carta-mini:66px;--azul:#1b2250;--verm:#d8432a;--ouro:#f2b632;--ouro-claro:#fbe7b0;--creme:#f7f0df;--papel:#fffaf0;--mudo:#4a5076;
-  --topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px);--base-fixa:60px;
+  --topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);--base-fixa:60px;
   display:grid;grid-template-rows:auto auto auto auto auto;justify-items:center;gap:clamp(8px,1.6vh,16px);
   grid-template-columns:minmax(0,1fr);align-content:safe center;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo-fixo) 0 var(--base-fixa);padding:0 clamp(8px,2vmin,20px) 10px;
   background:var(--creme) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;
   color:var(--azul);font-family:'DM Sans',sans-serif;font-size:clamp(.875rem,1.9vmin,1rem)}
+.ek-dir{display:contents}
 html[data-pano] .ek-mesa{background-origin:border-box!important}
 .ek-mesa *{box-sizing:border-box}
 
@@ -150,7 +151,9 @@ html[data-pano] .ek-mesa{background-origin:border-box!important}
 }
 /* Celular deitado: mesa a esquerda, acoes e mao a direita */
 @media (max-height:520px) and (min-aspect-ratio:4/3){
-  .ek-mesa{grid-template:'topo acoes' auto 'adv acoes' auto 'centro eu' auto 'log eu' 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  /* a coluna da direita é um bloco só; a última linha (1fr) absorve a altura dela, sem abrir vão na esquerda */
+  .ek-mesa{grid-template:'topo dir' max-content 'adv dir' max-content 'centro dir' 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  .ek-dir{grid-area:dir;display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
   .ek-centro{justify-self:center}.ek-acoes{max-width:none}.ek-mao{--carta:70px}
 }
 @media (prefers-reduced-motion:reduce){.ek-mesa *{transition:none!important;animation:none!important}}
@@ -160,4 +163,4 @@ html[data-pano] .ek-mesa{background-origin:border-box!important}
 .ek-fim{grid-template-rows:minmax(0,1fr);padding:54px 8px 126px}.ek-fim__cartao{max-height:100%;overflow:auto}
 @media (max-height:520px){.ek-fim{padding-bottom:112px}.ek-fim__cartao{padding-block:12px}}
 /* toque: area maior que o desenho da lupa */
-@media (pointer:coarse){.ek-carta .ampliar-btn::after{content:'';position:absolute;inset:-9px;border-radius:999px}}
+@media (pointer:coarse){.ek-carta .ampliar-btn::after{content:'';position:absolute;inset:-11px;border-radius:999px}}

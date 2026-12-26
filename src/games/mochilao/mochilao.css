@@ -2,7 +2,7 @@
    As bordas transparentes reservam o topo (botões fixos) e a base (Voz/Chat); a mesa rola entre elas. */
 .mo-mesa{--azul:#1b2250;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;--lado:min(96vw,620px);
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:10px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;
-  border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
+  border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
   background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.9rem}
 html[data-pano] .mo-mesa{background-origin:border-box!important}
 .mo-mesa *{box-sizing:border-box}
@@ -63,7 +63,7 @@ html[data-pano] .mo-mesa{background-origin:border-box!important}
 .mo-tabela li{display:flex;justify-content:space-between;gap:16px;padding:1px 6px;border-bottom:1px dashed #1b225044}
 .mo-tabela li[data-atual]{background:#ffe6a6}
 .mo-bens{display:flex;flex-wrap:wrap;gap:5px}
-.mo-bens button{min-height:36px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1.5px solid var(--azul);border-radius:999px;background:none;color:inherit;font:600 .8rem 'DM Sans',sans-serif;cursor:pointer}
+.mo-bens button{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border:1.5px solid var(--azul);border-radius:999px;background:none;color:inherit;font:600 .8rem 'DM Sans',sans-serif;cursor:pointer}
 .mo-bens button[aria-pressed=true]{background:#ffe6a6}
 .mo-bens i,.mo-negocio i{flex:none;width:11px;height:11px;border-radius:3px}
 .mo-negocio{display:grid;gap:8px}
@@ -83,8 +83,28 @@ html[data-pano] .mo-mesa{background-origin:border-box!important}
   .mo-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .mo-mesa .mo-status{margin:0}
   .mo-nome{display:none}
+  /* Até 4 viajantes numa linha; 5 ou 6 em três colunas. O patrimônio quebra a linha em vez de sumir. */
+  .mo-jogadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}
+  .mo-jogadores[data-n='2']{grid-template-columns:repeat(2,minmax(0,1fr))}.mo-jogadores[data-n='4']{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mo-assento{max-width:none;padding:4px 5px;border-left-width:7px}
+  .mo-assento strong{font-size:.82rem}.mo-assento>b{font-size:1.02rem}
+  .mo-assento small{font-size:.7rem;line-height:1.15;white-space:normal}.mo-assento small span{white-space:nowrap}
   .mo-tabuleiro{gap:2px;padding:4px}
   .mo-casa .mo-icone{margin:auto}.mo-casa .mo-icone svg{width:6.4cqw;height:6.4cqw}
   .mo-pinos i{width:4cqw;height:4cqw;border-width:1.5px}
   .mo-centro{gap:6px;padding:5px}.mo-centro .mo-btn{padding:4px 10px;font-size:.82rem}
+}
+/* Celular deitado: tabuleiro inteiro à esquerda, viajantes e ficha à direita */
+@media (max-height:520px) and (min-aspect-ratio:4/3){
+  .mo-mesa{--lado:max(262px,100dvh - 122px);grid-template:'tab topo' max-content 'tab jog' max-content 'tab painel' 1fr/auto minmax(0,1fr);column-gap:14px}
+  .mo-topo{grid-area:topo}.mo-tabuleiro{grid-area:tab;position:sticky;top:0;align-self:start;gap:2px;padding:4px;border-radius:14px;box-shadow:0 3px 0 var(--azul)}
+  .mo-jogadores{grid-area:jog;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+  .mo-assento{max-width:none;padding:3px 6px;border-left-width:7px}.mo-assento>b{font-size:1rem}
+  .mo-painel{grid-area:painel;width:100%}
+  .mo-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mo-mesa .mo-status{margin:0}
+  .mo-nome,.mo-lema{display:none}
+  .mo-casa .mo-icone{margin:auto}.mo-casa .mo-icone svg{width:6.4cqw;height:6.4cqw}
+  .mo-pinos i{width:4.4cqw;height:4.4cqw;border-width:1.5px}
+  .mo-centro{gap:4px;padding:3px}.mo-dado{width:28px}.mo-acoes{gap:4px}.mo-centro .mo-btn{min-height:40px;padding:2px 7px;font-size:.76rem;line-height:1.05}.mo-centro .mo-btn small{font-size:.64rem}
+  .mo-rodada{padding:1px 10px;font-size:.72rem}.mo-mesa .mo-postal{padding:4px 8px;font-size:.76rem}
 }

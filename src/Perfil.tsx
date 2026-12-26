@@ -83,7 +83,7 @@ export function Perfil() {
   return (
     <main className="ui-pagina pf-pagina">
       <div className="pf">
-        <p className="ui-sub"><a href="/">Voltar ao início</a></p>
+        <p className="ui-sub"><a className="ui-btn" href="/">Voltar ao início</a></p>
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
         {!eu && !erro && <p className="ui-mudo" role="status">Carregando o perfil…</p>}
         {eu && (

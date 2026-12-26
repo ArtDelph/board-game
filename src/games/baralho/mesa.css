@@ -4,7 +4,7 @@
 .mb {
   --z: 1; --cw: 72px; --azul: #1b2250; --papel: #fffaf0; --verm: #d8432a; --verm-tx: #b8321d; --verm-btn: #c93a22; --ouro: #f2b632; --ouro-claro: #fbe3a6; --verde: #2a6b3a;
   --lado: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
-  --fixo-topo: calc(max(6px, env(safe-area-inset-top)) + clamp(36px, 5.5vmin, 44px) + 8px); --fixo-base: 60px;
+  --fixo-topo: calc(max(6px, env(safe-area-inset-top)) + clamp(40px, 5.5vmin, 44px) + 8px); --fixo-base: 60px;
   box-sizing: border-box; height: 100vh; height: 100dvh; overflow: hidden;
   display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 8px;
   padding: var(--fixo-topo) var(--lado) var(--fixo-base);

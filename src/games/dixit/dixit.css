@@ -1,6 +1,6 @@
 /* Mesa do Dixit. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas.
    --mesa/--mao = largura das cartas; sao calculadas por colunas no celular. */
-.dx-mesa{--mesa:clamp(92px,min(15vw,21dvh),170px);--mao:clamp(80px,min(12vw,18dvh),140px);height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.dx-mesa{--mesa:clamp(92px,min(15vw,21dvh),170px);--mao:clamp(80px,min(12vw,18dvh),140px);height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
 .dx-mesa>*{flex:none}
 html[data-pano] .dx-mesa{background-origin:border-box!important}
 .dx-topo{text-align:center;max-width:100%}.dx-topo h2{margin:0 0 4px;font:600 1.5rem/1.1 'Fraunces',Georgia,serif}

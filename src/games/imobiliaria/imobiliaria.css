@@ -1,7 +1,7 @@
 /* Imobiliaria Brasil. Em pe: status > jogadores > tabuleiro > painel. Deitado: tabuleiro a esquerda, resto a direita.
    As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat); a mesa rola so entre elas. */
 .im-mesa{--azul:#1b2250;--creme:#f7f0df;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
-  --topo:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px);--lado:min(100vw - 12px,640px);
+  --topo:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);--lado:min(100vw - 12px,640px);
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:8px;
   height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo) 0 60px;padding:0 6px 10px;
   background:var(--creme) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.95rem}
@@ -89,11 +89,11 @@ html[data-pano] .im-mesa{background-origin:border-box!important}
 .im-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1b2250}
 .im-btn:disabled{opacity:.45;cursor:default}
 .im-btn--sec{background:#fffaf0}
-.im-btn--p{min-height:36px;padding:3px 10px;font-size:.78rem}
+.im-btn--p{min-height:40px;padding:3px 10px;font-size:.78rem}
 .im-aviso{padding:8px;border:2px dashed var(--verm);border-radius:12px;background:var(--papel);text-align:center}
 .im-cartao{display:flex;flex-direction:column;gap:10px;padding:16px;border:3px solid var(--azul);border-radius:18px;background:var(--papel);box-shadow:0 4px 0 var(--azul)}
 .im-chips{display:flex;flex-wrap:wrap;gap:5px}
-.im-chips button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:3px 10px;border:1.5px solid var(--azul);border-radius:9px;background:var(--papel);color:var(--azul);font:600 .8rem 'DM Sans',sans-serif;cursor:pointer}
+.im-chips button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:3px 10px;border:1.5px solid var(--azul);border-radius:9px;background:var(--papel);color:var(--azul);font:600 .8rem 'DM Sans',sans-serif;cursor:pointer}
 .im-chips button[aria-pressed=true]{background:#ffe6a6;box-shadow:0 0 0 2px var(--verm)}
 .im-chips button[data-hip]{border-style:dashed;text-decoration:line-through}
 .im-chips button:disabled{opacity:.45}
@@ -123,8 +123,12 @@ html[data-pano] .im-mesa{background-origin:border-box!important}
 @media (max-width:640px) and (max-aspect-ratio:1/1){
   .im-painel>.im-ficha{width:100%;max-width:420px;align-self:center}
   .im-painel .im-ficha figure img{height:120px}
+}
+/* celular: o total de lugares ganha linha própria */
+@media (max-width:640px),(max-height:520px){
   .im-assento{grid-template-columns:30px minmax(0,1fr)}
   .im-assento .im-peao{grid-row:1/4}
   .im-assento strong,.im-assento b,.im-assento small{grid-column:2}
   .im-assento small{text-align:left}
 }
+@media (max-height:520px){.im-assento{padding:4px 8px}}

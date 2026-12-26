@@ -123,6 +123,7 @@ export function ExplodingKittensBoard({ G, ctx, moves, playerID, matchData }: Bo
         )}
       </section>
 
+      <div className="ek-dir">
       {souJogador && (
         <section className="ek-eu" aria-label="Você" data-vez={minhaVez || undefined} data-morto={!vivo || undefined}>
           <div className="ek-eu__cab">
@@ -163,6 +164,7 @@ export function ExplodingKittensBoard({ G, ctx, moves, playerID, matchData }: Bo
             ) : <p className="ek-espera">{fim ? '' : G.janela || x ? 'Aguardando…' : `${nome(G.vez)} está jogando…`}</p>}
         </div>
       </section>
+      </div>
 
       {fim && (
         <div className="ek-fim" role="alertdialog" aria-modal="true" aria-labelledby="ek-fim-t">

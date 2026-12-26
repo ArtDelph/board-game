@@ -1,6 +1,6 @@
 /* Mesa do Saboteur. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas.
    Em pe: status > jogadores > mapa > mao. Deitado: mapa a esquerda, o resto a direita. --cols/--lins vem do Board (tamanho do mapa). */
-.sb-mesa{--topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px);--base-fixa:60px;
+.sb-mesa{--topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);--base-fixa:60px;
   --cel:clamp(26px,calc((100vw - 42px) / var(--cols) - 2px),46px);--celh:calc(var(--cel) * 1.57);
   display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;gap:clamp(6px,1.4vh,14px);
   height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo-fixo) 0 var(--base-fixa);padding:0 clamp(8px,2vmin,20px) 10px;
@@ -114,7 +114,9 @@ img.sb-caminho[data-girada]{transform:rotate(180deg)}
 @media (max-width:640px),(max-height:520px){
   .sb-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .sb-status{margin-top:0;padding:4px 12px}
-  .sb-adv{min-height:max-content;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
+  /* a faixa que rola para o lado tem altura mínima zero: sem max-content a linha some quando falta altura */
+  .sb-mesa{grid-auto-rows:max-content}
+  .sb-adv{width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;padding:3px 3px 6px;scrollbar-width:thin}
   .sb-assento{flex:none;min-width:112px;padding:5px 6px;border-width:2px}.sb-pilhinha{display:none}
   .sb-btn.sb-perto{display:inline-block}
   .sb-eu{flex-direction:column-reverse;align-items:center;flex-wrap:nowrap}
@@ -122,6 +124,8 @@ img.sb-caminho[data-girada]{transform:rotate(180deg)}
   .sb-papel img{width:28px;height:36px}
   .sb-hist span:not(:nth-last-child(-n+2)){display:none}
 }
+/* Celular deitado: linhas na altura do conteúdo; a última absorve a altura do mapa */
+@media (max-height:520px) and (min-aspect-ratio:4/3){.sb-mesa{grid-template-rows:max-content max-content max-content 1fr;align-items:start}}
 @media (prefers-reduced-motion:reduce){.sb-mesa *{animation:none!important;transition:none!important}}
 
 /* Fim: abaixo dos botoes fixos (50) e da faixa de revanche (.fim, 49), que ficam com espaco proprio em cima e embaixo */

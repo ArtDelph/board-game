@@ -1,11 +1,12 @@
 /* Mesa do Unstable Unicorns. Cores/fontes de assets/unstable/tokens.ts (--un-*, inline em .un-mesa).
    Linhas: topo > adversarios > centro (pilhas + fase) > eu (estabulo + mao) > base (historico + acoes).
    Espacos reservados: topo = botoes fixos do canto; base = Chat (dir.) e Voz (esq.) via --base-fixa. */
-.un-mesa{--z:1;--carta:64px;--carta-mao:92px;--topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px);--base-fixa:60px;
+.un-mesa{--z:1;--carta:64px;--carta-mao:92px;--topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);--base-fixa:60px;
   display:grid;grid-template-rows:auto auto auto auto auto;justify-items:center;gap:clamp(8px,1.6vh,16px);
   grid-template-columns:minmax(0,1fr);align-content:safe center;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo-fixo) 0 var(--base-fixa);padding:0 clamp(8px,2vmin,20px) 10px;
   background:var(--un-creme) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;
   color:var(--un-azul);font-family:var(--un-fonte-texto);font-size:clamp(.875rem,1.9vmin,1rem)}
+.un-dir{display:contents}
 html[data-pano] .un-mesa{background-origin:border-box!important}
 .un-mesa *{box-sizing:border-box}
 
@@ -145,10 +146,11 @@ html[data-pano] .un-mesa{background-origin:border-box!important}
 }
 /* Celular: sem encolher por zoom; acoes logo acima da minha mao, historico no fim */
 @media (max-width:640px),(max-height:520px){
-  .un-mesa,.un-mesa[data-jogadores]{--z:1;--carta:46px;gap:8px}
+  /* a faixa que rola para o lado tem altura mínima zero: sem max-content a linha some quando falta altura */
+  .un-mesa,.un-mesa[data-jogadores]{--z:1;--carta:46px;gap:8px;grid-template-rows:none;grid-auto-rows:max-content}
   .un-topo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .un-topo__meio{max-width:100%}.un-status{margin:0;padding:4px 14px}
-  .un-mesa[data-jogadores] .un-adv{min-height:max-content;zoom:1;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px 5px 8px;scrollbar-width:thin}
+  .un-mesa[data-jogadores] .un-adv{zoom:1;width:100%;flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:5px 5px 8px;scrollbar-width:thin}
   .un-adv .un-estabulo{flex:0 0 min(78%,270px);scroll-snap-align:center}.un-mesa[data-jogadores="2"] .un-adv .un-estabulo{flex-basis:100%}
   .un-estabulo{min-width:0;padding:6px 8px;gap:4px;border-width:2px}.un-eu .un-estabulo{--carta:50px;width:100%}
   .un-centro{gap:8px;flex-wrap:nowrap}.un-pilha{width:62px}.un-pilha small{white-space:normal;text-align:center;line-height:1.15}.un-pilha>:first-child{width:46px}
@@ -160,7 +162,9 @@ html[data-pano] .un-mesa{background-origin:border-box!important}
 }
 /* Celular deitado: mesa a esquerda, acoes e mao a direita */
 @media (max-height:520px) and (min-aspect-ratio:4/3){
-  .un-mesa{grid-template:'topo acoes' auto 'adv acoes' auto 'centro eu' auto 'log eu' 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  /* a coluna da direita é um bloco só; a última linha (1fr) absorve a altura dela, sem abrir vão na esquerda */
+  .un-mesa[data-jogadores]{grid-template:'topo dir' max-content 'adv dir' max-content 'centro dir' 1fr / minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  .un-dir{grid-area:dir;display:flex;flex-direction:column;gap:8px;min-width:0;width:100%}
   .un-centro{justify-self:center}.un-acoes{max-width:none}.un-mao{--carta-mao:70px}
 }
 @media (prefers-reduced-motion:reduce){.un-mesa *{transition:none!important;animation:none!important}}
@@ -170,4 +174,4 @@ html[data-pano] .un-mesa{background-origin:border-box!important}
 .un-fim{grid-template-rows:minmax(0,1fr);padding:54px 8px 126px}.un-fim__cartao{max-height:100%;overflow:auto}
 @media (max-height:520px){.un-fim{padding-bottom:112px}.un-fim__cartao{padding-block:12px}}
 /* toque: area maior que o desenho da lupa */
-@media (pointer:coarse){.un-carta .ampliar-btn::after{content:'';position:absolute;inset:-9px;border-radius:999px}}
+@media (pointer:coarse){.un-carta .ampliar-btn::after{content:'';position:absolute;inset:-11px;border-radius:999px}}

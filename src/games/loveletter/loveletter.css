@@ -2,7 +2,7 @@
    As reservas sao bordas transparentes: a mesa rola so entre elas. */
 .ll-mesa{--z:1;--azul:#1b2250;--creme:#f7f0df;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
   display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;justify-items:center;gap:clamp(8px,1.6vh,16px);
-  height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 clamp(8px,2vmin,20px) 10px;
+  height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 clamp(8px,2vmin,20px) 10px;
   background:var(--creme) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:clamp(.875rem,1.9vmin,1rem)}
 html[data-pano] .ll-mesa{background-origin:border-box!important}
 .ll-mesa *{box-sizing:border-box}

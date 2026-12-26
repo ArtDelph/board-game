@@ -1,6 +1,6 @@
 /* Xadrez e Dama. Em pe: status > adversario > tabuleiro > eu, entre as faixas reservadas do topo (.fs-btn) e da base (Voz/Chat).
    Deitado: o tabuleiro ocupa a altura toda no meio; a coluna direita e mais larga que a fileira de 5 botoes fixos. */
-.tab-mesa { --bt: clamp(36px, 5.5vmin, 44px); --topo-fixo: calc(max(6px, env(safe-area-inset-top)) + var(--bt) + 8px); --base-fixa: 60px; --lado: min(100vw - 16px, 100dvh - var(--topo-fixo) - var(--base-fixa) - 158px, 720px);
+.tab-mesa { --bt: clamp(40px, 5.5vmin, 44px); --topo-fixo: calc(max(6px, env(safe-area-inset-top)) + var(--bt) + 8px); --base-fixa: 60px; --lado: min(100vw - 16px, 100dvh - var(--topo-fixo) - var(--base-fixa) - 158px, 720px);
   box-sizing: border-box; height: 100dvh; overflow: hidden auto; overscroll-behavior: contain; border: 0 solid transparent; border-width: var(--topo-fixo) 0 var(--base-fixa); padding: 0 8px 8px;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'info' 'outro' 'tab' 'eu'; justify-items: center; align-content: safe center; gap: 8px;
   background: #f7f0df linear-gradient(transparent 31px, #1b225011 32px) 0 0 / 100% 32px; color: #1b2250; font-family: 'DM Sans', system-ui, sans-serif; }

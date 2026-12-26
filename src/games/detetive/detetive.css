@@ -3,7 +3,7 @@
 .det-mesa{--azul:#1b2250;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
   --tab:min(100vw - 16px,620px);
   display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:12px;
-  height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
+  height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
   background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.95rem}
 html[data-pano] .det-mesa{background-origin:border-box!important}
 .det-mesa *{box-sizing:border-box}
@@ -113,8 +113,16 @@ button.det-casa{cursor:pointer;touch-action:manipulation}
   .det-status{margin:0!important}
   .det-adv{width:100%;gap:6px}
   .det-adv .det-assento{flex:1 1 calc(33% - 6px);min-width:0;padding:5px 7px;gap:0 6px}
+  /* 4 ou 5 adversários: tudo numa linha só, com o peão em cima (a cor dele já diz o personagem) */
+  .det-adv:is([data-n='4'],[data-n='5'],[data-n='6']){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+  .det-adv:is([data-n='4'],[data-n='5'],[data-n='6']) .det-assento{grid-template-columns:minmax(0,1fr);justify-items:center;padding:4px 3px;text-align:center}
+  .det-adv:is([data-n='4'],[data-n='5'],[data-n='6']) .det-assento>*{grid-area:auto;max-width:100%}
+  .det-adv:is([data-n='4'],[data-n='5'],[data-n='6']) .det-assento strong{font-size:.82rem}
+  .det-adv:is([data-n='4'],[data-n='5'],[data-n='6']) .det-quem{display:none}
   .det-ava{width:18px}.det-painel,.det-bloco{padding:12px}
   .det-assento small{font-size:.72rem}
+  .det-escolha button{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;text-align:center}
+  .det-bloco td button{height:40px}
   .det-mao .det-carta{width:62px;height:90px}
 }
 /* Celular deitado: o tabuleiro é mais alto que a tela, então rola junto */

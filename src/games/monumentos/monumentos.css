@@ -2,7 +2,7 @@
    As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat); a mesa rola so entre elas. */
 .mnt-mesa{--azul:#1b2250;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;
   display:flex;flex-direction:column;align-items:center;gap:10px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;
-  border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
+  border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
   background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.92rem}
 html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-mesa>*{flex:none;width:100%;max-width:1080px}
@@ -85,7 +85,7 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
   .mnt-etapas{grid-column:1/-1}
 }
 /* Celular: cidades vizinhas viram uma faixa de rolar para o lado, para a mao aparecer ao abrir. */
-@media (max-width:640px){
+@media (max-width:640px),(max-height:520px){
   .mnt-outros{display:flex;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
   .mnt-assento{flex:0 0 188px}
   .mnt-assento button{grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:5px 7px}

@@ -38,7 +38,7 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
 
       {jogando && (
-        <motion.section key={G.rodada} className="im-segredo" data-imp={souImp || undefined} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}>
+        <motion.section key={G.rodada} className="im-segredo" data-fase={G.fase} data-imp={souImp || undefined} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}>
           <small>{parecida ? 'Sua palavra' : `Categoria: ${G.categoria}`}</small>
           <b>{G.palavra ?? (souImp ? 'Você é o impostor' : 'Palavra secreta')}</b>
           <small>{G.palavra ? (parecida ? 'Pode ser que a dos outros seja diferente' : 'O impostor não sabe esta palavra') : souImp ? 'Disfarce e descubra a palavra pelas dicas' : 'Você está assistindo'}</small>
@@ -61,12 +61,14 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
         <section className="fs-cartao">
           <h3>Em quem você vota?</h3>
           <div className="im-urna">
-            {G.ordem.filter((p) => p !== eu).map((p) => <button key={p} type="button" className="im-voto" aria-pressed={G.votos[eu] === p} onClick={() => moves.votar(p)}><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span></button>)}
+            {G.ordem.filter((p) => p !== eu).map((p) => <button key={p} type="button" className="im-voto" aria-pressed={G.votos[eu] === p} onClick={() => moves.votar(p)}><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span>{G.dicas.filter((d) => d.p === p).map((d, i) => <b key={i}>{d.t || '(sem dica)'}</b>)}</button>)}
           </div>
+          <p className="im-minha">Você disse: <b>{G.dicas.filter((d) => d.p === eu).map((d) => d.t || '(sem dica)').join(', ') || '(sem dica)'}</b></p>
         </section>
       )}
 
-      {G.fase !== 'espera' && G.fase !== 'fim' && G.dicas.length > 0 && (
+      {/* Na votação as dicas já aparecem dentro dos botões de voto. */}
+      {G.fase !== 'espera' && G.fase !== 'fim' && !(G.fase === 'voto' && eu) && G.dicas.length > 0 && (
         <section className="im-dicas" aria-label="Dicas">
           {G.ordem.map((p) => (
             <div key={p} className="im-dica" data-vez={p === vez || undefined}>

@@ -2,7 +2,7 @@
    Espacos reservados: topo = botoes fixos do canto (.fs-btn/.grupo-barra); base = Chat (dir.) e Voz (esq.).
    As reservas sao bordas transparentes: a mesa rola so entre elas, entao nada passa por baixo dos botoes. */
 .sk-mesa{--z:1;--disco:clamp(48px,6.4vw,62px);--disco-mao:clamp(58px,8vw,78px);
-  --topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(36px,5.5vmin,44px) + 8px);--base-fixa:60px;
+  --topo-fixo:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px);--base-fixa:60px;
   display:grid;grid-template-rows:auto auto 1fr auto;justify-items:center;gap:clamp(8px,1.8vh,18px);
   grid-template-columns:minmax(0,1fr);height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo-fixo) 0 var(--base-fixa);padding:0 clamp(8px,2vmin,20px) 10px;
   background:var(--sk-creme) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;

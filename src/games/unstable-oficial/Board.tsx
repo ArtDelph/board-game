@@ -101,6 +101,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
         </div>
       </section>
 
+      <div className="uo-dir">
       {eu && (
         <section className="uo-eu" aria-label="Você">
           {estabulo(eu)}
@@ -169,6 +170,7 @@ export function UnstableOficialBoard({ G, ctx, moves, playerID, matchData }: Boa
             )}
         </div>
       </section>
+      </div>
 
       {fim && (
         <div className="uo-fim" role="alertdialog" aria-modal="true" aria-labelledby="uo-fim-t">
