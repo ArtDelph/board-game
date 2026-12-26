@@ -7,8 +7,8 @@ import capaViraVira from '../../assets/viravira/capa.webp';
 import capaLoveLetter from '../../assets/loveletter/princesa.jpg';
 import capaIto from '../../assets/ito/capa.jpg';
 import capaSaboteur from '../../assets/saboteur/capa.jpg';
-import capaUnstable from '../../assets/unstable/capa.png';
-import capaEk from '../../assets/exploding-kittens/capa.png';
+import capaUnstable from '../../assets/unstable/capa.webp';
+import capaEk from '../../assets/exploding-kittens/capa.webp';
 import { CAPAS_NOVAS } from '../../assets/capas';
 
 export const CAPAS: Record<string, string> = {
@@ -33,6 +33,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   impostor: ['festa', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
   duvido: ['festa', 'Palpites que só sobem, até alguém duvidar.'],
   fileira: ['baralho', 'Jogue a carta, ponha a ficha e faça cinco em linha.'],
+  passo: ['baralho', 'Feira de abacaxis: pague uma ficha para passar ou fique com o problema.'],
   ultima: ['baralho', 'Livre-se das cartas e avise quando sobrar uma. Tem o modo Sem dó.'],
   quintal: ['baralho', 'Duplas e coleções de quintal: pare agora ou arrisque uma última chance.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],

@@ -1,0 +1,24 @@
+.ps-outros, .ps-eu { list-style: none; margin: 0; padding: 0; width: min(900px, 100%); display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px; }
+.ps-eu { width: min(520px, 100%); }
+.ps-jogador { flex: 1 1 148px; min-width: 0; max-width: 280px; box-sizing: border-box; padding: 8px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; color: #1b2250; box-shadow: 0 3px 0 #1b2250; }
+.ps-eu .ps-jogador { max-width: none; }
+.ps-jogador[data-vez] { background: #ffe29a; }
+.ps-jogador header { display: flex; align-items: center; gap: 6px; }
+.ps-jogador header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.ps-jogador header span { font: 800 1.15rem/1 Fraunces, Georgia, serif; }
+.ps-cartas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.ps-cartas li { display: flex; flex-wrap: wrap; max-width: 100%; overflow: hidden; border: 2px solid #1b2250; border-radius: 8px; background: #f2b632; }
+.ps-cartas b { min-width: 26px; padding: 4px 2px; text-align: center; font: 800 1rem/1.2 Fraunces, Georgia, serif; }
+.ps-cartas b[data-fora] { background: #f7f0df; color: #5a6085; font-weight: 500; }
+.fs-mesa .ps-nada { margin-top: 8px; font-size: .85rem; color: #4a5076; text-align: center; }
+.ps-centro { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 520px; padding: 14px; }
+.ps-mesa { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.ps-abacaxi { display: block; width: clamp(96px, 30vw, 128px); height: auto; }
+.ps-info { display: grid; gap: 8px; justify-items: start; font-weight: 600; }
+.ps-info p:first-child, .fs-mesa .ps-fichas { display: flex; align-items: center; gap: 6px; }
+.ps-info b, .ps-fichas b { display: inline-block; font: 800 1.8rem/1 Fraunces, Georgia, serif; }
+.ps-ficha { flex: none; width: 26px; height: 26px; }
+.ps-monte { font-size: .9rem; color: #4a5076; }
+.ps-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fs-mesa .ps-fichas { padding: 6px 14px; border: 2px solid #1b2250; border-radius: 999px; background: #fffdf7; font-weight: 600; }
+.ps-conta small { font-weight: 500; }

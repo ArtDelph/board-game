@@ -28,6 +28,7 @@ import { ajudaUltima } from './ultima/ajuda';
 import { ajudaGrampo } from './grampo/ajuda';
 import { ajudaFileira } from './fileira/ajuda';
 import { ajudaPavio } from './pavio/ajuda';
+import { ajudaPasso } from './passo/ajuda';
 import { ajudaQuemSera as ajudaQuem } from './quemsera/ajuda';
 import { ajudaQuintal as ajudaQuintal } from './quintal/ajuda';
 import { ajudaDuvido as ajudaDuvido } from './duvido/ajuda';
@@ -52,6 +53,7 @@ export const ajuda: Record<string, Ajuda> = {
   grampo: ajudaGrampo,
   fileira: ajudaFileira,
   pavio: ajudaPavio,
+  passo: ajudaPasso,
   quemsera: ajudaQuem,
   quintal: ajudaQuintal,
   duvido: ajudaDuvido,
