@@ -52,3 +52,13 @@ Todos com nome, cartas, textos e arte próprios.
 
 ## Fechamento
 Todos os jogos pedidos feitos e em commit local; agentes encerrados. Falta: `npm install`, reiniciar o servidor, conferir nas telas (os jogos do fim da fila não passaram pelo navegador), celular de verdade, e o push (só o Arthur).
+
+## Segunda leva (26/12, manhã)
+
+Jogos novos (nome no site ← inspiração): Termômetro ← Wavelength; Pista Única ← Just One; Varal do Arraial ← Hanabi; Xepa ← Splendor; Beira-Rio ← Carcassonne; Igarapé ← The Crew; Viação ← Ticket to Ride; Arraial ← Catan; Quitutes ← Sushi Go; Encantados ← King of Tokyo; Barracão ← Dominion.
+
+- Melhorias de `docs/melhorias.md`: 1-18 e 20 feitas. A 19 (avisos no celular) depende do dono: chaves VAPID no Render, tabela no banco e dependência nova.
+- Capas novas (Nano Banana) em 12 jogos; faltam as demais (cota). Ninguém olhou as imagens.
+- Antes de testar: `npm install` (dicionário e `uqr`) e reiniciar `npm run server`. Nada publicado.
+- Sem conferir: aparelho real, voz/câmera, contas, pausa, aparência e som.
+- Conferidor de telas no celular: `node tools/celular/conferir.mjs [jogo]`.
