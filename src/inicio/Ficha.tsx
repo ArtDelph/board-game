@@ -34,6 +34,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   trucomineiro: [{ k: 'dez', nome: 'Mão de dez', padrao: true }],
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   impostor: [{ k: 'modo', nome: 'O impostor recebe', padrao: 'dica', sel: [['dica', 'Só uma dica (a categoria)'], ['palavra', 'Outra palavra parecida']] }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 20, 1] }, { k: 'voltas', nome: 'Dicas por pessoa', padrao: 2, num: [1, 3, 1] }, { k: 'impostores', nome: 'Impostores (sempre minoria)', padrao: 1, num: [1, 3, 1] }],
+  dizai: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 30, num: [0, 120, 5] }, { k: 'mao', nome: 'Cartas na mão', padrao: 3, num: [1, 5, 1] }],
   stop: [{ k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 15, 1] }, { k: 'segundos', nome: 'Segundos por rodada', padrao: 90, num: [30, 300, 15] }],
   elo: [{ k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 120, num: [0, 300, 30] }],
   rabisco: [{ k: 'voltas', nome: 'Desenhos por pessoa', padrao: 2, num: [1, 5, 1] }, { k: 'segundos', nome: 'Segundos por desenho', padrao: 90, num: [40, 180, 10] }],

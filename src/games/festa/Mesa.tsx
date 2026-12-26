@@ -56,6 +56,7 @@ const ARTES: Record<string, ReactNode> = {
   impostor: <><path d="M14 34q34-14 68 0-1 34-22 34-8 0-12-10-4 10-12 10-21 0-22-34z" fill="#d8432a" /><path d="M25 44q9-7 17 2-9 7-17-2zM54 46q8-9 17-2-8 9-17 2z" fill="#fffdf7" /><path d="M48 20v-9M32 22l-5-8M64 22l5-8" /></>,
   stop: <><path d="M34 8h28l20 20v28L62 76H34L14 56V28z" fill="#d8432a" /><path d="M38 58V36M45 56V26M52 56V26M59 58V32M38 52q-6-8-10-5 3 14 12 20h12q8-3 7-15" stroke="#fffdf7" strokeWidth="5" /></>,
   elo: <><circle cx="34" cy="42" r="21" fill="#f2b632" /><circle cx="62" cy="42" r="21" fill="#bfd6f2" /><path d="M48 27a21 21 0 0 1 0 30 21 21 0 0 1 0-30z" fill="#1b2250" /></>,
+  dizai: <><path d="M10 14h52v32H34L20 58l2-12H10z" fill="#d8432a" /><path d="M42 38h44v28h-9l3 12-15-12H42z" fill="#f2b632" /></>,
   rabisco: <><path d="M12 62q12-22 22-8t18-6 14 8" stroke="#d8432a" strokeWidth="5" /><path d="M46 46l28-34 11 9-28 34-14 5z" fill="#f2b632" /><path d="M46 46l11 9M68 19l11 9" /></>,
 };
 const Arte = ({ jogo }: { jogo: string }) => <svg className="fs-arte" viewBox="0 0 96 84" fill="none" stroke="#1b2250" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ARTES[jogo]}</svg>;

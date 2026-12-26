@@ -25,6 +25,7 @@ import { meta as trucomineiroMeta } from './trucomineiro/meta';
 import { meta as loveletterMeta } from './loveletter/meta';
 import { meta as mochilaoMeta } from './mochilao/meta';
 import { meta as impostorMeta } from './impostor/meta';
+import { meta as dizaiMeta } from './dizai/meta';
 import { meta as stopMeta } from './stop/meta';
 import { meta as eloMeta } from './elo/meta';
 import { meta as rabiscoMeta } from './rabisco/meta';
@@ -56,6 +57,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: itoMeta },
   { meta: impostorMeta },
   { meta: stopMeta },
+  { meta: dizaiMeta },
   { meta: eloMeta },
   { meta: rabiscoMeta },
   { meta: trucoMeta },

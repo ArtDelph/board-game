@@ -56,6 +56,23 @@ export function StopAnimado() {
   );
 }
 
+export function DizAiAnimado() {
+  const k = usePasso(4);
+  return (
+    <Demo resumo={[['Sua vez', 'Uma coisa para cada categoria'], ['Travou?', 'Troque a categoria ou leve a pilha'], ['Juiz', 'Avisa na primeira, penaliza na segunda']]}
+      legenda={['Duas categorias na mesa.', 'Diga uma coisa para cada uma.', 'Travou? Ponha uma carta da mão por cima.', 'Levou a pilha: cada carta conta contra você.'][k]}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 }}>
+        {[['Fruta amarela', 'manga'], [k < 2 ? 'Capital' : 'Ferramenta', k < 2 ? 'Natal' : 'serrote']].map(([c, r], i) => (
+          <div key={i} style={{ ...caixa, background: k === 3 && i === 1 ? '#f4b8a8' : '#fffaf0', minHeight: 72 }}>
+            <motion.b key={c} initial={{ rotate: -6, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} style={{ display: 'block' }}>{c}</motion.b>
+            <span>{k === 1 || (k === 2 && i === 1) ? r : k === 3 && i === 1 ? '+2 cartas' : ''}</span>
+          </div>
+        ))}
+      </div>
+    </Demo>
+  );
+}
+
 export function EloAnimado() {
   const k = usePasso(4, 3400);
   const cartas = [['praia', 'sol', 1], ['banco', 'nada', 9], ['onda', 'sol', 2], ['castelo', 'lua', 9], ['vela', 'lua', 3], ['fantasma', 'eclipse', 9], ['pizza', 'nada', 9], ['ilha', 'sol', 9]] as const;

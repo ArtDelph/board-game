@@ -19,6 +19,7 @@ import imobiliaria from './imobiliaria.svg';
 import mochilao from './mochilao.svg';
 import impostor from './impostor.svg';
 import stop from './stop.svg';
+import dizai from './dizai.svg';
 import elo from './elo.svg';
 import rabisco from './rabisco.svg';
 
@@ -43,6 +44,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   mochilao,
   impostor,
   stop,
+  dizai,
   elo,
   rabisco,
 };

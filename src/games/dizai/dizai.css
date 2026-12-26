@@ -1,0 +1,25 @@
+/* Tudo em fluxo normal (nada absoluto): nenhum item cobre outro. */
+.dz-recado { margin: 0 auto; padding: 8px 14px; border: 2px solid #1b2250; border-radius: 12px; background: #ffe08a; color: #1b2250; font-weight: 700; text-align: center; }
+.dz-mesa { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); width: 100%; max-width: 920px; align-items: start; }
+.dz-pilha { display: flex; flex-direction: column; gap: 8px; padding: 12px; min-width: 0; background: #fffdf7; color: #1b2250; border: 2.5px solid #1b2250; border-radius: 16px; box-shadow: 0 4px 0 #1b225033; }
+.dz-pilha[data-funda] { box-shadow: 5px 5px 0 -1px #f2b632, 5px 5px 0 1px #1b2250; }
+.dz-pilha[data-feita] { opacity: .65; }
+.dz-carta { margin: 0; padding: 12px 8px; border-radius: 10px; background: #1b2250; color: #f7f0df; font: 700 clamp(1.05rem, 4vw, 1.35rem)/1.2 Fraunces, Georgia, serif; text-align: center; overflow-wrap: anywhere; }
+.dz-vale { align-self: center; color: #d8432a; font-weight: 700; }
+.dz-ditas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 176px; overflow-y: auto; }
+.dz-ditas li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-bottom: 1px dashed #1b225044; overflow-wrap: anywhere; }
+.dz-ditas li[data-julgada] b { text-decoration: underline wavy #d8432a; }
+.dz-ditas small { opacity: .65; }
+.dz-juiz { flex: none; width: 40px; height: 40px; border: 2px solid #1b2250; border-radius: 10px; background: #f7f0df; color: #1b2250; cursor: pointer; font-size: 1.1rem; }
+.dz-pagar { min-height: 40px; border: 2px dashed #d8432a; border-radius: 10px; background: none; color: #d8432a; font: 700 .95rem 'DM Sans', sans-serif; cursor: pointer; }
+.dz-turma ul { margin: 0; padding-left: 18px; }
+.dz-dupla { width: 100%; max-width: 620px; margin: 0 auto; box-sizing: border-box; }
+.dz-dupla summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.dz-dupla input { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 10px; border: 2px solid #1b2250; border-radius: 10px; font: inherit; font-size: 16px; }
+.dz-dupla div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dz-mao { width: 100%; max-width: 920px; margin: 0 auto; color: #1b2250; }
+.dz-mao h3 { margin: 0 0 8px; font-size: 1rem; text-align: center; }
+.dz-mao ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dz-mao li { display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px; max-width: 240px; padding: 10px; background: #fffdf7; border: 2px solid #1b2250; border-radius: 12px; text-align: center; overflow-wrap: anywhere; }
+.dz-mao li span { font: 700 1rem Fraunces, Georgia, serif; }
+.dz-mao button { min-height: 40px; border: 2px solid #1b2250; border-radius: 10px; background: #f2b632; color: #1b2250; font: 700 .8rem 'DM Sans', sans-serif; cursor: pointer; }

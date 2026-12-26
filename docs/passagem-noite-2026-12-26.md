@@ -33,3 +33,10 @@ Não usar a ferramenta advisor.
 ## Atualização (sessão do Orca "Jogo Everything Ever" assumiu; a anterior foi encerrada)
 Pedidos somados: rodar sem parar; agente de UI no celular; personalizações no site; jogos novos (pesquisar os melhores; originais, nome e cartas próprios, incluindo o "Diz Aí!", no estilo de Everything Ever); melhorar grupos e troca de jogo; testar os jogos; UI boa; usar Codex e Antigravity (arte com Nano Banana onde a arte importa).
 Estado: 612 testes e tipos passaram; correção do grupo e ajustes de celular commitados; servidores 8200/5175 desligados.
+
+## Fila do ciclo contínuo (buscar melhorias e jogos, aplicar, repetir)
+1. [x] "Diz Aí!" (games/dizai): falta conferir na tela.
+2. [ ] Integrar agentes (celular, grupos, personalização) e achados do Codex (~/.cache/bg-noite/codex/revisao.md).
+3. [ ] "Termômetro": festa, equipe adivinha a posição numa escala pela dica (temas próprios).
+4. [ ] "Balaio": dados de arriscar ou guardar, 2 a 8 (regra e arte próprias).
+5. [ ] Otimização (voz, index, PNGs grandes), partidas simuladas, testes e build finais.
