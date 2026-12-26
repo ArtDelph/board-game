@@ -46,3 +46,5 @@ Todos com nome, cartas, textos e arte próprios.
 - Em construção: Duvido!, Quintal, Última! (com modo "Sem dó").
 - Próximo, quando esses forem integrados: Grampo (equipes, códigos e interceptação).
 - Depois: outros entre os mais votados do BoardGameGeek (a página recusou acesso automático), um por vez.
+- Feitos: Quatro em Linha, Duvido! (as respostas vão no pacote do navegador; aceito para site privado).
+- Também na fila, um por vez: Grampo, "Quem Será?" (estilo Cara a Cara, personagens próprios) e "Fileira" (estilo Sequence, baralho francês, cinco em linha).
