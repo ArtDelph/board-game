@@ -43,8 +43,10 @@ import rabisco from './rabisco.svg';
 import igarape from './igarape.svg';
 import viacao from './viacao.svg';
 import arraial from './arraial.svg';
+import quitutes from './quitutes.svg';
 
 export const CAPAS_NOVAS: Record<string, string> = {
+  quitutes,
   arraial,
   viacao,
   igarape,
