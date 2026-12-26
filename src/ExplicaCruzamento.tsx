@@ -2,10 +2,10 @@ import { Passos, usePasso } from './ExplicaResumo';
 import './games/cruzamento/cruzamento.css';
 
 const CENAS = [
-  'Sua casa secreta é B2: navio e festa.',
+  'Na sua vez, só você vê a casa secreta: B2, navio e festa.',
   'Você escreve uma única palavra: "cruzeiro".',
   'O grupo conversa e marca uma casa.',
-  'Confirmou B2: acertou, a casa fica preenchida!',
+  'Confirmou B2: acertou! A vez passa para a próxima pessoa.',
 ];
 
 export function CruzamentoAnimado() {

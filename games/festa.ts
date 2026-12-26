@@ -61,7 +61,7 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
     return G.fase === 'palpite' && ((!G.proprio[t] && G.codificador[t] !== eu) || (G.rodada > 1 && !G.intercepta[t]));
   }
   if (jogo === 'pavio') return G.fase === 'jogo' && G.vez === eu;
-  if (jogo === 'cruzamento') return G.fase === 'jogo' && ((G.cartas[eu] != null && !G.dicas[eu]) || Object.entries(G.dicas).some(([p, d]) => p !== eu && d));
+  if (jogo === 'cruzamento') return G.fase === 'jogo' && (G.dica ? G.vez !== eu : G.vez === eu);
   if (jogo === 'meio') return !G.resultado && !G.escolhas[eu];
   if (jogo === 'rabisco') return G.fase === 'escolher' && G.artista === eu;
   return null;

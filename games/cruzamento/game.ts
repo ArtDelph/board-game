@@ -9,12 +9,6 @@ export const MAX_DICA = 20;
 /** Casa = linha * n + coluna. */
 export const nomeCasa = (casa: number, n: number) => `${LETRAS[casa % n]}${Math.floor(casa / n) + 1}`;
 
-export interface Dica {
-  texto: string;
-  /** Número único: clique velho não vale para dica nova. */
-  n: number;
-  marca: number | null;
-}
 export interface CruzamentoState extends ComRelogio {
   fase: 'espera' | 'jogo' | 'fim';
   grade: number;
@@ -24,16 +18,19 @@ export interface CruzamentoState extends ComRelogio {
   /** SEGREDO. */
   baralho: number[];
   restam: number;
-  /** SEGREDO: cada um só vê a própria coordenada. */
-  cartas: Record<string, number | null>;
-  dicas: Record<string, Dica | null>;
+  /** Só uma casa em jogo: quem dá a dica nesta rodada. */
+  vez: string;
+  /** Jogada com rodada velha não vale. */
+  rodada: number;
+  /** SEGREDO: a coordenada da rodada, só quem está na vez vê. */
+  carta: number | null;
+  dica: { texto: string; marca: number | null } | null;
   /** Casas acertadas e a dica que acertou. */
   casas: Record<number, string>;
   acertos: number;
   erros: number;
-  seq: number;
-  /** Última confirmação. No erro, a coordenada verdadeira não aparece. */
-  ultimo: { p: string; texto: string; casa: number; ok: boolean } | null;
+  /** Última rodada; casa null = vez passada. No erro, a coordenada verdadeira não aparece. */
+  ultimo: { p: string; texto: string; casa: number | null; ok: boolean } | null;
 }
 
 /** Motivo de a dica não valer, ou null. */
@@ -56,16 +53,20 @@ function venceu(G: CruzamentoState) {
   G.fase = 'fim';
   return true;
 }
-function alvo(G: CruzamentoState, ctx: Ctx, playerID: string, autor: unknown, n: unknown, casa: unknown): Dica | null {
-  if (G.fase !== 'jogo' || typeof autor !== 'string' || !ctx.playOrder.includes(autor) || autor === playerID) return null;
-  const d = G.dicas[autor];
-  if (!d || d.n !== n || !Number.isInteger(casa)) return null;
-  const c = casa as number;
-  return c >= 0 && c < G.grade * G.grade && G.casas[c] === undefined ? d : null;
-}
-function comprar(G: CruzamentoState, p: string) {
-  G.cartas[p] = G.baralho.pop() ?? null;
+/** Quem não é a vez age sobre a rodada atual. */
+const doGrupo = (G: CruzamentoState, playerID: string, rodada: unknown) => G.fase === 'jogo' && playerID !== G.vez && rodada === G.rodada;
+const valeCasa = (G: CruzamentoState, casa: unknown): casa is number =>
+  Number.isInteger(casa) && (casa as number) >= 0 && (casa as number) < G.grade * G.grade && G.casas[casa as number] === undefined;
+function comprar(G: CruzamentoState) {
+  G.carta = G.baralho.pop() ?? null;
   G.restam = G.baralho.length;
+}
+function proxima(G: CruzamentoState, ctx: Ctx) {
+  G.vez = ctx.playOrder[(ctx.playOrder.indexOf(G.vez) + 1) % ctx.playOrder.length];
+  G.rodada += 1;
+  G.dica = null;
+  comprar(G);
+  if (G.carta === null) G.fase = 'fim';
 }
 
 export const CruzamentoGame: Game<CruzamentoState> = {
@@ -80,17 +81,17 @@ export const CruzamentoGame: Game<CruzamentoState> = {
       fase: 'espera', fim: null, grade, segundos: opcao(d, 'segundos', 0, 0, 1800),
       cols: palavras.slice(0, grade), lins: palavras.slice(grade),
       baralho: random.Shuffle(Array.from({ length: grade * grade }, (_, i) => i)), restam: 0,
-      cartas: {}, dicas: Object.fromEntries(ctx.playOrder.map((p) => [p, null])),
-      casas: {}, acertos: 0, erros: 0, seq: 0, ultimo: null,
+      vez: ctx.playOrder[0], rodada: 1, carta: null, dica: null,
+      casas: {}, acertos: 0, erros: 0, ultimo: null,
     };
-    for (const p of ctx.playOrder) comprar(G, p);
+    comprar(G);
     return G;
   },
   turn: { activePlayers: ActivePlayers.ALL },
   playerView: ({ G, playerID }) => ({
     ...G,
     baralho: [],
-    cartas: Object.fromEntries(Object.entries(G.cartas).map(([p, c]) => [p, p === playerID ? c : null])),
+    carta: playerID === G.vez ? G.carta : null,
     agora: hora(G),
   }),
   moves: {
@@ -102,29 +103,32 @@ export const CruzamentoGame: Game<CruzamentoState> = {
     dica: livre(({ G, playerID }: C, texto: unknown) => {
       if (G.fase !== 'jogo') return INVALID_MOVE;
       if (venceu(G)) return;
-      if (G.cartas[playerID] == null || G.dicas[playerID] || typeof texto !== 'string' || problema(texto, [...G.cols, ...G.lins])) return INVALID_MOVE;
-      G.dicas[playerID] = { texto: texto.trim(), n: ++G.seq, marca: null };
+      if (playerID !== G.vez || G.dica || typeof texto !== 'string' || problema(texto, [...G.cols, ...G.lins])) return INVALID_MOVE;
+      G.dica = { texto: texto.trim(), marca: null };
     }),
-    marcar: livre(({ G, ctx, playerID }: C, autor: unknown, n: unknown, casa: unknown) => {
+    marcar: livre(({ G, playerID }: C, rodada: unknown, casa: unknown) => {
       if (venceu(G)) return;
-      const d = alvo(G, ctx, playerID, autor, n, casa);
-      if (!d) return INVALID_MOVE;
-      d.marca = casa as number;
+      if (!doGrupo(G, playerID, rodada) || !G.dica || !valeCasa(G, casa)) return INVALID_MOVE;
+      G.dica.marca = casa;
     }),
-    confirmar: livre(({ G, ctx, playerID }: C, autor: unknown, n: unknown, casa: unknown) => {
+    confirmar: livre(({ G, ctx, playerID }: C, rodada: unknown, casa: unknown) => {
       if (venceu(G)) return;
-      const d = alvo(G, ctx, playerID, autor, n, casa);
-      if (!d || d.marca !== casa) return INVALID_MOVE;
-      const p = autor as string, c = casa as number, ok = G.cartas[p] === c;
+      if (!doGrupo(G, playerID, rodada) || !G.dica || !valeCasa(G, casa) || G.dica.marca !== casa) return INVALID_MOVE;
+      const { texto } = G.dica, ok = G.carta === casa;
       if (ok) {
-        G.casas[c] = d.texto;
+        G.casas[casa] = texto;
         G.acertos += 1;
-        for (const o of Object.values(G.dicas)) if (o?.marca === c) o.marca = null;
       } else G.erros += 1;
-      G.ultimo = { p, texto: d.texto, casa: c, ok };
-      G.dicas[p] = null;
-      comprar(G, p);
-      if (Object.values(G.cartas).every((v) => v == null)) G.fase = 'fim';
+      G.ultimo = { p: G.vez, texto, casa, ok };
+      proxima(G, ctx);
+    }),
+    /** Quem dá a dica caiu: o grupo passa a vez. A carta volta ao baralho, sem custar ponto. */
+    pular: livre(({ G, ctx, playerID, random }: C & { random: { Shuffle: <T>(a: T[]) => T[] } }, rodada: unknown) => {
+      if (venceu(G)) return;
+      if (!doGrupo(G, playerID, rodada) || G.dica) return INVALID_MOVE;
+      G.baralho = random.Shuffle([...G.baralho, G.carta!]);
+      G.ultimo = { p: G.vez, texto: '', casa: null, ok: false };
+      proxima(G, ctx);
     }),
     /** Qualquer um avisa que o tempo pode ter acabado; só o servidor decide. */
     tique: livre(({ G }: C) => {

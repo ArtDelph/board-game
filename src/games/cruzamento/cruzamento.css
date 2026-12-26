@@ -10,18 +10,37 @@
 .cz-casa[data-minha] { border: 3px dashed #d8432a; }
 .cz-casa[data-foco] { background: #f2b632; box-shadow: inset 0 0 0 2px #1b2250; }
 .cz-casa[data-ok] { background: #c9e2c0; }
-.cz-marcas { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; }
-.cz-marcas .fs-avatar { width: 16px; height: 16px; border-width: 1px; font-size: .6rem; }
-.cz-aviso { max-width: 600px; padding: 8px 12px; border: 2px solid #d8432a; border-radius: 12px; background: #fbe3dc; font-weight: 700; text-align: center; }
+
+/* Mesa: a grade fica com toda a sobra da tela. A demo do "Como jogar" usa só o que está acima. */
+.fs-mesa:has(.cz-palco) { gap: 8px; padding-bottom: 8px; }
+.fs-mesa:has(.cz-palco) .fs-topo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 12px; }
+.fs-mesa > .cz-palco { flex: 1 0 0; min-height: 250px; width: min(1600px, 100%); display: grid; gap: 6px; grid-template: "quem" auto "quadro" minmax(0, 1fr) "acoes" auto / minmax(0, 1fr); }
+.cz-quem { grid-area: quem; min-width: 0; }
+.cz-quadro { grid-area: quadro; min-width: 0; min-height: 0; container-type: size; }
+.cz-palco .cz-grade { width: 100%; height: 100%; }
+.cz-palco .cz-cab { overflow: hidden; border-radius: 6px; font-size: clamp(.62rem, min(2.8cqw, 3.6cqh), 1.6rem); }
+.cz-palco .cz-casa { min-height: 0; overflow: hidden; }
+.cz-palco .cz-casa small { font-size: clamp(.7rem, min(3cqw, 4cqh), 1.5rem); }
+.cz-palco .cz-casa em { font-size: clamp(.6rem, min(2.7cqw, 4cqh), 1.7rem); }
+.cz-acoes { grid-area: acoes; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 0; text-align: center; }
+.cz-aviso { padding: 4px 12px; border: 2px solid #d8432a; border-radius: 12px; background: #fbe3dc; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
 .cz-aviso[data-ok] { border-color: #2a6b3d; background: #e0f0da; }
-.cz-dicas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: min(600px, 100%); }
-.cz-dicas li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-sizing: border-box; padding: 6px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; }
-.cz-dicas li[data-foco] { background: #ffe9a8; box-shadow: 0 3px 0 #1b2250; }
-.cz-dica { flex: 1 1 150px; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 2px 4px; border: 0; background: none; color: #1b2250; font-family: 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
-.cz-dica:disabled { cursor: default; }
-.cz-dica strong { font: 800 1.15rem/1.2 Fraunces, Georgia, serif; overflow-wrap: anywhere; min-width: 0; }
-.cz-dica small { color: #4a5076; }
-.cz-dicas .ft-btn { margin-left: auto; }
-.cz-marcado { margin-left: auto; padding-right: 8px; font-size: .9rem; font-weight: 700; }
-.cz-eu { display: grid; gap: 12px; width: min(600px, 100%); }
-.cz-eu b { font: 800 1.5rem/1 Fraunces, Georgia, serif; color: #b93420; }
+.cz-secreta b { font: 800 1.35rem/1 Fraunces, Georgia, serif; color: #b93420; }
+.cz-palavra strong { font: 800 1.5rem/1.15 Fraunces, Georgia, serif; overflow-wrap: anywhere; }
+.cz-palavra small { color: #4a5076; }
+.cz-marcado { font-weight: 700; }
+.cz-acoes .fs-cartao { padding: 10px 14px; }
+.cz-acoes .fs-cartao h3 { margin-bottom: 4px; }
+@media (max-width: 899px) {
+  .fs-mesa:has(.cz-palco) { padding-inline: 8px; }
+  .cz-quem .fs-assentos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .cz-quem .fs-assentos li { min-width: 0; gap: 4px; padding: 2px 6px 2px 2px; }
+  .cz-quem .fs-assentos strong { min-width: 0; }
+  :root:has(.fim) .cz-quem { display: none; }
+}
+@media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
+  .fs-mesa > .cz-palco { grid-template: "quadro quem" auto "quadro acoes" minmax(0, 1fr) / minmax(0, 1fr) clamp(240px, 22vw, 340px); gap: 8px 16px; }
+  .cz-quem .fs-assentos { flex-direction: column; align-items: stretch; gap: 6px; }
+  .cz-acoes { justify-content: flex-start; min-height: 0; overflow-y: auto; }
+  .cz-acoes > * { flex: none; }
+}

@@ -22,42 +22,48 @@ describe('cruzamento', () => {
     expect(problema('guarda-chuva', g)).toBeNull();
   });
 
-  it('a visão esconde o baralho e a coordenada alheia', () => {
+  it('a visão esconde o baralho e a coordenada de quem está na vez', () => {
     const m = mesa(CruzamentoGame, 3, 'v');
-    const v = m.vista(m.inicial, '1');
+    const v = m.vista(m.inicial, '0');
     expect(v.baralho).toEqual([]);
-    expect(v.restam).toBe(16 - 3);
-    expect([v.cartas['0'], v.cartas['2']]).toEqual([null, null]);
-    expect(v.cartas['1']).not.toBeNull();
-    expect(Object.values(m.vista(m.inicial, null).cartas)).toEqual([null, null, null]);
+    expect(v.restam).toBe(16 - 1);
+    expect(v.carta).not.toBeNull();
+    for (const p of ['1', '2', null]) expect(m.vista(m.inicial, p).carta).toBeNull();
   });
 
-  it('uma dica aberta por jogador; autor não confirma; clique velho não vale', () => {
+  it('só a vez dá dica; ela não confirma; clique de rodada velha não vale', () => {
     const c = comecada();
+    expect(c.j('1', 'dica', 'xyz')).toBe(false);
     expect(c.j('0', 'dica', 'xyz')).toBe(true);
     expect(c.j('0', 'dica', 'outra')).toBe(false);
-    const { n } = c.G.dicas['0'];
-    expect(c.j('0', 'marcar', '0', n, 1)).toBe(false);
-    expect(c.j('1', 'marcar', '0', n, 1)).toBe(true);
-    expect(c.j('2', 'marcar', '0', n, 2)).toBe(true);
-    expect(c.j('1', 'confirmar', '0', n, 1)).toBe(false);
-    expect(c.j('1', 'confirmar', '0', n + 1, 2)).toBe(false);
-    expect(c.j('1', 'confirmar', '0', n, 2)).toBe(true);
+    expect(c.j('0', 'marcar', 1, 1)).toBe(false);
+    expect(c.j('1', 'marcar', 1, 1)).toBe(true);
+    expect(c.j('2', 'marcar', 1, 2)).toBe(true);
+    expect(c.j('1', 'confirmar', 1, 1)).toBe(false);
+    expect(c.j('1', 'confirmar', 2, 2)).toBe(false);
+    expect(c.j('1', 'confirmar', 1, 2)).toBe(true);
+    expect([c.G.vez, c.G.rodada, c.G.dica]).toEqual(['1', 2, null]);
+  });
+
+  it('passar a vez devolve a carta e não vale duas vezes', () => {
+    const c = comecada();
+    expect(c.j('0', 'pular', 1)).toBe(false);
+    expect(c.j('1', 'pular', 1)).toBe(true);
+    expect(c.j('2', 'pular', 1)).toBe(false);
+    expect([c.G.vez, c.G.restam, c.G.erros]).toEqual(['1', 15, 0]);
+    expect(c.j('1', 'dica', 'xyz')).toBe(true);
+    expect(c.j('2', 'pular', 2)).toBe(false);
   });
 
   it('partida completa: acertos preenchem, erro descarta, fim sem cartas', () => {
     const c = comecada(3, { grade: 3 });
-    let erro = true;
-    for (let k = 0; k < 20 && !c.ctx.gameover; k++) {
-      const p = ['0', '1', '2'].find((q) => c.G.cartas[q] != null)!;
-      const outro = p === '0' ? '1' : '0';
+    for (let k = 0; k < 9; k++) {
+      const p = c.G.vez, outro = p === '0' ? '1' : '0', certa = c.G.carta;
+      expect(p).toBe(String(k % 3));
       expect(c.j(p, 'dica', 'xyz')).toBe(true);
-      const { n } = c.G.dicas[p];
-      const certa = c.G.cartas[p];
-      const casa = erro ? [0, 1, 2, 3, 4, 5, 6, 7, 8].find((x) => x !== certa && c.G.casas[x] === undefined)! : certa;
-      erro = false;
-      expect(c.j(outro, 'marcar', p, n, casa)).toBe(true);
-      expect(c.j(outro, 'confirmar', p, n, casa)).toBe(true);
+      const casa = k === 0 ? [0, 1].find((x) => x !== certa)! : certa;
+      expect(c.j(outro, 'marcar', c.G.rodada, casa)).toBe(true);
+      expect(c.j(outro, 'confirmar', c.G.rodada, casa)).toBe(true);
     }
     expect(c.ctx.gameover).toMatchObject({ acertos: 8, total: 9, vencedores: [] });
   });
