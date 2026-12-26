@@ -9,16 +9,19 @@ export function ChatGrupo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   const falas = g.conversa ?? [];
   const ultima = falas.at(-1)?.id ?? 0;
   const [aberto, setAberto] = useState(false);
-  const [visto, setVisto] = useState(0);
+  // Guardado na aba: voltar de uma partida não marca tudo como novo outra vez.
+  const chave = `bg:visto:${g.id}`;
+  const [visto, setVisto] = useState(() => Number(sessionStorage.getItem(chave)) || 0);
   const [texto, setTexto] = useState('');
   const [msg, setMsg] = useState('');
   const lista = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!aberto) return;
     setVisto(ultima);
+    sessionStorage.setItem(chave, String(ultima));
     // Rola só a lista, sem puxar a página.
     if (lista.current) lista.current.scrollTop = lista.current.scrollHeight;
-  }, [aberto, ultima]);
+  }, [aberto, ultima, chave]);
   const novas = aberto ? 0 : falas.filter((f) => f.id > visto && f.pid !== eu.pid).length;
   async function falar(t: string) {
     if (!t.trim()) return;
@@ -28,7 +31,7 @@ export function ChatGrupo({ g, eu }: { g: GrupoEstado; eu: Identidade }) {
   }
   return (
     <details className="ui-card gr-chat" onToggle={(e) => setAberto(e.currentTarget.open)}>
-      <summary>Conversa do grupo{novas > 0 && <b>{novas === 1 ? '1 nova' : `${novas} novas`}</b>}</summary>
+      <summary><span aria-hidden>{aberto ? '▾' : '▸'}</span>Conversa do grupo{novas > 0 && <b>{novas === 1 ? '1 nova' : `${novas} novas`}</b>}</summary>
       <div ref={lista} className="gr-falas" aria-live="polite">
         {falas.length ? falas.map((f) => <p key={f.id}><strong>{f.pid === eu.pid ? 'Você' : f.nome}:</strong> {f.texto}</p>) : <p className="ui-mudo">Ninguém falou ainda.</p>}
       </div>
