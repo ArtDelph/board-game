@@ -8,6 +8,7 @@ import { Comemoracao } from '../perfil/Comemoracao';
 import { vezNaFesta } from '../../games/festa';
 import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
+import { playSom, setSom, useSom } from './coup/som';
 
 const Voz = lazy(() => import('./voz').then((m) => ({ default: m.Voz })));
 
@@ -81,6 +82,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
   const [novas, setNovas] = useState(0);
   const visto = useRef(0);
   const fim = useRef<HTMLDivElement>(null);
+  const som = useSom();
 
   useEffect(() => {
     if (aberto) { visto.current = mensagens.length; setNovas(0); fim.current?.scrollIntoView(); }
@@ -99,7 +101,10 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
     box: { position: 'fixed', right: 12, bottom: 12, zIndex: 50, font: '14px "DM Sans", sans-serif' },
     btn: { background: '#1b2250', color: '#f7f0df', border: 0, borderRadius: 999, padding: '10px clamp(9px, 2.6vw, 16px)', whiteSpace: 'nowrap', cursor: 'pointer' },
     painel: { width: 260, background: '#f7f0df', border: '2px solid #1b2250', borderRadius: 12, display: 'flex', flexDirection: 'column', marginBottom: 8, color: '#1b2250' },
-    lista: { height: 200, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 },
+    som: { display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px', borderBottom: '1px solid #1b2250' },
+    marca: { display: 'flex', alignItems: 'center', gap: 6, minHeight: 44, whiteSpace: 'nowrap', cursor: 'pointer' },
+    volume: { flex: 1, minWidth: 0, accentColor: '#d8432a' },
+    lista: { height: 156, overflowY: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 4 },
     form: { display: 'flex', borderTop: '1px solid #1b2250' },
     input: { flex: 1, border: 0, padding: 8, background: 'transparent', color: 'inherit', outline: 'none' },
   } as const;
@@ -108,6 +113,10 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
     <div style={estilo.box}>
       {aberto && (
         <div style={estilo.painel}>
+          <div style={estilo.som}>
+            <label style={estilo.marca}><input type="checkbox" checked={!som.mudo} onChange={(e) => setSom({ mudo: !e.target.checked })} /> Sons</label>
+            <input type="range" style={estilo.volume} aria-label="Volume" min={0} max={1} step={0.05} value={som.volume} disabled={som.mudo} onChange={(e) => setSom({ volume: Number(e.target.value) })} onPointerUp={() => playSom('virar')} onKeyUp={() => playSom('virar')} />
+          </div>
           <div style={estilo.lista} aria-live="polite">
             {mensagens.map((m) => (
               <div key={m.id} style={{ overflowWrap: 'anywhere' }}><b style={{ color: corDe(jogadores, m.sender) ?? (m.sender === playerID ? '#d8432a' : undefined) }}>{jogadores?.find((j) => String(j.id) === m.sender)?.name ?? `J${Number(m.sender) + 1}`}:</b> {String(m.payload)}</div>

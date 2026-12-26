@@ -1,0 +1,27 @@
+/* A grade fica fora de cartão para usar a largura toda em telas estreitas. */
+.cz-grade { display: grid; gap: 3px; width: min(600px, 100%); }
+.cz-cab { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; padding: 3px 1px; border-radius: 8px; background: #1b2250; color: #fffdf7; font-size: clamp(.64rem, 2.9vw, .95rem); font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.cz-cab b { color: #f2b632; font: 800 1.1em/1.1 Fraunces, Georgia, serif; }
+.cz-cab--lin { justify-content: center; }
+.cz-casa { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 2px; border: 2px solid #1b2250; border-radius: 8px; background: #fffdf7; color: #1b2250; font-family: 'DM Sans', sans-serif; cursor: pointer; touch-action: manipulation; }
+.cz-casa:disabled { cursor: default; }
+.cz-casa small { font-size: .74rem; font-weight: 700; color: #666c8c; }
+.cz-casa em { max-width: 100%; font-style: normal; font-size: clamp(.6rem, 2.7vw, .9rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.cz-casa[data-minha] { border: 3px dashed #d8432a; }
+.cz-casa[data-foco] { background: #f2b632; box-shadow: inset 0 0 0 2px #1b2250; }
+.cz-casa[data-ok] { background: #c9e2c0; }
+.cz-marcas { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; }
+.cz-marcas .fs-avatar { width: 16px; height: 16px; border-width: 1px; font-size: .6rem; }
+.cz-aviso { max-width: 600px; padding: 8px 12px; border: 2px solid #d8432a; border-radius: 12px; background: #fbe3dc; font-weight: 700; text-align: center; }
+.cz-aviso[data-ok] { border-color: #2a6b3d; background: #e0f0da; }
+.cz-dicas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: min(600px, 100%); }
+.cz-dicas li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-sizing: border-box; padding: 6px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; }
+.cz-dicas li[data-foco] { background: #ffe9a8; box-shadow: 0 3px 0 #1b2250; }
+.cz-dica { flex: 1 1 150px; display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 2px 4px; border: 0; background: none; color: #1b2250; font-family: 'DM Sans', sans-serif; text-align: left; cursor: pointer; }
+.cz-dica:disabled { cursor: default; }
+.cz-dica strong { font: 800 1.15rem/1.2 Fraunces, Georgia, serif; overflow-wrap: anywhere; min-width: 0; }
+.cz-dica small { color: #4a5076; }
+.cz-dicas .ft-btn { margin-left: auto; }
+.cz-marcado { margin-left: auto; padding-right: 8px; font-size: .9rem; font-weight: 700; }
+.cz-eu { display: grid; gap: 12px; width: min(600px, 100%); }
+.cz-eu b { font: 800 1.5rem/1 Fraunces, Georgia, serif; color: #b93420; }
