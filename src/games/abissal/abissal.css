@@ -1,0 +1,22 @@
+.ab-simbolo { width: 20px; height: 20px; flex: none; }
+.ab-grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; width: min(520px, 100%); }
+.ab-dono { grid-column: 1 / -1; text-align: center; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ab-rota { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 4px 2px; border: 2px solid #1b2250; border-top-width: 7px; border-radius: 10px; background: #fffdf7; }
+.ab-nome { display: flex; flex-direction: column; align-items: center; max-width: 100%; overflow: hidden; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+.ab-fichas { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 2px; min-height: 22px; }
+.ab-fichas i { min-width: 20px; border: 1px solid #1b2250; border-radius: 5px; font: 700 .8rem/20px 'DM Sans', sans-serif; font-style: normal; text-align: center; }
+.ab-rota > b { margin-top: auto; font: 700 1rem/1.1 Fraunces, Georgia, serif; }
+.ab-centro { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; width: min(520px, 100%); }
+.ab-monte, .ab-descarte { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 80px; padding: 2px 0; border: 2px solid #1b2250; border-radius: 10px; background: #fffdf7; color: #1b2250; font: 700 .75rem 'DM Sans', sans-serif; touch-action: manipulation; }
+.ab-monte { background: #1b2250; color: #fffdf7; }
+.ab-monte b { font-size: 1.2rem; }
+.ab-monte:not(:disabled), .ab-descarte:not(:disabled) { cursor: pointer; outline: 3px solid #d8432a; outline-offset: 1px; }
+.ab-descarte .ab-carta { width: calc(100% - 6px); max-width: 46px; }
+.ab-carta { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 46px; height: 60px; box-sizing: border-box; padding: 0; border: 2px solid #1b2250; border-radius: 9px; color: #1b2250; }
+.ab-carta b { font: 700 1.3rem/1 Fraunces, Georgia, serif; }
+button.ab-carta { box-shadow: 0 3px 0 #1b2250; cursor: pointer; touch-action: manipulation; }
+.ab-carta[data-marcada] { outline: 4px solid #d8432a; outline-offset: 0; }
+.ab-vazia { border-style: dashed; opacity: .45; }
+.ab-mao { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; width: min(400px, 100%); }
+.ab-acoes { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 50px; text-align: center; }
+.ab-historico { display: grid; gap: 4px; width: min(520px, 100%); text-align: center; font-size: .82rem; overflow-wrap: anywhere; }
