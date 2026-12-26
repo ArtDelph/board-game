@@ -1,9 +1,9 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createRequire } from 'node:module';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { rotasPausa } from './pausa';
-import { rotasGrupos } from './grupos';
+import { AUSENTE, rotasGrupos } from './grupos';
 import { rotasErros, type ErroTela } from './erros';
 
 const req = createRequire(import.meta.url);
@@ -18,7 +18,7 @@ beforeAll(async () => {
   app.silent = true;
   rotasPausa(r, { metadata: (id) => (id === 'm' ? md : undefined), pausar: (_, sim) => (md.pausadaEm = sim ? 1000 : undefined) ?? null, max: 50 });
   rotasErros(r, async (e) => { erros.push(e); throw new Error('sem tabela'); });
-  rotasGrupos(r, (m) => fins[m]);
+  rotasGrupos(r, (m) => fins[m], undefined, (id) => (id === 'm' ? md : undefined));
   app.use(r.routes());
   srv = createServer(app.callback()).listen(0);
   await new Promise((ok) => srv.once('listening', ok));
@@ -60,4 +60,38 @@ it('placar da noite: soma vitória individual e de dupla uma vez só, mesmo ao t
   expect(await ver()).toEqual([2, [1, 1, 0, 1]]);
   await g(`/grupo/${lider.id}/limpar`, { token: lider.token });
   expect(await ver()).toEqual([2, [1, 1, 0, 1]]);
+});
+const chamaGrupo = async (c: string, q: Record<string, string> = {}, method = 'POST') => {
+  const r = await fetch(`${url}${c}?${new URLSearchParams(q)}`, { method });
+  return r.ok ? r.json() : r.status;
+};
+it('grupo: líder ausente passa a vez, e quem está fora não ocupa cadeira', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  const bia = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia' });
+  const caio = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Caio' });
+  const agora = Date.now();
+  const relogio = vi.spyOn(Date, 'now').mockReturnValue(agora + AUSENTE + 1);
+  try {
+    const x = await chamaGrupo(`/grupo/${ana.id}`, { token: bia.token }, 'GET');
+    expect(x.lider).toBe(bia.pid);
+    expect(x.membros.map((m: any) => m.aqui)).toEqual([false, true, false]);
+    expect(await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: ana.token, game: 'coup', match: 'z' })).toBe(403);
+    const y = await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: bia.token, game: 'coup', match: 'z', pids: `${bia.pid},${caio.pid}` });
+    expect(y.jogo).toMatchObject({ n: 2, pids: [bia.pid, caio.pid] });
+    expect(await chamaGrupo(`/grupo/${ana.id}/jogo`, { token: bia.token, game: 'coup', match: 'z', pids: '99' })).toBe(400);
+  } finally { relogio.mockRestore(); }
+});
+it('grupo: só o líder tira os outros da próxima partida', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  const bia = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia' });
+  expect(await chamaGrupo(`/grupo/${ana.id}/olhar`, { token: bia.token, pid: String(ana.pid), sim: '1' })).toBe(403);
+  expect((await chamaGrupo(`/grupo/${ana.id}/olhar`, { token: bia.token, sim: '1' })).membros[1].olha).toBe(true);
+  expect((await chamaGrupo(`/grupo/${ana.id}/olhar`, { token: ana.token, pid: String(bia.pid), sim: '0' })).membros[1].olha).toBe(false);
+});
+it('sala avulsa vira um grupo só, e só para quem estava nela', async () => {
+  const a = await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'abc' });
+  expect(a.id).toBeTruthy();
+  expect(await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'errada' })).toBe(403);
+  expect(await chamaGrupo('/sala/nada/grupo', { playerID: '0', credentials: 'abc' })).toBe(403);
+  expect((await chamaGrupo('/sala/m/grupo', {}, 'GET')).id).toBe(a.id);
 });

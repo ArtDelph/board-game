@@ -1,21 +1,38 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const API: string = import.meta.env.VITE_API_URL || `http://${location.hostname}:8000`;
 export interface GrupoEstado {
   id: string;
   lider: number;
   v: number;
-  membros: { pid: number; nome: string; vitorias?: number; votos?: string[] }[];
+  membros: { pid: number; nome: string; vitorias?: number; votos?: string[]; aqui?: boolean; olha?: boolean }[];
   /** Partidas terminadas pelo grupo nesta noite. */
   partidas?: number;
-  jogo: { game: string; match: string; tema: string; n: number } | null;
+  jogo: { game: string; match: string; tema: string; n: number; pids?: number[] } | null;
 }
 export interface Identidade { pid: number; token: string }
 
 export const lerId = (id: string): Identidade | null => {
   try { return JSON.parse(localStorage.getItem(`bg:grupo:${id}`) ?? 'null'); } catch { return null; }
 };
-export const salvarId = (id: string, i: Identidade) => localStorage.setItem(`bg:grupo:${id}`, JSON.stringify(i));
+export const salvarId = (id: string, i: Identidade) => {
+  localStorage.setItem(`bg:grupo:${id}`, JSON.stringify(i));
+  localStorage.setItem(ATIVO, id);
+};
+const ATIVO = 'bg:grupoAtivo';
+/** Grupo em que este aparelho está agora (o início mostra a volta para ele). */
+export const grupoAtivo = () => { const id = localStorage.getItem(ATIVO); return id && lerId(id) ? id : null; };
+export const esquecerGrupo = (id: string) => {
+  localStorage.removeItem(`bg:grupo:${id}`);
+  if (localStorage.getItem(ATIVO) === id) localStorage.removeItem(ATIVO);
+};
+
+/** Último nome usado neste aparelho: ninguém digita duas vezes. */
+export const lerNome = () => localStorage.getItem('bg:nome') ?? '';
+export const guardarNome = (n: string) => { try { localStorage.setItem('bg:nome', n); } catch { /* sem espaço */ } };
+
+/** Quem entra na próxima partida: está aqui e não pediu para só olhar. */
+export const quemJoga = (g: GrupoEstado) => g.membros.filter((m) => m.aqui !== false && !m.olha);
 
 /** Erro HTTP com status (5xx vira "HTTP status 5xx" para o comRetry reconhecer como transitorio). */
 export class ErroApi extends Error {
@@ -34,20 +51,49 @@ export async function chamar<T = unknown>(caminho: string, params: Record<string
 /** Texto do erro sem o prefixo "Error:". */
 export const textoErro = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error:\s*/, '');
 
-/** Consulta o grupo a cada 1,5s. `inexistente` = servidor respondeu 404 (grupo acabou ou servidor reiniciou). */
-export function useGrupo(id: string) {
-  const [g, setG] = useState<GrupoEstado | null>(null);
-  const [erro, setErro] = useState('');
-  const [inexistente, setInexistente] = useState(false);
-  useEffect(() => {
-    let vivo = true;
-    const buscar = () =>
-      chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET')
-        .then((x) => { if (vivo) { setG(x); setErro(''); setInexistente(false); } })
-        .catch((e) => { if (vivo) { setErro(textoErro(e)); setInexistente((e as ErroApi)?.status === 404); } });
-    buscar();
-    const t = setInterval(buscar, 1500);
-    return () => { vivo = false; clearInterval(t); };
-  }, [id]);
-  return { g, erro, inexistente };
+type Leitura = { g: GrupoEstado | null; erro: string; inexistente: boolean };
+const VAZIA: Leitura = { g: null, erro: '', inexistente: false };
+/** Uma consulta por grupo a cada 1,5s, dividida por todos os pedaços da tela que a usam (barra, voz, fim de jogo). */
+const fontes = new Map<string, { atual: Leitura; ouvintes: Set<() => void>; timer: number; buscar: () => Promise<void> }>();
+function fonte(id: string) {
+  let f = fontes.get(id);
+  if (f) return f;
+  let texto = '';
+  const nova = {
+    atual: VAZIA, ouvintes: new Set<() => void>(), timer: 0,
+    buscar: async () => {
+      const antes = nova.atual;
+      try {
+        const eu = lerId(id);
+        const g = await chamar<GrupoEstado>(`/grupo/${id}`, eu ? { token: eu.token } : {}, 'GET');
+        const t = JSON.stringify(g);
+        // Nada mudou: não redesenha a tela.
+        if (t === texto && !antes.erro && !antes.inexistente) return;
+        texto = t;
+        nova.atual = { g, erro: '', inexistente: false };
+      } catch (e) {
+        nova.atual = { ...antes, erro: textoErro(e), inexistente: (e as ErroApi)?.status === 404 };
+        if (antes.erro === nova.atual.erro && antes.inexistente === nova.atual.inexistente) return;
+      }
+      nova.ouvintes.forEach((o) => o());
+    },
+  };
+  f = nova;
+  fontes.set(id, f);
+  return f;
+}
+/** Consulta já, sem esperar o próximo ciclo (depois de uma ação minha). */
+export const atualizarGrupo = (id: string) => fontes.get(id)?.buscar();
+
+/** Estado do grupo. `inexistente` = servidor respondeu 404 (grupo acabou). */
+export function useGrupo(id: string): Leitura {
+  return useSyncExternalStore((ouvir) => {
+    const f = fonte(id);
+    f.ouvintes.add(ouvir);
+    if (f.ouvintes.size === 1) { void f.buscar(); f.timer = window.setInterval(f.buscar, 1500); }
+    return () => {
+      f.ouvintes.delete(ouvir);
+      if (!f.ouvintes.size) { clearInterval(f.timer); fontes.delete(id); }
+    };
+  }, () => fonte(id).atual, () => VAZIA);
 }

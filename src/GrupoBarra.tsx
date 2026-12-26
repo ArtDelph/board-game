@@ -1,22 +1,34 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lerId, useGrupo } from './grupoApi';
+import { irParaMesa, minhaCadeira } from './grupoJogo';
+import { importar } from './importar';
 import { navegar } from './nav';
-import { useEffect } from 'react';
-import { chamar, lerId, useGrupo } from './grupoApi';
 
-/** Barra na sala de jogo de um grupo: acompanha o lider e permite trocar de jogo juntos. */
+const TrocarJogo = lazy(() => importar(() => import('./EscolherJogo')).then((m) => ({ default: m.TrocarJogo })));
+
+/** Barra na mesa de um grupo: troca de jogo por cima da partida e leva todos direto para a mesa nova. */
 export function GrupoBarra({ id, match }: { id: string; match: string }) {
-  const { g } = useGrupo(id);
+  const { g, inexistente } = useGrupo(id);
   const eu = lerId(id);
-  const voltar = () => navegar(`?grupo=${id}`);
+  const [aberta, setAberta] = useState(false);
+  const indo = useRef(false);
   const saiu = !!g && g.jogo?.match !== match;
-  useEffect(() => { if (saiu) voltar(); }, [saiu]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (saiu) return null;
-  const lider = !!g && !!eu && g.lider === eu.pid;
+  useEffect(() => {
+    if (!saiu || !g || indo.current) return;
+    indo.current = true;
+    const paraGrupo = () => navegar(`?grupo=${id}`);
+    if (eu && minhaCadeira(g, eu) !== null) irParaMesa(g, eu).catch(paraGrupo).finally(() => { indo.current = false; });
+    else { indo.current = false; paraGrupo(); }
+  }, [saiu, g?.jogo?.match]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!g || !eu || inexistente || saiu) return null;
+  const lider = g.lider === eu.pid;
+  const pedidos = new Set(g.membros.flatMap((m) => m.votos ?? [])).size;
   return (
     <div className="grupo-barra">
-      <span>Grupo {id}{g ? ` · líder: ${g.membros.find((m) => m.pid === g.lider)?.nome ?? '?'}` : ''}</span>
-      {lider && eu && (
-        <button type="button" className="hp-btn" onClick={() => chamar(`/grupo/${id}/limpar`, { token: eu.token }).then(voltar)}>Trocar de jogo</button>
-      )}
+      <button type="button" className="hp-btn" onClick={() => setAberta(true)} title={lider ? 'Trocar de jogo com o grupo' : 'Pedir outro jogo ao líder'}>
+        {lider ? 'Trocar jogo' : 'Pedir jogo'}{lider && pedidos > 0 && <b aria-label={`${pedidos} pedidos`}>{pedidos}</b>}
+      </button>
+      {aberta && <Suspense fallback={null}><TrocarJogo g={g} eu={eu} aoFechar={() => setAberta(false)} /></Suspense>}
     </div>
   );
 }

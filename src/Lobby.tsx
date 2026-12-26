@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { catalogo as games } from '../games/metas';
 import { cabe, faixa } from '../games/types';
 import { Aparencia } from './Aparencia';
 import { chaveSala, lobby, semSala } from './assento';
 import { comRetry, msgErro } from './conexao';
 import { Conta, tokenConta } from './Conta';
-import { API, chamar, salvarId, textoErro, type Identidade } from './grupoApi';
+import { API, chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { Ficha } from './inicio/Ficha';
 import { MesaCadeiras } from './inicio/MesaCadeiras';
@@ -26,6 +26,26 @@ function ConvitesGrupo() {
       <a className="hp-btn hp-btn--azul" href={`?grupo=${c.grupo}`}>Entrar</a>
       <button type="button" className="hp-btn" onClick={() => { setFora([...fora, c.grupo]); conta(`/amigos/dispensar?grupo=${c.grupo}`, { post: true }).catch(() => {}); }}>Dispensar</button>
     </div>
+  );
+}
+
+/** Atalho de volta para o grupo em que este aparelho está. */
+function MeuGrupo({ id, aoSumir }: { id: string; aoSumir: () => void }) {
+  const [g, setG] = useState<GrupoEstado | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET').then((x) => { if (vivo) setG(x); })
+      .catch((e) => { if (vivo && (e as { status?: number })?.status === 404) { esquecerGrupo(id); aoSumir(); } });
+    return () => { vivo = false; };
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section className="hp-continuar" aria-labelledby="meu-grupo-tit">
+      <h2 id="meu-grupo-tit">Seu grupo</h2>
+      <ul><li>
+        <div><strong>{g?.jogo ? `Jogando ${nomeDe(g.jogo.game)}` : 'Escolhendo o jogo'}</strong><span>{g ? g.membros.map((m) => m.nome).join(', ') : 'Procurando o grupo…'}</span></div>
+        <button type="button" className="hp-btn hp-btn--vermelho" onClick={() => navegar(`?grupo=${id}`)}>Voltar ao grupo</button>
+      </li></ul>
+    </section>
   );
 }
 
@@ -66,7 +86,7 @@ function Continuar() {
 
 /** Grupo: todo mundo entra uma vez e troca de jogo junto. */
 function CriarGrupo() {
-  const [nome, setNome] = useState('');
+  const [nome, setNome] = useState(lerNome);
   const [nomeConta, setNomeConta] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,14 +103,15 @@ function CriarGrupo() {
     try {
       const r = await comRetry(() => chamar<Identidade & { id: string }>('/grupo/criar', { nome: nm }));
       salvarId(r.id, { pid: r.pid, token: r.token });
+      guardarNome(nm);
       navegar(`?grupo=${r.id}`);
     } catch (e) { setMsg(msgErro(e) || textoErro(e)); setBusy(false); }
   }
   return (
     <section id="grupo" className="hp-grupo" aria-labelledby="grupo-tit">
       <div>
-        <h2 id="grupo-tit">Vai ser uma noite de jogos?</h2>
-        <p>Crie um grupo: a turma entra uma vez só pelo link, a voz continua ligada e vocês trocam de jogo juntos.</p>
+        <h2 id="grupo-tit">Jogar com a turma</h2>
+        <p>Um link só para a noite toda: vocês trocam de jogo juntos, a voz continua ligada e o placar vai somando.</p>
       </div>
       <form onSubmit={(e) => { e.preventDefault(); criar(); }}>
         {!nomeConta && <label className="hp-campo"><span>Seu nome</span><input value={nome} maxLength={20} required autoComplete="nickname" placeholder="Como os amigos te chamam" onChange={(e) => setNome(e.target.value)} /></label>}
@@ -114,6 +135,7 @@ export function Lobby() {
   const [todos, setTodosSalvo] = useState(() => localStorage.getItem('bg:todos') === '1');
   const setTodos = (v: boolean) => { setTodosSalvo(v); try { localStorage.setItem('bg:todos', v ? '1' : ''); } catch { /* so nesta visita */ } };
   const [aberto, setAberto] = useState('');
+  const [meuGrupo, setMeuGrupo] = useState(grupoAtivo);
   const [roleta, setRoleta] = useState('');
   const { fav } = usePrefs();
   const giro = useRef(0);
@@ -130,6 +152,11 @@ export function Lobby() {
   // Buscar pelo nome procura em tudo: quem digita já sabe o que quer.
   const lista = ordenar(termo ? games.filter((g) => semAcento(g.meta.nome).includes(termo)) : todos ? doTipo : cabem);
   const fora = doTipo.length - cabem.length;
+  // Sem busca nem filtro, a lista vem dividida: favoritos primeiro, depois cada tipo.
+  const secoes = termo || tipo ? [{ id: 'lista', nome: '', itens: lista }] : [
+    { id: 'fav', nome: 'Seus favoritos', itens: lista.filter((g) => fav.includes(g.meta.id)) },
+    ...TIPOS.map((t) => ({ id: t.id as string, nome: t.nome, itens: lista.filter((g) => !fav.includes(g.meta.id) && SOBRE[g.meta.id]?.[0] === t.id) })),
+  ].filter((s) => s.itens.length);
 
   /** Sorteia entre os que cabem: passa alguns nomes na mesa, freando, e abre a ficha do escolhido. */
   function sortear() {
@@ -151,13 +178,14 @@ export function Lobby() {
     <div className="hp">
       <header className="hp-nav">
         <a className="hp-logo" href="#topo"><span className="hp-dot" aria-hidden />Mesa &amp; Amigos</a>
-        <nav aria-label="Seções"><a href="#jogos">Jogos</a><a href="#grupo">Grupo</a></nav>
+        <nav aria-label="Seções"><a href={meuGrupo ? `?grupo=${meuGrupo}` : '#grupo'}>Grupo</a><a href="#jogos">Jogos</a></nav>
         <Conta />
       </header>
 
       <ConvitesGrupo />
 
       <main id="topo">
+        {meuGrupo && <MeuGrupo id={meuGrupo} aoSumir={() => setMeuGrupo(null)} />}
         <Continuar />
         <section className="hp-hero">
           <div className="hp-hero__txt">
@@ -171,6 +199,8 @@ export function Lobby() {
           </div>
           <MesaCadeiras n={n} setN={setN} sorteando={!!roleta} centro={roleta || String(n)} detalhe={roleta ? 'e o jogo é…' : cabem.length === 1 ? '1 jogo cabe' : `${cabem.length} jogos cabem`} />
         </section>
+
+        {!meuGrupo && <CriarGrupo />}
 
         <section id="jogos" className="hp-sec" aria-labelledby="jogos-tit">
           <h2 id="jogos-tit">{termo ? 'Resultado da busca' : todos ? 'Todos os jogos' : <>Para <em>{pessoas}</em></>}</h2>
@@ -188,8 +218,10 @@ export function Lobby() {
             <input type="search" value={busca} aria-label="Buscar jogo pelo nome" placeholder="Buscar pelo nome" onChange={(e) => setBusca(e.target.value)} />
           </div>
           {lista.length === 0 && <p className="hp-msg" role="status">{termo ? `Nenhum jogo chamado “${busca.trim()}”. ` : `Nada deste tipo para ${pessoas}. `}<button type="button" className="hp-limpar" onClick={() => { setBusca(''); setTipo(''); }}>Limpar filtros</button></p>}
+          {secoes.map(({ nome: titulo, id: sec, itens }) => <Fragment key={sec}>
+          {titulo && <h3 className="hp-secao" data-tipo={sec}>{titulo} <small>{itens.length}</small></h3>}
           <ul className="hp-jogos">
-            {lista.map((g, i) => {
+            {itens.map((g, i) => {
               const m = g.meta, f = fav.includes(m.id), ok = cabe(m, n);
               return (
                 <li key={m.id} className="hp-jogo" data-tipo={SOBRE[m.id]?.[0]} data-fora={(!ok && !todos) || undefined} style={{ '--i': Math.min(i, 12) } as CSSProperties}>
@@ -203,10 +235,10 @@ export function Lobby() {
               );
             })}
           </ul>
+          </Fragment>)}
           {!termo && !todos && fora > 0 && <button type="button" className="hp-btn hp-mais" onClick={() => setTodos(true)}>{`Ver também ${fora === 1 ? 'o jogo' : `os ${fora} jogos`} para outro número`}</button>}
         </section>
 
-        <CriarGrupo />
       </main>
 
       <footer className="hp-rodape">

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
 import { tokenConta } from './Conta';
-import { API } from './grupoApi';
+import { API, guardarNome, lerNome } from './grupoApi';
 import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
@@ -59,7 +59,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   const [cred, setCred] = useState<Cred | null>(() => lerCred(game, matchID));
   const [match, setMatch] = useState<LobbyAPI.Match | null>(null);
   const [fase, setFase] = useState<Fase>('carregando');
-  const [nome, setNome] = useState('');
+  const [nome, setNome] = useState(lerNome);
   const [erro, setErro] = useState('');
   const [entrando, setEntrando] = useState(false);
   const Cliente = clientes[game];
@@ -110,6 +110,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
 
   /** Busca o estado atual antes de sentar; se o assento foi pego no meio, tenta o próximo livre uma vez. */
   async function entrar(nomeJogador: string) {
+    if (nomeJogador) guardarNome(nomeJogador);
     setEntrando(true); setErro('');
     try {
       for (let t = 0; t < 2; t++) {

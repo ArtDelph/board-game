@@ -11,6 +11,7 @@ import { CartasTurma, setupTurma, type Turma } from '../CartasTurma';
 import { CoupOpcoes, rotuloCoup, setupCoup, type Duq, type Emb, type Vars } from '../CoupOpcoes';
 import { lobby } from '../assento';
 import { comRetry, msgErro } from '../conexao';
+import { atualizarGrupo, chamar } from '../grupoApi';
 import { precarregar } from '../games/clientes';
 import { navegar } from '../nav';
 import { Ajuda } from '../salaUi';
@@ -45,16 +46,19 @@ const TEMAS = [
   { id: 'classico', nome: 'Clássico', sub: 'Ilustração vetorial' },
 ];
 
-/** Ficha do jogo escolhido: opções da sala e o botão de criar. Painel lateral no computador, folha de baixo no celular. */
 /** Campo vazio ou inválido vale o padrão; 0 é uma escolha ("sem limite"). */
 const numero = (v: unknown, padrao: number) => (String(v).trim() === '' || !Number.isFinite(Number(v)) ? padrao : Math.round(Number(v)));
 
-export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: number; aoFechar: () => void }) {
+/** Jogar com um grupo: as cadeiras já têm dono, na ordem de `pids`. */
+type ParaGrupo = { id: string; token: string; pids: number[] };
+/** Ficha do jogo escolhido: opções da sala e o botão de criar. Painel lateral no computador, folha de baixo no celular. */
+export function Ficha({ meta, pessoas, grupo, aoFechar }: { meta: GameMeta; pessoas: number; grupo?: ParaGrupo; aoFechar: () => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { dlg.current?.showModal(); precarregar(meta.id); }, [meta.id]);
 
   const id = meta.id;
-  const [n, setN] = useState(cabe(meta, pessoas) ? pessoas : meta.recommended[0]);
+  const [nLivre, setN] = useState(cabe(meta, pessoas) ? pessoas : meta.recommended[0]);
+  const n = grupo ? grupo.pids.length : nLivre;
   const [turma, setTurma] = useState<Turma>({ temas: false, fotos: false });
   const [tema, setTema] = useState('funbox');
   const [emb, setEmb] = useState<Emb>('');
@@ -112,6 +116,12 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
+      if (grupo) {
+        await chamar(`/grupo/${grupo.id}/jogo`, { token: grupo.token, game: id, match: matchID, tema, pids: grupo.pids.join() });
+        await atualizarGrupo(grupo.id); // a barra ou a página do grupo leva todos para a mesa
+        dlg.current?.close();
+        return;
+      }
       navegar(`?${new URLSearchParams({ game: id, match: matchID, tema })}`);
     } catch (e) { setMsg(msgErro(e)); setBusy(false); }
   }
@@ -126,7 +136,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
           <button type="button" className="ficha-x" aria-label="Fechar" onClick={() => dlg.current?.close()}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         </header>
         <div className="ficha-corpo">
-          <fieldset>
+          {!grupo && <fieldset>
             <legend>Jogadores <Ajuda dica="Quantas pessoas vão jogar. Cada uma entra pelo link da sala." /></legend>
             <div className="hp-linha">
               <div className="hp-passo" role="group" aria-label="Número de jogadores">
@@ -136,7 +146,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
               </div>
               <span className="hp-dica">{meta.numeros ? faixa(meta) : minJog === maxJog ? `sempre ${minJog}` : `de ${minJog} a ${maxJog}, melhor com ${meta.recommended[0] === meta.recommended[1] ? meta.recommended[0] : meta.recommended.join(' a ')}`}</span>
             </div>
-          </fieldset>
+          </fieldset>}
           {id === 'coup' && <fieldset>
             <legend>Tema das cartas <Ajuda dica="Só muda o visual das cartas; as regras são as mesmas." /></legend>
             <div className="hp-opcoes">
@@ -265,7 +275,7 @@ export function Ficha({ meta, pessoas, aoFechar }: { meta: GameMeta; pessoas: nu
           <p className={`hp-msg${msg ? ' is-erro' : ''}`} role="status" aria-live="polite">{msg}</p>
           <div className="ficha-acoes">
             <ComoJogar jogo={id} nome={meta.nome} className="hp-btn">Como jogar</ComoJogar>
-            <button type="submit" className="hp-btn hp-btn--vermelho" disabled={busy}>{busy ? 'Criando sala…' : 'Criar sala'}</button>
+            <button type="submit" className="hp-btn hp-btn--vermelho" disabled={busy}>{busy ? 'Criando sala…' : grupo ? 'Jogar com o grupo' : 'Criar sala'}</button>
           </div>
         </footer>
       </form>

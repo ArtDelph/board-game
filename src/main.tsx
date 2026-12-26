@@ -46,7 +46,7 @@ function App() {
       </TelaErro>
       {grupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
-      {(match || grupo) && <SairBtn grupo={match ? grupo : null} />}
+      {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
       {match && <CopiarLinkBtn />}
       {match && <ComoJogar jogo={q.get('game') ?? 'coup'} nome={games.find((g) => g.meta.id === (q.get('game') ?? 'coup'))?.meta.nome ?? ''} className="fs-btn ajuda-btn">?</ComoJogar>}
       <FullscreenBtn />

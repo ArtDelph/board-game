@@ -17,9 +17,9 @@ export const CAPAS: Record<string, string> = {
   'exploding-kittens': capaEk, ito: capaIto, ...CAPAS_NOVAS,
 };
 
-export type Tipo = 'blefe' | 'caos' | 'baralho' | 'tabuleiro';
+export type Tipo = 'festa' | 'blefe' | 'caos' | 'baralho' | 'tabuleiro';
 export const TIPOS: { id: Tipo; nome: string }[] = [
-  { id: 'blefe', nome: 'Blefe e festa' }, { id: 'caos', nome: 'Cartas malucas' }, { id: 'baralho', nome: 'Baralho' }, { id: 'tabuleiro', nome: 'Tabuleiro' },
+  { id: 'festa', nome: 'Festa' }, { id: 'blefe', nome: 'Blefe e dedução' }, { id: 'caos', nome: 'Cartas malucas' }, { id: 'baralho', nome: 'Baralho' }, { id: 'tabuleiro', nome: 'Tabuleiro' },
 ];
 
 /** Tipo e uma frase que diz como é jogar. */
@@ -28,12 +28,12 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   skull: ['blefe', 'Aposte quantas flores vira sem achar a caveira.'],
   loveletter: ['blefe', 'Uma carta na mão, uma jogada e muita dedução.'],
   saboteur: ['blefe', 'Cavem até o ouro. Alguém está sabotando.'],
-  dixit: ['blefe', 'Dê uma pista que só parte da mesa entenda.'],
-  ito: ['blefe', 'Ponham números secretos em ordem só conversando.'],
-  impostor: ['blefe', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
-  stop: ['blefe', 'Uma letra, várias categorias e a pressa de gritar Stop.'],
-  elo: ['blefe', 'Duas equipes: uma dica só para ligar várias palavras.'],
-  rabisco: ['blefe', 'Desenhe no susto e adivinhe antes dos outros.'],
+  dixit: ['festa', 'Dê uma pista que só parte da mesa entenda.'],
+  ito: ['festa', 'Ponham números secretos em ordem só conversando.'],
+  impostor: ['festa', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
+  stop: ['festa', 'Uma letra, várias categorias e a pressa de gritar Stop.'],
+  elo: ['festa', 'Duas equipes: uma dica só para ligar várias palavras.'],
+  rabisco: ['festa', 'Desenhe no susto e adivinhe antes dos outros.'],
   'exploding-kittens': ['caos', 'Compre cartas e torça para não explodir.'],
   unstable: ['caos', 'Versão da casa: modos próprios e pacotes em português.'],
   'unstable-oficial': ['caos', 'Cartas oficiais, com escolha de edição e expansões.'],
@@ -52,7 +52,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   escopa: ['baralho', 'Some 15 e limpe a mesa.'],
   fodinha: ['baralho', 'Acerte quantas vazas faz ou perca vidas.'],
   pife: ['baralho', 'Três jogos de três e a mão está batida.'],
-  detetive: ['tabuleiro', 'Quem foi, com o quê e onde? Investigue a mansão.'],
+  detetive: ['blefe', 'Quem foi, com o quê e onde? Investigue a mansão.'],
   xadrez: ['tabuleiro', 'O clássico, um contra um.'],
   dama: ['tabuleiro', 'Capture todas ou tranque o adversário.'],
   monumentos: ['tabuleiro', 'Escolha uma carta, passe a mão e erga a maior cidade em três eras.'],

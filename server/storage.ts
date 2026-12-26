@@ -9,6 +9,21 @@ export const PAUSA_MAX = 3 * 3600_000;
 const J = (v: unknown) => (v === undefined ? null : v);
 const logErr = (e: unknown) => console.error('[storage]', e);
 
+/** Os grupos moram na mesma tabela, com este "jogo" e id proprio: nao precisa de tabela nova. */
+const GRUPO = 'grupo';
+export const gruposSalvos = async (): Promise<any[]> =>
+  (await lista(sb.from('partida_estado').select('state').eq('jogo', GRUPO).gt('atualizado', Date.now() - 6 * 3600_000))).map((r: any) => r.state);
+/** Grava em fila, por grupo: a ultima versao sempre vence. */
+const filas = new Map<string, Promise<unknown>>();
+export function guardarGrupo(id: string, g: unknown) {
+  const linha = g && { match_id: `grupo:${id}`, jogo: GRUPO, state: structuredClone(g), atualizado: Date.now() };
+  const p = (filas.get(id) ?? Promise.resolve())
+    .then(() => ok<unknown>(linha ? sb.from('partida_estado').upsert(linha) : sb.from('partida_estado').delete().eq('match_id', `grupo:${id}`)))
+    .catch(logErr)
+    .then(() => { if (filas.get(id) === p) filas.delete(id); });
+  filas.set(id, p);
+}
+
 /** Mapas em memoria + espelho no Supabase, gravado em segundo plano: salas sobrevivem a reinicio; grava historico ao fim da partida. */
 export class PgStorage extends Sync {
   private state = new Map<string, State>();
@@ -19,7 +34,7 @@ export class PgStorage extends Sync {
   private ultimo = new Map<string, number>();
   /** Carrega as salas salvas; chamar (await) antes de subir o servidor. */
   async carregar() {
-    for (const r of await lista(sb.from('partida_estado').select('*'))) {
+    for (const r of await lista(sb.from('partida_estado').select('*').neq('jogo', GRUPO))) {
       if (r.state) this.state.set(r.match_id, r.state);
       if (r.initial) this.initial.set(r.match_id, r.initial);
       if (r.metadata) this.metadata.set(r.match_id, r.metadata);

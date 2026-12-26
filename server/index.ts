@@ -1,10 +1,10 @@
 import { Server, Origins, SocketIO } from 'boardgame.io/server';
 import { jogosServidor } from './jogos';
-import { rotasGrupos } from './grupos';
+import { reporGrupos, rotasGrupos } from './grupos';
 import { rotasVoz } from './voz';
 import { rotasContas, usuarioDe } from './contas';
 import { Entrega } from './entrega';
-import { PgStorage, PAUSA_MAX } from './storage';
+import { gruposSalvos, guardarGrupo, PgStorage, PAUSA_MAX } from './storage';
 import { iniciarDb, ok, sb } from './db';
 import { rotasPausa } from './pausa';
 import { rotasErros } from './erros';
@@ -18,6 +18,7 @@ const storage = new PgStorage();
 try {
   await iniciarDb();
   await storage.carregar();
+  reporGrupos(await gruposSalvos());
   const limpa = () => { const n = storage.limpar(); if (n) console.log(`[limpeza] ${n} sala(s) abandonada(s) removida(s)`); };
   // SEM_LIMPEZA=1 no servidor local: ele divide o banco com o site no ar e apagaria salas de quem esta jogando.
   if (process.env.SEM_LIMPEZA !== '1') { limpa(); setInterval(limpa, 5 * 60_000).unref(); }
@@ -46,7 +47,8 @@ rotasPausa(server.router, {
   max: PAUSA_MAX,
 });
 rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
-rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover);
+rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
+  (id) => (server.db as any).fetch(id, { metadata: true }).metadata);
 rotasVoz(server.router);
 rotasContas(server.router);
 rotasAmigos(server.router);

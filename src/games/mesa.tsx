@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { importar } from '../importar';
 import { catalogo } from '../../games/metas';
 import { lerCred, lobby, sentar } from '../assento';
 import { comRetry, msgErro } from '../conexao';
-import { chamar, lerId, useGrupo } from '../grupoApi';
+import { atualizarGrupo, chamar, lerId, salvarId, useGrupo, type Identidade } from '../grupoApi';
 import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
@@ -110,6 +111,8 @@ export function SalaDeEspera({ jogadores, jogo, match, eu }: { jogadores: Jogado
   );
 }
 
+const TrocarJogo = lazy(() => importar(() => import('../EscolherJogo')).then((m) => ({ default: m.TrocarJogo })));
+
 const Fechar = ({ onClick }: { onClick: () => void }) => (
   <button type="button" className="fim-x" aria-label="Fechar aviso" onClick={onClick}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
 );
@@ -126,10 +129,12 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
   const [la, setLa] = useState<string[]>([]);
+  const [grupo, setGrupo] = useState<{ id: string | null; nomes: string[] }>({ id: null, nomes: [] });
   useEffect(() => {
     let vivo = true;
     const ler = async () => {
       if (document.visibilityState === 'hidden') return;
+      chamar<typeof grupo>(`/sala/${match}/grupo`, {}, 'GET').then((x) => { if (vivo) setGrupo(x); }).catch(() => {});
       try {
         const prox = ((await lobby.getMatch(jogo, match)) as { nextMatchID?: string }).nextMatchID;
         if (!prox) return;
@@ -152,10 +157,26 @@ export function Revanche({ jogo, match, eu, jogadores }: { jogo: string; match: 
       navegar(`?${new URLSearchParams({ game: jogo, match: prox, ...(tema ? { tema } : {}) })}`);
     } catch (e) { setErro(msgErro(e)); setBusy(false); }
   }
+  /** Vira grupo com quem estava na mesa: escolhem outro jogo sem mandar link de novo. */
+  async function outroJogo() {
+    setBusy(true); setErro('');
+    try {
+      const c = lerCred(jogo, match);
+      if (!c) throw new Error('Não achei seu lugar nesta sala. Crie um grupo no início.');
+      let gid = (await chamar<typeof grupo>(`/sala/${match}/grupo`, {}, 'GET')).id;
+      if (!gid || !lerId(gid)) {
+        const r = await comRetry(() => chamar<Identidade & { id: string }>(`/sala/${match}/grupo`, { ...c }));
+        gid = r.id;
+        salvarId(gid, { pid: r.pid, token: r.token });
+      }
+      navegar(`?grupo=${gid}`);
+    } catch (e) { setErro(msgErro(e)); setBusy(false); }
+  }
   return (
     <div className="fim" role="status">
-      <span>{la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
+      <span>{grupo.id ? `${grupo.nomes.join(', ')} ${grupo.nomes.length === 1 ? 'foi' : 'foram'} escolher outro jogo` : la.length ? `${la.join(', ')} já ${la.length === 1 ? 'está' : 'estão'} na revanche` : 'Mais uma?'}</span>
       <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={ir}>{busy ? 'Abrindo…' : la.length ? 'Entrar' : 'Revanche'}</button>
+      <button type="button" className={`ui-btn${grupo.id ? ' ui-btn--primario' : ''}`} disabled={busy} onClick={outroJogo}>{grupo.id ? 'Ir junto' : 'Outro jogo'}</button>
       <Fechar onClick={() => setFechado(true)} />
       {erro && <span className="fim-erro" role="alert">{erro}</span>}
     </div>
@@ -168,18 +189,25 @@ export function FimDeJogo({ id, jogo, match, eu: assento, n }: { id: string; jog
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState('');
   const eu = lerId(id);
+  const [trocar, setTrocar] = useState(false);
   if (!g || !eu) return null;
-  if (g.lider !== eu.pid) return <div className="fim" role="status"><span>{g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} escolhe o que vem agora…</span></div>;
+  const janela = trocar && <Suspense fallback={null}><TrocarJogo g={g} eu={eu} aoFechar={() => setTrocar(false)} /></Suspense>;
+  if (g.lider !== eu.pid) return (
+    <div className="fim" role="status"><span>{g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} escolhe o que vem agora…</span>
+      <button type="button" className="ui-btn" onClick={() => setTrocar(true)}>Pedir um jogo</button>{janela}</div>
+  );
   const fazer = async (f: () => Promise<unknown>) => { setBusy(true); setErro(''); try { await f(); } catch (e) { setErro(msgErro(e)); setBusy(false); } };
-  // So oferece revanche se o grupo ainda tem o mesmo tamanho da partida.
-  const mesma = g.membros.length === n && catalogo.some((c) => c.meta.id === jogo);
+  // Revanche: as mesmas pessoas, nas mesmas cadeiras.
+  const pids = g.jogo?.pids ?? g.membros.map((m) => m.pid);
+  const mesma = pids.length === n && pids.every((p) => g.membros.some((m) => m.pid === p)) && catalogo.some((c) => c.meta.id === jogo);
   return (
     <div className="fim" role="status">
       {mesma && <button type="button" className="ui-btn ui-btn--primario" disabled={busy} onClick={() => fazer(async () => {
         const prox = await proximaSala(jogo, match, assento);
-        await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: jogo, match: prox, tema: new URLSearchParams(location.search).get('tema') ?? '' });
+        await chamar(`/grupo/${id}/jogo`, { token: eu.token, game: jogo, match: prox, tema: new URLSearchParams(location.search).get('tema') ?? '', pids: pids.join() });
+        await atualizarGrupo(id);
       })}>Revanche</button>}
-      <button type="button" className="ui-btn" disabled={busy} onClick={() => fazer(async () => { await chamar(`/grupo/${id}/limpar`, { token: eu.token }); navegar(`?grupo=${id}`); })}>Trocar de jogo</button>
+      <button type="button" className="ui-btn" disabled={busy} onClick={() => setTrocar(true)}>Trocar de jogo</button>{janela}
       {erro && <span className="fim-erro" role="alert">{erro}</span>}
     </div>
   );
