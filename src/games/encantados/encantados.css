@@ -5,6 +5,7 @@
 .en-bichos li[data-fora] { opacity: .5; }
 .en-bichos li > div { min-width: 0; display: grid; gap: 2px; font-size: .75rem; overflow-wrap: anywhere; }
 .en-bichos strong { font-size: .9rem; }
+.en-bichos small { font-size: .7rem; }
 .en-bichos summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .en-bichos p { margin: 0 0 4px; }
 .en-bicho { flex: none; width: 40px; height: 40px; }
