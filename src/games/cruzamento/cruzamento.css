@@ -40,7 +40,7 @@
 }
 @media (min-width: 900px), (orientation: landscape) and (min-width: 640px) {
   .fs-mesa > .cz-palco { grid-template: "quadro quem" auto "quadro acoes" minmax(0, 1fr) / minmax(0, 1fr) clamp(240px, 22vw, 340px); gap: 8px 16px; }
-  .cz-quem .fs-assentos { flex-direction: column; align-items: stretch; gap: 6px; }
+  .cz-quem .fs-assentos { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
   .cz-acoes { justify-content: flex-start; min-height: 0; overflow-y: auto; }
   .cz-acoes > * { flex: none; }
 }
