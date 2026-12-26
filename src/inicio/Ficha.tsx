@@ -35,6 +35,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   mochilao: [{ k: 'rodadas', nome: 'Rodadas', padrao: 20, num: [5, 60, 5] }],
   impostor: [{ k: 'modo', nome: 'O impostor recebe', padrao: 'dica', sel: [['dica', 'Só uma dica (a categoria)'], ['palavra', 'Outra palavra parecida']] }, { k: 'rodadas', nome: 'Rodadas', padrao: 5, num: [1, 20, 1] }, { k: 'voltas', nome: 'Dicas por pessoa', padrao: 2, num: [1, 3, 1] }, { k: 'impostores', nome: 'Impostores (sempre minoria)', padrao: 1, num: [1, 3, 1] }],
   ultima: [{ k: 'modo', nome: 'Modo', padrao: 'normal', sel: [['normal', 'Normal'], ['semdo', 'Sem dó']] }, { k: 'acumular', nome: 'Acumular +2 (modo normal)', padrao: 'nao', sel: [['nao', 'Não'], ['sim', 'Sim']] }, { k: 'maos', nome: 'Mãos', padrao: 1, num: [1, 10, 1] }],
+  fileira: [{ k: 'times', nome: 'Times (6 ou 12 pessoas)', padrao: '2', sel: [['2', '2 times'], ['3', '3 times']] }],
   quintal: [{ k: 'meta', nome: 'Pontos para vencer (0 = pelo número de jogadores)', padrao: 0, num: [0, 80, 5] }],
   duvido: [{ k: 'patos', nome: 'Patos para acabar', padrao: 3, num: [2, 10, 1] }, { k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 0, num: [0, 120, 5] }],
   balaio: [{ k: 'meta', nome: 'Meta de frutas', padrao: 40, num: [20, 100, 5] }],

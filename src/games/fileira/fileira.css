@@ -1,0 +1,24 @@
+/* O tabuleiro rola dentro da própria caixa quando ampliado; nada é posicionado por cima de outro item da mesa. */
+.fi-rolagem { width: 100%; max-width: 640px; overflow: auto; overscroll-behavior: contain; max-height: 75dvh; }
+.fi-tabuleiro { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 2px; width: min(100%, 620px); margin: 0 auto; padding: 4px; box-sizing: border-box; background: #1b2250; border-radius: 10px; }
+.fi-tabuleiro[data-zoom] { width: 620px; }
+.fi-casa { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 5 / 6; padding: 0; border: 0; border-radius: 4px; background: #fffdf7; color: #1b2250; font: 700 clamp(10px, 2.6vw, 17px)/1 'Fraunces', Georgia, serif; cursor: default; }
+.fi-casa i { font-style: normal; font-size: 1.15em; }
+.fi-casa[data-naipe='heart'], .fi-casa[data-naipe='diamond'] { color: #d8432a; }
+.fi-casa:not([data-naipe]) { background: #f2b632; }
+.fi-casa[data-alvo] { background: #ffe08a; box-shadow: inset 0 0 0 2px #1b2250; cursor: pointer; }
+.fi-casa[data-ultima] { outline: 2px solid #f2b632; }
+.fi-ficha { position: absolute; top: 50%; left: 50%; width: 76%; aspect-ratio: 1; margin: -38% 0 0 -38%; box-sizing: border-box; border: 2px solid #fffdf7; box-shadow: 0 1px 3px #0007; opacity: 1; pointer-events: none; }
+/* Cor e forma, para não depender só da cor. */
+.fi-ficha[data-time='0'] { background: #d8432ae6; border-radius: 50%; }
+.fi-ficha[data-time='1'] { background: #2b4bb5e6; border-radius: 22%; }
+.fi-ficha[data-time='2'] { background: #f2b632e6; clip-path: polygon(50% 0, 100% 100%, 0 100%); border: 0; }
+.fi-ficha[data-fechada] { border: 3px solid #1b2250; }
+.fi-ficha[data-time='2'][data-fechada] { border: 0; filter: brightness(.75); }
+.fi-mao { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; max-width: 620px; padding-top: 6px; }
+.fi-carta { width: clamp(44px, 12vw, 72px); padding: 0; border: 3px solid transparent; border-radius: 9px; background: none; cursor: pointer; }
+.fi-carta[aria-pressed='true'] { border-color: #d8432a; transform: translateY(-5px); }
+.fi-carta[data-morta] img { filter: grayscale(.7) brightness(.8); }
+.fi-carta img { display: block; }
+.fi-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 40px; }
+.fi-btn { padding: 8px 16px; border: 2px solid #1b2250; border-radius: 999px; background: #fffdf7; color: #1b2250; font: 700 .95rem 'DM Sans', system-ui, sans-serif; cursor: pointer; }

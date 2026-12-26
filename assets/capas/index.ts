@@ -27,6 +27,7 @@ import quintal from './quintal.svg';
 import ultima from './ultima.svg';
 import grampo from './grampo.svg';
 import quemsera from './quemsera.svg';
+import fileira from './fileira.svg';
 import elo from './elo.svg';
 import rabisco from './rabisco.svg';
 
@@ -59,6 +60,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   ultima,
   grampo,
   quemsera,
+  fileira,
   elo,
   rabisco,
 };

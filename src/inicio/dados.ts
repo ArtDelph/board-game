@@ -32,6 +32,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   ito: ['festa', 'Ponham números secretos em ordem só conversando.'],
   impostor: ['festa', 'Todos sabem a palavra, menos um. Quem está fingindo?'],
   duvido: ['festa', 'Palpites que só sobem, até alguém duvidar.'],
+  fileira: ['baralho', 'Jogue a carta, ponha a ficha e faça cinco em linha.'],
   ultima: ['baralho', 'Livre-se das cartas e avise quando sobrar uma. Tem o modo Sem dó.'],
   quintal: ['baralho', 'Duplas e coleções de quintal: pare agora ou arrisque uma última chance.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],
