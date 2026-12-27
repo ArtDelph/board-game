@@ -1,5 +1,13 @@
 import { NOME_COR, NOME_REC, SIMBOLOS, carta, maravilha, type Carta, type Maravilha, type Rec } from '../../../games/duelo/cartas';
 
+const imagens = import.meta.glob('../../../assets/duelo/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export function Arte({ id, maravilha: eMaravilha = false }: { id: string; maravilha?: boolean }) {
+  const arquivo = eMaravilha ? `maravilha-${id}` : id;
+  const src = imagens[`../../../assets/duelo/${arquivo}.webp`];
+  return src ? <img className="du-arte" src={src} alt="" loading="lazy" /> : null;
+}
+
 /** Recurso: forma e letra, para não depender só da cor. */
 export const Rec_ = ({ r }: { r: string }) => <i className="du-rec" data-r={r} title={NOME_REC[r as Rec]} aria-label={NOME_REC[r as Rec]}>{r === 'S' ? 'Se' : r === 'T' ? 'Ti' : r === 'M' ? 'Ma' : r === 'P' ? 'Pe' : 'Ba'}</i>;
 export const Recs = ({ u }: { u: string }) => <>{[...u].map((r, i) => <Rec_ key={i} r={r} />)}</>;
@@ -40,6 +48,7 @@ export function Face({ id }: { id: string }) {
       <span className="du-nome">{c.nome}</span>
       <Custo x={c} />
       <Efeito x={c} />
+      <Arte id={id} />
     </>
   );
 }

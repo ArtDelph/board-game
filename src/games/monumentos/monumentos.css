@@ -60,6 +60,11 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-minha{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.3fr);gap:10px 14px;align-items:center;border-top:8px solid var(--cid)}
 .mnt-minha>.mnt-feitas{grid-column:1/-1}
 .mnt-des{display:block;width:100%}
+.mnt-arte{object-fit:cover;object-position:center}
+.mnt-monumento{min-width:0}
+.mnt-monumento-arte{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.mnt-monumento-etapas{display:block;width:100%;height:auto}
+.mnt-monumento-arte + .mnt-monumento-etapas{width:55%;margin:2px auto 0}
 .mnt-cid{display:grid;gap:4px}
 .mnt-cid>strong{font:800 1.15rem/1.1 'Fraunces',serif}
 .mnt-etapas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}

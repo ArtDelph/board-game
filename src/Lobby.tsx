@@ -5,7 +5,7 @@ import { Aparencia } from './Aparencia';
 import { chaveSala, lobby, semSala } from './assento';
 import { comRetry, msgErro } from './conexao';
 import { Conta, useEu } from './Conta';
-import { chamar, esquecerGrupo, grupoAtivo, guardarNome, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
+import { chamar, esquecerGrupo, grupoAtivo, guardarNome, lerId, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
 import { importar } from './importar';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { casaBusca, semAcento } from './inicio/busca';
@@ -52,12 +52,20 @@ function MeuGrupo({ id, aoSumir }: { id: string; aoSumir: () => void }) {
       .catch((e) => { if (vivo && (e as { status?: number })?.status === 404) { esquecerGrupo(id); aoSumir(); } });
     return () => { vivo = false; };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function sair() {
+    if (!window.confirm('Sair do grupo?')) return;
+    const eu = lerId(id);
+    if (eu) await chamar(`/grupo/${id}/sair`, { token: eu.token }).catch(() => {});
+    esquecerGrupo(id);
+    aoSumir();
+  }
   return (
     <section className="hp-continuar" aria-labelledby="meu-grupo-tit">
       <h2 id="meu-grupo-tit">Seu grupo</h2>
       <ul><li>
         <div><strong>{g?.jogo ? `Jogando ${nomeDe(g.jogo.game)}` : 'Escolhendo o jogo'}</strong><span>{g ? g.membros.map((m) => m.nome).join(', ') : 'Procurando o grupo…'}</span></div>
         <button type="button" className="hp-btn hp-btn--vermelho" onClick={() => navegar(`?grupo=${id}`)}>Voltar ao grupo</button>
+        <button type="button" className="hp-btn" onClick={sair}>Sair do grupo</button>
       </li></ul>
     </section>
   );

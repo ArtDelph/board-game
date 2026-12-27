@@ -1,6 +1,17 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { CIDADES, NOME_REC, type Carta, type Efeito, type Rec, type Tipo } from '../../../games/monumentos/cartas';
+
+const ARTES = import.meta.glob<string>('../../../assets/monumentos/*.webp', { eager: true, query: '?url', import: 'default' });
+const arte = (id: string) => ARTES[`../../../assets/monumentos/${id}.webp`];
+const CIDADES_ARTE = ['cidade-porto-ambar', 'cidade-serra-do-sino', 'cidade-vila-das-mares', 'cidade-campo-dos-ventos', 'cidade-fornalha', 'cidade-lagoa-clara', 'cidade-alto-das-estrelas'];
+
+function Ilustracao({ id, className }: { id: string; className: string }) {
+  const [falhou, setFalhou] = useState(false);
+  const src = arte(id);
+  if (!src || falhou) return null;
+  return <img className={className} src={src} alt="" loading="lazy" onError={() => setFalhou(true)} />;
+}
 
 export const COR_TIPO: Record<Tipo, string> = { materia: '#cdb79a', cultura: '#f4b8a8', comercio: '#f7dc7a', guarda: '#e2725e', saber: '#bfd6f2', festa: '#b9d6bd' };
 
@@ -65,11 +76,19 @@ const Cena = ({ tipo }: { tipo: Tipo }) => <svg className="mnt-cena" viewBox="0 
 export const Rosto = ({ c }: { c: Carta }) => (
   <>
     <span className="mnt-faixa" style={{ background: COR_TIPO[c.tipo] }}><Icone n={c.tipo} /><span className="mnt-custo">{c.moedas > 0 && <><b>{c.moedas}</b><Icone n="moeda" /></>}<Recursos u={c.custo} />{!c.custo && !c.moedas && <b>grátis</b>}</span></span>
-    <Cena tipo={c.tipo} />
+    <ArteCarta c={c} />
     <Simbolos e={c.ef} />
     <strong>{c.nome}</strong>
   </>
 );
+
+function ArteCarta({ c }: { c: Carta }) {
+  const [falhou, setFalhou] = useState(false);
+  const src = arte(c.id);
+  return src && !falhou
+    ? <img className="mnt-cena mnt-arte" src={src} alt="" loading="lazy" onError={() => setFalhou(true)} />
+    : <Cena tipo={c.tipo} />;
+}
 
 /** Tres camadas de cada monumento, de baixo para cima, em 120x100. */
 const PARTES: ReactNode[][] = [
@@ -83,11 +102,14 @@ const PARTES: ReactNode[][] = [
 ];
 export function Monumento({ cidade, etapas }: { cidade: number; etapas: number }) {
   return (
-    <svg className="mnt-des" viewBox="0 0 120 100" fill="none" stroke="#1b2250" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round" role="img" aria-label={`${CIDADES[cidade].monumento}: ${etapas} de 3 etapas`}>
+    <div className="mnt-des mnt-monumento">
+    <Ilustracao id={CIDADES_ARTE[cidade]} className="mnt-monumento-arte" />
+    <svg className="mnt-monumento-etapas" viewBox="0 0 120 100" fill="none" stroke="#1b2250" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round" role="img" aria-label={`${CIDADES[cidade].monumento}: ${etapas} de 3 etapas`}>
       <path d="M2 94H118" />
       {PARTES[cidade].map((x, i) => (i < etapas
         ? <motion.g key={`${i}s`} initial={{ y: -26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>{x}</motion.g>
         : <g key={i} opacity=".16" strokeDasharray="4 5">{x}</g>))}
     </svg>
+    </div>
   );
 }

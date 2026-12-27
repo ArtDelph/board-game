@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { NOME_COR, SIMBOLOS, carta, descoberta, maravilha, type Cor } from '../../../games/duelo/cartas';
 import { CAPITAL, custoCarta, custoMaravilha, livre, opcoesPendentes, placar, rival, simbolos, valorDescarte, type DueloState } from '../../../games/duelo/game';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
-import { Custo, Efeito, Face, Moeda, Recs } from './Pecas';
+import { Arte, Custo, Efeito, Face, Moeda, Recs } from './Pecas';
 import './duelo.css';
 
 const CORES: Cor[] = ['marrom', 'cinza', 'amarela', 'vermelha', 'verde', 'azul', 'roxa'];
@@ -27,6 +27,7 @@ function Cidade({ G, p, nome, vez }: { G: DueloState; p: string; nome: string; v
         <ul className="du-maravilhas">
           {j.maravilhas.map((m) => (
             <li key={m.id} data-feita={m.feita || undefined}>
+              <Arte id={m.id} maravilha />
               <b>{m.feita ? '✓ ' : ''}{maravilha[m.id].nome}</b>
               {!m.feita && <Custo x={maravilha[m.id]} />}
               <Efeito x={maravilha[m.id]} />
@@ -74,7 +75,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
   const filas = G.mesa.length ? Math.max(...G.mesa.map((x) => x.fila)) + 1 : 0;
 
   return (
-    <Mesa titulo="7 Wonders Duel" status={status} extra={G.fase === 'sorteio' ? 'Sorteio das maravilhas' : `Era ${ERA[G.era]}${G.ultima ? ` · ${nome(G.ultima.p)} ${G.ultima.texto}` : ''}`}>
+    <Mesa titulo="Monumentos: Duelo" status={status} extra={G.fase === 'sorteio' ? 'Sorteio das maravilhas' : `Era ${ERA[G.era]}${G.ultima ? ` · ${nome(G.ultima.p)} ${G.ultima.texto}` : ''}`}>
       <div className="du-militar" role="img" aria-label={`Confronto: peão na posição ${G.militar} de ${CAPITAL}`}>
         <span>{nome(meu)}</span>
         <ol>
@@ -92,12 +93,12 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
         <section className="du-painel" aria-label="Maravilhas à escolha">
           {G.oferta.map((id) => (
             <button key={id} type="button" className="du-opcao" disabled={!minha} onClick={() => moves.escolherMaravilha(id)}>
-              <b>{maravilha[id].nome}</b><Custo x={maravilha[id]} /><Efeito x={maravilha[id]} />
+              <Arte id={id} maravilha /><b>{maravilha[id].nome}</b><Custo x={maravilha[id]} /><Efeito x={maravilha[id]} />
             </button>
           ))}
         </section>
       ) : !fim && (
-        <div className="du-piramide" style={{ ['--filas' as string]: filas }} aria-label="Cartas da era">
+        <div className="du-piramide-rolagem"><div className="du-piramide" style={{ ['--filas' as string]: filas }} aria-label="Cartas da era">
           {G.mesa.map((x, i) => x.tirada ? null : (
             <motion.button key={`${G.era}-${i}`} type="button" className="du-carta" style={{ gridRow: x.fila + 1, gridColumn: `${x.col} / span 2`, zIndex: x.fila }}
               initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
@@ -107,7 +108,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
               {x.id ? <Face id={x.id} /> : <span className="du-costas">{ERA[G.era]}</span>}
             </motion.button>
           ))}
-        </div>
+        </div></div>
       )}
 
       <div className="du-acoes" aria-live="polite">

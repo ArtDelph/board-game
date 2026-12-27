@@ -23,7 +23,7 @@
 [data-cor='marrom'] { --cor: #dcc0a0; } [data-cor='cinza'] { --cor: #d5d9e6; } [data-cor='vermelha'] { --cor: #f1a597; } [data-cor='azul'] { --cor: #bfd6f2; }
 [data-cor='verde'] { --cor: #c9e2c0; } [data-cor='amarela'] { --cor: #ffe08a; } [data-cor='roxa'] { --cor: #e0cbea; }
 /* Pirâmide: 12 meias-colunas; cada carta ocupa 2. */
-.du-piramide { --alt: clamp(68px, 11vh, 98px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: calc(var(--alt) * .8); width: min(640px, 100%); padding-bottom: calc(var(--alt) * .2); }
+.du-piramide { --alt: clamp(170px, 23vh, 210px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: calc(var(--alt) * .8); width: 720px; padding-bottom: calc(var(--alt) * .2); }
 .du-carta { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; height: var(--alt); margin: 0 1px; padding: 3px 1px; box-sizing: border-box; min-width: 0; overflow: hidden; border: 2px solid #1b2250; border-radius: 7px; background: var(--cor, #fffdf7); color: #1b2250; font: 600 clamp(.56rem, 2.3vw, .74rem)/1.05 'DM Sans', system-ui, sans-serif; box-shadow: 0 -2px 4px #1b225033; }
 .du-carta { cursor: pointer; }
 .du-carta:disabled { color: #1b2250; cursor: default; }
@@ -31,7 +31,7 @@
 .du-carta[data-sel] { border-color: #d8432a; outline: 2px solid #d8432a; }
 .du-carta[data-virada] { background: #1b2250; color: #f2b632; justify-content: center; }
 .du-costas { font: 800 1.3rem 'Fraunces', Georgia, serif; }
-.du-nome { max-width: 100%; max-height: 2.1em; overflow: hidden; text-align: center; overflow-wrap: anywhere; }
+.du-nome { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
 .du-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: min(760px, 100%); min-height: 44px; text-align: center; }
 .du-acoes p { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .du-btn, .du-opcao { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 2px solid #1b2250; background: #fffdf7; color: #1b2250; box-shadow: 0 3px 0 #1b2250; cursor: pointer; font: 700 .88rem 'DM Sans', system-ui, sans-serif; }
@@ -48,3 +48,11 @@
 /* Fim: a base cresce para a faixa de revanche (.fim) não cobrir a mesa. */
 :root:has(.fim) .fs-mesa:has(.du-militar) { border-bottom-width: 140px; }
 @media (max-width: 480px) { :root:has(.fim) .fs-mesa:has(.du-militar) { border-bottom-width: 194px; } }
+
+/* Arte abaixo dos dados da carta. */
+.du-arte { display: block; width: 100%; height: 64px; object-fit: cover; min-width: 0; }
+.du-carta .du-arte { flex: 1 1 35px; min-height: 35px; margin-top: 2px; }
+.du-maravilhas .du-arte { width: 90px; height: 48px; }
+.du-opcao .du-arte { height: 80px; border-radius: 6px; }
+
+.du-piramide-rolagem { width: min(760px, 100%); overflow-x: auto; }
