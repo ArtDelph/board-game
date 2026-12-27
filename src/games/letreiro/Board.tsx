@@ -59,7 +59,7 @@ export function LetreiroBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
   const u = G.ultima;
 
   return (
-    <Mesa titulo="Letreiro" status={status} extra={`${G.restam} ${G.restam === 1 ? 'peça' : 'peças'} no saco`}>
+    <Mesa titulo="Scrabble" status={status} extra={`${G.restam} ${G.restam === 1 ? 'peça' : 'peças'} no saco`}>
       <Assentos ids={ctx.playOrder} nome={nome} eu={eu} pontos={G.pontos} vez={fim ? null : ctx.currentPlayer} marca={(p) => (G.naMao[p] < NA_MAO ? `${G.naMao[p]} na mão` : null)} />
       {fim && <Placar pontos={G.pontos} nome={nome} />}
       <p className="lt-ultima" role="status">

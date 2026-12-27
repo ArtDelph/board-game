@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "servidor", "runtimeExecutable": "node", "runtimeArgs": ["-e", "process.env.SEM_LIMPEZA='1';process.env.ALLOWED_ORIGINS='http://192.168.1.20:5173';require('child_process').spawn('npm run server',{shell:true,stdio:'inherit'})"], "port": 8000 },
+    { "name": "site", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--", "--host"], "port": 5173 }
+  ]
+}

@@ -83,7 +83,7 @@ export function LadrilheiroBoard({ G, ctx, moves, playerID: eu, matchData }: Boa
   const r = G.relatorio;
 
   return (
-    <Mesa titulo="Ladrilheiro" status={status} extra={`Rodada ${G.rodada}`}>
+    <Mesa titulo="Azul" status={status} extra={`Rodada ${G.rodada}`}>
       <ul className="lq-outros" aria-label="Adversários">
         {outros.map((p) => (
           <li key={p} data-assento={p} data-vez={(!fim && p === ctx.currentPlayer) || undefined}>

@@ -5,11 +5,11 @@ export const semAcento = (s: string) => s.trim().toLowerCase().normalize('NFD').
 /** Apelidos e nomes parecidos que as pessoas digitam. */
 const TERMOS: Record<string, string> = {
   duelo: 'monumentos duelo 7 wonders seven dois maravilhas cidade',
-  novecaudas: 'nove caudas kitsu raposa vaza equipes duplas japao',
+  novecaudas: 'kitsu nove caudas raposa vaza equipes duplas japao',
   ladrilheiro: 'ladrilheiro azul azulejo mosaico ladrilho',
   dracula: 'dracula drácula van helsing vampiro duelo cartas vila',
   jaipur: 'jaipur mercador camelo troca vender rupias duelo india',
-  cripta: 'cripta vaza trunfo veneno gemas bau masmorra choque shock cartas',
+  cripta: 'cripta shock vaza trunfo veneno gemas bau masmorra choque shock cartas',
   skyteam: 'sky team aviao pouso piloto copiloto dados cooperativo montreal dupla',
   harmonies: 'harmonies harmonia paisagem animais hexagono arvore montanha rio natureza solo',
   aceiro: 'aceiro pandemic queimada fogo brigada cooperativo equipe mapa brasil',
@@ -26,7 +26,7 @@ const TERMOS: Record<string, string> = {
   fileira: 'fileira sequence sequencia', passo: 'passo no thanks nao obrigado', meio: 'meio a meio bohnanza feijao', ultima: 'última uno mau mau',
   quintal: 'quintal sea salt paper', quatro: 'quatro em linha lig 4 quatro em linha connect four', balaio: 'balaio dados can\'t stop',
   quemsera: 'quem será cara a cara quem sou eu adivinha quem', grampo: 'grampo codigo secreto decrypto', pavio: 'pavio curto bomba palavra bomb party',
-  tierup: 'tier up tier list ranking niveis cooperativo', cruzamento: 'cruzamento crosswords codinomes', varal: 'varal do arraial hanabi cooperativo deducao bandeirinhas', xepa: 'xepa splendor feira fichas gemas', beirario: 'beira-rio carcassonne pecas mapa rio', dizai: 'diz aí tapple categorias', stop: 'adedonha adedanha', pistaunica: 'pista única just one pistas cooperativo', elo: 'elo codinomes codenames',
+  tierup: 'tier up tier list ranking niveis cooperativo', cruzamento: 'cruzamento crosswords codinomes', varal: 'varal do arraial hanabi cooperativo deducao bandeirinhas', xepa: 'xepa splendor feira fichas gemas', beirario: 'beira-rio carcassonne pecas mapa rio', dizai: 'diz aí tapple categorias', stop: 'adedonha adedanha', pistaunica: 'pista única just one pistas cooperativo', elo: 'elo codinomes codenames codigo secreto',
   rabisco: 'rabisco desenhar desenho adivinhar gartic pictionary', 'exploding-kittens': 'gatos explosivos', unstable: 'unicornio', 'unstable-oficial': 'unicornio',
   'unstable-solo': 'unicornio sozinho', vitrine: 'vitrine scout', viravira: 'dnup vira-vira', buraco: 'canastra', poquer: 'poker holdem',
   coroasal: 'coroa de sal livro jogo rpg solo fighting fantasy',

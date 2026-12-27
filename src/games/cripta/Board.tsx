@@ -35,7 +35,7 @@ export function CriptaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
     : minha ? (fora ? 'Jogue uma carta virada' : 'Sua vez') : `Vez de ${nome(ctx.currentPlayer)}`;
   const trunfo = G.trunfo.split('_')[0] as Naipe;
   const outros = ctx.playOrder.filter((p) => p !== eu);
-  return <Mesa titulo="Cripta" status={status} extra={`Rodada ${G.rodada} de ${RODADAS} · Trunfo: ${NOME_NAIPE[trunfo]}`}>
+  return <Mesa titulo="Shock: Knights & Poisons" status={status} extra={`Rodada ${G.rodada} de ${RODADAS} · Trunfo: ${NOME_NAIPE[trunfo]}`}>
     <div className="cr-mesa">
       <section className="cr-rivais" aria-label="Outros jogadores">{outros.map((p) => <Assento key={p} G={G} p={p} nome={nome(p)} vez={p === ctx.currentPlayer} />)}</section>
       <section className="cr-centro">

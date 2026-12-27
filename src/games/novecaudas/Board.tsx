@@ -155,7 +155,7 @@ export function NoveCaudasBoard({
   );
 
   return (
-    <Mesa titulo="Nove Caudas" status={status} extra={`Rodada ${G.rodada}`}>
+    <Mesa titulo="Kitsu" status={status} extra={`Rodada ${G.rodada}`}>
       <div className="nc-mesa">
         <section className="nc-papel nc-tabuleiro" aria-label="Placar e trilha">
           <div className="nc-cabecalho">
