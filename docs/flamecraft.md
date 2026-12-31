@@ -5,13 +5,14 @@ Jogo no modelo de Flamecraft (1 a 5 jogadores), com nome, arte, personagens e te
 ## Fontes (manuais oficiais da Cardboard Alchemy)
 - Base: https://cardboardalchemy.com/wp-content/uploads/FC_EN_Rulebook_sm.pdf
 - Dragons & Dragons: https://cardboardalchemy.com/downloads/Flamecraft_DragonsDragons_Rulebook.pdf
+- Base em polonês (Lucky Duck, figuras com mais resolução): https://www.jaskinia-graczy.pl/data/include/cms/Instrukcje/Lucky-Duck-Games/Flamecraft.pdf
 
 ## O que é fiel e o que é nosso
 **Do manual (texto):** turno, pedágio, ordem das etapas, 6 poderes dos dragões, lojas lotadas, limites, fim e desempate, companheiros base (texto das cartas na pág. 17), solo, quantidades de dragões, Parque das Artes, Casa das Duplas, mecânica das Escamas Anciãs, regra de troca da expansão e os esclarecimentos de lojas e visitantes (págs. 15-16).
 
 **Lido nas cartas que aparecem nas figuras do manual:** espaços das 6 lojas iniciais (págs. 4-5); Balança (Tip the Scales: ícone, custo e 3 espaços); receitas roxas Smelting Pot, Spell-Cast Iron, Joe Forgeman, Mirror of Truth, Ring of Destiny, Orkish Orchids, Wraith Rose e o custo do Martini.
 
-**Nosso (não confirmado):** espaços das demais lojas (só o do meio da Confeitaria aparece), ícones de loja fora dos citados, os outros 10 encantamentos roxos, os 18 dourados, metas e valores dos 36 visitantes, prêmios do Beco, custos das Escamas (menos a Deep Scale), números nas habilidades onde o esclarecimento não os diz.
+**Nosso (não confirmado):** espaços das demais lojas (só o do meio da Confeitaria aparece), ícones de loja fora dos citados, os outros 10 encantamentos roxos, os 18 dourados, metas e valores da maioria dos visitantes, prêmios do Beco, custos das Escamas (menos Deep, Astral e Stone), números nas habilidades onde o esclarecimento não os diz.
 
 ## Conferência (31/12/2026)
 Fontes: [manual base](https://cardboardalchemy.com/wp-content/uploads/FC_EN_Rulebook_sm.pdf) (B) e [Dragons & Dragons](https://cardboardalchemy.com/downloads/Flamecraft_DragonsDragons_Rulebook.pdf) (D). Não achei FAQ da editora nem página no Dized.
@@ -39,14 +40,45 @@ Fontes: [manual base](https://cardboardalchemy.com/wp-content/uploads/FC_EN_Rule
 | Vizinhas (Nina) = lojas fisicamente ao lado | confirmado; o desenho das ruas é nosso | D 17 |
 | Potion→Potion opcional | **não confirmado** (adaptação) | - |
 
-## Ficou de fora
-- **Dragons of the Past e promos:** não há manual oficial publicado.
-- **Lojas sem habilidade descrita o bastante:** Draconic Tonic, Draggin' Tail Roost, Dragon Hoard Bank, Full Plate Buffet, Funky Brewsters, Gnome Depot, Guilty Treasures, Maw & Paw's, Oh My Gourd!, Pizza Coven, Saving Throw, Spellfire Springs, The Savage Beat, Touch o' Glass.
-- **Texto legível nas figuras, mas não implementado:** Sew Cute (B 7: "1 fama por tipo de dragão na vila igual ao do seu prêmio de loja"; 2 espaços escondidos), Stone Scale (compre 2 visitantes; pode pagar 1 bem cada para ficar) e Astral Scale (acenda até 3 dragões diferentes do parque) (D 7).
-- **Híbridos sem texto legível** (as cartas nas figuras têm resolução baixa): Bonesaw, Calzone, Chowder, Donut, Dutch, Matcha, Pearl, Pipette, Razorclaw, Shimmerleaf, Trellis, Waffle (D 12-13 só dá esclarecimentos parciais). O módulo usa 2 cópias de Vênus, Encanação e Alecrim.
-- **Companheiros Judy, Lauren, Rozie e Han:** só esclarecimentos; o texto das cartas é ilegível.
-- **Escamas** Bark/Cold, Shock/Astral e Star/Thunder (há 18 com os efeitos Deep, Molten e Sea).
-- **Conquistas do solo:** precisam guardar progresso entre partidas.
+## Segunda conferência (31/12/2026): o que entrou
+A página de downloads da editora recusou o acesso automático (403) e o wiki de fãs também (402); não usei nenhum dos dois. Não há Flamecraft em `~/Downloads`.
+
+| Item | O que foi feito | Onde |
+|---|---|---|
+| Ícones de loja | La Petite Dragonne é **Pão**, Bizarre Bazaar e Eternal Flame são **curinga** (estavam errados) | B 18-19 |
+| Sew Cute ("Ponto Mimoso") | habilidade e 1º espaço (curinga, ♥3) lidos; 2º e 3º espaços são nossos | B 6, 16 |
+| Stone Scale | custo Pão, Erva, Pão. O ícone de "Draw 2" é o de **Escama**, não de visitante (correção do que este doc dizia) | D 7 |
+| Astral Scale (e Shock) | custo Erva, Carne, Poção (o da Shock é nosso) | D 7, 9 |
+| Escamas | o baralho passou a ter só as 9 de 18 com efeito confirmado (Deep, Earth, Molten, Frost, Sea, Night, Astral, Shock, Stone), no lugar de 18 com nomes inventados | D 7-9, 18 |
+| Todd ("Seu Quebrado") | ♥1 por tipo de bem em quantidade ímpar; substituiu o `paga-pocao` | B 3 |
+| Solo | baralhos de lojas, visitantes e escamas mais próximos da lista oficial | B 18; D 18 |
+| Conquistas do solo | 16 das 17 condições conferidas, 11 com prêmio (Outro Tipo de Magia, Dar até Doer, Mostre o Dinheiro, Que Comam Bolo e Aconchego só aparecem como cumpridas); progresso no navegador; a opção de sala `conquistas` também é aceita | B 19; D 19 |
+
+Leituras nossas: na Stone, a escama guardada não dá o efeito e a recusada volta ao fundo; o quadro de Dragons & Dragons (90/110) usa a mesma conta de 1 ou 2 conquistas do base; no Sew Cute, dragão híbrido vale o ofício dele mais numeroso.
+
+Limites: recarregar a tela de fim permite escolher de novo 1 ou 2 conquistas. No baralho de lojas do solo, `forja` e `sewcute` ocupam vaga desde o começo, embora no físico sejam prêmio de conquista (só há 3 outras lojas substitutas para 5 lugares).
+
+Downloads: conferi nomes de arquivos e a listagem dos `.zip`, e o começo do PDF de nome longo (`ACFr…`), que não é do jogo.
+
+Limite: no solo são 5 escamas (as outras 5 da lista não têm efeito legível), então "Cavaleiro das Estrelas" (6) depende de ficar com escamas pela Stone e ainda assim é quase inalcançável.
+
+## Ficou de fora e o que fotografar
+Uma foto de frente, sem reflexo, com o texto legível, resolve cada item.
+
+| Item | Fotografar |
+|---|---|
+| Lojas: Draconic Tonic, Draggin' Tail Roost, Dragon Hoard Bank, Full Plate Buffet, Funky Brewsters, Gnome Depot, Guilty Treasures, Maw & Paw's, Oh My Gourd!, Pizza Coven, Saving Throw, Spellfire Springs, The Savage Beat, Touch o' Glass | a carta inteira (ícone, habilidade, 3 espaços e prêmios) |
+| Sew Cute, Scale Mail Post, Sage, Hedges, Flagons, Fogo de Char, Drake of Cakes, Eternal Flame, Wishing Well, Dragon Alley, Nunya, La Petite, Bazaar | os espaços e prêmios (hoje nossos) |
+| Híbridos Bonesaw, Calzone, Chowder, Donut, Dutch, Matcha, Pearl, Pipette, Razorclaw, Shimmerleaf, Trellis, Waffle | os cartões de referência dos 5 times (COZY, GAMER, GIFTY, HOARD, SWEET) |
+| Companheiros Judy, Lauren, Rozie e Han (solo) | as 4 cartas |
+| Escamas Water, Chill, Flame, Inferno, Lightning, Bark, Cold, Star, Thunder; custo de Earth, Molten, Frost, Sea, Night, Shock | as 18 cartas de Escama, com o desenho (o elemento libera a conquista "Shrieking Eels") |
+| Lyric | a carta (os ♥3 por escama são nossos) |
+| Visitantes Buttercup, Sunlight, Nighbrite, Wesley, Pinkytoe, Hocus, Rainbow, Greenhorn, Bubu, Matches, Shimmer e os demais valores | as 36 cartas |
+| Encantamentos | as 36 cartas. Em especial os prêmios de Mirror of Truth, Ring of Destiny, Wraith Rose, Spell-Cast Iron e Martini (borrados nas duas edições) e Imp'anadas (Erva + Cristal, 0/2/4/8, lida em B 3, mas sem saber se é roxa ou dourada) |
+| Dragons of the Past e promos | todas as cartas e a folha de regras; não há manual publicado |
+
+## Progresso das conquistas (opcional)
+Hoje fica em `localStorage` (`flamecraft-conquistas`), sem mexer em arquivo compartilhado. Para guardar na conta, `server/conquistas.ts` precisaria salvar `G.fim.conquistas.cumpridas` das partidas solo e o Lobby repassar a lista em `setupData.conquistas`, que o `setup` já aceita.
 
 ## Adaptações digitais
 - A escolha do visitante inicial, da cor (solo), o bem do 4º/5º e a reserva do Bento são feitos no primeiro turno de cada um.
@@ -55,6 +87,8 @@ Fontes: [manual base](https://cardboardalchemy.com/wp-content/uploads/FC_EN_Rule
 
 ## Código
 `games/flamecraft/` (dados, regras, testes, `candidatos.ts` para partidas simuladas), `src/games/flamecraft/` (tela), `assets/flamecraft/` (arte; `ARTE.md` é o pedido feito ao Codex).
+
+Conquistas em `games/flamecraft/conquistas.ts` e `src/games/flamecraft/Conquistas.tsx`.
 
 Testes: `npx vitest run games/flamecraft/ src/games/flamecraft/`.
 

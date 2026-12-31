@@ -21,6 +21,7 @@
 .fa-fio[data-cortado]{opacity:.45;border-style:dashed}
 .fa-fio[data-sel]{outline:4px solid #d8432a;outline-offset:1px}
 .fa-dica{max-width:100%;padding:1px 3px;border:1px solid #1b2250;border-radius:5px;background:#f2b63255;font-size:10px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.fa-fora{flex-basis:100%;text-align:center;font-size:11px}
 .fa-painel{display:grid;gap:6px;text-align:center;font-size:14px}
 .fa-marcas.fa-d strong{color:#b5321c}
 .fa-placar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}

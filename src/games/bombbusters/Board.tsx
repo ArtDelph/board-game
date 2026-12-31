@@ -5,15 +5,21 @@ import {
   type Fio, type FioState, type Ponto,
 } from '../../../games/bombbusters/game';
 import { EQUIPAMENTOS, TURMA, type EquipId } from '../../../games/bombbusters/equipamentos';
-import { MISSOES, missao } from '../../../games/bombbusters/missoes';
+import { PROPRIAS, missao } from '../../../games/bombbusters/missoes';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { arte } from './arte';
+import { OficialBoard } from './Oficial';
 import './bombbusters.css';
 
 const igual = (a: Ponto | null, r: number, i: number) => !!a && a.r === r && a.i === i;
 const Img = ({ n, className }: { n: string; className?: string }) => (arte(n) ? <img src={arte(n)} alt="" className={className} /> : null);
 
-export function BombbustersBoard({ G, ctx, moves, playerID, matchData }: BoardProps<FioState>) {
+/** A missão escolhida na sala diz qual das duas campanhas está na mesa. */
+export function BombbustersBoard(props: BoardProps<FioState>) {
+  return props.G.of ? <OficialBoard {...props} /> : <PropriaBoard {...props} />;
+}
+
+function PropriaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<FioState>) {
   const eu = playerID ?? '0';
   const nome = nomeDe(matchData);
   const m = missao(G.missao);
@@ -195,7 +201,7 @@ export function BombbustersBoard({ G, ctx, moves, playerID, matchData }: BoardPr
         {G.fim && (
           <section className="fa-cartao fa-fim">
             <p><strong>{G.fim.motivo}</strong></p>
-            <p>{G.fim.venceu ? (m.id < MISSOES.length ? `Próxima: missão ${m.id + 1}, escolha na criação da sala.` : 'Campanha completa!') : 'Peçam revanche para tentar de novo.'}</p>
+            <p>{G.fim.venceu ? (m.id < PROPRIAS.length ? `Próxima: missão ${m.id + 1}, escolha na criação da sala.` : 'Campanha completa!') : 'Peçam revanche para tentar de novo.'}</p>
           </section>
         )}
 

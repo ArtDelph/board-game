@@ -5,6 +5,8 @@ import { alvosTroca, opcoesNpc, pagamento, pedagio, podeAcender, podeVisitar, po
 import { arte } from '../../../assets/flamecraft';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { Bem, CartaLoja, Contador, Custo, Dragao, Encanto, Recompensa, Visitante } from './Pecas';
+import { conquista } from '../../../games/flamecraft/conquistas';
+import { Conquistas, lerConquistas, salvarConquistas } from './Conquistas';
 import './flamecraft.css';
 
 const todas: Ficha[] = [...BENS, 'moeda'];
@@ -19,10 +21,12 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const [presente, setPresente] = useState<{ para: string; premio: 'fama' | 'moeda'; ficha: Ficha }[]>([]);
   const [devolve, setDevolve] = useState<string[]>([]);
   const [encNpc, setEncNpc] = useState<string | null>(null);
+  const [pedra, setPedra] = useState<Record<string, Ficha | ''>>({});
+  const [abertas, setAbertas] = useState(lerConquistas);
   useSomAoMudar(G.log.length + G.turnos * 100, G.fim ? 'skVitoria' : 'virar');
   const t = G.turno;
   const passo = `${G.turnos}|${t.passo}|${G.pend.length}|${G.pend[G.pend.length - 1]?.t}`;
-  useEffect(() => { setMao(null); setVisita(null); setAberto(null); setDevolve([]); setEncNpc(null); setPresente([]); }, [passo]);
+  useEffect(() => { setMao(null); setVisita(null); setAberto(null); setDevolve([]); setEncNpc(null); setPresente([]); setPedra({}); }, [passo]);
 
   const ids = ctx.playOrder;
   const sozinho = ids.length === 1;
@@ -205,6 +209,24 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
             )}</>
         );
       }
+      case 'parqueAcender':
+        return <><p>Acenda até {pd.n} dragão(ões) do parque.</p><div className="bof-fila">{G.parque.map((d, i) => (pd.feitos.includes(d) ? null : <Dragao key={d} id={d} rotulo="Acender" onClick={() => res(i)} />))}</div>{pular}</>;
+      case 'pedra': {
+        const pode = todas.filter((f) => temDe(meu!)(f) > 0);
+        const escolha = pd.cartas.map((id) => pedra[id]).filter((f): f is Ficha => !!f);
+        const ficam = pd.cartas.filter((id) => pedra[id]);
+        return (
+          <><p>Escama de Pedra: pague 1 bem por cada escama que quiser guardar (sem o efeito dela).</p>
+            {pd.cartas.map((id) => (
+              <label key={id}>{melhoria(id).nome}
+                <select value={pedra[id] ?? ''} onChange={(e) => setPedra({ ...pedra, [id]: e.target.value as Ficha })}>
+                  <option value="">Não ficar</option>{pode.map((f) => <option key={f} value={f}>{f}</option>)}
+                </select>
+              </label>
+            ))}
+            <button type="button" className="bof-forte" disabled={!possui(meu!, escolha)} onClick={() => res(ficam, escolha)}>Confirmar</button></>
+        );
+      }
       case 'descer': return <><p>Ponha um visitante no fundo do baralho e compre 2.</p><div className="bof-botoes">{meu!.visitantes.map((v) => <button type="button" key={v} onClick={() => res(v)}>{chique(v).nome}</button>)}</div></>;
       case 'poco': return <div className="bof-botoes"><button type="button" className="bof-forte" onClick={() => res()}>Jogar moeda no poço ({pd.n})</button>{pular}</div>;
       case 'hidras': return <><p>Acenda os híbridos marcados na vila.</p>{pular}</>;
@@ -271,6 +293,7 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
             <h3>Fim de jogo</h3>
             {ids.map((p) => <p key={p}>{nome(p)}: <b>♥ {G.fim!.pontos[p]}</b></p>)}
             {G.fim.detalhes.map((d, i) => <small key={i}>{texto(d)}</small>)}
+            {meu && G.fim.conquistas && <Conquistas fim={G.fim.conquistas} abertas={abertas} desbloquear={(id) => setAbertas(salvarConquistas([...abertas, id]))} />}
           </section>
         )}
         <ul className="bof-assentos">{outros.map(assento)}</ul>
@@ -344,7 +367,8 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
               {meu!.bemInicial && <><p>Você joga depois: pegue 1 bem.</p><div className="bof-botoes">{BENS.map((b) => <button type="button" key={b} aria-pressed={preparo.b === b} onClick={() => setPreparo({ ...preparo, b })}><Bem f={b} /></button>)}</div></>}
               {meu!.reservaInicial && <><p>Bento: reserve 1 encantamento.</p><div className="bof-botoes">{G.fileira.map((e) => <button type="button" key={e} aria-pressed={preparo.r === e} onClick={() => setPreparo({ ...preparo, r: e })}>{encanto(e).nome}</button>)}</div></>}
               {ids.length === 1 && <><p>Sua cor (se não escolher, fica a sorteada).</p><div className="bof-botoes">{BENS.map((b) => <button type="button" key={b} aria-pressed={(preparo.cor ?? meu!.cor) === b} onClick={() => setPreparo({ ...preparo, cor: b })}><Bem f={b} /></button>)}</div></>}
-              <button type="button" className="bof-forte" disabled={(meu!.escolha.length > 0 && !preparo.v) || (meu!.bemInicial && !preparo.b) || (meu!.reservaInicial && !preparo.r)} onClick={() => moves.preparar(preparo.v, preparo.b, preparo.r, preparo.cor)}>Pronto</button>
+              {ids.length === 1 && abertas.length > 0 && <p>Conquistas já desbloqueadas entram nesta partida: {abertas.map((id) => conquista(id).nome).join(', ')}.</p>}
+              <button type="button" className="bof-forte" disabled={(meu!.escolha.length > 0 && !preparo.v) || (meu!.bemInicial && !preparo.b) || (meu!.reservaInicial && !preparo.r)} onClick={() => moves.preparar(preparo.v, preparo.b, preparo.r, preparo.cor, ids.length === 1 ? abertas : [])}>Pronto</button>
             </>
           )}
           {livre && t.passo === 'visitar' && !visita && <p role="status">{semVisita(G, eu!) ? 'Nenhuma loja aberta para você.' : 'Visite uma loja da vila.'}</p>}

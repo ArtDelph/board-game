@@ -29,6 +29,8 @@ export function candidatos(G: FcState, p: string, r: Rng): Cand[][] {
       return [res(id, tres, false), res(id, tres, true)];
     });
     if (pd.t === 'descer') c = j.visitantes.map((x) => res(x));
+    if (pd.t === 'parqueAcender') c = [...G.parque.map((_, i) => res(i)), ['pular']];
+    if (pd.t === 'pedra') c = [...pd.cartas.map((x) => res([x], fichas.slice(0, 1))), res([], [])];
     if (pd.t === 'poco') c = [res(), ['pular']];
     if (pd.t === 'hidras') c = [...pd.ids.map((x) => res(x)), ['pular']];
     if (pd.t === 'maoAcender') c = [...j.mao.map((x) => res(x)), ['pular']];

@@ -2,12 +2,13 @@ import type { Game, MoveFn } from 'boardgame.io';
 import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
 import {
-  BECO, BENS, CHIQUES, CHIQUES_SOLO, COMPANHEIROS, LOJAS, LOJAS_SOLO, MELHORIAS, NOME_BEM, PARTITURA,
+  BECO, BENS, CHIQUES, CHIQUES_SOLO, COMPANHEIROS, LOJAS, LOJAS_SOLO, MELHORIAS, MELHORIAS_SOLO, NOME_BEM, PARTITURA,
   chique, dragao, encanto, encantos, loja, melhoria,
   type Bem, type Chique, type Comp, type Ficha, type Premio,
 } from './dados';
+import { aplicarConquistas, conquistasCumpridas, validas } from './conquistas';
 
-export interface Opcoes { baralho?: 'roxo' | 'dourado'; companheiros?: 'nao' | 'base' | 'dd'; parques?: boolean; duplas?: boolean; ancioes?: boolean; hidras?: boolean; extra?: boolean }
+export interface Opcoes { baralho?: 'roxo' | 'dourado'; companheiros?: 'nao' | 'base' | 'dd'; parques?: boolean; duplas?: boolean; ancioes?: boolean; hidras?: boolean; extra?: boolean; conquistas?: string[] }
 
 export interface Jogador {
   bens: Record<Bem, number>; moedas: number; fama: number;
@@ -28,7 +29,9 @@ export type Ref = { casa: number; vaga: number; pilha: number } | { parque: numb
 
 export type Pend =
   | { t: 'bens'; n: number; regra: 'iguais' | 'distintos' | 'livre'; opc: Bem[]; motivo: string }
-  | { t: 'dragao'; n: number; soParque?: boolean; acender?: boolean }
+  | { t: 'dragao'; n: number; soParque?: boolean; acender?: boolean; costura?: boolean }
+  | { t: 'parqueAcender'; n: number; feitos: string[] }
+  | { t: 'pedra'; cartas: string[] }
   | { t: 'colocar'; livre?: boolean; brasa?: boolean; atelie?: boolean; casa?: number; venus?: boolean; manny?: boolean; carne?: boolean }
   | { t: 'trocar'; ref: Ref; tank?: boolean }
   | { t: 'presente' }
@@ -62,6 +65,8 @@ export interface Turno {
   fantasma?: Bem;
   /** Turno extra do Pipo: só esta casa. */
   so?: number;
+  /** Ponto Mimoso: dragão pego ao colher lá. */
+  costura?: string;
 }
 
 export interface FcState {
@@ -84,7 +89,7 @@ export interface FcState {
   restam: number | null;
   turnos: number;
   log: string[];
-  fim: { vencedores: string[]; pontos: Record<string, number>; detalhes: string[]; titulo?: string } | null;
+  fim: { vencedores: string[]; pontos: Record<string, number>; detalhes: string[]; titulo?: string; conquistas?: { cumpridas: string[]; pode: number } } | null;
   n?: { baralho: number; enc: number; chiques: number; lojas: number };
 }
 
@@ -294,11 +299,11 @@ export function podeAcender(G: FcState, p: string, ref: Ref): boolean {
 }
 
 // ---------- Colher ----------
-function colherBens(G: FcState, p: string, casa: number) {
+function colherBens(G: FcState, p: string, casa: number, visita = false) {
   const c = G.vila[casa]!, l = loja(c.id), j = G.jog[p];
   if (l.icone === 'curinga') G.pend.push({ t: 'bens', n: 1, regra: 'livre', opc: [...BENS], motivo: l.nome });
   else if (l.icone === 'moeda') j.moedas += l.hab === 'poco' ? 3 : 1;
-  else if (l.icone === 'dragao') { if (G.baralho.length + G.parque.length) G.pend.push({ t: 'dragao', n: 1 }); }
+  else if (l.icone === 'dragao') { if (G.baralho.length + G.parque.length) G.pend.push({ t: 'dragao', n: 1, ...(visita && l.hab === 'costura' ? { costura: true } : {}) }); }
   else j.bens[l.icone]++;
   for (const e of c.encantos) j.bens[encanto(e).tipo]++;
   for (const id of dragoesDe(c)) {
@@ -340,6 +345,7 @@ function valorLua(G: FcState, p: string, c: Chique): number {
     return n + (n >= 3 && Object.values(G.jog).every((o) => o.bens[m.t] <= n) ? 3 : 0);
   }
   if (m.k === 'pares') return 2 * BENS.filter((b) => j.bens[b] % 2 === 0).length;
+  if (m.k === 'impares') return BENS.filter((b) => j.bens[b] % 2 === 1).length;
   if (m.k === 'turma') return 2 * (j.visitantes.length + j.pontuados.length - 1);
   return 0;
 }
@@ -428,7 +434,9 @@ function pontuarChique(G: FcState, p: string, id: unknown, arg: unknown, bazar: 
 function terminar(G: FcState) {
   const detalhes: string[] = [];
   // Cópia simples: aqui G é um rascunho do immer (structuredClone não aceita).
-  const antes = Object.fromEntries(Object.entries(G.jog).map(([p, j]) => [p, { bens: { ...j.bens } }]));
+  const antes = Object.fromEntries(Object.entries(G.jog).map(([p, j]) => [p, { bens: { ...j.bens }, moedas: j.moedas }]));
+  /** Visitantes de lua cumpridos no fim (contam para a conquista dos 8). */
+  let luasFeitas = 0;
   for (const [p, j] of Object.entries(G.jog)) {
     if (j.moedas) detalhes.push(`${nomeP(p)}: +${j.moedas} das moedas.`);
     j.fama += j.moedas;
@@ -453,6 +461,7 @@ function terminar(G: FcState) {
       const v = valorLua(G, p, chique(id));
       if (!v) continue;
       j.fama += v;
+      luasFeitas++;
       detalhes.push(`${nomeP(p)}: +${v} com ${chique(id).nome}.`);
     }
   }
@@ -466,6 +475,9 @@ function terminar(G: FcState) {
   if (solo(G)) {
     const f = pontos[ids[0]], [a, b] = modulos(G) ? [90, 110] : [75, 90];
     G.fim.titulo = f >= b ? 'Mestre da Brasa' : f >= a ? 'Guardião da Chama' : 'Lojista';
+    const j = G.jog[ids[0]];
+    const cumpridas = conquistasCumpridas(G, { moedas: antes[ids[0]].moedas, bens: bens(ids[0]), visitantes: j.pontuados.length + luasFeitas, modulos: modulos(G) });
+    G.fim.conquistas = { cumpridas, pode: f >= b ? 2 : f >= a ? 1 : 0 };
   }
 }
 
@@ -574,6 +586,7 @@ function limpar(G: FcState, p: string) {
       case 'trocar': return !dragaoEm(G, p, x.ref) || !alvosTroca(G, x.ref).length;
       case 'presente': return !temFichas(j);
       case 'maoAcender': return !j.mao.length;
+      case 'parqueAcender': return !G.parque.some((d) => !x.feitos.includes(d));
       case 'poco': case 'denovo': return j.moedas < 1;
       case 'encbens': return !G.fileira.length && !j.reservado;
       case 'descer': return !j.visitantes.length;
@@ -660,6 +673,7 @@ function resolver(a: Amb, ...args: unknown[]): boolean {
       }
       const id = i === -1 ? comprarDragao(G, p)! : G.parque.splice(i, 1)[0];
       j.mao.push(id);
+      if (pd.costura) G.turno.costura = id;
       if (--pd.n <= 0 || (pd.soParque ? !G.parque.length : !G.parque.length && !G.baralho.length)) fecha();
       if (pd.acender) acenderJa(a, { mao: id }, false);
       return true;
@@ -754,6 +768,25 @@ function resolver(a: Amb, ...args: unknown[]): boolean {
       acenderJa(a, ref, false);
       return true;
     }
+    case 'parqueAcender': {
+      const id = int(x) ? G.parque[x] : undefined;
+      if (!id || pd.feitos.includes(id)) return false;
+      pd.feitos.push(id);
+      if (--pd.n <= 0) fecha();
+      acenderJa(a, { parque: x as number }, false);
+      return true;
+    }
+    case 'pedra': {
+      // `x`: escamas que ficam; `y`: 1 ficha por escama, na mesma ordem.
+      const ficam = x as string[], pag = y as Ficha[];
+      if (!Array.isArray(ficam) || !Array.isArray(pag) || ficam.length !== pag.length || new Set(ficam).size !== ficam.length) return false;
+      if (!ficam.every((id) => pd.cartas.includes(id)) || !pag.every(eFicha) || !possui(j, pag)) return false;
+      fecha();
+      tirar(j, pag);
+      j.melhorias.push(...ficam);
+      G.melBaralho.push(...pd.cartas.filter((id) => !ficam.includes(id)));
+      return true;
+    }
     case 'encNpc': {
       const id = x as string, casa = y as number;
       if (!opcoesNpc(G).some(([e, c]) => e === id && c === casa)) return false;
@@ -793,7 +826,7 @@ export const FcGame: Game<FcState> = {
       baralho: d.baralho === 'dourado' ? 'dourado' : 'roxo',
       companheiros: !sozinho && (d.companheiros === 'base' || d.companheiros === 'dd') ? d.companheiros : 'nao',
       parques: d.parques === true, duplas: !sozinho && d.duplas === true, ancioes: d.ancioes === true, hidras: d.hidras === true,
-      extra: !sozinho && d.extra === true,
+      extra: !sozinho && d.extra === true, conquistas: [],
     };
     // Solo da expansão: no máximo 1 módulo (pág. 18 de Dragons & Dragons).
     if (sozinho) {
@@ -846,7 +879,7 @@ export const FcGame: Game<FcState> = {
     if (sozinho) lojas = sh([...LOJAS_SOLO]);
     else {
       const dePilha = LOJAS.filter((l) => !l.inicial && !l.dupla);
-      // Não há loja de Poção com habilidade conhecida: a pilha vazia é reposta pela das outras.
+      // Não há loja de Poção nem de Ferro com habilidade conhecida: as pilhas vazias são repostas pelas outras.
       const bens = BENS.map((b) => sh(dePilha.filter((l) => l.icone === b).map((l) => l.id))[0]).filter(Boolean);
       const resto = sh(dePilha.filter((l) => !eBem(l.icone)).map((l) => l.id)).slice(0, 10 - bens.length);
       lojas = sh([...bens, ...resto]);
@@ -858,10 +891,10 @@ export const FcGame: Game<FcState> = {
       melBaralho: [], melhorias: [], jog, npc: {}, turno: novoTurno(), pend: [], primeiro, gatilho: null, restam: null, turnos: 0, log: [], fim: null,
     };
     if (opc.ancioes) {
-      const solos = ['fundo-1', 'mare-0', 'mare-1', 'derretida-0', 'derretida-1', 'mare-2', 'derretida-2', 'fundo-2', 'derretida-3', 'fundo-0'];
-      G.melBaralho = sh(sozinho ? solos : MELHORIAS.map((m) => m.id));
+      G.melBaralho = sh(sozinho ? [...MELHORIAS_SOLO] : MELHORIAS.map((m) => m.id));
       G.melhorias = G.melBaralho.splice(0, 2);
     }
+    if (sozinho) aplicarConquistas(G, validas(d.conquistas), sh);
     return G;
   },
 
@@ -871,11 +904,13 @@ export const FcGame: Game<FcState> = {
 
   moves: {
     /** Escolhas do primeiro turno: visitante, bem (4º e 5º) e encantamento do Bento. */
-    preparar: jogada(({ G, p }, visitante: unknown, bem: unknown, reserva: unknown, cor: unknown) => {
+    preparar: jogada(({ G, p, random }, visitante: unknown, bem: unknown, reserva: unknown, cor: unknown, conquistas: unknown) => {
       const j = G.jog[p];
       if (!emPreparo(j) || (j.escolha.length && !j.escolha.includes(visitante as string)) || (j.bemInicial && !eBem(bem)) || (j.reservaInicial && !G.fileira.includes(reserva as string))) return false;
       // No solo o jogador escolhe a própria cor (pág. 18); sem escolha fica a sorteada.
       if (solo(G) && eBem(cor)) j.cor = cor;
+      // Solo: o que já foi desbloqueado em partidas anteriores entra nos baralhos agora.
+      if (solo(G)) aplicarConquistas(G, validas(conquistas), (a) => random.Shuffle(a));
       if (j.escolha.length) {
         j.visitantes.push(visitante as string);
         G.chiques.push(...j.escolha.filter((c) => c !== visitante));
@@ -908,7 +943,7 @@ export const FcGame: Game<FcState> = {
     colher: jogada(({ G, p }) => {
       if (G.turno.passo !== 'escolher') return false;
       G.turno.passo = 'colher';
-      colherBens(G, p, G.turno.casa!);
+      colherBens(G, p, G.turno.casa!, true);
     }),
 
     encantar: jogada(({ G, p }, id: unknown, pag: unknown, vezes: unknown) => {
@@ -997,6 +1032,12 @@ export const FcGame: Game<FcState> = {
           G.pend.push({ t: 'dar', que: 'chique', cartas: G.chiques.splice(0, 2) });
           break;
         }
+        case 'costura': {
+          if (!t.costura) return false;
+          // Híbrido: vale o ofício dele que mais aparece na vila.
+          j.fama += Math.max(...dragao(t.costura).tipos.map((x) => tipoNaVila(G, x)));
+          break;
+        }
         case 'poco':
           if (j.moedas < 1) return false;
           G.pend.push({ t: 'poco', n: 3 });
@@ -1027,7 +1068,7 @@ export const FcGame: Game<FcState> = {
     /** Só o que é opcional pode ser pulado. */
     pular: jogada(({ G }) => {
       const pd = topo(G);
-      if (!pd || !['acender', 'denovo', 'poco', 'hidras', 'maoAcender', 'peter'].includes(pd.t)) return false;
+      if (!pd || !['acender', 'denovo', 'poco', 'hidras', 'maoAcender', 'peter', 'parqueAcender'].includes(pd.t)) return false;
       G.pend.pop();
     }, true),
 
@@ -1043,12 +1084,18 @@ export const FcGame: Game<FcState> = {
       if (m.efeito === 'mare' && !j.visitantes.length) return false;
       if (m.efeito === 'fundo' && !G.baralho.length && !G.parque.length) return false;
       if (m.efeito === 'derretida' && !G.fileira.length && !j.reservado) return false;
+      if (m.efeito === 'astral' && !G.parque.length) return false;
+      if (m.efeito === 'pedra' && !G.melBaralho.length) return false;
       tirar(j, pag);
       G.melhorias.splice(i, 1);
       j.melhorias.push(m.id);
       t.melhorou = true;
       anotar(G, `${nomeP(p)} pegou a ${m.nome}.`);
-      G.pend.push(m.efeito === 'fundo' ? { t: 'dragao', n: 1, acender: true } : m.efeito === 'mare' ? { t: 'descer' } : { t: 'encbens' });
+      const efeitos: Record<typeof m.efeito, () => Pend> = {
+        fundo: () => ({ t: 'dragao', n: 1, acender: true }), mare: () => ({ t: 'descer' }), derretida: () => ({ t: 'encbens' }),
+        astral: () => ({ t: 'parqueAcender', n: 3, feitos: [] }), pedra: () => ({ t: 'pedra', cartas: G.melBaralho.splice(0, 2) }),
+      };
+      G.pend.push(efeitos[m.efeito]());
     }),
 
     companheiro: jogada((a, arg: unknown) => {
@@ -1120,7 +1167,7 @@ export const FcGame: Game<FcState> = {
     const semMao = (x: Pend): Pend => (x.t === 'acender' && 'mao' in x.ref ? { ...x, ref: { mao: '' } } : x);
     return {
       ...G, jog, pend: meu ? pend : pend.map(semMao),
-      turno: meu ? G.turno : { ...G.turno, acesos: [], ultimo: null },
+      turno: meu ? G.turno : { ...G.turno, acesos: [], ultimo: null, costura: undefined },
       baralho: [], encBaralho: [], chiques: [], lojas: [], melBaralho: [],
       vila: G.vila.map((c) => (c?.oculta ? { id: '?', vagas: [], encantos: [], oculta: true } : c)),
       n: { baralho: G.baralho.length, enc: G.encBaralho.length, chiques: G.chiques.length, lojas: G.lojas.length },

@@ -231,7 +231,6 @@ describe('brasa e ofício: regras', () => {
     const m = nova(2, (G) => { vaz(G); G.vila[1] = { id: 'atelie', vagas: [[], [], []], encantos: [] }; G.jog['0'].mao = ['pao-1']; });
     m.j('0', 'visitar', 1, []);
     m.j('0', 'colher');
-    m.j('0', 'resolver', -1);
     expect(m.j('0', 'habilidade')).toBe(true);
     expect(m.j('0', 'colocar', 'pao-1', casaLoja(m.G, 'i-pao'), 1)).toBe(false);
     expect(m.j('0', 'colocar', 'pao-1', 1, 0)).toBe(true);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { argsNoLog, cena, jogar, malformados, mesa, type Cand } from '../_teste/util';
 import { FioGame, liberado, meus, podeDica, podeIsolar, solos, type Fio, type FioState, type Regua } from './game';
-import { MISSOES } from './missoes';
+import { PROPRIAS } from './missoes';
 
 const com = (id: number) => ({ ...FioGame, setup: (c: Parameters<NonNullable<typeof FioGame.setup>>[0]) => FioGame.setup!(c, { missao: id }) });
 const n_ = (v: number): Fio => ({ t: 'n', v, s: v, c: false });
@@ -47,7 +47,7 @@ function candidatos(acerto: number) {
 
 describe('fio a fio', () => {
   it('setup de todas as missões em 2 a 5 jogadores', () => {
-    for (const m of MISSOES) for (let n = 2; n <= 5; n++) {
+    for (const m of PROPRIAS) for (let n = 2; n <= 5; n++) {
       const G: FioState = mesa(com(m.id), n, `s${m.id}-${n}`).inicial.G;
       const fios = G.reguas.flatMap((g) => g.fios);
       expect(fios.length).toBe(m.max * 4 + m.desencapados[0] + m.enrolados[0]);
@@ -66,7 +66,7 @@ describe('fio a fio', () => {
 
   it('partidas em todas as missões terminam, sem travar nem vazar fio', () => {
     let vitorias = 0;
-    for (const m of MISSOES) for (let n = 2; n <= 5; n++) {
+    for (const m of PROPRIAS) for (let n = 2; n <= 5; n++) {
       const { G } = jogar({
         game: com(m.id), n, seed: `p${m.id}`, candidatos: candidatos(0.97),
         checar: (G: FioState) => {
@@ -91,7 +91,7 @@ describe('fio a fio', () => {
   });
 
   it('palpiteiro ruim também termina', () => {
-    for (const m of MISSOES) jogar({ game: com(m.id), n: 2 + (m.id % 4), seed: `r${m.id}`, candidatos: candidatos(0.2) });
+    for (const m of PROPRIAS) jogar({ game: com(m.id), n: 2 + (m.id % 4), seed: `r${m.id}`, candidatos: candidatos(0.2) });
   });
 
   it('acerto corta os dois, erro dá dica e curto, desencapado derruba', () => {

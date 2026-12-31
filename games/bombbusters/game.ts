@@ -1,11 +1,17 @@
 import type { Ctx, Game } from 'boardgame.io';
-import { INVALID_MOVE } from 'boardgame.io/core';
+import { INVALID_MOVE, Stage } from 'boardgame.io/core';
 import { EQUIPAMENTOS, TURMA, type EquipId } from './equipamentos';
 import { missao, type Missao } from './missoes';
+import { OFICIAIS, PRIMEIRO_ID } from './oficial/dados';
+import { jogada, montar, vista, type Of } from './oficial/motor';
 
 /** n = comum, e = enrolado, d = desencapado, ? = escondido de quem olha. */
 export type Tipo = 'n' | 'e' | 'd' | '?';
-export interface Fio { t: Tipo; v: number; s: number; c: boolean; solto?: boolean }
+export interface Fio {
+  t: Tipo; v: number; s: number; c: boolean; solto?: boolean;
+  /** Campanha oficial: marcado com X; virado para os colegas. */
+  x?: boolean; vir?: boolean;
+}
 export interface Regua { dono: string; fios: Fio[] }
 /** Recado público preso a um fio. */
 export interface Dica { r: number; i: number; txt: string }
@@ -36,6 +42,8 @@ export interface FioState {
   luva: boolean;
   log: { p: string; txt: string }[];
   fim: { venceu: boolean; motivo: string } | null;
+  /** Só nas missões da campanha oficial (motor em ./oficial). */
+  of?: Of;
 }
 
 const chave = (f: Fio) => (f.t === 'e' ? 0 : f.v);
@@ -166,14 +174,16 @@ function aplicar(G: FioState, ctx: Ctx, random: Sorte, id: EquipId, a: unknown, 
   return true;
 }
 
-type M = { G: FioState; ctx: Ctx; events: Ev; random: Sorte };
+type M = { G: FioState; ctx: Ctx; events: Ev; random: Sorte; playerID: string };
 
 export const FioGame: Game<FioState> = {
   name: 'bombbusters',
 
   setup: ({ ctx, random }, setupData?: { missao?: unknown }) => {
-    const m = missao(setupData?.missao);
     const n = ctx.numPlayers;
+    const oficial = OFICIAIS.find((x) => PRIMEIRO_ID + x.n === Number(setupData?.missao));
+    if (oficial) return montar(ctx, random!, oficial.n);
+    const m = missao(setupData?.missao);
     const capitao = ctx.playOrder[random!.Die(n) - 1];
     const fios: Fio[] = [];
     for (let v = 1; v <= m.max; v++) for (let c = 0; c < 4; c++) fios.push({ t: 'n', v, s: v, c: false });
@@ -225,6 +235,8 @@ export const FioGame: Game<FioState> = {
   turn: {
     order: {
       first: ({ G, ctx }) => {
+        // A campanha oficial controla a vez em G.of.
+        if (G.of) return 0;
         const cap = ctx.playOrder.indexOf(G.capitao);
         for (let k = 0; k < ctx.numPlayers; k++) {
           const pos = (cap + k) % ctx.numPlayers;
@@ -234,14 +246,18 @@ export const FioGame: Game<FioState> = {
       },
       next: ({ ctx }) => (ctx.playOrderPos + 1) % ctx.numPlayers,
     },
-    onBegin: ({ G }) => { if (G.fase === 'dica' && !Object.values(G.devem).some((x) => x > 0)) G.fase = 'jogo'; },
+    onBegin: ({ G, events }) => {
+      // Todos ativos: há equipamento usado fora da vez e escolhas do colega.
+      if (G.of) events.setActivePlayers({ all: Stage.NULL });
+      else if (G.fase === 'dica' && !Object.values(G.devem).some((x) => x > 0)) G.fase = 'jogo';
+    },
   },
 
   moves: {
     dica: {
       client: false,
       move: ({ G, ctx, events, random }: M, r: number, i: number) => {
-        if (G.fim || G.fase !== 'dica' || !fioDe(G, r, i) || G.reguas[r].dono !== ctx.currentPlayer || !podeDica(G, r, i)) return INVALID_MOVE;
+        if (G.of || G.fim || G.fase !== 'dica' || !fioDe(G, r, i) || G.reguas[r].dono !== ctx.currentPlayer || !podeDica(G, r, i)) return INVALID_MOVE;
         dar(G, r, i, textoDica(G, missao(G.missao), r, i, random));
         G.devem[ctx.currentPlayer]--;
         anotar(G, ctx.currentPlayer, '{p} deu uma dica');
@@ -254,7 +270,7 @@ export const FioGame: Game<FioState> = {
       move: ({ G, ctx, events, random }: M, r: number, i: number, mr: number, mi: number, i2?: number) => {
         const eu = ctx.currentPlayer;
         const meu = fioDe(G, mr, mi), alvo = fioDe(G, r, i);
-        if (G.fim || G.fase !== 'jogo' || !meu || !alvo || meu.c || meu.t === 'd') return INVALID_MOVE;
+        if (G.of || G.fim || G.fase !== 'jogo' || !meu || !alvo || meu.c || meu.t === 'd') return INVALID_MOVE;
         if (G.reguas[mr].dono !== eu || G.reguas[r].dono === eu || !alcancavel(G, r, i)) return INVALID_MOVE;
         if (i2 !== undefined && i2 !== null && (!G.duplo || !inteiro(i2) || i2 === i || !alcancavel(G, r, i2))) return INVALID_MOVE;
         const k = chave(meu);
@@ -287,7 +303,7 @@ export const FioGame: Game<FioState> = {
       client: false,
       move: ({ G, ctx, events }: M, k: number) => {
         const eu = ctx.currentPlayer;
-        if (G.fim || G.fase !== 'jogo' || !solos(G, eu).includes(k)) return INVALID_MOVE;
+        if (G.of || G.fim || G.fase !== 'jogo' || !solos(G, eu).includes(k)) return INVALID_MOVE;
         for (const x of meus(G, eu)) if (x.f.t !== 'd' && chave(x.f) === k) x.f.c = true;
         G.ultimo = k;
         anotar(G, eu, `{p} cortou sozinho: ${rotuloNum(k)}`);
@@ -298,7 +314,7 @@ export const FioGame: Game<FioState> = {
       client: false,
       move: ({ G, ctx, events }: M) => {
         const eu = ctx.currentPlayer;
-        if (G.fim || G.fase !== 'jogo' || !podeIsolar(G, eu)) return INVALID_MOVE;
+        if (G.of || G.fim || G.fase !== 'jogo' || !podeIsolar(G, eu)) return INVALID_MOVE;
         for (const x of meus(G, eu)) x.f.c = true;
         anotar(G, eu, '{p} isolou os fios desencapados');
         passar(G, ctx, events);
@@ -309,7 +325,7 @@ export const FioGame: Game<FioState> = {
       client: false,
       move: ({ G, ctx, random }: M, fonte: string, a?: unknown, b?: unknown) => {
         const eu = ctx.currentPlayer;
-        if (G.fim || G.fase !== 'jogo') return INVALID_MOVE;
+        if (G.of || G.fim || G.fase !== 'jogo') return INVALID_MOVE;
         const poder = fonte === 'poder';
         const eq = G.equipamentos.find((e) => e.id === fonte);
         if (poder ? G.poderUsado[eu] : !eq || eq.usado || !liberado(G, eq)) return INVALID_MOVE;
@@ -319,9 +335,18 @@ export const FioGame: Game<FioState> = {
         anotar(G, eu, `{p} usou: ${EQUIPAMENTOS[id].nome}`);
       },
     },
+    /** Campanha oficial: uma jogada só, com o nome da ação (ver ./oficial/motor). */
+    of: {
+      client: false,
+      // Os argumentos podem ser secretos (carta do palpite).
+      redact: true,
+      move: ({ G, ctx, random, playerID }: M, acao: string, a?: unknown, b?: unknown, c?: unknown) =>
+        (G.of && jogada(G, ctx, random, playerID, acao, a, b, c) ? undefined : INVALID_MOVE),
+    },
   },
 
   playerView: ({ G, playerID }) => {
+    if (G.of) return vista(G, playerID);
     if (G.fim) return G;
     const vistos = (playerID != null && G.segredos[playerID]) || [];
     return {

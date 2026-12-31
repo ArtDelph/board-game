@@ -1,3 +1,5 @@
+import { OFICIAIS, PRIMEIRO_ID } from './oficial/dados';
+
 /** Campanha do Fio a Fio: missões nossas, cada uma montada com as regras abaixo. */
 export type TipoDica = 'valor' | 'paridade' | 'contagem' | 'nao';
 
@@ -37,7 +39,7 @@ const m = (id: number, area: string, nome: string, max: number, desencapados: [n
 
 const A = 'Bilheteria', B = 'Carrossel', C = 'Trem-fantasma', D = 'Montanha-russa', E = 'Roda-gigante';
 
-export const MISSOES: Missao[] = [
+export const PROPRIAS: Missao[] = [
   m(1, A, 'A lâmpada do guichê', 6, [0, 0], [0, 0], 'Só fios comuns. Aprendam a cortar em dupla e sozinho.', { folga: 1, dicas: 2 }),
   m(2, A, 'Catraca emperrada', 8, [0, 0], [2, 2], 'Aparecem os fios enrolados: entre eles, qualquer um combina com qualquer um.', { folga: 1 }),
   m(3, A, 'Cofre elétrico', 8, [1, 1], [0, 0], 'O primeiro fio desencapado. Cortar um deles encerra o turno de trabalho.', { folga: 1 }),
@@ -68,6 +70,12 @@ export const MISSOES: Missao[] = [
   m(28, E, 'Engrenagem', 12, [3, 3], [4, 4], 'Dicas ao avesso com o relógio correndo.', { dica: 'nao', dicas: 2, amanhecer: 10, folga: 1 }),
   m(29, E, 'Céu clareando', 12, [3, 4], [4, 4], 'Mestre, fio solto e pouco tempo.', { mestre: true, solto: true, amanhecer: 10, folga: 1 }),
   m(30, E, 'O parque abre às oito', 12, [4, 4], [4, 4], 'Tudo o que vocês sabem, de uma vez. Boa sorte.', { capitaoMudo: true, amanhecer: 10, folga: 1 }),
+];
+
+/** A sala lista as duas campanhas juntas; a oficial (ids 101+) tem motor próprio. */
+export const MISSOES: Missao[] = [
+  ...PROPRIAS,
+  ...OFICIAIS.map((o) => m(PRIMEIRO_ID + o.n, `Oficial ${o.n}`, o.nome, o.azul, o.vermelho, o.amarelo, o.texto)),
 ];
 
 export const missao = (id: unknown): Missao => MISSOES.find((x) => x.id === Number(id)) ?? MISSOES[0];

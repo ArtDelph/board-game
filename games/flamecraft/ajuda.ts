@@ -10,6 +10,7 @@ export const ajudaFlamecraft = {
     'No fim do turno, fique com no máximo 6 dragões e 7 de cada bem. O parque e os encantamentos voltam a 5.',
     'Quando o baralho de dragões ou o de encantamentos acaba, cada um joga mais um turno. Moeda guardada vale ♥1.',
     'Solo: depois do seu turno, um dragão chega à vila, chama o guardião da cor dele e pode trazer um encantamento.',
+    'Conquistas do solo: com 75 de fama (90 com módulos) escolha 1 conquista cumprida; com 90 (110), até 2. Elas mudam os baralhos das próximas partidas e ficam salvas neste navegador.',
   ],
   dicas: ['Moedas pagam qualquer bem, menos onde o encantamento proíbe.', 'Encantar rende mais quando a loja está cheia de dragões.'],
 };

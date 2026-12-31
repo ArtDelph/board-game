@@ -11,6 +11,7 @@ export const ajudaBombbusters = {
     'Equipamentos liberam quando dois fios do número indicado são cortados. Valem uma vez, na sua vez, sem gastar o turno.',
     'Cada bicho da turma tem uma habilidade, uma vez por missão.',
     'São 30 missões em cinco áreas do parque. Escolha a missão ao criar a sala.',
+    'As missões "Oficial" mudam a mesa: com 3 pessoas o capitão tem dois suportes, todos têm só o detector duplo (aponta 2 fios), os equipamentos são outros 13 e com 2 pessoas o segundo erro já explode. O texto da missão e cada carta explicam o resto.',
   ],
   dicas: [
     'Não conte seus fios nem sugira jogadas: as pistas são os cortes, as dicas e os erros.',
