@@ -80,6 +80,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'harmonies': () => import('./harmonies/Cliente').then((m) => m.HarmoniesClient),
   'coroasal': () => import('./coroasal/Cliente').then((m) => m.CoroaSalClient),
   'wildventure': () => import('./wildventure/Cliente').then((m) => m.WildVentureClient),
+  'catan': () => import('./catan/Cliente').then((x) => x.CatanClient),
   'wingspan': () => import('./wingspan/Cliente').then((x) => x.WingspanClient),
   'flamecraft': () => import('./flamecraft/Cliente').then((x) => x.FlamecraftClient),
   'bombbusters': () => import('./bombbusters/Cliente').then((x) => x.BombbustersClient),

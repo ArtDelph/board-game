@@ -10,6 +10,7 @@ import capaSaboteur from '../../assets/saboteur/capa.jpg';
 import capaUnstable from '../../assets/unstable/capa.webp';
 import capaEk from '../../assets/exploding-kittens/capa.webp';
 import { CAPAS_NOVAS } from '../../assets/capas';
+import capa_catan from '../../assets/catan/capa.webp';
 import capa_wingspan from '../../assets/wingspan/capa.webp';
 import capa_flamecraft from '../../assets/flamecraft/capa.webp';
 import capa_bombbusters from '../../assets/bombbusters/capa.webp';
@@ -17,6 +18,7 @@ import capa_root from '../../assets/root/capa.webp';
 import capa_flamecraftduals from '../../assets/flamecraftduals/capa.webp';
 
 export const CAPAS: Record<string, string> = {
+  'catan': capa_catan,
   'wingspan': capa_wingspan,
   'flamecraft': capa_flamecraft,
   'bombbusters': capa_bombbusters,
@@ -34,6 +36,7 @@ export const TIPOS: { id: Tipo; nome: string }[] = [
 
 /** Tipo e uma frase que diz como é jogar. */
 export const SOBRE: Record<string, [Tipo, string]> = {
+  'catan': ["tabuleiro", "Povoe a sesmaria: colha, troque e construa antes dos vizinhos."],
   'wingspan': ["tabuleiro", "Revoada: atraia aves para floresta, campo e alagado e monte combinações."],
   'flamecraft': ["tabuleiro", "Dragõezinhos artesãos: visite lojas, junte bens, lance encantamentos e ganhe fama na vila."],
   'bombbusters': ["tabuleiro", "Cooperativo de 2 a 5: a turma corta os fios do parque deduzindo o que cada um tem."],

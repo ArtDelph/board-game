@@ -65,6 +65,7 @@ import { ajudaSkyteam } from './skyteam/ajuda';
 import { ajudaHarmonies } from './harmonies/ajuda';
 import { ajudaCoroaSal } from './coroasal/ajuda';
 import { ajudaWildVenture } from './wildventure/ajuda';
+import { ajudaSesmaria } from './catan/ajuda';
 import { ajudaWingspan } from './wingspan/ajuda';
 import { ajudaFlamecraft } from './flamecraft/ajuda';
 import { ajudaBombbusters } from './bombbusters/ajuda';
@@ -137,6 +138,7 @@ export const ajuda: Record<string, Ajuda> = {
   harmonies: ajudaHarmonies,
   coroasal: ajudaCoroaSal,
   wildventure: ajudaWildVenture,
+  'catan': ajudaSesmaria,
   'wingspan': ajudaWingspan,
   'flamecraft': ajudaFlamecraft,
   'bombbusters': ajudaBombbusters,
