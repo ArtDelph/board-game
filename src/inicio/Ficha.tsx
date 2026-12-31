@@ -22,6 +22,8 @@ import { TemasStop, lerTemas } from './TemasStop';
 import { OpcoesLobisomem } from '../games/lobisomem/Opcoes';
 import { erroLob, lerLob, setupLob } from '../games/lobisomem/composicao';
 import { guardarOpcoes, lerOpcoes } from './opcoes';
+import { OpcoesBang } from '../games/bang/Opcoes';
+import { EXPANSOES as EXP_BANG } from '../../games/bang/game';
 import { CENARIOS, rotulo } from '../../games/skyteam/cenarios';
 
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
@@ -118,11 +120,12 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     return serve ? [[o.k, v as string | number | boolean]] : [];
   })));
   const [lob, setLob] = useState(() => lerLob(ult.lob));
+  const [bangExp, setBangExp] = useState<string[]>(() => varios<string>(ult.bangExp, EXP_BANG.map((e) => e.id)));
   function voltarPadrao() {
     guardarOpcoes(id, null); setTemUltima(false);
     setTurma({ temas: false, fotos: false }); setTema('funbox'); setEmb(''); setDuq(''); setVars({});
     setS2(id === 'saboteur' && n > 10); setExps([]); setExps2(pacotesPadraoUo()); setEdicaoUo('2'); setAlvoUo('depois'); setUnModo('classico');
-    setEkBar(ekPadrao()); setEkExp([]); setOpc({}); setLob(lerLob(null));
+    setEkBar(ekPadrao()); setEkExp([]); setOpc({}); setLob(lerLob(null)); setBangExp([]);
   }
   const [temasStop, setTemasStop] = useState<string[]>(() => lerTemas().marcados);
   const [msg, setMsg] = useState('');
@@ -140,6 +143,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
   const opcoes = OPC_BARALHO[id];
   const valor = (o: OpcBar) => opc[o.k] ?? o.padrao;
   const setupData = () => {
+    if (id === 'bang') return bangExp.length ? { expansoes: bangExp } : undefined;
     if (id === 'lobisomem') return setupLob(lob, n);
     if (id === 'coup') return setupCoup(emb, duq, tema, vars);
     if (id === 'saboteur') return s2 ? { expansao: 's2' } : undefined;
@@ -157,6 +161,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     id === 'exploding-kittens' && [ekInfo.nome, ...EXPANSOES.filter((p) => ekExp.includes(p.id)).map((p) => p.nome)].join(' + '),
     id === 'stop' && `${temasStop.length} temas`,
     id === 'lobisomem' && `combinação ${lob.preset.toLowerCase()}`,
+    id === 'bang' && bangExp.length > 0 && `${bangExp.length} ${bangExp.length > 1 ? 'expansões' : 'expansão'}`,
     id === 'coup' && `tema ${TEMAS.find((t) => t.id === tema)!.nome}`,
     id === 'coup' && rotuloCoup(emb, duq, tema, vars),
   ].filter(Boolean).join(' · ');
@@ -166,11 +171,11 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     if (!pode(n)) { setMsg(`${meta.nome} aceita ${faixa(meta)} com estas opções.`); return; }
     if (id === 'stop' && temasStop.length < MIN_TEMAS) { setMsg(`Marque pelo menos ${MIN_TEMAS} temas.`); return; }
     if (id === 'lobisomem' && erroLob(lob, n)) { setMsg(erroLob(lob, n)!); return; }
-    if (aoTestar) { guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob }); aoTestar(n, setupData(), tema); return; }
+    if (aoTestar) { guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp }); aoTestar(n, setupData(), tema); return; }
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
-      guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob });
+      guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp });
       if (grupo) {
         await chamar(`/grupo/${grupo.id}/jogo`, { token: grupo.token, game: id, match: matchID, tema, pids: grupo.pids.join() });
         await atualizarGrupo(grupo.id); // a barra ou a página do grupo leva todos para a mesa
@@ -320,6 +325,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
           </fieldset>}
 
           {id === 'lobisomem' && <OpcoesLobisomem n={n} valor={lob} mudar={setLob} />}
+          {id === 'bang' && <OpcoesBang n={n} valor={bangExp} mudar={setBangExp} />}
 
           {id === 'stop' && <TemasStop marcados={temasStop} setMarcados={setTemasStop} />}
 

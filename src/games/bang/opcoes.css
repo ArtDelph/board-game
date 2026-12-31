@@ -1,0 +1,4 @@
+.bgop{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.bgop button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:8px 12px;text-align:left;border:2px solid #1b2250;border-radius:12px;background:#fffaf0;color:#1b2250;font-family:'DM Sans',sans-serif;cursor:pointer}
+.bgop button[aria-pressed=true]{background:#1b2250;color:#f7f0df}
+.bgop small{font-size:.74rem;opacity:.85}
