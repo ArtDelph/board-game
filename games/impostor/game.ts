@@ -2,14 +2,18 @@ import type { Ctx, Game } from 'boardgame.io';
 import { ActivePlayers, INVALID_MOVE } from 'boardgame.io/core';
 import { acabou, chave, em, hora, lideres, limpo, livre, opcao, quase, type ComRelogio } from '../festa';
 import { meta } from './meta';
+import { PALAVRAS } from '../palavras';
+import { MAX_BALDES, MAX_PEDACOS, pedacoOk } from '../rabisco/traco';
 import { perguntasDe } from './perguntas';
 import { categoriasDe, ehAssunto, paresDe, type Assunto } from './temas';
 
 // Todos recebem a mesma palavra, menos o impostor. Modo 'dica': ele sabe que é o impostor e vê a categoria.
 // Modo 'palavra': ele recebe uma palavra parecida, e ninguém (nem ele) sabe quem é o impostor.
 // Modo 'pergunta': todos respondem a mesma pergunta, menos o impostor, que responde uma parecida sem saber.
-export type Modo = 'dica' | 'palavra' | 'pergunta';
-export type Fase = 'espera' | 'dicas' | 'respostas' | 'voto' | 'chute' | 'resultado' | 'fim';
+// Modo 'desenho': todos desenham a palavra ao mesmo tempo; o impostor só vê as primeiras letras,
+// mas acompanha ao vivo os desenhos dos outros.
+export type Modo = 'dica' | 'palavra' | 'pergunta' | 'desenho';
+export type Fase = 'espera' | 'dicas' | 'respostas' | 'desenho' | 'voto' | 'chute' | 'resultado' | 'fim';
 export type Desfecho = 'pego' | 'escapou' | 'adivinhou';
 export interface ImpostorState extends ComRelogio {
   fase: Fase;
@@ -19,6 +23,12 @@ export interface ImpostorState extends ComRelogio {
   perguntas: Record<string, string>;
   /** Modo 'pergunta': a pergunta da mesa, aberta a todos na hora do voto. */
   perguntaMesa: string | null;
+  /** Modo 'desenho': traços de cada um (até a votação, só os próprios; o impostor vê todos ao vivo). */
+  desenhos: Record<string, Record<string, string>>;
+  seq: number;
+  prontos: string[];
+  /** Modo 'desenho': primeiras letras da palavra, só para o impostor. */
+  inicio: string | null;
   rodada: number;
   rodadas: number;
   voltas: number;
@@ -45,7 +55,7 @@ export interface ImpostorState extends ComRelogio {
 }
 type Random = { Shuffle: <T>(a: T[]) => T[] };
 type C = { G: ImpostorState; ctx: Ctx; playerID: string; random: Random };
-export const T_DICA = 45, T_VOTO = 60, T_CHUTE = 40, T_RESULTADO = 30, T_RESPOSTA = 60, T_DEBATE = 150;
+export const T_DICA = 45, T_VOTO = 60, T_CHUTE = 40, T_RESULTADO = 30, T_RESPOSTA = 60, T_DEBATE = 150, T_DESENHO = 90;
 
 function sortearPalavra(G: ImpostorState, random: Random) {
   const todas = categoriasDe(G.assunto).flatMap(([c, l]) => l.map((w) => [c, w] as const));
@@ -58,13 +68,22 @@ function sortearPalavra(G: ImpostorState, random: Random) {
 function novaRodada(G: ImpostorState, ctx: Ctx, random: Random) {
   G.rodada += 1;
   G.parecida = null;
-  if (G.modo !== 'dica') {
+  if (G.modo === 'palavra' || G.modo === 'pergunta') {
     const todos = G.modo === 'palavra' ? paresDe(G.assunto) : perguntasDe(G.assunto);
     const novos = todos.filter((l) => !l.some((w) => G.usadas.includes(w)));
     const par = random.Shuffle(random.Shuffle(novos.length ? novos : todos)[0].slice());
     G.categoria = '';
     [G.palavra, G.parecida] = par;
+  } else if (G.modo === 'desenho' && G.assunto === 'todos') {
+    // Sem tema, usa as palavras do Gartic, que são feitas para desenhar.
+    const livres = PALAVRAS.filter((w) => !G.usadas.includes(w));
+    G.categoria = '';
+    G.palavra = random.Shuffle(livres.length ? livres : PALAVRAS.slice())[0];
   } else sortearPalavra(G, random);
+  G.desenhos = {};
+  G.seq = 0;
+  G.prontos = [];
+  G.inicio = G.modo === 'desenho' ? [...G.palavra!].slice(0, [...G.palavra!].length > 3 ? 2 : 1).join('').toUpperCase() : null;
   G.usadas.push(G.palavra!);
   G.impostores = random.Shuffle([...ctx.playOrder]).slice(0, G.qtd);
   G.ordem = random.Shuffle([...ctx.playOrder]);
@@ -75,13 +94,17 @@ function novaRodada(G: ImpostorState, ctx: Ctx, random: Random) {
   G.ganho = {};
   G.perguntaMesa = null;
   G.perguntas = G.modo === 'pergunta' ? Object.fromEntries(G.ordem.map((p) => [p, G.impostores.includes(p) ? G.parecida! : G.palavra!])) : {};
-  G.fase = G.modo === 'pergunta' ? 'respostas' : 'dicas';
-  G.fim = em(G.modo === 'pergunta' ? T_RESPOSTA : T_DICA);
+  G.fase = G.modo === 'pergunta' ? 'respostas' : G.modo === 'desenho' ? 'desenho' : 'dicas';
+  G.fim = em(G.modo === 'pergunta' ? T_RESPOSTA : G.modo === 'desenho' ? T_DESENHO : T_DICA);
 }
 function dar(G: ImpostorState, t: string) {
   G.dicas.push({ p: G.ordem[G.pos % G.ordem.length], t });
   G.pos += 1;
   if (G.pos >= G.ordem.length * G.voltas) { G.fase = 'voto'; G.fim = em(T_VOTO); } else G.fim = em(T_DICA);
+}
+function mostrarDesenhos(G: ImpostorState) {
+  G.fase = 'voto';
+  G.fim = em(T_DEBATE);
 }
 /** Fecha as respostas (quem não respondeu fica em branco) e abre o debate com o voto. */
 function debater(G: ImpostorState) {
@@ -120,9 +143,11 @@ export const ImpostorGame: Game<ImpostorState> = {
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
   disableUndo: true,
+  // Modo 'desenho': manda só a diferença a cada traço.
+  deltaState: true,
   setup: ({ ctx }, d?: unknown) => ({
-    fase: 'espera', modo: (['palavra', 'pergunta'] as const).find((m) => m === (d as { modo?: unknown } | null | undefined)?.modo) ?? 'dica',
-    assunto: [(d as { assunto?: unknown } | null | undefined)?.assunto].find(ehAssunto) ?? 'todos', perguntas: {}, perguntaMesa: null, rodada: 0, rodadas: opcao(d, 'rodadas', 5, 1, 20), voltas: opcao(d, 'voltas', 2, 1, 3),
+    fase: 'espera', modo: (['palavra', 'pergunta', 'desenho'] as const).find((m) => m === (d as { modo?: unknown } | null | undefined)?.modo) ?? 'dica',
+    assunto: [(d as { assunto?: unknown } | null | undefined)?.assunto].find(ehAssunto) ?? 'todos', perguntas: {}, perguntaMesa: null, desenhos: {}, seq: 0, prontos: [], inicio: null, rodada: 0, rodadas: opcao(d, 'rodadas', 5, 1, 20), voltas: opcao(d, 'voltas', 2, 1, 3),
     // Os impostores são sempre minoria.
     qtd: Math.min(opcao(d, 'impostores', 1, 1, 3), Math.max(1, Math.floor((ctx.numPlayers - 1) / 2))),
     categoria: '', palavra: null, parecida: null, impostores: [], ordem: [...ctx.playOrder], pos: 0, dicas: [], votos: {}, acusado: null, chute: null, desfecho: null,
@@ -143,7 +168,9 @@ export const ImpostorGame: Game<ImpostorState> = {
       perguntas: aberto ? G.perguntas : eu in G.perguntas ? { [eu]: G.perguntas[eu] } : {},
       dicas: G.fase === 'respostas' ? G.dicas.map((d) => ({ p: d.p, t: d.p === eu ? d.t : '' })) : G.dicas,
       parecida: aberto ? G.parecida : null,
-      impostores: aberto ? G.impostores : imp && G.modo === 'dica' ? [eu] : [],
+      impostores: aberto ? G.impostores : imp && (G.modo === 'dica' || G.modo === 'desenho') ? [eu] : [],
+      inicio: aberto || imp ? G.inicio : null,
+      desenhos: G.fase !== 'desenho' || (imp && G.modo === 'desenho') ? G.desenhos : eu in G.desenhos ? { [eu]: G.desenhos[eu] } : {},
       votos: aberto ? G.votos : Object.fromEntries(Object.entries(G.votos).map(([p, v]) => [p, p === eu ? v : ''])),
     };
   },
@@ -161,6 +188,27 @@ export const ImpostorGame: Game<ImpostorState> = {
       G.dicas.push({ p: playerID, t: x });
       if (G.dicas.length === G.ordem.length) debater(G);
     }, true),
+    /** O nome 'traco' mantém os traços fora do histórico (server/storage.ts). */
+    traco: livre(({ G, playerID }: C, s: unknown) => {
+      if (G.fase !== 'desenho' || !G.ordem.includes(playerID) || G.prontos.includes(playerID) || !pedacoOk(s)) return INVALID_MOVE;
+      const meus = Object.values(G.desenhos[playerID] ?? {});
+      if (meus.length >= MAX_PEDACOS || (s[0] === 'b' && meus.filter((x) => x[0] === 'b').length >= MAX_BALDES)) return INVALID_MOVE;
+      (G.desenhos[playerID] ??= {})[String(G.seq++)] = s;
+    }),
+    desfazer: livre(({ G, playerID }: C) => {
+      const d = G.desenhos[playerID];
+      if (G.fase !== 'desenho' || G.prontos.includes(playerID) || !d || !Object.keys(d).length) return INVALID_MOVE;
+      for (const k of Object.keys(d).sort((a, b) => Number(b) - Number(a))) { const novo = d[k][0] !== 'c'; delete d[k]; if (novo) break; }
+    }),
+    limpar: livre(({ G, playerID }: C) => {
+      if (G.fase !== 'desenho' || !G.ordem.includes(playerID) || G.prontos.includes(playerID)) return INVALID_MOVE;
+      G.desenhos[playerID] = {};
+    }),
+    pronto: livre(({ G, playerID }: C) => {
+      if (G.fase !== 'desenho' || !G.ordem.includes(playerID) || G.prontos.includes(playerID)) return INVALID_MOVE;
+      G.prontos.push(playerID);
+      if (G.prontos.length === G.ordem.length) mostrarDesenhos(G);
+    }),
     /** Pode trocar enquanto faltar alguém; fecha quando todos votam. */
     votar: livre(({ G, playerID }: C, alvo: unknown) => {
       if (G.fase !== 'voto' || typeof alvo !== 'string' || !G.ordem.includes(alvo) || alvo === playerID) return INVALID_MOVE;
@@ -179,6 +227,7 @@ export const ImpostorGame: Game<ImpostorState> = {
       if (!acabou(G)) return INVALID_MOVE;
       if (G.fase === 'dicas') dar(G, '');
       else if (G.fase === 'respostas') debater(G);
+      else if (G.fase === 'desenho') mostrarDesenhos(G);
       else if (G.fase === 'voto') apurar(G);
       else if (G.fase === 'chute') resolver(G, 'pego');
       else if (G.fase === 'resultado') seguir(G, ctx, random);

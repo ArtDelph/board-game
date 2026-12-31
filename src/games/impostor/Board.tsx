@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { chave } from '../../../games/festa';
 import type { ImpostorState } from '../../../games/impostor/game';
 import { Assentos, Avatar, Comecar, Enviar, Mesa, nomeDe, Placar, useRelogio, useSomAoMudar } from '../festa/Mesa';
+import { Prancheta, Tela } from '../rabisco/Tela';
+import '../rabisco/rabisco.css';
 import './impostor.css';
 
 const TITULO = { pego: 'Pegaram o impostor!', escapou: 'O impostor escapou!', adivinhou: 'Pegaram, mas ele adivinhou a palavra!' } as const;
@@ -17,11 +19,14 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
   const perguntas = G.modo === 'pergunta';
   const respondi = !!eu && G.dicas.some((d) => d.p === eu);
   const jogando = G.fase === 'respostas' || G.fase === 'dicas' || G.fase === 'voto' || G.fase === 'chute';
+  const desenho = G.modo === 'desenho';
+  const pronto = !!eu && G.prontos.includes(eu);
   const souImp = !!eu && G.impostores.includes(eu);
   const parecida = G.modo === 'palavra';
   const lista = (l: string[]) => l.map(nome).join(' e ');
   const status =
     G.fase === 'espera' ? 'Esperando começar'
+    : G.fase === 'desenho' ? (!eu ? 'Todos estão desenhando' : pronto ? 'Desenho entregue. Esperando os outros' : souImp ? `Finja! Começa com ${G.inicio}` : `Desenhe: ${G.palavra}`)
     : G.fase === 'respostas' ? (!eu ? 'Todos estão respondendo' : respondi ? 'Resposta enviada. Esperando os outros' : 'Responda à pergunta')
     : G.fase === 'dicas' ? (minhaVez ? 'Sua vez: dê uma dica' : `${nome(vez!)} está pensando na dica`)
     : G.fase === 'voto' ? (eu && G.votos[eu] ? 'Voto dado. Esperando os outros' : 'Quem é o impostor? Vote')
@@ -36,9 +41,9 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
   return (
     <Mesa titulo="Impostor" status={status} seg={seg} extra={G.rodada ? `Rodada ${G.rodada} de ${G.rodadas} · ${G.qtd === 1 ? '1 impostor' : `${G.qtd} impostores`}` : undefined}>
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} pontos={G.pontos} ganho={G.fase === 'resultado' ? G.ganho : undefined} vez={vez}
-        marca={(p) => (G.fase === 'respostas' && G.dicas.some((d) => d.p === p) ? 'respondeu' : G.fase === 'voto' && p in G.votos ? 'votou' : G.fase === 'resultado' && G.impostores.includes(p) ? 'impostor' : null)} />
+        marca={(p) => (G.fase === 'desenho' && G.prontos.includes(p) ? 'pronto' : G.fase === 'respostas' && G.dicas.some((d) => d.p === p) ? 'respondeu' : G.fase === 'voto' && p in G.votos ? 'votou' : G.fase === 'resultado' && G.impostores.includes(p) ? 'impostor' : null)} />
 
-      {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={perguntas ? 'Todos respondem a mesma pergunta, menos o impostor, que recebe uma parecida sem saber. Depois as respostas aparecem e a mesa vota.' : parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
+      {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={desenho ? 'Todos desenham a mesma palavra, menos o impostor, que só vê as primeiras letras, mas espia os desenhos dos outros ao vivo para fingir. Depois a mesa compara os desenhos e vota.' : perguntas ? 'Todos respondem a mesma pergunta, menos o impostor, que recebe uma parecida sem saber. Depois as respostas aparecem e a mesa vota.' : parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
 
       {perguntas && (G.fase === 'respostas' || G.fase === 'voto') && (
         <section key={`p${G.rodada}`} className="im-segredo im-pergunta">
@@ -48,7 +53,28 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
         </section>
       )}
 
-      {jogando && !perguntas && (
+      {G.fase === 'desenho' && eu && (
+        <div className="rb-area">
+          <div className="rb-quadro" data-minha={!pronto || undefined}>
+            {pronto ? <Tela tracos={G.desenhos[eu] ?? {}} />
+              : <Prancheta key={G.rodada} inicial={G.desenhos[eu] ?? {}} enviar={(s) => moves.traco(s)} desfazer={() => moves.desfazer()} limpar={() => moves.limpar()} />}
+          </div>
+          <div className="rb-lado">
+            {souImp && (
+              <ul className="im-espiar" aria-label="Desenhos dos outros, ao vivo">
+                {G.ordem.filter((p) => p !== eu).map((p) => <li key={p}><Tela tracos={G.desenhos[p] ?? {}} /><span>{nome(p)}</span></li>)}
+              </ul>
+            )}
+            <section className="im-segredo im-mini" data-imp={souImp || undefined}>
+              <small>{souImp ? 'Você é o impostor. A palavra começa com' : G.categoria ? `Categoria: ${G.categoria}` : 'Sua palavra'}</small>
+              <b>{souImp ? `${G.inicio}…` : G.palavra}</b>
+            </section>
+            {!pronto && <button type="button" className="ft-btn" onClick={() => moves.pronto()}>Pronto</button>}
+          </div>
+        </div>
+      )}
+
+      {jogando && !perguntas && !desenho && (
         <motion.section key={G.rodada} className="im-segredo" data-fase={G.fase} data-imp={souImp || undefined} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}>
           <small>{parecida ? 'Sua palavra' : `Categoria: ${G.categoria}`}</small>
           <b>{G.palavra ?? (souImp ? 'Você é o impostor' : 'Palavra secreta')}</b>
@@ -70,7 +96,16 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       {minhaVez && <section className="fs-cartao"><Enviar key={G.pos} rotulo="Uma palavra ou expressão curta" botao="Dar dica" max={30} valida={valida} onEnviar={(t) => moves.dica(t)} foco /></section>}
       {G.fase === 'respostas' && eu && !respondi && <section className="fs-cartao"><Enviar key={G.rodada} rotulo="Sua resposta" botao="Responder" max={60} onEnviar={(t) => moves.responder(t)} foco /></section>}
       {G.fase === 'chute' && G.acusado === eu && <section className="fs-cartao"><Enviar rotulo="Qual é a palavra?" botao="Chutar" max={40} onEnviar={(t) => moves.chutar(t)} foco /></section>}
-      {G.fase === 'voto' && eu && (
+      {desenho && (G.fase === 'voto' || G.fase === 'chute' || G.fase === 'resultado') && (
+        <section className="fs-cartao im-galeria">
+          <h3>{G.fase === 'voto' && eu ? 'Quem fingiu o desenho? Vote' : 'Os desenhos'}</h3>
+          {(G.fase === 'voto' || G.fase === 'chute') && <p className="im-minha">{souImp ? <>Você é o impostor. Começa com <b>{G.inicio}</b></> : G.palavra ? <>A palavra é <b>{G.palavra}</b></> : null}</p>}
+          <div className="im-urna im-quadros">
+            {G.ordem.map((p) => <button key={p} type="button" className="im-voto" disabled={G.fase !== 'voto' || !eu || p === eu} aria-pressed={!!eu && G.votos[eu] === p} onClick={() => moves.votar(p)}><Tela tracos={G.desenhos[p] ?? {}} /><span>{nome(p)}{p === eu ? ' (você)' : ''}</span></button>)}
+          </div>
+        </section>
+      )}
+      {G.fase === 'voto' && eu && !desenho && (
         <section className="fs-cartao">
           <h3>Em quem você vota?</h3>
           <div className="im-urna">
@@ -81,7 +116,7 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       )}
 
       {/* Na votação as dicas já aparecem dentro dos botões de voto. */}
-      {G.fase !== 'espera' && G.fase !== 'fim' && !(perguntas && G.fase !== 'voto') && !(G.fase === 'voto' && eu) && G.dicas.length > 0 && (
+      {G.fase !== 'espera' && G.fase !== 'fim' && !desenho && !(perguntas && G.fase !== 'voto') && !(G.fase === 'voto' && eu) && G.dicas.length > 0 && (
         <section className="im-dicas" aria-label={perguntas ? 'Respostas' : 'Dicas'}>
           {G.ordem.map((p) => (
             <div key={p} className="im-dica" data-vez={p === vez || undefined}>

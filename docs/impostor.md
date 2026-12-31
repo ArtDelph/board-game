@@ -4,6 +4,7 @@
 
 - Modos (`modo`): `dica` (o impostor sabe que é ele e vê a categoria) e `palavra` (recebe a outra palavra de um par de `pares.ts`; ninguém sabe quem é, nem ele, até ser acusado ou sair o resultado).
 - Modo `pergunta` (`perguntas.ts`): todos respondem ao mesmo tempo (60 s); o impostor recebe a outra pergunta do par. Depois aparecem respostas e a pergunta da mesa, com debate e voto (150 s). Sem chute.
+- Modo `desenho` (inspirado em *Drawing Impostor*, 29/12/2026): todos desenham ao mesmo tempo (90 s, ou até todos marcarem Pronto) com a folha do Rabisco; o impostor recebe as 2 primeiras letras (1 se a palavra tiver até 3) e vê os desenhos dos outros ao vivo (pedido do usuário); voto nos desenhos (150 s) e chute como nos outros modos. Tema `todos` usa as palavras do Rabisco.
 - Tema (`assunto`, `temas.ts`): `todos` (padrão), geral, video games, filmes, séries, desenhos, música, futebol, internet. Vale para os três modos.
 - Opções: `rodadas` (1–20), `voltas` de dicas (1–3), `impostores` (1–3, limitado a menos da metade da mesa).
 - Tempos: dica 45 s, voto 60 s, chute 40 s, resultado 30 s. Sem dica a tempo, a vez passa em branco.

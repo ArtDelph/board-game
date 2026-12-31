@@ -248,3 +248,27 @@ describe('rabisco', () => {
     expect(c.ctx.gameover.vencedores).toEqual(['0', '1']); // 100 do artista e 100 de quem acertou na hora
   });
 });
+
+describe('impostor: modo desenho', () => {
+  it('cada um desenha o seu; o impostor só vê as primeiras letras; depois todos veem tudo', () => {
+    const c = cena(ImpostorGame, 3, undefined, { modo: 'desenho', rodadas: 1 });
+    c.j('0', 'comecar');
+    expect(c.G.fase).toBe('desenho');
+    const imp = c.G.impostores[0] as string;
+    const [a, b] = c.G.ordem.filter((p: string) => p !== imp);
+    const t = codificar(true, 0, 0, [[1, 1]]);
+    expect(c.j(a, 'traco', t)).toBe(true);
+    expect(c.j(b, 'traco', t)).toBe(true);
+    const ver = (p: string) => ImpostorGame.playerView!({ G: c.G, ctx: c.ctx, playerID: p });
+    expect(ver(imp).palavra).toBeNull();
+    expect(c.G.palavra.toUpperCase().startsWith(ver(imp).inicio!)).toBe(true);
+    expect(ver(a).inicio).toBeNull();
+    expect(Object.keys(ver(a).desenhos)).toEqual([a]);
+    // O impostor acompanha os desenhos dos outros ao vivo.
+    expect(Object.keys(ver(imp).desenhos).sort()).toEqual([a, b].sort());
+    for (const p of c.G.ordem) expect(c.j(p, 'pronto')).toBe(true);
+    expect(c.G.fase).toBe('voto');
+    expect(c.j(a, 'traco', t)).toBe(false);
+    expect(Object.keys(ver(imp).desenhos).sort()).toEqual([a, b].sort());
+  });
+});
