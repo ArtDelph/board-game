@@ -25,12 +25,14 @@ const NOMES: Record<Bem, string[]> = {
   pocao: ['Borbulha', 'Alquimo', 'Jabuticaba', 'Elixir', 'Frasco', 'Névoa', 'Pitada', 'Xarope'],
 };
 
-export interface Dragao { id: string; nome: string; tipos: Bem[]; hidra?: 'venus' | 'tank' | 'rosemary' }
+export interface Dragao { id: string; nome: string; tipos: Bem[]; hidra?: Hidra }
+export type Hidra = 'venus' | 'tank' | 'rosemary' | 'chowder';
 
-export const HIDRAS: Record<'venus' | 'tank' | 'rosemary', { nome: string; tipos: Bem[]; poder: string }> = {
+export const HIDRAS: Record<Hidra, { nome: string; tipos: Bem[]; poder: string }> = {
   venus: { nome: 'Vênus-Papa-Moscas', tipos: ['carne', 'erva'], poder: 'Coloque um dragão da mão em qualquer espaço; se o ícone combinar, ganhe 2 de fama.' },
   tank: { nome: 'Encanação', tipos: ['pocao', 'ferro'], poder: 'Troque com um dragão de outra loja e acenda-o; depois pode pagar 1 moeda para acendê-lo de novo.' },
-  rosemary: { nome: 'Alecrim', tipos: ['erva', 'pao'], poder: 'Compre 2 dragões do baralho: fique com 1 e dê o outro a alguém.' },
+  rosemary: { nome: 'Alecrim', tipos: ['erva', 'pao'], poder: 'Compre 2 dragões do baralho: fique com 1 e dê o outro a alguém por 1 moeda.' },
+  chowder: { nome: 'Caldeirada', tipos: ['carne', 'pocao'], poder: 'Coloque um dragão da mão na vila e acenda-o duas vezes.' },
 };
 
 /** `conjunto` 0 = dragão inicial; 1..6 = conjuntos do baralho; 7 = o conjunto extra. */
@@ -44,7 +46,7 @@ export type Icone = Bem | 'curinga';
 export type IconeLoja = Icone | 'moeda' | 'dragao';
 export interface Premio { fama?: number; moedas?: number; chique?: number; dragao?: number }
 export interface Vaga { icones: Icone[]; premio: Premio }
-export type Habilidade = 'bolos' | 'brasa' | 'balanca' | 'bazar' | 'presentes' | 'cera' | 'salvia' | 'correio' | 'atelie' | 'poco' | 'beco' | 'costura';
+export type Habilidade = 'bolos' | 'brasa' | 'balanca' | 'bazar' | 'presentes' | 'cera' | 'salvia' | 'correio' | 'atelie' | 'poco' | 'beco' | 'costura' | 'banco';
 export interface Loja {
   id: string; nome: string; icone: IconeLoja; vagas: Vaga[];
   hab?: Habilidade; texto?: string;
@@ -78,7 +80,9 @@ export const LOJAS: Loja[] = [
   L('beco', 'Beco do Dragão', 'moeda', [], { hab: 'beco', texto: 'Deixe 2 moedas num espaço, leve os dois prêmios e jogue outro turno; ou recolha todas as moedas.' }),
   // Sew Cute (pág. 7 do manual base): habilidade e 1º espaço lidos na carta; o 2º e o 3º são nossos.
   L('sewcute', 'Ponto Mimoso', 'dragao', [v('curinga', { fama: 3 }), v('pao erva', { fama: 4 }), v('cristal pocao', { moedas: 2 })], { hab: 'costura', texto: '1 de fama por dragão na vila do mesmo ofício do dragão que você pegou ao colher aqui.' }),
-  L('dupla', 'Casa das Duplas', 'curinga', [v('curinga', { fama: 2 }), v('curinga', { dragao: 1 }), v('curinga', { chique: 1 })], { dupla: true, texto: 'Até 6 dragões, em pares. Empilhar não dá o prêmio; aqui se acendem os dois do par.' }),
+  // Dragon Hoard Bank: poder publicado pela editora (atualização da campanha no BackerKit); espaços nossos.
+  L('banco', 'Cofre do Dragão', 'cristal', [v('cristal', { fama: 3 }), v('ferro carne', { moedas: 2 }), v('pao', { fama: 4 })], { hab: 'banco', texto: 'Troque 3 de fama por 3 moedas, ou 2 moedas por 5 de fama.' }),
+  L('dupla', 'Casa das Duplas', 'curinga', [v('curinga', { dragao: 1 }), v('curinga', { moedas: 1 }), v('curinga', { chique: 1 })], { dupla: true, texto: 'Até 6 dragões, em pares. Empilhar não dá o prêmio; aqui se acendem os dois do par.' }),
 ];
 export const loja = (id: string) => LOJAS.find((l) => l.id === id)!;
 
@@ -205,19 +209,22 @@ export const COMPANHEIROS: Record<Comp, { nome: string; texto: string }> = {
   nicole: { nome: 'Nina', texto: 'Escolha uma loja: colha os bens das lojas vizinhas.' },
 };
 
-export type EfeitoMelhoria = 'fundo' | 'derretida' | 'mare' | 'astral' | 'pedra';
+export type EfeitoMelhoria = 'fundo' | 'derretida' | 'mare' | 'astral' | 'pedra' | 'presente';
 export interface Melhoria { id: string; nome: string; efeito: EfeitoMelhoria; custo: Bem[] }
+/** Fama das escamas de presente, por 1, 2 ou 3 bens dados. */
+export const FAMA_PRESENTE = [2, 4, 6];
 export const TEXTO_MELHORIA: Record<EfeitoMelhoria, string> = {
   fundo: 'Leve 1 dragão do parque (ou do baralho) e acenda-o da mão.',
   derretida: 'Ganhe 3 bens do custo de um encantamento da fileira (ou reservado); pode reservá-lo.',
   mare: 'Ponha 1 visitante da mão no fundo do baralho e compre 2.',
   astral: 'Acenda até 3 dragões diferentes do parque.',
   pedra: 'Compre 2 escamas; pode pagar 1 bem por cada uma para ficar com ela.',
+  presente: 'Presenteie de 1 a 3 bens deste tipo (ou moedas): 2, 4 ou 6 de fama.',
 };
 const M = (id: string, nome: string, custo: string): Melhoria => ({ id, nome, efeito: id.split('-')[0] as EfeitoMelhoria, custo: custo.split(' ') as Bem[] });
 /**
- * As 9 escamas (de 18) com efeito confirmado nas págs. 7-9 de Dragons & Dragons. Custo lido na carta só na
- * Funda, na Astral e na de Pedra; os outros são nossos.
+ * As 11 escamas (de 18) com efeito confirmado. Custo lido na carta na Funda, na Astral, na de Pedra (manual) e
+ * nas de Casca e Fria (imagem da editora: o `custo` delas é o bem que se presenteia); os outros são nossos.
  */
 export const MELHORIAS: Melhoria[] = [
   M('fundo-0', 'Escama Funda', 'carne pocao'),
@@ -229,6 +236,8 @@ export const MELHORIAS: Melhoria[] = [
   M('astral-0', 'Escama Astral', 'erva carne pocao'),
   M('astral-1', 'Escama de Choque', 'ferro cristal pao'),
   M('pedra-0', 'Escama de Pedra', 'pao erva pao'),
+  M('presente-0', 'Escama de Casca', 'erva'),
+  M('presente-1', 'Escama Fria', 'cristal'),
 ];
 /** Escamas do solo (pág. 18): as que faltam entram por conquista. */
 export const MELHORIAS_SOLO = ['fundo-0', 'fundo-1', 'derretida-0', 'derretida-1', 'pedra-0'];

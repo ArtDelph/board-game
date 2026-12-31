@@ -2,7 +2,7 @@ import type { Game, MoveFn } from 'boardgame.io';
 import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
 import {
-  BECO, BENS, CHIQUES, CHIQUES_SOLO, COMPANHEIROS, LOJAS, LOJAS_SOLO, MELHORIAS, MELHORIAS_SOLO, NOME_BEM, PARTITURA,
+  BECO, BENS, FAMA_PRESENTE, CHIQUES, CHIQUES_SOLO, COMPANHEIROS, HIDRAS, LOJAS, LOJAS_SOLO, MELHORIAS, MELHORIAS_SOLO, NOME_BEM, PARTITURA,
   chique, dragao, encanto, encantos, loja, melhoria,
   type Bem, type Chique, type Comp, type Ficha, type Premio,
 } from './dados';
@@ -32,10 +32,10 @@ export type Pend =
   | { t: 'dragao'; n: number; soParque?: boolean; acender?: boolean; costura?: boolean }
   | { t: 'parqueAcender'; n: number; feitos: string[] }
   | { t: 'pedra'; cartas: string[] }
-  | { t: 'colocar'; livre?: boolean; brasa?: boolean; atelie?: boolean; casa?: number; venus?: boolean; manny?: boolean; carne?: boolean }
+  | { t: 'colocar'; livre?: boolean; brasa?: boolean; atelie?: boolean; casa?: number; venus?: boolean; chowder?: boolean; manny?: boolean; carne?: boolean }
   | { t: 'trocar'; ref: Ref; tank?: boolean }
   | { t: 'presente' }
-  | { t: 'acender'; ref: Ref }
+  | { t: 'acender'; ref: Ref; carta?: string }
   | { t: 'denovo' }
   | { t: 'dar'; que: 'dragao' | 'chique'; cartas: string[] }
   | { t: 'encbens' }
@@ -270,6 +270,7 @@ function poder(G: FcState, p: string, ref: Ref, random: Rand) {
   anotar(G, `${nomeP(p)} acendeu ${d.nome}.`);
   if (d.hidra === 'venus') { if (podeColocar(G, p, true)) G.pend.push({ t: 'colocar', livre: true, venus: true }); return; }
   if (d.hidra === 'tank') { if (alvosTroca(G, ref).length) G.pend.push({ t: 'trocar', ref, tank: true }); return; }
+  if (d.hidra === 'chowder') { if (podeColocar(G, p)) G.pend.push({ t: 'colocar', chowder: true }); return; }
   if (d.hidra === 'rosemary') {
     if (G.baralho.length >= 2) G.pend.push({ t: 'dar', que: 'dragao', cartas: [comprarDragao(G, p)!, comprarDragao(G, p)!] });
     return;
@@ -590,7 +591,7 @@ function limpar(G: FcState, p: string) {
       case 'poco': case 'denovo': return j.moedas < 1;
       case 'encbens': return !G.fileira.length && !j.reservado;
       case 'descer': return !j.visitantes.length;
-      case 'acender': return !dragaoEm(G, p, x.ref);
+      case 'acender': return x.carta ? !acharNaVila(G, x.carta) : !dragaoEm(G, p, x.ref);
       default: return false;
     }
   };
@@ -627,6 +628,10 @@ function colocar({ G, p }: Amb, carta: unknown, casa: unknown, vaga: unknown): b
   const icones = loja(G.vila[casa]!.id).vagas[vaga].icones;
   const combina = icones.includes('curinga') || dragao(carta as string).tipos.some((x) => icones.includes(x));
   assentar(G, p, carta as string, casa, vaga, info?.atelie);
+  if (info?.chowder) {
+    const ref = { casa, vaga, pilha: G.vila[casa]!.vagas[vaga].length - 1 };
+    for (let i = 0; i < 2; i++) G.pend.push({ t: 'acender', ref, carta: carta as string });
+  }
   if (info?.brasa) j.moedas += 2;
   if (info?.venus && combina) j.fama += 2;
   if (info?.manny) {
@@ -637,6 +642,15 @@ function colocar({ G, p }: Amb, carta: unknown, casa: unknown, vaga: unknown): b
     c.vagas.forEach((pl, v) => pl.forEach((d, k) => { if (!t.acesos.includes(d) || d === fonte) G.pend.unshift({ t: 'acender', ref: { casa, vaga: v, pilha: k } }); }));
   }
   return true;
+}
+
+/** Onde a carta está na vila agora (pode ter sido trocada de lugar). */
+function acharNaVila(G: FcState, id: string): Ref | null {
+  for (const [casa, c] of G.vila.entries()) for (const [vaga, pl] of (c?.vagas ?? []).entries()) {
+    const pilha = pl.indexOf(id);
+    if (pilha >= 0) return { casa, vaga, pilha };
+  }
+  return null;
 }
 
 /** Acende `ref` (ou troca o poder por 2 de fama com Abracadabra). */
@@ -705,9 +719,10 @@ function resolver(a: Amb, ...args: unknown[]): boolean {
       return true;
     }
     case 'acender': {
-      if (!dragaoEm(G, p, pd.ref)) return false;
+      const ref = pd.carta ? acharNaVila(G, pd.carta) : pd.ref;
+      if (!ref || !dragaoEm(G, p, ref)) return false;
       fecha();
-      acenderJa(a, pd.ref, x === true && G.turno.pocus);
+      acenderJa(a, ref, x === true && G.turno.pocus);
       return true;
     }
     case 'denovo': {
@@ -728,6 +743,8 @@ function resolver(a: Amb, ...args: unknown[]): boolean {
       if (vai) {
         if (G.jog[alvo]) (chq ? G.jog[alvo].visitantes : G.jog[alvo].mao).push(vai);
         else (chq ? G.chiques : G.baralho).push(vai);
+        // Alecrim paga 1 moeda por dar o outro.
+        if (!chq) j.moedas++;
       }
       return true;
     }
@@ -836,7 +853,8 @@ export const FcGame: Game<FcState> = {
     const sh = <T,>(a: T[]) => random.Shuffle(a);
     const conjuntos = (n === 2 ? 4 : n >= 4 ? 6 : 5) + (opc.extra ? 1 : 0);
     const artesaos = BENS.flatMap((t) => Array.from({ length: conjuntos }, (_, k) => `${t}-${k + 1}`));
-    let hidras = opc.hidras ? sh(['venus-a', 'venus-b', 'tank-a', 'tank-b', 'rosemary-a', 'rosemary-b']) : [];
+    // 6 híbridos por partida: há 4 com texto conhecido, então alguns vêm repetidos.
+    let hidras = opc.hidras ? sh(Object.keys(HIDRAS).flatMap((h) => [`${h}-a`, `${h}-b`])).slice(0, 6) : [];
 
     let comps: Comp[] = [];
     if (opc.companheiros !== 'nao') {
@@ -1032,6 +1050,11 @@ export const FcGame: Game<FcState> = {
           G.pend.push({ t: 'dar', que: 'chique', cartas: G.chiques.splice(0, 2) });
           break;
         }
+        case 'banco':
+          if (arg === 'sacar' && j.fama >= 3) { j.fama -= 3; j.moedas += 3; }
+          else if (arg === 'depositar' && j.moedas >= 2) { j.moedas -= 2; j.fama += 5; }
+          else return false;
+          break;
         case 'costura': {
           if (!t.costura) return false;
           // Híbrido: vale o ofício dele que mais aparece na vila.
@@ -1076,10 +1099,23 @@ export const FcGame: Game<FcState> = {
       if (emPreparo(G.jog[p]) || !pontuarChique(G, p, id, arg, false)) return false;
     }),
 
-    melhorar: jogada(({ G, p }, i: unknown, pag: unknown) => {
+    melhorar: jogada(({ G, p }, i: unknown, pag: unknown, para: unknown) => {
       const j = G.jog[p], t = G.turno;
       if (t.passo !== 'encantar' || t.melhorou || !int(i) || !G.melhorias[i]) return false;
       const m = melhoria(G.melhorias[i]);
+      if (m.efeito === 'presente') {
+        // `pag`: de 1 a 3 fichas do bem da escama (ou moedas); `para`: quem recebe cada uma.
+        if (!Array.isArray(pag) || !pag.length || pag.length > FAMA_PRESENTE.length || !pag.every((f) => f === m.custo[0] || f === 'moeda') || !possui(j, pag)) return false;
+        if (!Array.isArray(para) || para.length !== pag.length || !para.every((q) => (solo(G) ? q === 'banco' : q !== p && !!G.jog[q]))) return false;
+        tirar(j, pag);
+        pag.forEach((f, k) => { if (G.jog[para[k]]) somar(G.jog[para[k]], f, 1); });
+        j.fama += FAMA_PRESENTE[pag.length - 1];
+        G.melhorias.splice(i, 1);
+        j.melhorias.push(m.id);
+        t.melhorou = true;
+        anotar(G, `${nomeP(p)} pegou a ${m.nome}.`);
+        return;
+      }
       if (!quita(m.custo, pag) || !possui(j, pag)) return false;
       if (m.efeito === 'mare' && !j.visitantes.length) return false;
       if (m.efeito === 'fundo' && !G.baralho.length && !G.parque.length) return false;
@@ -1091,7 +1127,7 @@ export const FcGame: Game<FcState> = {
       j.melhorias.push(m.id);
       t.melhorou = true;
       anotar(G, `${nomeP(p)} pegou a ${m.nome}.`);
-      const efeitos: Record<typeof m.efeito, () => Pend> = {
+      const efeitos: Record<Exclude<typeof m.efeito, 'presente'>, () => Pend> = {
         fundo: () => ({ t: 'dragao', n: 1, acender: true }), mare: () => ({ t: 'descer' }), derretida: () => ({ t: 'encbens' }),
         astral: () => ({ t: 'parqueAcender', n: 3, feitos: [] }), pedra: () => ({ t: 'pedra', cartas: G.melBaralho.splice(0, 2) }),
       };

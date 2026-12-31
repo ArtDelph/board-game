@@ -167,3 +167,51 @@ describe('brasa e ofício: robustez dos itens novos', () => {
     });
   }
 });
+
+describe('brasa e ofício: imagens da editora', () => {
+  it('Cofre do Dragão: 3 de fama por 3 moedas ou 2 moedas por 5 de fama', () => {
+    const usar = (arg: string, fama: number, moedas: number) => {
+      const m = nova(2, (G) => { G.vila[1] = casaDe('banco'); G.jog['0'].fama = fama; G.jog['0'].moedas = moedas; });
+      m.j('0', 'visitar', 1, []);
+      m.j('0', 'colher');
+      return m.j('0', 'habilidade', arg) ? [m.G.jog['0'].fama, m.G.jog['0'].moedas] : null;
+    };
+    expect(usar('sacar', 3, 0)).toEqual([0, 3]);
+    expect(usar('sacar', 2, 0)).toBeNull();
+    expect(usar('depositar', 0, 2)).toEqual([5, 0]);
+    expect(usar('depositar', 0, 1)).toBeNull();
+  });
+  it('Escama de Casca: até 3 presentes de Erva ou moeda, divididos, por 2/4/6', () => {
+    const m = nova(3, (G) => { G.fileira[0] = 'r-pao-0'; G.melhorias = ['presente-0']; Object.assign(G.jog['0'].bens, { pao: 2, carne: 1, erva: 1 }); G.jog['0'].moedas = 1; }, { ancioes: true });
+    m.j('0', 'visitar', m.G.vila.findIndex((c: any) => c?.id === 'i-pao'), []);
+    expect(m.j('0', 'encantar', 'r-pao-0', ['pao', 'pao', 'carne'], 1)).toBe(true);
+    const fama = m.G.jog['0'].fama;
+    expect(m.j('0', 'melhorar', 0, ['pao'], ['1'])).toBe(false); // bem errado
+    expect(m.j('0', 'melhorar', 0, ['erva'], ['0'])).toBe(false); // para si
+    expect(m.j('0', 'melhorar', 0, ['erva', 'moeda'], ['1', '2'])).toBe(true);
+    expect(m.G.jog['0'].fama).toBe(fama + 4);
+    expect([m.G.jog['1'].bens.erva, m.G.jog['2'].moedas]).toEqual([1, 1]);
+  });
+  it('Caldeirada: coloca um dragão e o acende duas vezes', () => {
+    const m = nova(2, (G) => { G.vila[1] = { id: 'taverna', vagas: [['chowder-a'], [], []], encantos: [] }; G.jog['0'].mao = ['cristal-1']; }, { hidras: true });
+    m.j('0', 'visitar', 1, []);
+    m.j('0', 'colher');
+    // Taverna (qualquer bem) e o próprio híbrido (Carne ou Poção).
+    for (let k = 0; k < 2; k++) expect(m.j('0', 'resolver', ['carne'])).toBe(true);
+    expect(m.j('0', 'acender', { casa: 1, vaga: 0, pilha: 0 }, false)).toBe(true);
+    expect(m.j('0', 'colocar', 'cristal-1', 1, 1)).toBe(true);
+    for (let k = 0; k < 2; k++) {
+      expect(m.j('0', 'resolver')).toBe(true);
+      expect(m.j('0', 'resolver', ['pao', 'carne', 'erva'])).toBe(true);
+    }
+    expect(m.G.pend).toHaveLength(0);
+  });
+  it('Alecrim paga 1 moeda ao dar o outro dragão', () => {
+    const m = nova(2, (G) => { G.pend = [{ t: 'dar', que: 'dragao', cartas: ['pao-1', 'pao-2'] }]; }, { hidras: true });
+    expect(m.j('0', 'resolver', 'pao-1', '1')).toBe(true);
+    expect(m.G.jog['0'].moedas).toBe(1);
+  });
+  it('Casa das Duplas: prêmios dragão (nosso), moeda e visitante', () => {
+    expect(loja('dupla').vagas.map((v) => v.premio)).toEqual([{ dragao: 1 }, { moedas: 1 }, { chique: 1 }]);
+  });
+});

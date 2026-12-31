@@ -49,10 +49,23 @@ A página de downloads da editora recusou o acesso automático (403) e o wiki de
 | Sew Cute ("Ponto Mimoso") | habilidade e 1º espaço (curinga, ♥3) lidos; 2º e 3º espaços são nossos | B 6, 16 |
 | Stone Scale | custo Pão, Erva, Pão. O ícone de "Draw 2" é o de **Escama**, não de visitante (correção do que este doc dizia) | D 7 |
 | Astral Scale (e Shock) | custo Erva, Carne, Poção (o da Shock é nosso) | D 7, 9 |
-| Escamas | o baralho passou a ter só as 9 de 18 com efeito confirmado (Deep, Earth, Molten, Frost, Sea, Night, Astral, Shock, Stone), no lugar de 18 com nomes inventados | D 7-9, 18 |
+| Escamas | o baralho passou a ter só as de efeito confirmado (hoje 11 de 18) (Deep, Earth, Molten, Frost, Sea, Night, Astral, Shock, Stone), no lugar de 18 com nomes inventados | D 7-9, 18 |
 | Todd ("Seu Quebrado") | ♥1 por tipo de bem em quantidade ímpar; substituiu o `paga-pocao` | B 3 |
 | Solo | baralhos de lojas, visitantes e escamas mais próximos da lista oficial | B 18; D 18 |
 | Conquistas do solo | 16 das 17 condições conferidas, 11 com prêmio (Outro Tipo de Magia, Dar até Doer, Mostre o Dinheiro, Que Comam Bolo e Aconchego só aparecem como cumpridas); progresso no navegador; a opção de sala `conquistas` também é aceita | B 19; D 19 |
+
+## Terceira conferência (31/12/2026): imagens e atualizações da editora
+Fonte: [atualizações da campanha no BackerKit](https://flamecraft.backerkit.com/hosted_preorders/project_updates) (K), lidas com o navegador. São material de divulgação, anterior à impressão: vale conferir com as cartas. O Kickstarter mostrou verificação anti-robô e não foi usado; imagens antigas (págs. 2-8) já não existem.
+
+| Item | O que entrou | Fonte |
+|---|---|---|
+| Dragon Hoard Bank ("Cofre do Dragão") | ♥3 por 3 moedas, ou 2 moedas por ♥5 (um por uso); entra na conquista "Chuva de Brilho"; espaços nossos | K pág. 5; B 15 |
+| Escamas Bark e Cold | presentear Erva (Bark) ou Cristal (Cold), ou moedas, por ♥2/4/6. Ler como 1, 2 ou 3 presentes é leitura nossa | K pág. 1; D 9 |
+| Chowder ("Caldeirada", Carne/Poção) | coloca 1 dragão e o acende 2 vezes (cada acendimento é opcional) | K pág. 1; D 12, 15 |
+| Rosemary | ganha 1 moeda ao dar o segundo dragão (faltava) | K pág. 1 |
+| Casa das Duplas | um espaço dá moeda e outro visitante; o terceiro (dragão) é nosso | K pág. 1; D 3, 15 |
+
+Os 6 híbridos de cada partida saem de 2 cópias de cada um dos 4 conhecidos.
 
 Leituras nossas: na Stone, a escama guardada não dá o efeito e a recusada volta ao fundo; o quadro de Dragons & Dragons (90/110) usa a mesma conta de 1 ou 2 conquistas do base; no Sew Cute, dragão híbrido vale o ofício dele mais numeroso.
 
@@ -67,11 +80,11 @@ Uma foto de frente, sem reflexo, com o texto legível, resolve cada item.
 
 | Item | Fotografar |
 |---|---|
-| Lojas: Draconic Tonic, Draggin' Tail Roost, Dragon Hoard Bank, Full Plate Buffet, Funky Brewsters, Gnome Depot, Guilty Treasures, Maw & Paw's, Oh My Gourd!, Pizza Coven, Saving Throw, Spellfire Springs, The Savage Beat, Touch o' Glass | a carta inteira (ícone, habilidade, 3 espaços e prêmios) |
-| Sew Cute, Scale Mail Post, Sage, Hedges, Flagons, Fogo de Char, Drake of Cakes, Eternal Flame, Wishing Well, Dragon Alley, Nunya, La Petite, Bazaar | os espaços e prêmios (hoje nossos) |
-| Híbridos Bonesaw, Calzone, Chowder, Donut, Dutch, Matcha, Pearl, Pipette, Razorclaw, Shimmerleaf, Trellis, Waffle | os cartões de referência dos 5 times (COZY, GAMER, GIFTY, HOARD, SWEET) |
+| Lojas: Draconic Tonic, Draggin' Tail Roost, Full Plate Buffet, Funky Brewsters, Gnome Depot, Guilty Treasures, Maw & Paw's, Oh My Gourd!, Pizza Coven, Saving Throw, Spellfire Springs, The Savage Beat, Touch o' Glass | a carta inteira (ícone, habilidade, 3 espaços e prêmios) |
+| Dragon Hoard Bank, Sew Cute, Scale Mail Post, Sage, Hedges, Flagons, Fogo de Char, Drake of Cakes, Eternal Flame, Wishing Well, Dragon Alley, Nunya, La Petite, Bazaar | os espaços e prêmios (hoje nossos) |
+| Híbridos Bonesaw, Calzone, Donut, Dutch, Matcha, Pearl, Pipette, Razorclaw, Shimmerleaf, Trellis, Waffle | os cartões de referência dos 5 times (COZY, GAMER, GIFTY, HOARD, SWEET) |
 | Companheiros Judy, Lauren, Rozie e Han (solo) | as 4 cartas |
-| Escamas Water, Chill, Flame, Inferno, Lightning, Bark, Cold, Star, Thunder; custo de Earth, Molten, Frost, Sea, Night, Shock | as 18 cartas de Escama, com o desenho (o elemento libera a conquista "Shrieking Eels") |
+| Escamas Water, Chill, Flame, Inferno, Lightning, Star, Thunder; custo de Earth, Molten, Frost, Sea, Night, Shock | as 18 cartas de Escama, com o desenho (o elemento libera a conquista "Shrieking Eels") |
 | Lyric | a carta (os ♥3 por escama são nossos) |
 | Visitantes Buttercup, Sunlight, Nighbrite, Wesley, Pinkytoe, Hocus, Rainbow, Greenhorn, Bubu, Matches, Shimmer e os demais valores | as 36 cartas |
 | Encantamentos | as 36 cartas. Em especial os prêmios de Mirror of Truth, Ring of Destiny, Wraith Rose, Spell-Cast Iron e Martini (borrados nas duas edições) e Imp'anadas (Erva + Cristal, 0/2/4/8, lida em B 3, mas sem saber se é roxa ou dourada) |

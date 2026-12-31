@@ -88,9 +88,15 @@ export function candidatos(G: FcState, p: string, r: Rng): Cand[][] {
       const b = BENS.find((x) => j.bens[x] + j.moedas >= 3) ?? 'pao';
       arg = [0, 1, 2].map((i) => ({ ficha: i < j.bens[b] ? b : 'moeda', para: alvo(), premio: r.r() < 0.5 ? 'fama' : 'moeda' }));
     }
+    if (hab === 'banco') arg = r.r() < 0.5 ? 'sacar' : 'depositar';
     if (hab === 'beco') arg = r.r() < 0.4 ? 'recolher' : c.beco!.indexOf(false);
     if (hab) acoes.push(['habilidade', arg]);
   }
-  if (t.passo === 'encantar') acoes.push(...G.melhorias.map((id, i): Cand => ['melhorar', i, pagamento(j, melhoria(id).custo)]));
+  if (t.passo === 'encantar') acoes.push(...G.melhorias.map((id, i): Cand => {
+    const m = melhoria(id);
+    if (m.efeito !== 'presente') return ['melhorar', i, pagamento(j, m.custo)];
+    const dou = fichas.filter((f) => f === m.custo[0] || f === 'moeda').slice(0, 1 + r.int(3));
+    return ['melhorar', i, dou, dou.map(() => alvo())];
+  }));
   return [livres, r.r() < 0.8 ? acoes : [], [['encerrar']]];
 }

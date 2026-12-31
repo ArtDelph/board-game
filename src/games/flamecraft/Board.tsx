@@ -6,6 +6,7 @@ import { arte } from '../../../assets/flamecraft';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { Bem, CartaLoja, Contador, Custo, Dragao, Encanto, Recompensa, Visitante } from './Pecas';
 import { conquista } from '../../../games/flamecraft/conquistas';
+import { Presentear } from './Presentear';
 import { Conquistas, lerConquistas, salvarConquistas } from './Conquistas';
 import './flamecraft.css';
 
@@ -113,6 +114,14 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
           ))}
           <button type="button" className="bof-forte" disabled={!possui(j, linhas.map((l) => l.ficha))} onClick={() => usar(linhas)}>Entregar</button>
         </fieldset>
+      );
+    }
+    if (lojaAtual.hab === 'banco') {
+      return (
+        <div className="bof-botoes">
+          <button type="button" disabled={j.fama < 3} onClick={() => usar('sacar')}>Sacar<small>♥3 por 3 moedas</small></button>
+          <button type="button" disabled={j.moedas < 2} onClick={() => usar('depositar')}>Depositar<small>2 moedas por ♥5</small></button>
+        </div>
       );
     }
     if (lojaAtual.hab === 'beco') {
@@ -327,7 +336,9 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
                 return (
                   <div key={id} className="bof-carta">
                     <strong>{m.nome}</strong><Custo custo={m.custo} /><small>{TEXTO_MELHORIA[m.efeito]}</small>
-                    {livre && t.passo === 'encantar' && !t.melhorou && <button type="button" disabled={!pag} onClick={() => moves.melhorar(i, pag)}>Pegar</button>}
+                    {livre && t.passo === 'encantar' && !t.melhorou && (m.efeito === 'presente'
+                      ? <Presentear bem={m.custo[0]} tem={temDe(meu!)} alvos={alvos} nomeAlvo={nomeAlvo} onOk={(fichas, para) => moves.melhorar(i, fichas, para)} />
+                      : <button type="button" disabled={!pag} onClick={() => moves.melhorar(i, pag)}>Pegar</button>)}
                   </div>
                 );
               })}</div>

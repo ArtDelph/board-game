@@ -20,7 +20,7 @@ const seis = (t: Bem) => (G: FcState) => naVila(G).flatMap((c) => c!.vagas.flat(
 export const CONQUISTAS: Conquista[] = [
   { id: 'duzia', nome: 'Meia Dúzia', exige: '6 dragões de Pão na vila', trocar: ['bolos', 'atelie'], chiques: ['vila-pao'], cumpre: seis('pao') },
   { id: 'dedo', nome: 'Dedo Verde', exige: '6 dragões de Erva na vila', lojas: ['salvia'], chiques: ['vila-erva'], cumpre: seis('erva') },
-  { id: 'purpurina', nome: 'Chuva de Brilho', exige: '6 dragões de Cristal na vila', chiques: ['vila-cristal'], cumpre: seis('cristal') },
+  { id: 'purpurina', nome: 'Chuva de Brilho', exige: '6 dragões de Cristal na vila', trocar: ['balanca', 'banco'], chiques: ['vila-cristal'], cumpre: seis('cristal') },
   { id: 'metal', nome: 'Metal Pesado', exige: '6 dragões de Ferro na vila', chiques: ['vila-ferro'], cumpre: seis('ferro') },
   { id: 'alquimia', nome: 'Mestre das Poções', exige: '6 dragões de Poção na vila', chiques: ['vila-pocao'], cumpre: seis('pocao') },
   { id: 'sabor', nome: 'Cidade do Sabor', exige: '6 dragões de Carne na vila', chiques: ['vila-carne'], cumpre: seis('carne') },
