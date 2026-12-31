@@ -21,3 +21,7 @@
 - Arte incompleta: Revoada (quase todas as aves) e Poeira e Chumbo (expansões; pedido em assets/bang/BRIEF.md). Cota do Codex libera às 04:13.
 - O repositório é público e agora contém as cartas traduzidas do Root em `assets/originais/root/`.
 - `assets/originais/wildventure/` segue fora do git, como estava.
+
+## Publicação
+Push `741b185..5e9c966`. Vercel: sucesso. Servidor (Render) conferido: lista os 7 jogos novos. Antes do push: build ok e 1.649 testes passando (4 falhas esperadas).
+Este trecho está só em commit local (um push novo reiniciaria o servidor).
