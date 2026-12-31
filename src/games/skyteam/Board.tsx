@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { motion } from 'motion/react';
 import {
-  AEROPORTO, ESPACOS, LIMITE_EIXO, PILOTO, RODADAS, RODADAS_COM_ROLAGEM, altitude, cabeNo, freioMax,
-  marcaAzul, marcaLaranja, semJogada, type Espaco, type Grupo, type SkyState,
+  LIMITE_EIXO, PILOTO, RODADAS, RODADAS_COM_ROLAGEM, aeroporto, altitude, cabeNo, espacos, modVento,
+  proximaFicha, semJogada, tem, temQuerosene, temVento, type Espaco, type Grupo, type SkyState,
 } from '../../../games/skyteam/game';
+import { cenario, rotulo } from '../../../games/skyteam/cenarios';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import aviao from '../../../assets/skyteam/aviao.webp';
 import cafeImg from '../../../assets/skyteam/cafe.webp';
@@ -19,6 +20,7 @@ import radioImg from '../../../assets/skyteam/radio.webp';
 import rolagemImg from '../../../assets/skyteam/rolagem.webp';
 import trafegoImg from '../../../assets/skyteam/trafego.webp';
 import tremImg from '../../../assets/skyteam/trem.webp';
+import { Velocimetro } from './Velocimetro';
 import './skyteam.css';
 
 const PAINEL: [Grupo, string, string, string][] = [
@@ -29,6 +31,8 @@ const PAINEL: [Grupo, string, string, string][] = [
   ['flape', 'Flapes', flapeImg, 'Em ordem · sobe a marca laranja'],
   ['freio', 'Freios', freioImg, 'Em ordem · seguram o pouso'],
   ['conc', 'Concentração', concImg, 'Qualquer dado vira 1 café'],
+  ['kero', 'Querosene', motorImg, 'Gasta o valor do dado. Vazio gasta 6'],
+  ['est', 'Estagiário', radioImg, 'Dado diferente da ficha dele'],
 ];
 const ligado = (G: SkyState, e: Espaco) =>
   (e.grupo === 'trem' && G.trem[e.indice]) || (e.grupo === 'flape' && e.indice < G.flapes) || (e.grupo === 'freio' && e.indice < G.freios);
@@ -44,8 +48,22 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
   const escolhendo = jogando && G.rolando.includes(eu);
   const minha = jogando && !G.rolando.length && G.vez === eu;
   const dado = sel != null && meus[sel] && !meus[sel].usado ? meus[sel] : null;
-  const ajuste = dado ? Math.max(-G.cafe, 1 - dado.v, Math.min(cafe, G.cafe, 6 - dado.v)) : 0;
+  const ajuste = dado && !dado.ficha ? Math.max(-G.cafe, 1 - dado.v, Math.min(cafe, G.cafe, 6 - dado.v)) : 0;
   useSomAoMudar(Object.keys(G.postos).length, 'virar');
+  const cen = cenario(G.cenario), painel = espacos(G), codigo = cen.nome.split(' ')[0];
+  const [agora, setAgora] = useState(() => Date.now());
+  const resta = G.prazo && G.fase === 'dados' && !G.fim ? Math.max(0, Math.ceil((G.prazo - agora) / 1000)) : null;
+  useEffect(() => {
+    if (resta === null) return;
+    const t = setInterval(() => {
+      setAgora(Date.now());
+      // Repete enquanto o servidor não fechar a rodada (relógios podem divergir um pouco).
+      if (playerID != null && Date.now() >= G.prazo) moves.tempo();
+    }, 500);
+    return () => clearInterval(t);
+  }, [resta === null, G.prazo, playerID, moves]);
+  const ficha = G.ficha === eu ? meus.findIndex((d) => d.ficha && !d.usado) : -1;
+  useEffect(() => { if (ficha >= 0) { setSel(ficha); setCafe(0); } }, [ficha]);
   const status = G.fim ? G.fim.motivo
     : G.fase === 'conversa' ? 'Conversem sobre o plano e confirmem'
       : G.rolando.length ? 'Nova rolagem: escolham os dados'
@@ -65,7 +83,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
   const papel = (p: string) => (p === PILOTO ? 'Piloto' : 'Copiloto');
 
   return (
-    <Mesa titulo="Sky Team" status={status} extra={`Rodada ${G.rodada}/${RODADAS} · ${altitude(G.rodada)} pés`}>
+    <Mesa titulo="Sky Team" status={status} extra={`Rodada ${G.rodada}/${RODADAS} · ${altitude(G.rodada)} pés${resta === null ? '' : ` · ${resta}s`}`}>
       <div className="sk-mesa">
         <section className="sk-cartao sk-assento" data-assento={outro}>
           <img src={outro === PILOTO ? pilotoImg : copilotoImg} alt="" />
@@ -77,15 +95,25 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
         {G.fase === 'dados' && !G.fim && <p className="sk-silencio" role="status">Silêncio na cabine: sem falar de dados, nem por voz. O chat fica travado.</p>}
 
-        <section className="sk-cartao sk-rota" style={{ backgroundImage: `linear-gradient(#f7f0dfcc, #f7f0dfee), url(${ceu})` }} aria-label="Trilha até Montreal">
-          <ol className="sk-trilha">
-            {G.trafego.map((n, i) => (
-              <li key={i} data-atual={i === G.pos || undefined} data-passou={i < G.pos || undefined}>
-                <small>{i === AEROPORTO ? 'YUL' : i - G.pos + 1 > 0 ? i - G.pos + 1 : '·'}</small>
-                <span>{i === G.pos && <motion.img layoutId="sk-aviao" src={aviao} alt="Seu avião" />}</span>
-                <span aria-label={`${n} aviões no caminho`}>{Array.from({ length: n }, (_, k) => <img key={k} src={trafegoImg} alt="" />)}</span>
-              </li>
-            ))}
+        <section className="sk-cartao sk-rota" style={{ backgroundImage: `linear-gradient(#f7f0dfcc, #f7f0dfee), url(${ceu})` }} aria-label={`Trilha até ${cen.nome}`}>
+          <strong>{rotulo(cen)}{cen.habilidades > 0 && ' · sem as cartas de habilidade (mais difícil)'}</strong>
+          <ol className="sk-trilha" style={{ gridTemplateColumns: `repeat(${G.trafego.length}, minmax(0, 1fr))` }}>
+            {G.trafego.map((n, i) => {
+              const c = cen.casas[i];
+              return (
+                <li key={i} data-atual={i === G.pos || undefined} data-passou={i < G.pos || undefined}>
+                  <small>{i === aeroporto(G) ? codigo : i - G.pos + 1 > 0 ? i - G.pos + 1 : '·'}</small>
+                  <span>{i === G.pos && <motion.img layoutId="sk-aviao" src={aviao} alt="Seu avião" />}</span>
+                  <span className="sk-avioes" aria-label={`${n} aviões no caminho`}>{Array.from({ length: n }, (_, k) => <img key={k} src={trafegoImg} alt="" />)}</span>
+                  {c.trafego > 0 && <span className="sk-d6" title="Dados de tráfego no começo da rodada">{'🎲'.repeat(c.trafego)}</span>}
+                  {c.eixo && (
+                    <span className="sk-curva" role="img" aria-label={`Curva: eixo de ${c.eixo[0]} a ${c.eixo[1]}`} title="Para sair desta casa o eixo precisa estar numa posição verde (esquerda = piloto)">
+                      {[-2, -1, 0, 1, 2].map((v) => <i key={v} data-ok={(v >= c.eixo![0] && v <= c.eixo![1]) || undefined} />)}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
           <ol className="sk-altura" aria-label="Altitude por rodada">
             {Array.from({ length: RODADAS }, (_, i) => i + 1).map((r) => (
@@ -97,30 +125,22 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
           </ol>
         </section>
 
-        <section className="sk-marcadores">
-          <div className="sk-cartao">
-            <b>Eixo</b>
-            <motion.img className="sk-horizonte" src={aviao} alt={`Inclinação ${G.eixo}`} animate={{ rotate: G.eixo * 20 }} />
-            <small>{G.eixo === 0 ? 'nivelado' : `${Math.abs(G.eixo)} para o ${G.eixo < 0 ? 'piloto' : 'copiloto'} (cai em ${LIMITE_EIXO})`}</small>
-          </div>
-          <div className="sk-cartao">
-            <b>Velocidade</b>
-            {G.rodada === RODADAS
-              ? <small>Pouso: soma até <strong>{freioMax(G)}</strong></small>
-              : <small>0 casas até {marcaAzul(G)} · 1 até {marcaLaranja(G)} · 2 a partir de {marcaLaranja(G) + 1}</small>}
-          </div>
-          <div className="sk-cartao">
-            <b>Cabine</b>
-            <span className="sk-fichas"><img src={cafeImg} alt="Café" />{G.cafe}<img src={rolagemImg} alt="Rolagens" />{G.rolagens}</span>
-          </div>
-        </section>
+        <p className="sk-cartao sk-fichas">
+          <img src={cafeImg} alt="Café" />{G.cafe}<img src={rolagemImg} alt="Rolagens" />{G.rolagens}
+          {temQuerosene(G) && <span>⛽ {G.querosene}{tem(G, 'vazamento') && ' · vaza diferença dos motores + 1'}</span>}
+          {temVento(G) && <span>🌬️ Vento {modVento(G) > 0 ? '+' : ''}{modVento(G)} na velocidade</span>}
+          {tem(G, 'estagiario') && <span>🎓 {G.estagio.length ? `Fichas: ${G.estagio.join(' ')} (você pega ${proximaFicha(G, eu)})` : 'Treino completo'}</span>}
+          {tem(G, 'tempo') && <span>⏱️ 60 s por rodada</span>}
+          {tem(G, 'semMotor') && <span>Sem motores: 3 dados cada, avança 1 por rodada</span>}
+        </p>
 
         <section className="sk-painel" aria-label="Painel de controle">
-          {PAINEL.map(([grupo, titulo, img, dica]) => (
-            <div key={grupo} className="sk-cartao sk-grupo" title={dica}>
-              <h3><img src={img} alt="" />{titulo}</h3>
+          {!tem(G, 'semMotor') && <Velocimetro G={G} />}
+          {PAINEL.filter(([grupo]) => painel.some((x) => x.grupo === grupo)).map(([grupo, titulo, img, dica]) => (
+            <div key={grupo} className="sk-cartao sk-grupo" data-grupo={grupo} data-gelo={(grupo === 'freio' && tem(G, 'gelo')) || undefined} title={dica}>
+              <h3><img src={img} alt="" />{grupo === 'freio' && tem(G, 'gelo') ? 'Freios de gelo' : titulo}</h3>
               <div>
-                {ESPACOS.filter((e) => e.grupo === grupo).map((e) => {
+                {painel.filter((e) => e.grupo === grupo).map((e) => {
                   const posto = G.postos[e.id];
                   const pode = minha && !!dado && cabeNo(G, eu, e, dado.v + ajuste);
                   return (
@@ -131,7 +151,13 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
                   );
                 })}
               </div>
-              <small>{dica}</small>
+              {grupo === 'eixo' && (
+                <>
+                  <motion.img className="sk-horizonte" src={aviao} alt={`Inclinação ${G.eixo}`} animate={{ rotate: G.eixo * 20 }} />
+                  <strong>{G.eixo === 0 ? 'Nivelado' : `${Math.abs(G.eixo)} para o ${G.eixo < 0 ? 'piloto' : 'copiloto'}`} (cai em {LIMITE_EIXO})</strong>
+                </>
+              )}
+              <small>{grupo === 'freio' && tem(G, 'gelo') ? 'Par de valores iguais (um em cima, um embaixo) na mesma rodada · seguram 5 com os quatro' : dica}</small>
             </div>
           ))}
         </section>
@@ -143,7 +169,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
             <span className="sk-dados">
               {meus.map((d, i) => !d.usado && G.fase === 'dados' && (
                 <button key={i} type="button" className="sk-dado" data-cor={eu} data-sel={(escolhendo ? rerol.includes(i) : sel === i) || undefined}
-                  disabled={!minha && !escolhendo} onClick={() => escolher(i)} aria-label={`Dado ${d.v}`}>{sel === i ? d.v + ajuste : d.v}</button>
+                  disabled={(!minha && !escolhendo) || (ficha >= 0 && i !== ficha) || (escolhendo && d.ficha)} onClick={() => escolher(i)} aria-label={`Dado ${d.v}`}>{sel === i ? d.v + ajuste : d.v}</button>
               ))}
             </span>
           </section>
@@ -152,14 +178,14 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
         {playerID != null && !G.fim && (
           <section className="sk-acoes">
             {G.fase === 'conversa' && <button type="button" disabled={G.prontos.includes(eu)} onClick={() => moves.pronto()}>{G.prontos.includes(eu) ? 'Esperando o parceiro…' : 'Pronto, rolar os dados'}</button>}
-            {minha && dado && G.cafe > 0 && (
+            {minha && dado && !dado.ficha && G.cafe > 0 && (
               <>
                 <button type="button" disabled={ajuste <= Math.max(-G.cafe, 1 - dado.v)} onClick={() => setCafe(ajuste - 1)}>Café −1</button>
                 <button type="button" disabled={ajuste >= Math.min(G.cafe, 6 - dado.v)} onClick={() => setCafe(ajuste + 1)}>Café +1</button>
               </>
             )}
             {minha && sel != null && semJogada(G, eu) && <button type="button" onClick={() => { moves.descartar(sel); setSel(null); }}>Descartar dado sem lugar</button>}
-            {jogando && !G.rolando.length && G.rolagens > 0 && <button type="button" onClick={() => { setSel(null); setRerol([]); moves.pedirRolagem(); }}>Usar nova rolagem</button>}
+            {jogando && !G.rolando.length && G.rolagens > 0 && !G.ficha && <button type="button" onClick={() => { setSel(null); setRerol([]); moves.pedirRolagem(); }}>Usar nova rolagem</button>}
             {escolhendo && <button type="button" onClick={() => { moves.rerolar(rerol); setRerol([]); }}>Rerolar {rerol.length} dado(s)</button>}
           </section>
         )}

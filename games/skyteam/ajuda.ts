@@ -1,5 +1,5 @@
 export const ajudaSkyteam = {
-  objetivo: 'Cooperativo para dois: piloto e copiloto pousam o avião em Montreal. Os dois vencem ou os dois perdem.',
+  objetivo: 'Cooperativo para dois: piloto e copiloto pousam o avião no aeroporto do cenário escolhido na sala. Os dois vencem ou os dois perdem.',
   passos: [
     'Antes de rolar, combinem o plano sem falar de dados. Os dois confirmam e cada um recebe 4 dados escondidos.',
     'Daí em diante é silêncio. Um de cada vez, ponha um dado num espaço da sua cor que aceite o número.',
@@ -10,6 +10,8 @@ export const ajudaSkyteam = {
     'Trem (piloto) e flapes (copiloto) precisam estar completos no pouso. Freios são do piloto: 2, 4 e 6, nessa ordem.',
     'São 7 rodadas. Na última, o avião tem que estar no aeroporto e a soma dos motores não pode passar do último freio.',
     'Vitória: sem tráfego, trem e flapes completos, eixo nivelado e velocidade dentro dos freios.',
+    'Curvas: casas com marcas verdes e vermelhas exigem o eixo numa posição verde para você sair delas. Dados (🎲) fazem chegar mais aviões no começo da rodada.',
+    'Módulos: querosene (não pode acabar), vazamento (gasta a diferença dos motores + 1), vento (soma à velocidade e gira com o eixo), freios de gelo (pares de dados iguais, os quatro no pouso), estagiário (usar todas as fichas), tempo real (60 s) e sem motores (avança 1 por rodada).',
   ],
   dicas: ['Cada dado também é um recado: pense no que seu parceiro vai entender dele.', 'Não deixe o Eixo para o último dado dos dois.'],
 };

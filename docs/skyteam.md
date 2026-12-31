@@ -1,4 +1,4 @@
-# Sky Team (2 jogadores, cooperativo) — cenário Montreal
+# Sky Team (2 jogadores, cooperativo)
 
 Resumo próprio das regras, para o motor em `games/skyteam/`.
 
@@ -24,9 +24,12 @@ Parafuso; avançar com avião na casa atual (colisão); avançar já no aeroport
 ## Pouso (7ª rodada)
 Motores não avançam: a soma deve ser no máximo o último freio ligado. Vence sem aviões, trem e flapes completos, eixo em 0.
 
-## A CONFERIR na caixa (o manual só mostra em figura; valores de memória)
-- Trilha de Montreal: aviões por casa `0,0,1,2,1,3,2`.
-- Fichas de rolagem na 1ª rodada (6000) e na 5ª (2000).
-- Parafuso ao chegar a 3 de inclinação.
-- 3 espaços de concentração.
-- Quem começa: alterna (piloto nas rodadas ímpares).
+## Conferido no manual oficial (30/12/2026)
+- Trilha de Montreal `0,0,1,2,1,3,2`; rolagem na 1ª e na 5ª rodada; 3 espaços de concentração; piloto começa nas rodadas ímpares.
+- Falta conferir: parafuso em 3 de inclinação (o manual marca com um X no disco, sem número).
+- Outros cenários: ver docs/skyteam-cenarios.md.
+
+## Cenários (games/skyteam/cenarios.ts)
+- `manual`: Montreal. `promo`: 14 trilhas transcritas do ST_Print&Play_EN.pdf oficial. `nosso`: 20, com os módulos do Flight Log e trilhas criadas por nós (não testadas em jogo).
+- Não implementado: cartas de habilidade especial.
+- A conferir: faces do dado de tráfego (usamos 1 a 6); lado vermelho/preto da trilha de altitude (usamos o verde/amarelo); limite da reserva de aviões (sem limite).

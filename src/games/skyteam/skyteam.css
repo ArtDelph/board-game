@@ -13,23 +13,18 @@ button.sk-dado:disabled{cursor:default}
 .sk-dado[data-sel]{outline:4px solid #f2b632;outline-offset:2px}
 .sk-silencio{margin:0;text-align:center;font-weight:700;font-size:13px;color:#d8432a}
 .sk-rota{background-size:cover;background-position:center}
-.sk-trilha,.sk-altura{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;margin:0;padding:0;text-align:center}
+.sk-trilha,.sk-altura{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;list-style:none;margin:0;padding:0;text-align:center}
 .sk-trilha li{display:grid;grid-template-rows:auto 30px minmax(22px,auto);justify-items:center;align-items:center;border:1px dashed #1b225066;border-radius:8px;padding:2px}
 .sk-trilha li[data-atual]{border:2px solid #d8432a;background:#f2b63255}
 .sk-trilha li[data-passou]{opacity:.35}
 .sk-trilha img{width:28px;height:28px;max-width:100%}
-.sk-trilha li>span:last-child{display:flex;flex-wrap:wrap;justify-content:center}
-.sk-trilha li>span:last-child img{width:20px;height:20px}
+.sk-trilha .sk-avioes{display:flex;flex-wrap:wrap;justify-content:center}
+.sk-trilha .sk-avioes img{width:20px;height:20px}
 .sk-altura{margin-top:5px;font-size:11px}
 .sk-altura li{display:flex;justify-content:center;align-items:center;gap:2px}
 .sk-altura li[data-atual]{font-weight:800;border-bottom:3px solid #d8432a}
 .sk-altura img{width:13px;height:13px}
-.sk-marcadores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.sk-marcadores>div{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0}
 .sk-horizonte{width:44px;height:44px}
-.sk-fichas{display:flex;align-items:center;gap:6px;font-weight:800}
-.sk-fichas img{width:28px;height:28px}
-.sk-painel{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .sk-grupo{text-align:center}
 .sk-grupo h3{display:flex;justify-content:center;align-items:center;gap:6px;margin:0 0 5px;font:700 15px 'Fraunces',serif}
 .sk-grupo h3 img{width:24px;height:24px}
@@ -46,7 +41,7 @@ button.sk-dado:disabled{cursor:default}
 .sk-acoes button{min-height:44px;border:1.5px solid #1b2250;border-radius:10px;background:#d8432a;color:#fff;padding:6px 14px;font-weight:700;cursor:pointer}
 .sk-acoes button:disabled{opacity:.5;cursor:default}
 .sk-log{list-style:none;margin:0;padding:0;text-align:center;font-size:12px}
-@media(max-width:600px){.sk-painel{grid-template-columns:repeat(2,1fr)}.sk-grupo>div{flex-wrap:wrap}.sk-espaco{width:38px}.sk-marcadores{gap:5px}.sk-cartao{padding:6px}.sk-trilha img{width:22px;height:22px}.sk-altura{font-size:9px}.sk-altura img{display:none}.sk-dado{width:38px;height:38px}}
+@media(max-width:600px){.sk-grupo>div{flex-wrap:wrap}.sk-espaco{width:38px}.sk-cartao{padding:6px}.sk-trilha img{width:22px;height:22px}.sk-altura{font-size:9px}.sk-altura img{display:none}.sk-dado{width:38px;height:38px}}
 
 /* Cabine: painel de instrumentos escuro e mostrador redondo do eixo (nada em posição absoluta). */
 .sk-painel{background:#1b2250;border:3px solid #0f1433;border-radius:36px 36px 14px 14px;padding:12px;box-shadow:inset 0 3px 0 #ffffff1f}
@@ -55,4 +50,61 @@ button.sk-dado:disabled{cursor:default}
 .sk-grupo h3 img{background:#f7f0df;border-radius:50%;padding:2px}
 .sk-horizonte{box-sizing:content-box;padding:8px;border-radius:50%;border:4px solid #1b2250;background:linear-gradient(#9fc6ee 50%,#b9895a 50%)}
 @media(max-width:600px){.sk-painel{padding:6px;border-radius:24px 24px 10px 10px;gap:5px}}
-@media(max-width:360px){.sk-fichas{gap:3px}.sk-fichas img{width:22px;height:22px}}
+
+/* Velocímetro: casas 2–12, marcadores em linhas próprias (nada em posição absoluta). */
+.sk-velocimetro{grid-area:vel;min-width:0}
+.sk-velocimetro h3 small{font:400 11px 'DM Sans',sans-serif}
+.sk-grupo>.sk-escala{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));grid-template-rows:14px 38px 14px;gap:0 2px;width:100%;max-width:520px;margin:auto}
+.sk-marca{grid-row:2;display:grid;place-items:center;border:2px solid #0f1433;border-radius:6px;font-weight:800;font-size:14px;color:#1b2250}
+.sk-velocimetro [data-zona="0"]{background:#a9c8f5;color:#1b2250}
+.sk-velocimetro [data-zona="1"]{background:#f7f0df;color:#1b2250}
+.sk-velocimetro [data-zona="2"]{background:#f6b77a;color:#1b2250}
+.sk-velocimetro [data-zona="ok"]{background:#c9e2c0;color:#1b2250}
+.sk-velocimetro [data-zona="alto"]{background:#f0a597;color:#1b2250}
+.sk-marca[data-soma]{outline:3px solid #f2b632;outline-offset:-1px;font-size:19px}
+.sk-pino{font-style:normal;font-size:12px;line-height:14px;width:12px;text-align:center}
+.sk-escala .sk-pino{grid-row:3;margin-right:-7px}
+.sk-escala .sk-pino-freio{grid-row:1}
+.sk-pino-azul{color:#7fb0ff}
+.sk-pino-laranja{color:#ffa24d}
+.sk-pino-freio{color:#ff6b55}
+.sk-velocimetro em{font-style:normal}
+.sk-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:4px 0;font-size:12px}
+.sk-legenda span{border-radius:6px;padding:2px 8px}
+.sk-velocimetro>strong{display:block;margin-top:3px;font-size:13px;color:#f2b632}
+@media(max-width:360px){.sk-marca{font-size:12px}.sk-marca[data-soma]{font-size:14px}}
+
+/* Cabine no arranjo do jogo físico: eixo no alto, velocidade no meio, trem à esquerda, flapes à direita, freios embaixo. */
+.sk-fichas{display:flex;justify-content:center;align-items:center;gap:8px;justify-self:center;margin:0;font-weight:800}
+.sk-fichas img{width:28px;height:28px}
+.sk-painel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);grid-template-areas:"trem eixo flape" "trem vel flape" "radio motor conc" "freio freio freio";gap:8px}
+.sk-grupo{min-width:0}
+.sk-grupo[data-grupo="eixo"]{grid-area:eixo;display:grid;grid-template-columns:repeat(3,auto);justify-content:center;align-items:center;column-gap:10px}
+.sk-grupo[data-grupo="eixo"]>h3,.sk-grupo[data-grupo="eixo"]>strong,.sk-grupo[data-grupo="eixo"]>small{grid-column:1/-1}
+.sk-grupo[data-grupo="eixo"]>div{display:contents}
+.sk-grupo[data-grupo="eixo"] .sk-espaco:first-child{grid-area:2/1}
+.sk-grupo[data-grupo="eixo"] .sk-espaco:last-child{grid-area:2/3}
+.sk-grupo[data-grupo="eixo"]>.sk-horizonte{grid-area:2/2}
+.sk-grupo>strong{font-size:12px}
+.sk-grupo[data-grupo="motor"]{grid-area:motor}
+.sk-grupo[data-grupo="radio"]{grid-area:radio}
+.sk-grupo[data-grupo="trem"]{grid-area:trem}
+.sk-grupo[data-grupo="flape"]{grid-area:flape}
+.sk-grupo[data-grupo="freio"]{grid-area:freio}
+.sk-grupo[data-grupo="conc"]{grid-area:conc}
+.sk-grupo[data-grupo="trem"]>div,.sk-grupo[data-grupo="flape"]>div{flex-direction:column;align-items:center}
+.sk-grupo h3{flex-wrap:wrap}
+.sk-grupo>div{flex-wrap:wrap}
+@media(max-width:600px){.sk-painel{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"eixo eixo" "vel vel" "motor radio" "trem flape" "freio conc"}}
+
+/* Cenários: curvas, dados de tráfego, módulos. */
+.sk-rota>strong{display:block;text-align:center;font-size:12px;margin-bottom:4px}
+.sk-trilha li{min-width:0;align-content:start;grid-template-rows:auto 30px minmax(22px,auto) auto auto}
+.sk-d6{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.sk-curva{display:flex;gap:1px;width:100%;max-width:34px}
+.sk-curva i{flex:1;height:8px;border-radius:2px;background:#d8432a}
+.sk-curva i[data-ok]{background:#3d9a50}
+.sk-fichas{flex-wrap:wrap;text-align:center}
+.sk-grupo[data-grupo="kero"],.sk-grupo[data-grupo="est"]{grid-column:1/-1}
+.sk-grupo[data-gelo]>div{display:grid;grid-template-columns:repeat(4,44px);justify-content:center;grid-auto-flow:column;grid-template-rows:repeat(2,auto)}
+@media(max-width:600px){.sk-grupo[data-gelo]>div{grid-template-columns:repeat(4,34px);gap:3px}.sk-grupo[data-gelo] .sk-espaco{width:34px}.sk-grupo[data-gelo] .sk-espaco .sk-dado{width:28px;height:28px}}
