@@ -7,6 +7,8 @@ import { registrarFim } from './historico';
 export const OCIOSA_MAX = 30 * 60_000;
 export const PAUSA_MAX = 3 * 3600_000;
 const MAX_LOG = 120;
+/** Quantas jogadas dá para desfazer em sequência (só em memória: reiniciar o servidor zera). */
+const MAX_DESFAZER = 10;
 const J = (v: unknown) => (v === undefined ? null : v);
 const logErr = (e: unknown) => console.error('[storage]', e);
 
@@ -30,6 +32,7 @@ export class PgStorage extends Sync {
   private state = new Map<string, State>();
   private metadata = new Map<string, Server.MatchData>();
   private log = new Map<string, LogEntry[]>();
+  private anteriores = new Map<string, { state: State; log: LogEntry[]; autor: string }[]>();
   /** Ultima atividade por sala (ms), para limpar salas abandonadas. */
   private ultimo = new Map<string, number>();
   /** Filas de escrita por sala: evita corrida entre createMatch/setState/setMetadata/wipe. */
@@ -94,6 +97,12 @@ export class PgStorage extends Sync {
   setState(id: string, state: State, deltalog?: LogEntry[]) {
     // Rabisco: são vários traços por segundo. Ficam fora do histórico e vão ao banco juntos, a cada 3 s.
     const traco = !!deltalog?.length && deltalog.every((l) => l.action.payload.type === 'traco');
+    const antes = this.state.get(id);
+    const autor = deltalog?.[0]?.action.payload.playerID;
+    if (antes && autor != null && !traco && antes._stateID !== state._stateID) {
+      const pilha = [...(this.anteriores.get(id) ?? []), { state: antes, log: this.log.get(id) ?? [], autor: String(autor) }];
+      this.anteriores.set(id, pilha.slice(-MAX_DESFAZER));
+    }
     if (deltalog && deltalog.length > 0 && !traco) {
       const atual = this.log.get(id) ?? [];
       this.log.set(id, atual.length + deltalog.length > MAX_LOG ? [...atual, ...deltalog].slice(-MAX_LOG) : [...atual, ...deltalog]);
@@ -110,12 +119,32 @@ export class PgStorage extends Sync {
     this.adiadas.delete(id);
     this.state.delete(id);
     this.log.delete(id);
+    this.anteriores.delete(id);
     this.ultimo.delete(id);
     this.metadata.delete(id);
     this.enfileirar(id, async () => {
       await ok(sb.from('partida_estado').delete().eq('match_id', id));
       await ok(sb.from('assento_usuario').delete().eq('match_id', id)).catch(() => {});
     });
+  }
+  /** Volta ao estado de antes da última jogada; só quem a fez pode. Devolve o estado novo ou o motivo da recusa. */
+  desfazer(id: string, playerID: string): { state: State } | { erro: string } {
+    const atual = this.state.get(id);
+    const pilha = this.anteriores.get(id);
+    const ultima = pilha?.[pilha.length - 1];
+    if (!atual || !pilha || !ultima) return { erro: 'Não há jogada para desfazer.' };
+    if ((atual.ctx as any).gameover !== undefined) return { erro: 'A partida já acabou.' };
+    // Jogos com relógio ligado: o estado antigo traria de volta um prazo já vencido.
+    const relogio = (s: State) => [(s.G as any)?.fim, (s.G as any)?.estoura].some((v) => typeof v === 'number' && v > 1e12);
+    if (relogio(atual) || relogio(ultima.state)) return { erro: 'Não dá para desfazer com o relógio correndo.' };
+    if (ultima.autor !== playerID) return { erro: 'Só quem fez a última jogada pode desfazer.' };
+    pilha.pop();
+    // O número do estado só anda para a frente: senão o servidor recusaria as próximas jogadas.
+    const state = { ...ultima.state, _stateID: atual._stateID + 1 };
+    this.state.set(id, state);
+    this.log.set(id, ultima.log);
+    this.salvar(id);
+    return { state };
   }
   /** Pausa: a sala fica guardada ate PAUSA_MAX; qualquer jogada despausa. */
   pausar(id: string, pausar: boolean): number | null {

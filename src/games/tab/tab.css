@@ -1,5 +1,5 @@
 /* Xadrez e Dama. Em pe: status > adversario > tabuleiro > eu, entre as faixas reservadas do topo (.fs-btn) e da base (Voz/Chat).
-   Deitado: o tabuleiro ocupa a altura toda no meio; a coluna direita e mais larga que a fileira de 5 botoes fixos. */
+   Deitado: o tabuleiro ocupa a altura toda no meio; a coluna direita e mais larga que a fileira de 6 botoes fixos. */
 .tab-mesa { --bt: clamp(40px, 5.5vmin, 44px); --topo-fixo: calc(max(6px, env(safe-area-inset-top)) + var(--bt) + 8px); --base-fixa: 60px; --lado: min(100vw - 16px, 100dvh - var(--topo-fixo) - var(--base-fixa) - 158px, 720px);
   box-sizing: border-box; height: 100dvh; overflow: hidden auto; overscroll-behavior: contain; border: 0 solid transparent; border-width: var(--topo-fixo) 0 var(--base-fixa); padding: 0 8px 8px;
   display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'info' 'outro' 'tab' 'eu'; justify-items: center; align-content: safe center; gap: 8px;
@@ -72,7 +72,7 @@ html[data-pano] .tab-mesa { background-origin: border-box !important; }
 
 /* Deitado / desktop: tabuleiro no meio com a altura toda; Voz fica sob a coluna esquerda e Chat sob a direita */
 @media (min-aspect-ratio: 4/3) {
-  .tab-mesa { --dir: calc((var(--bt) + 8px) * 5 + 10px); --lado: min(100dvh - 21px, 100vw - var(--dir) - 150px - 40px, 860px);
+  .tab-mesa { --dir: calc((var(--bt) + 8px) * 6 + 10px); --lado: min(100dvh - 21px, 100vw - var(--dir) - 150px - 40px, 860px);
     border-width: 0; padding: 8px; column-gap: 12px; row-gap: 10px; overflow: hidden;
     grid-template: 'info tab outro' minmax(0, 1fr) 'vazio tab eu' minmax(0, 1fr) / minmax(150px, 1fr) auto minmax(var(--dir), 1fr); align-content: stretch; align-items: center; }
   .tab-info { grid-row: 1 / 3; flex-direction: column; padding: var(--topo-fixo) 0 var(--base-fixa); }

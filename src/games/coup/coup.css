@@ -346,7 +346,7 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-area{justify-content:center;gap:clamp(10px,2.5vmin,24px)}
 @media (min-width:761px){
   .coup-mesa{padding-top:8px}
-  .coup-topo{padding-left:250px;padding-right:250px;justify-content:center}
+  .coup-topo{padding-left:302px;padding-right:302px;justify-content:center}
   .coup-topo h2{display:none}
 }
 /* Asilo no mesmo padrao visual das pilhas (alinhado, sem ficar torto). */

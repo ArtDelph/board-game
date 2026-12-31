@@ -8,6 +8,7 @@ import { Entrega } from './entrega';
 import { gruposSalvos, guardarGrupo, PgStorage, PAUSA_MAX } from './storage';
 import { iniciarDb, ok, sb } from './db';
 import { rotasPausa } from './pausa';
+import { rotasDesfazer } from './desfazer';
 import { rotasErros } from './erros';
 import { rotasHistorico } from './historico';
 import { amizadesDe, convitesDe, rotasAmigos } from './amigos';
@@ -57,12 +58,13 @@ try {
 const permitidas = (process.env.ALLOWED_ORIGINS ?? '').split(',').map((o) => o.trim()).filter(Boolean);
 const origins = permitidas.length && process.env.NODE_ENV === 'production' ? permitidas : [Origins.LOCALHOST, ...permitidas];
 
+const entrega = new Entrega();
 const server = Server({
   games: jogosServidor,
   origins,
   db: storage,
   // Proxy do Render: ping frequente mantem o websocket vivo; timeout folgado tolera aba em segundo plano/rede ruim.
-  transport: new SocketIO({ pubSub: new Entrega() as any, socketOpts: { pingInterval: 20000, pingTimeout: 40000, cors: { origin: origins, credentials: true }, transports: ['websocket', 'polling'] } as any }),
+  transport: new SocketIO({ pubSub: entrega as any, socketOpts: { pingInterval: 20000, pingTimeout: 40000, cors: { origin: origins, credentials: true }, transports: ['websocket', 'polling'] } as any }),
 });
 
 // Leve (sem banco): usado pelo healthCheck do Render, pelo front (acordar) e por ping externo.
@@ -72,6 +74,11 @@ rotasPausa(server.router, {
   metadata: (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
   pausar: (id, sim) => storage.pausar(id, sim),
   max: PAUSA_MAX,
+});
+rotasDesfazer(server.router, {
+  metadata: (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
+  desfazer: (id, p) => storage.desfazer(id, p),
+  publicar: (id, type, dado) => entrega.publish(`MATCH-${id}`, { type, args: [id, dado] }),
 });
 rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
 rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,

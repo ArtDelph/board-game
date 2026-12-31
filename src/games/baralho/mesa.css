@@ -162,14 +162,14 @@ button.mb-pilha:focus-visible { outline: 3px solid var(--verm); outline-offset: 
 }
 
 /* Topo na mesma linha dos botões fixos, quando sobra largura e não há a barra do grupo à esquerda.
-   320px = 5 botões + a pílula "até 00:00" da sala pausada. */
+   372px = 6 botões + a pílula "até 00:00" da sala pausada. */
 @media (min-width: 600px) and (max-height: 480px) {
   :root:not(:has(.grupo-barra)) .mb { --fixo-topo: max(6px, env(safe-area-inset-top)); }
-  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 40px; padding-right: 304px; }
+  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 40px; padding-right: 356px; }
 }
 @media (min-width: 1100px) and (min-height: 481px) {
   :root:not(:has(.grupo-barra)) .mb { --fixo-topo: 10px; }
-  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 48px; padding-inline: 326px; }
+  :root:not(:has(.grupo-barra)) .mb-topo { min-height: 48px; padding-inline: 378px; }
 }
 /* Fim de partida: a faixa de revanche (.fim) flutua logo acima de Voz e Chat; some do lugar ao ser fechada */
 :root:has(.fim) .mb { --fixo-base: 144px; }

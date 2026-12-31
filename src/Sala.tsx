@@ -28,7 +28,7 @@ function usePausa(matchID: string) {
   return [p, setP] as const;
 }
 
-/** Botao fixo Pausar/Retomar (5o slot da fileira do topo) com a hora limite quando pausada. */
+/** Botao fixo Pausar/Retomar (6o slot da fileira do topo) com a hora limite quando pausada. */
 function PausaBtn({ matchID, cred, p, setP }: { matchID: string; cred: Cred; p: Pausa | null; setP: (v: Pausa) => void }) {
   const [busy, setBusy] = useState(false);
   const [falhou, setFalhou] = useState(false);
@@ -47,6 +47,28 @@ function PausaBtn({ matchID, cred, p, setP }: { matchID: string; cred: Cred; p: 
         {pausada ? <path d="M7 5l12 7-12 7z" /> : <path d="M6 5h4v14H6zM14 5h4v14h-4z" />}
       </svg>
       {pausada && <span className="pausa-txt" role="status">até {hora(p!.expiraEm!)}</span>}
+    </button>
+  );
+}
+
+/** Botao fixo Desfazer (5o slot da fileira do topo): volta a ultima jogada, so para quem a fez. */
+function DesfazerBtn({ matchID, cred }: { matchID: string; cred: Cred }) {
+  const [busy, setBusy] = useState(false);
+  async function desfazer() {
+    if (!confirm('Desfazer a sua última jogada?')) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`${API}/partida/${matchID}/desfazer`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cred) });
+      if (!r.ok) alert('Não consegui desfazer. Tente de novo.');
+      else { const { erro } = await r.json(); if (erro) alert(erro); }
+    } catch { alert('Sem conexão com o servidor.'); } finally { setBusy(false); }
+  }
+  const dica = 'Desfazer a sua última jogada';
+  return (
+    <button type="button" className="fs-btn desfazer-btn" onClick={desfazer} disabled={busy} aria-label={dica} title={dica}>
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-4" />
+      </svg>
     </button>
   );
 }
@@ -149,7 +171,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
       <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao início</button>
     </Estado>;
   }
-  if (cred) return <><Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} /><PausaBtn matchID={matchID} cred={cred} p={pausa} setP={setPausa} /></>;
+  if (cred) return <><Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} /><DesfazerBtn matchID={matchID} cred={cred} /><PausaBtn matchID={matchID} cred={cred} p={pausa} setP={setPausa} /></>;
 
   const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao início</button>;
   if (fase === 'carregando' && !match) {
