@@ -16,6 +16,7 @@ import './index.css';
 import './aparencia.css';
 import './prefs';
 import './controle';
+import './tvAntiga';
 
 const Lobby = lazy(() => importar(() => import('./Lobby')).then((m) => ({ default: m.Lobby })));
 const Sala = lazy(() => importar(() => import('./Sala')).then((m) => ({ default: m.Sala })));

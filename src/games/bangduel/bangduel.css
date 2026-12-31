@@ -31,3 +31,7 @@
 .bd-dica{margin:4px 0;min-height:2.6em;font-size:13px;text-align:center}
 .bd-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .bd-mudo{margin:0;text-align:center;opacity:.7}
+/* TV (espectadora): tela deitada, adversário | centro | o outro lado. Valores fixos: a TV antiga não entende clamp(). */
+.bd-mesa[data-assiste]{--c:96px;--pw:124px;max-width:1100px;grid-template-columns:auto minmax(150px,1fr) auto;align-items:start}
+.bd-mesa[data-assiste] .bd-mudo{grid-column:1/-1}
+.bd-mesa[data-assiste] .bd-log{max-width:none}

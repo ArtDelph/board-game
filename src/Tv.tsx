@@ -17,7 +17,7 @@ function telaCheia() {
 
 /** Coluna à direita reservada para os botões fixos (tela cheia e sair). */
 const COLUNA = 60;
-const MINIMO = 0.45;
+const MINIMO = 0.35;
 
 /** Há área grande da mesa rolando ou cortada? Listas (histórico) rolam de propósito e não contam. */
 function sobra(doc: Document) {
@@ -42,8 +42,12 @@ function Mesa({ src }: { src: string }) {
   }, []);
   // Só diminui (até a tela mudar de tamanho), para não ficar oscilando.
   useEffect(() => {
+    let esperou = false;
     const t = setInterval(() => {
       const doc = ref.current?.contentDocument;
+      // TV antiga: o CSS ainda está sendo traduzido; mede do começo quando terminar.
+      if (doc?.documentElement.hasAttribute('data-css-pendente')) { esperou = true; return; }
+      if (esperou) { esperou = false; setK(1); return; }
       if (doc?.body && sobra(doc)) setK((v) => Math.max(MINIMO, v * 0.93));
     }, 500);
     return () => clearInterval(t);

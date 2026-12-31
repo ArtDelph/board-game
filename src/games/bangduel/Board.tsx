@@ -95,7 +95,7 @@ export function BangDuelBoard({ G, ctx, moves, playerID, matchData }: BoardProps
   return (
     <MotionConfig reducedMotion="user">
       <Mesa titulo="Bang! The Duel" status={status}>
-        <div className="bd-mesa">
+        <div className="bd-mesa" data-assiste={eu == null || undefined}>
           {lado(outro(meu))}
 
           <section className="bd-centro" aria-label="Centro da mesa">
