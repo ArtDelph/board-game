@@ -1,0 +1,33 @@
+/* Bang! The Duel: adversário em cima, centro, você embaixo, mão e ações. Tudo em fluxo, sem posição absoluta por cima. */
+.bd-mesa{--c:clamp(52px,9vh,86px);--pw:clamp(78px,15vh,130px);width:100%;max-width:900px;margin-inline:auto;display:grid;gap:10px;color:#1b2250}
+.bd-lado,.bd-centro,.bd-acoes{background:#fffaf0;border:2px solid #1b2250;border-radius:14px;box-shadow:0 3px 0 #1b225033;padding:8px;min-width:0}
+.bd-lado[data-vez]{border-color:#d8432a;box-shadow:0 0 0 3px #d8432a55}
+.bd-lado header{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:13px}
+.bd-personagens{display:flex;justify-content:center;gap:12px;margin-top:6px}
+.bd-pers{width:var(--pw);display:flex;flex-direction:column;align-items:center;gap:3px;opacity:.82}
+.bd-pers[data-frente]{opacity:1}
+.bd-retrato,.bd-equip button{padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.bd-retrato{width:100%}
+.bd-pers img{display:block;width:100%;height:auto;border-radius:8px;border:2px solid #1b2250}
+.bd-pers[data-frente] img{border-color:#d8432a}
+.bd-posto{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.bd-vida{color:#d8432a;font-size:14px;letter-spacing:1px}.bd-vida em{font-style:normal;opacity:.5}
+.bd-equip{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.bd-equip button{padding:4px 7px}
+.bd-equip li{font-size:11px;font-weight:700;border-radius:999px;background:#006d90;color:#fff}
+.bd-centro{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px}
+.bd-pilha{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px}
+.bd-fila{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.bd-log{list-style:none;margin:0;padding:0;font-size:12px;text-align:left;max-width:320px}
+.bd-vazio{width:var(--c);aspect-ratio:250/389;display:grid;place-items:center;border:2px dashed #1b225066;border-radius:7px}
+.bd-mao{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:calc(var(--c) * 1.556)}
+.bd-carta{width:var(--c);display:flex;flex-direction:column;align-items:stretch;padding:0;border:2px solid transparent;border-radius:9px;background:transparent;color:inherit;cursor:pointer}
+.bd-carta:disabled{cursor:default}
+.bd-carta img{width:100%;height:auto;border-radius:7px;display:block}
+.bd-carta[data-sel]{border-color:#d8432a;transform:translateY(-4px)}
+.bd-carta[data-apagada]{filter:grayscale(.7);opacity:.7}
+.bd-simbolo{font-style:normal;font-size:10px;font-weight:700;text-align:center}
+.bd-verso{aspect-ratio:250/389;display:grid;place-items:center;border-radius:7px;background:#1b2250;color:#f2b632;font:700 12px 'Fraunces',serif}
+.bd-dica{margin:4px 0;min-height:2.6em;font-size:13px;text-align:center}
+.bd-botoes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bd-mudo{margin:0;text-align:center;opacity:.7}

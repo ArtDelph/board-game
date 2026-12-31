@@ -75,6 +75,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'novecaudas': () => import('./novecaudas/Cliente').then((m) => m.NoveCaudasClient),
   'dracula': () => import('./dracula/Cliente').then((m) => m.DraculaClient),
   'jaipur': () => import('./jaipur/Cliente').then((m) => m.JaipurClient),
+  'bangduel': () => import('./bangduel/Cliente').then((m) => m.BangDuelClient),
   'cripta': () => import('./cripta/Cliente').then((m) => m.CriptaClient),
   'skyteam': () => import('./skyteam/Cliente').then((m) => m.SkyTeamClient),
   'harmonies': () => import('./harmonies/Cliente').then((m) => m.HarmoniesClient),

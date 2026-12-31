@@ -16,6 +16,7 @@ const TERMOS: Record<string, string> = {
   ladrilheiro: 'ladrilheiro azul azulejo mosaico ladrilho',
   dracula: 'dracula drácula van helsing vampiro duelo cartas vila',
   jaipur: 'jaipur mercador camelo troca vender rupias duelo india',
+  bangduel: 'bang the duel duelo faroeste dois 2 xerife fora da lei tiro',
   cripta: 'cripta shock vaza trunfo veneno gemas bau masmorra choque shock cartas',
   skyteam: 'sky team aviao pouso piloto copiloto dados cooperativo montreal dupla',
   harmonies: 'harmonies harmonia paisagem animais hexagono arvore montanha rio natureza solo',
