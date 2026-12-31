@@ -25,6 +25,7 @@ const DEMOS: Record<string, ComponentType> = {
   'harmonies': lazy(() => import('./ExplicaHarmonies').then((m) => ({ default: m.HarmoniesAnimado }))),
   'coroasal': lazy(() => import('./ExplicaCoroaSal').then((m) => ({ default: m.CoroaSalAnimado }))),
   'wildventure': lazy(() => import('./ExplicaWildVenture').then((m) => ({ default: m.WildVentureAnimado }))),
+  'flamecraft': lazy(() => import('./games/flamecraft/Explica').then((x) => ({ default: x.FlamecraftAnimado }))),
   'bombbusters': lazy(() => import('./games/bombbusters/Explica').then((x) => ({ default: x.BombbustersAnimado }))),
   'root': lazy(() => import('./games/root/ExplicaRoot').then((x) => ({ default: x.RootAnimado }))),
   'flamecraftduals': lazy(() => import('./games/flamecraftduals/Explica').then((x) => ({ default: x.FlamecraftdualsAnimado }))),

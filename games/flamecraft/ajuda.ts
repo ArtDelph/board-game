@@ -1,0 +1,15 @@
+export const ajudaFlamecraft = {
+  objetivo: 'Cuide dos dragõezinhos artesãos da vila: visite lojas, junte bens, lance encantamentos e termine com a maior fama.',
+  passos: [
+    'No seu turno, vá a uma loja diferente da anterior. Para entrar onde há outros, dê a cada um 1 bem ou moeda.',
+    'Colher: ganhe o bem da loja e 1 por dragão e por encantamento; coloque 1 dragão (ganhando o prêmio do espaço), acenda 1 dragão e use a loja, nessa ordem.',
+    'Encantar: pague um encantamento do mesmo ícone da loja, ganhe o prêmio e acenda quantos dragões dali quiser (até 3 encantamentos por loja).',
+    'Poderes: Pão compra um dragão; Carne coloca um dragão na vila; Ferro dá 2 iguais; Cristal dá 3 diferentes; Poção troca de lugar e acende o novo; Erva presenteia 1 ficha por ♥2.',
+    'Encher o último espaço de uma loja traz uma loja nova, que abre no fim do turno.',
+    'Visitantes de sol pontuam durante a partida; os de lua, só no fim.',
+    'No fim do turno, fique com no máximo 6 dragões e 7 de cada bem. O parque e os encantamentos voltam a 5.',
+    'Quando o baralho de dragões ou o de encantamentos acaba, cada um joga mais um turno. Moeda guardada vale ♥1.',
+    'Solo: depois do seu turno, um dragão chega à vila, chama o guardião da cor dele e pode trazer um encantamento.',
+  ],
+  dicas: ['Moedas pagam qualquer bem, menos onde o encantamento proíbe.', 'Encantar rende mais quando a loja está cheia de dragões.'],
+};
