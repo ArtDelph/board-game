@@ -77,6 +77,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   'unstable-oficial': ['caos', 'Cartas oficiais, com escolha de edição e expansões.'],
   'unstable-solo': ['caos', 'O estábulo contra você, sozinho na mesa.'],
   coroasal: ['tabuleiro', 'Livro-jogo solo: dados, escolhas e a maré subindo.'],
+  wildventure: ['tabuleiro', 'Duelo de aventureiros: cartas, trilhas e a Taça da Vila.'],
   vitrine: ['caos', 'Sem trocar a ordem da mão: bata a jogada da mesa.'],
   viravira: ['caos', 'Cartas de duas faces: vire a mão na hora certa.'],
   truco: ['baralho', 'Manilha, grito e coragem até 12 pontos.'],

@@ -75,7 +75,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
   const filas = G.mesa.length ? Math.max(...G.mesa.map((x) => x.fila)) + 1 : 0;
 
   return (
-    <Mesa titulo="Monumentos: Duelo" status={status} extra={G.fase === 'sorteio' ? 'Sorteio das maravilhas' : `Era ${ERA[G.era]}${G.ultima ? ` · ${nome(G.ultima.p)} ${G.ultima.texto}` : ''}`}>
+    <Mesa titulo="7 Wonders Duel" status={status} extra={G.fase === 'sorteio' ? 'Sorteio das maravilhas' : `Era ${ERA[G.era]}${G.ultima ? ` · ${nome(G.ultima.p)} ${G.ultima.texto}` : ''}`}>
       <div className="du-militar" role="img" aria-label={`Confronto: peão na posição ${G.militar} de ${CAPITAL}`}>
         <span>{nome(meu)}</span>
         <ol>

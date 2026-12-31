@@ -64,6 +64,7 @@ import { ajudaCripta } from './cripta/ajuda';
 import { ajudaSkyteam } from './skyteam/ajuda';
 import { ajudaHarmonies } from './harmonies/ajuda';
 import { ajudaCoroaSal } from './coroasal/ajuda';
+import { ajudaWildVenture } from './wildventure/ajuda';
 
 export const ajuda: Record<string, Ajuda> = {
   truco: ajudaTruco,
@@ -130,6 +131,7 @@ export const ajuda: Record<string, Ajuda> = {
   skyteam: ajudaSkyteam,
   harmonies: ajudaHarmonies,
   coroasal: ajudaCoroaSal,
+  wildventure: ajudaWildVenture,
   coup: {
     objetivo: 'Seja o último jogador com influência (cartas viradas para baixo). Blefar é permitido!',
     passos: [

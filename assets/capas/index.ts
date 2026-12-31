@@ -54,6 +54,7 @@ import ladrilheiro from './ladrilheiro.svg';
 import novecaudas from './novecaudas.webp';
 import duelo from './duelo.svg';
 import dracula from './dracula.svg';
+import wildventure from '../wildventure/capa.webp';
 import coroasal from '../coroasal/capa.webp';
 import jaipur from './jaipur.svg';
 import cripta from './cripta.svg';
@@ -64,6 +65,7 @@ import lobisomem from './lobisomem.webp';
 
 export const CAPAS_NOVAS: Record<string, string> = {
   dracula,
+  wildventure,
   coroasal,
   jaipur,
   cripta,

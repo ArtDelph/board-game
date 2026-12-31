@@ -63,7 +63,7 @@ export function DizAiBoard({ G, moves, playerID: eu, matchData }: BoardProps<Diz
   );
 
   return (
-    <Mesa titulo="Cada Coisa Que Existe" status={status} seg={G.fase === 'vez' ? seg : null} extra={G.fase === 'vez' ? `${G.restam} ${G.restam === 1 ? 'carta' : 'cartas'} no monte` : undefined}>
+    <Mesa titulo="Everything Ever" status={status} seg={G.fase === 'vez' ? seg : null} extra={G.fase === 'vez' ? `${G.restam} ${G.restam === 1 ? 'carta' : 'cartas'} no monte` : undefined}>
       <Assentos ids={ids} nome={nome} eu={eu} vez={G.fase === 'vez' ? G.vez : null} pontos={G.fase === 'espera' || G.casual ? undefined : G.penas}
         marca={(p) => (G.fase === 'espera' ? null : `${G.cartasNaMao[p]}${G.avisados.includes(p) ? ' ⚖' : ''}`)} />
 

@@ -28,7 +28,7 @@ export function CruzamentoBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
     : dica ? `Onde fica "${dica.texto}"?` : `${nome(G.vez)} está escrevendo a dica`;
 
   return (
-    <Mesa titulo="Entre Linhas" status={status} seg={jogando ? seg : null} extra={`${G.acertos} acertos · ${G.erros} erros · ${G.restam} no baralho`}>
+    <Mesa titulo="Cross Clues" status={status} seg={jogando ? seg : null} extra={`${G.acertos} acertos · ${G.erros} erros · ${G.restam} no baralho`}>
       {G.fase === 'espera' ? (
         <>
           <Assentos ids={ctx.playOrder} nome={nome} eu={eu} />

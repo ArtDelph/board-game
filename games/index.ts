@@ -148,6 +148,8 @@ import { JaipurGame } from './jaipur/game';
 import { CriptaGame } from './cripta/game';
 import { meta as coroaSalMeta } from './coroasal/meta';
 import { CoroaSalGame } from './coroasal/game';
+import { meta as wildMeta } from './wildventure/meta';
+import { WildVentureGame } from './wildventure/game';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 import { LobisomemGame } from './lobisomem/game';
 
@@ -229,5 +231,6 @@ export const games: GameEntry[] = [
   { meta: skyteamMeta, game: SkyTeamGame },
   { meta: harmoniesMeta, game: HarmoniesGame },
   { meta: coroaSalMeta, game: CoroaSalGame },
+  { meta: wildMeta, game: WildVentureGame },
   { meta: lobisomemMeta, game: LobisomemGame },
 ];
