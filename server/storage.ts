@@ -138,6 +138,8 @@ export class PgStorage extends Sync {
     const relogio = (s: State) => [(s.G as any)?.fim, (s.G as any)?.estoura].some((v) => typeof v === 'number' && v > 1e12);
     if (relogio(atual) || relogio(ultima.state)) return { erro: 'Não dá para desfazer com o relógio correndo.' };
     if (ultima.autor !== playerID) return { erro: 'Só quem fez a última jogada pode desfazer.' };
+    // Fio a Fio: desfazer apagaria um corte errado depois de ver a resposta.
+    if ((atual.G as any)?.reguas) return { erro: 'Neste jogo não dá para desfazer: a jogada revela fios.' };
     pilha.pop();
     // O número do estado só anda para a frente: senão o servidor recusaria as próximas jogadas.
     const state = { ...ultima.state, _stateID: atual._stateID + 1 };

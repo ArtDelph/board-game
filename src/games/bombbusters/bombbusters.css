@@ -1,0 +1,48 @@
+/* Tudo em fluxo normal: nada fixo nem absoluto, para nunca cobrir botões ou chat. */
+.fa-mesa{width:100%;max-width:1100px;margin-inline:auto;display:grid;gap:10px;color:#1b2250}
+.fa-mesa>*,.fa-outros>*{min-width:0}
+.fa-mesa p{margin:0}
+.fa-cartao{background:#fffaf0;border:1.5px solid #1b2250;border-radius:12px;padding:8px 10px;box-shadow:0 2px 0 #1b2250}
+.fa-outros{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.fa-outros>*{flex:1 1 320px;max-width:100%}
+.fa-assento{display:grid;gap:6px;align-content:start}
+.fa-assento[data-vez]{outline:3px solid #f2b632}
+.fa-assento header{display:flex;gap:8px;align-items:center}
+.fa-assento header img{width:40px;height:40px;flex:none}
+.fa-assento small{display:block;font-size:12px}
+.fa-suporte{display:flex;flex-wrap:wrap;gap:4px 3px;justify-content:center;padding:6px 4px;border-radius:10px;background:#1f8a7d22}
+.fa-coluna{display:flex;flex-direction:column;align-items:center;gap:2px;width:32px}
+.fa-fio{width:32px;height:52px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #1b2250;border-radius:7px;background:#fffdf7;color:#1b2250;font:800 17px 'Fraunces',Georgia,serif;cursor:pointer}
+.fa-fio small{font:700 9px 'DM Sans',sans-serif}
+.fa-fio:disabled{cursor:default;opacity:1}
+.fa-fio[data-t="?"]{background:#1f8a7d;color:#fff}
+.fa-fio[data-t="e"]{background:#f2b632}
+.fa-fio[data-t="d"]{background:#d8432a;color:#fff}
+.fa-fio[data-cortado]{opacity:.45;border-style:dashed}
+.fa-fio[data-sel]{outline:4px solid #d8432a;outline-offset:1px}
+.fa-dica{max-width:100%;padding:1px 3px;border:1px solid #1b2250;border-radius:5px;background:#f2b63255;font-size:10px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.fa-painel{display:grid;gap:6px;text-align:center;font-size:14px}
+.fa-marcas.fa-d strong{color:#b5321c}
+.fa-placar{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.fa-placar li{width:32px;padding:2px 0;border:1px solid #1b2250;border-radius:6px;font-weight:800}
+.fa-placar li small{display:block;font-size:10px;font-weight:600}
+.fa-placar li[data-pronto]{background:#1f8a7d;color:#fff}
+.fa-bancada{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fa-bancada li{flex:1 1 200px;max-width:260px;display:flex}
+.fa-bancada button{flex:1;display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;border:1.5px solid #1b2250;border-radius:10px;background:#fffdf7;color:#1b2250;font:inherit;cursor:pointer}
+.fa-bancada button:disabled{opacity:.6;cursor:default}
+.fa-bancada button[data-sel]{outline:3px solid #d8432a}
+.fa-bancada img{width:40px;height:40px;flex:none}
+.fa-bancada small,.fa-bancada em{display:block;font-size:12px}
+.fa-bancada em{font-style:normal;font-weight:700;color:#146b60}
+.fa-acoes{display:grid;gap:6px;text-align:center}
+.fa-acoes p{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.fa-acoes select{padding:7px;border:2px solid #1b2250;border-radius:8px;background:#fffdf7;color:#1b2250;font:inherit}
+.fa-fim{text-align:center}
+.fa-log ul{margin:0;padding-left:18px;font-size:13px}
+@media (max-width:520px){
+  .fa-cartao{padding:6px}
+  .fa-coluna{width:28px}
+  .fa-fio{width:28px;height:46px;font-size:15px}
+  .fa-outros>*{flex-basis:100%}
+}
