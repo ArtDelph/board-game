@@ -4,6 +4,7 @@ export const semAcento = (s: string) => s.trim().toLowerCase().normalize('NFD').
 
 /** Apelidos e nomes parecidos que as pessoas digitam. */
 const TERMOS: Record<string, string> = {
+  'wingspan': "revoada wingspan aves passaros ninho ovos floresta campo alagado solo cartas motor",
   'flamecraft': "brasa e oficio flamecraft dragao dragoes artesaos lojas vila encantamentos solo",
   'bombbusters': "fio a fio bomb busters bomba fios cortar deducao cooperativo parque eletricista",
   'root': "root floresta marquesa aguias alianca malandro corvos guerra animais tabuleiro",

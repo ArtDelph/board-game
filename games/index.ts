@@ -150,6 +150,8 @@ import { meta as coroaSalMeta } from './coroasal/meta';
 import { CoroaSalGame } from './coroasal/game';
 import { meta as wildMeta } from './wildventure/meta';
 import { WildVentureGame } from './wildventure/game';
+import { meta as wingspanMeta } from './wingspan/meta';
+import { WingspanGame } from './wingspan/game';
 import { meta as flamecraftMeta } from './flamecraft/meta';
 import { FcGame as FlamecraftGame } from './flamecraft/game';
 import { meta as bombbustersMeta } from './bombbusters/meta';
@@ -240,6 +242,7 @@ export const games: GameEntry[] = [
   { meta: harmoniesMeta, game: HarmoniesGame },
   { meta: coroaSalMeta, game: CoroaSalGame },
   { meta: wildMeta, game: WildVentureGame },
+  { meta: wingspanMeta, game: WingspanGame },
   { meta: flamecraftMeta, game: FlamecraftGame },
   { meta: bombbustersMeta, game: FioGame },
   { meta: rootMeta, game: RootGame },

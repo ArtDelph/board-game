@@ -1,5 +1,6 @@
 /** Duração (em minutos, até) e se dá para ensinar em um minuto. São estimativas; jogo fora da lista fica sem selo. */
 const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
+  'wingspan': [60, false],
   'flamecraft': [60, false],
   'bombbusters': [30, false],
   'root': [60, false],

@@ -74,6 +74,7 @@ import { meta as skyteamMeta } from './skyteam/meta';
 import { meta as harmoniesMeta } from './harmonies/meta';
 import { meta as coroaSalMeta } from './coroasal/meta';
 import { meta as wildMeta } from './wildventure/meta';
+import { meta as wingspanMeta } from './wingspan/meta';
 import { meta as flamecraftMeta } from './flamecraft/meta';
 import { meta as bombbustersMeta } from './bombbusters/meta';
 import { meta as rootMeta } from './root/meta';
@@ -157,6 +158,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: harmoniesMeta },
   { meta: coroaSalMeta },
   { meta: wildMeta },
+  { meta: wingspanMeta },
   { meta: flamecraftMeta },
   { meta: bombbustersMeta },
   { meta: rootMeta },
