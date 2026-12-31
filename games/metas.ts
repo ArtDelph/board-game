@@ -74,6 +74,7 @@ import { meta as skyteamMeta } from './skyteam/meta';
 import { meta as harmoniesMeta } from './harmonies/meta';
 import { meta as coroaSalMeta } from './coroasal/meta';
 import { meta as wildMeta } from './wildventure/meta';
+import { meta as flamecraftdualsMeta } from './flamecraftduals/meta';
 import { meta as lobisomemMeta } from './lobisomem/meta';
 
 /** Catálogo leve (só metadados) para o front: importar `games/index.ts` traria o motor de todos os jogos no primeiro carregamento. */
@@ -153,5 +154,6 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: harmoniesMeta },
   { meta: coroaSalMeta },
   { meta: wildMeta },
+  { meta: flamecraftdualsMeta },
   { meta: lobisomemMeta },
 ];

@@ -80,6 +80,7 @@ const partes: Record<string, () => Promise<unknown>> = {
   'harmonies': () => import('./harmonies/Cliente').then((m) => m.HarmoniesClient),
   'coroasal': () => import('./coroasal/Cliente').then((m) => m.CoroaSalClient),
   'wildventure': () => import('./wildventure/Cliente').then((m) => m.WildVentureClient),
+  'flamecraftduals': () => import('./flamecraftduals/Cliente').then((x) => x.FlamecraftdualsClient),
 };
 
 /** Cliente React por id de jogo. Cada um vira um arquivo próprio, baixado só ao abrir a sala. */

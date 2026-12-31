@@ -1,0 +1,47 @@
+/* Tudo em fluxo: adversário > cartas da mesa > tabuleiro > eu > ações > histórico. Nada absoluto. */
+.fcd { --fcd-carta: 128px; width: 100%; max-width: 940px; display: grid; gap: 10px; justify-items: center; color: #1b2250; }
+.fcd > * { min-width: 0; max-width: 100%; }
+.fcd-linha { display: flex; justify-content: center; width: 100%; }
+.fcd-assento, .fcd-acoes, .fcd-fim, .fcd-log, .fcd-mimo, .fcd-carta { background: #fffdf7; border: 2px solid #1b2250; border-radius: 12px; box-shadow: 0 3px 0 #1b2250; }
+.fcd-assento { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; justify-content: center; padding: 6px 14px; font-size: .85rem; }
+.fcd-assento[data-vez] { background: #ffe9a8; }
+.fcd-assento strong { font: 700 1rem 'Fraunces', Georgia, serif; }
+.fcd-guardado { display: inline-flex; align-items: center; gap: 4px; }
+.fcd-centro, .fcd-mao { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: stretch; }
+.fcd-mimos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; width: 100%; }
+.fcd-mimo { display: grid; gap: 3px; align-content: start; padding: 8px 10px; max-width: 230px; text-align: left; font: inherit; color: inherit; }
+.fcd-mimos .fcd-mimo { max-width: none; cursor: pointer; }
+.fcd-mimos .fcd-mimo:disabled { opacity: .5; cursor: default; }
+.fcd-mimo small, .fcd-mimo em { font-size: .75rem; }
+.fcd-tabuleiro { width: min(100%, 460px, 58dvh); min-width: min(100%, 300px); height: auto; }
+.fcd-casa polygon { fill: #e6d3a8; stroke: #8a6a3a; stroke-width: 2; }
+.fcd-casa[data-alvo] { cursor: pointer; }
+.fcd-casa[data-alvo] polygon { fill: #fff0b8; stroke: #d8432a; stroke-width: 3; stroke-dasharray: 7 4; }
+.fcd-casa[data-ativo] polygon { fill: #f2b632; }
+.fcd-casa[data-de] polygon, .fcd-casa[data-realce] polygon { fill: #d8432a; stroke: #1b2250; stroke-dasharray: none; }
+.fcd-casa:focus-visible { outline: none; }
+.fcd-casa:focus-visible polygon { stroke: #1b2250; stroke-width: 5; }
+.fcd-eu { display: grid; gap: 8px; justify-items: center; width: 100%; }
+.fcd-carta { width: var(--fcd-carta); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; text-align: center; }
+.fcd-carta[data-marcada] { background: #f4b8a8; }
+.fcd-carta[data-fonte] { background: #e2efe6; }
+.fcd-carta header { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 4px; border-radius: 7px; padding: 2px 6px; }
+.fcd-carta header img { width: 56px; height: 36px; object-fit: cover; border-radius: 5px; }
+.fcd-carta header b { font-size: .95rem; color: #a22d18; }
+.fcd-carta > strong { font: 700 .8rem/1.15 'Fraunces', Georgia, serif; }
+.fcd-padrao { width: 100%; height: 56px; margin-top: auto; }
+.fcd-acoes { display: grid; gap: 8px; justify-items: center; padding: 8px 12px; width: 100%; box-sizing: border-box; text-align: center; }
+.fcd-botoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.fcd :is(.fcd-botoes button, .fcd-carta button, .fcd-joia button, .fcd-joia select) { border: 2px solid #1b2250; border-radius: 9px; background: #f7f0df; color: #1b2250; font: 700 .85rem 'DM Sans', system-ui, sans-serif; padding: 6px 12px; cursor: pointer; }
+.fcd .fcd-botoes button small { display: block; font-weight: 500; font-size: .7rem; max-width: 210px; }
+.fcd .fcd-botoes .fcd-forte { background: #d8432a; color: #fffdf7; }
+.fcd button[aria-pressed='true'] { outline: 3px solid #f2b632; outline-offset: 2px; }
+.fcd button:disabled { opacity: .45; cursor: default; }
+.fcd .fcd-botoes .fcd-ficha { display: grid; justify-items: center; padding: 3px 8px; }
+.fcd-joia { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; font-weight: 700; }
+.fcd-nota { font-size: .8rem; color: #4a5076; }
+.fcd-fim { padding: 10px 16px; text-align: center; }
+.fcd-log { width: 100%; box-sizing: border-box; padding: 6px 12px; font-size: .8rem; }
+.fcd-log ol { margin: 6px 0 0; padding-left: 18px; max-height: 130px; overflow: auto; }
+@media (max-width: 600px) { .fcd { --fcd-carta: min(30vw, 118px); gap: 8px; } .fcd-padrao { height: 44px; } .fcd-carta header img { width: 40px; height: 28px; } }
+@media (max-height: 800px) { .fcd { gap: 6px; } .fcd-padrao { height: 42px; } .fcd-tabuleiro { width: min(100%, 400px, 54dvh); } }

@@ -10,8 +10,10 @@ import capaSaboteur from '../../assets/saboteur/capa.jpg';
 import capaUnstable from '../../assets/unstable/capa.webp';
 import capaEk from '../../assets/exploding-kittens/capa.webp';
 import { CAPAS_NOVAS } from '../../assets/capas';
+import capa_flamecraftduals from '../../assets/flamecraftduals/capa.webp';
 
 export const CAPAS: Record<string, string> = {
+  'flamecraftduals': capa_flamecraftduals,
   coup: capaCoup, dixit: capaDixit, skull: capaSkull, loveletter: capaLoveLetter, detetive: capaDetetive, vitrine: capaVitrine, viravira: capaViraVira,
   saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,
   'exploding-kittens': capaEk, ito: capaIto, ...CAPAS_NOVAS,
@@ -24,6 +26,7 @@ export const TIPOS: { id: Tipo; nome: string }[] = [
 
 /** Tipo e uma frase que diz como é jogar. */
 export const SOBRE: Record<string, [Tipo, string]> = {
+  'flamecraftduals': ["tabuleiro", "Duelo de dragõezinhos: empilhe, empurre e troque fichas para abrir suas lojas."],
   coup: ['blefe', 'Minta sobre suas cartas e derrube a corte.'],
   skull: ['blefe', 'Aposte quantas flores vira sem achar a caveira.'],
   loveletter: ['blefe', 'Uma carta na mão, uma jogada e muita dedução.'],

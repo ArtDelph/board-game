@@ -26,6 +26,7 @@ import { CENARIOS, rotulo } from '../../games/skyteam/cenarios';
 type OpcBar = { k: string; nome: string; padrao: string | number | boolean; sel?: [string, string][]; num?: [number, number, number] };
 /** Opções de sala dos jogos de baralho (repassadas como setupData; cada jogo valida no setup). */
 const OPC_BARALHO: Record<string, OpcBar[]> = {
+  'flamecraftduals': [{ k: 'chafariz', nome: 'Chafariz', padrao: false }, { k: 'mimos', nome: 'Mimos (modo avançado)', padrao: false }],
   skyteam: [{ k: 'cenario', nome: 'Cenário', padrao: 'yul', sel: CENARIOS.map((c) => [c.id, rotulo(c)] as [string, string]) }],
   harmonies: [{ k: 'lado', nome: 'Terreno', padrao: 'A', sel: [['A', 'Lado A (rios)'], ['B', 'Lado B (ilhas)']] }, { k: 'espiritos', nome: 'Espíritos', padrao: false }],
   truco: [{ k: 'manilha', nome: 'Manilha', padrao: 'virada', sel: [['virada', 'Virada (vira + 1)'], ['fixa', 'Fixa (paulista)']] }, { k: 'onze', nome: 'Mão de onze', padrao: true }],
