@@ -32,6 +32,15 @@
 .bof-dragao > * { display: grid; justify-items: center; gap: 1px; width: 100%; max-width: 92px; margin: 0 auto; padding: 2px; font: inherit; color: inherit; background: none; border: 0; }
 .bof-dragao > button { cursor: pointer; border: 2px solid #d8432a; border-radius: 8px; background: #fff7e0; }
 .bof-dragao > button[aria-pressed='true'] { background: #f2b632; }
+.bof-dragao > button.bof-ver { border-color: transparent; background: none; }
+.bof-poder { width: min(320px, 90vw); max-height: 90vh; overflow: auto; padding: 16px; text-align: center; color: #1b2250; background: #f7f0df; border: 2px solid #1b2250; border-radius: 14px; font: 500 .95rem 'DM Sans', system-ui, sans-serif; }
+.bof-poder::backdrop { background: #1b225099; }
+.bof-poder img { width: 110px; max-width: 100%; }
+.bof-poder h3 { margin: 6px 0; font-family: Fraunces, serif; }
+.bof-poder-tipos { display: flex; justify-content: center; gap: 12px; }
+.bof-poder div { display: flex; justify-content: center; gap: 8px; }
+.bof-poder button { min-height: 36px; padding: 4px 14px; border: 2px solid #1b2250; border-radius: 9px; background: #fffdf7; color: #1b2250; font: 600 .85rem 'DM Sans', system-ui, sans-serif; cursor: pointer; }
+.bof-poder button.bof-forte { background: #f2b632; }
 .bof-dragao strong { font-size: .68rem; overflow-wrap: anywhere; }
 .bof-dragao small { font-size: .65rem; font-weight: 700; color: #b3321c; }
 .bof-figura { display: grid; place-items: center; width: 100%; max-width: 56px; aspect-ratio: 1; border-radius: 50%; }

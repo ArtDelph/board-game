@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { Glifo, COR, arte } from '../../../assets/flamecraft';
 import { HIDRAS, NOME_BEM, PODER, chique, dragao, encanto, loja, type Ficha, type Premio } from '../../../games/flamecraft/dados';
@@ -20,7 +21,9 @@ export function Recompensa({ premio }: { premio: Premio }) {
   );
 }
 
+/** Tocar na peça mostra o que o dragão faz; a ação (se houver) é confirmada ali. */
 export function Dragao({ id, onClick, marcado, rotulo }: { id: string; onClick?: () => void; marcado?: boolean; rotulo?: string }) {
+  const [vendo, setVendo] = useState(false);
   const d = dragao(id);
   const img = arte(`dragao-${d.hidra ?? d.tipos[0]}`);
   const poder = d.hidra ? HIDRAS[d.hidra].poder : PODER[d.tipos[0]];
@@ -35,7 +38,20 @@ export function Dragao({ id, onClick, marcado, rotulo }: { id: string; onClick?:
   );
   return (
     <motion.span className="bof-dragao" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} title={`${d.nome} (${d.tipos.map((t) => NOME_BEM[t]).join(' e ')}): ${poder}`}>
-      {onClick ? <button type="button" onClick={onClick} aria-pressed={marcado} aria-label={`${rotulo ?? 'Dragão'}: ${d.nome}`}>{corpo}</button> : <span>{corpo}</span>}
+      <button type="button" className={onClick ? undefined : 'bof-ver'} onClick={() => setVendo(true)} aria-haspopup="dialog" aria-pressed={marcado} aria-label={`${rotulo ?? 'Ver dragão'}: ${d.nome}`}>{corpo}</button>
+      {vendo && createPortal(
+        <dialog className="bof-poder" ref={(el) => { if (el && !el.open) el.showModal(); }} onClose={() => setVendo(false)} aria-label={d.nome}>
+          {img && <img src={img} alt="" />}
+          <h3>{d.nome}</h3>
+          <p className="bof-poder-tipos">{d.tipos.map((t) => <span key={t}><Glifo tipo={t} tam={16} /> {NOME_BEM[t]}</span>)}</p>
+          <p><b>Ao acender:</b> {poder}</p>
+          <div>
+            {onClick && <button type="button" className="bof-forte" onClick={() => { setVendo(false); onClick(); }}>{marcado ? 'Desmarcar' : rotulo ?? 'Usar'}</button>}
+            <button type="button" onClick={() => setVendo(false)}>Fechar</button>
+          </div>
+        </dialog>,
+        document.body,
+      )}
     </motion.span>
   );
 }
