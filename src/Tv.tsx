@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
 import { catalogo } from '../games/metas';
@@ -7,6 +7,58 @@ import { comRetry } from './conexao';
 import { navegar } from './nav';
 import { Estado, voltarLobby } from './salaUi';
 import { TelaCarregando } from './TelaCarregando';
+
+function telaCheia() {
+  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+  if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  else el.webkitRequestFullscreen?.();
+}
+
+/** Coluna à direita reservada para os botões fixos (tela cheia e sair). */
+const COLUNA = 60;
+const MINIMO = 0.45;
+
+/** Há área grande da mesa rolando ou cortada? Listas (histórico) rolam de propósito e não contam. */
+function sobra(doc: Document) {
+  const tela = doc.documentElement;
+  return [tela, ...doc.querySelectorAll<HTMLElement>('body, body *')].some((el) => {
+    if (el.clientWidth < tela.clientWidth * 0.5 || el.clientHeight < tela.clientHeight * 0.3 || /^(UL|OL)$/.test(el.tagName)) return false;
+    if (el.scrollHeight - el.clientHeight <= 6 && el.scrollWidth - el.clientWidth <= 6) return false;
+    return el === tela || el === doc.body || doc.defaultView!.getComputedStyle(el).overflowY !== 'visible';
+  });
+}
+
+/** A mesa roda num quadro maior que a TV e é reduzida até caber inteira, sem rolagem (o controle remoto não rola).
+ *  Num quadro próprio, `dvh` e media queries de qualquer jogo acompanham o tamanho virtual. */
+function Mesa({ src }: { src: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [tela, setTela] = useState(() => ({ l: innerWidth, a: innerHeight }));
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const f = () => { setTela({ l: innerWidth, a: innerHeight }); setK(1); };
+    addEventListener('resize', f);
+    return () => removeEventListener('resize', f);
+  }, []);
+  // Só diminui (até a tela mudar de tamanho), para não ficar oscilando.
+  useEffect(() => {
+    const t = setInterval(() => {
+      const doc = ref.current?.contentDocument;
+      if (doc?.body && sobra(doc)) setK((v) => Math.max(MINIMO, v * 0.93));
+    }, 500);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="tv-palco">
+      <iframe ref={ref} src={src} title="Mesa" allow="autoplay" style={{ width: (tela.l - COLUNA) / k, height: tela.a / k, transform: `scale(${k})` }} />
+    </div>
+  );
+}
+
+/** Conteúdo do quadro (`?palco=1`): só a mesa, como espectadora, sem botões flutuantes. */
+export function Palco({ game, matchID }: { game: string; matchID: string }) {
+  const Cliente = clientes[game];
+  return Cliente ? <Suspense fallback={<TelaCarregando />}><Cliente matchID={matchID} /></Suspense> : null;
+}
 
 /** Modo festa (`?tv=1`): a TV não ocupa assento. Mostra o QR até a mesa completar e depois só a mesa, como espectadora. */
 export function Tv({ game, matchID }: { game: string; matchID: string }) {
@@ -47,7 +99,7 @@ export function Tv({ game, matchID }: { game: string; matchID: string }) {
   if (!match) return <TelaCarregando texto="Abrindo a mesa…">{voltar}</TelaCarregando>;
 
   const faltam = match.players.filter((p) => !p.name).length;
-  if (!faltam || match.gameover) return <Cliente matchID={matchID} />;
+  if (!faltam || match.gameover) return <Mesa key={matchID} src={`?${new URLSearchParams({ ...params, palco: '1' })}`} />;
 
   return (
     <main className="tv">
@@ -62,6 +114,8 @@ export function Tv({ game, matchID }: { game: string; matchID: string }) {
             : <span className="ui-assento ui-assento--livre">esperando…</span>}</li>)}
         </ul>
         <p className="tv-link">{link}</p>
+        {/* Controle da TV: o botão já vem focado, é só apertar OK. */}
+        <button type="button" className="ui-btn ui-btn--primario" autoFocus onClick={telaCheia}>Tela cheia</button>
       </section>
     </main>
   );

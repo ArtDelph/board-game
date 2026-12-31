@@ -237,8 +237,15 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 .chat-cx,.chat-cx>div:last-child{pointer-events:none}.chat-cx>div:not(:last-child),.chat-cx button{pointer-events:auto}
 .chat-cx input[type=range]{height:40px}
 /* Modo festa na TV (src/Tv.tsx): QR ao lado dos nomes; o topo fica livre para os botões fixos. */
-.tv{height:100dvh;overflow:auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;align-content:safe center;justify-content:center;gap:5vmin;padding:64px 4vmin 4vmin;text-align:center}
-.tv-qr{width:min(66vh,82vw);aspect-ratio:1;border-radius:20px;border:3px solid var(--azul);background:#fff}
-.tv-lado{display:grid;gap:2vmin;justify-items:center;max-width:min(520px,90vw);font-size:clamp(16px,2.6vmin,28px)}
-.tv-lado :is(h1,h2,p){margin:0}.tv-lado h1{font-size:2.2em}.tv-lado .ui-assentos{justify-content:center}
+.tv{height:100vh;height:100dvh;overflow:auto;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4vmin;padding:56px 4vmin 16px;text-align:center}
+.tv-qr{flex:none;width:min(66vh,45vw);aspect-ratio:1;border-radius:20px;border:3px solid var(--azul);background:#fff}
+.tv-lado{display:grid;gap:1.6vmin;justify-items:center;min-width:0;max-width:min(520px,90vw);font-size:clamp(14px,2.6vmin,28px)}
+.tv-lado :is(h1,h2,p){margin:0}.tv-lado h1{font-size:2em}.tv-lado .ui-assentos{justify-content:center}
 .tv-link{font-size:.7em;overflow-wrap:anywhere;opacity:.7}
+@media (orientation:portrait){.tv{flex-direction:column;justify-content:flex-start}.tv-qr{width:min(50vh,82vw)}}
+.tv-palco{position:fixed;left:0;top:0;bottom:0;right:60px;overflow:hidden}
+.tv-palco iframe{display:block;border:0;transform-origin:0 0}
+/* Na TV os botões fixos ficam empilhados na coluna da direita, sem cobrir a mesa. */
+html[data-tv] .sair-btn{right:max(6px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 52px)}
+/* Controle remoto (src/controle.ts): o item escolhido bem visível de longe. */
+html[data-controle] :focus,html[data-controle] label:focus-within{outline:4px solid var(--verm)!important;outline-offset:2px}

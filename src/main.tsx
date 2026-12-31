@@ -15,10 +15,12 @@ import { catalogo as games } from '../games/metas';
 import './index.css';
 import './aparencia.css';
 import './prefs';
+import './controle';
 
 const Lobby = lazy(() => importar(() => import('./Lobby')).then((m) => ({ default: m.Lobby })));
 const Sala = lazy(() => importar(() => import('./Sala')).then((m) => ({ default: m.Sala })));
 const Tv = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.Tv })));
+const Palco = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.Palco })));
 const Grupo = lazy(() => importar(() => import('./Grupo')).then((m) => ({ default: m.Grupo })));
 const Perfil = lazy(() => importar(() => import('./Perfil')).then((m) => ({ default: m.Perfil })));
 const Redefinir = lazy(() => importar(() => import('./Redefinir')).then((m) => ({ default: m.Redefinir })));
@@ -44,6 +46,7 @@ function App() {
   const jogando = match ? jogo : '';
   useEffect(() => { if (jogando) marcarRecente(jogando); }, [jogando]);
   useEffect(() => { document.documentElement.toggleAttribute('data-mesa', !!match); }, [match]);
+  useEffect(() => { document.documentElement.toggleAttribute('data-tv', tv); }, [tv]);
   return (
     <>
       {!match && <AvisoServidor />}
@@ -70,4 +73,9 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+// Modo festa: o quadro da mesa dentro da tela da TV.
+const palco = new URLSearchParams(location.search);
+if (palco.has('palco')) document.documentElement.setAttribute('data-mesa', '');
+createRoot(document.getElementById('root')!).render(palco.has('palco')
+  ? <Suspense fallback={<TelaCarregando />}><Palco game={palco.get('game') ?? ''} matchID={palco.get('match') ?? ''} /></Suspense>
+  : <App />);
