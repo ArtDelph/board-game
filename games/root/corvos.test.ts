@@ -1,8 +1,9 @@
 // Conspiração dos Corvos (Lei 13).
 import { describe, expect, it } from 'vitest';
 import { dar, mesa, rndDe, semente } from './apoio';
-import { RootGame, montar, visao } from './game';
+import { RootGame, destinosDaIncursao, montar, visao } from './game';
 import { governa } from './estado';
+import { GUERREIROS, IDS } from './tabuleiro';
 
 const corvil = (vez: 'corvos' | 'marquesa' = 'corvos') => {
   const m = mesa(['marquesa', 'aguias', 'corvos'], vez);
@@ -88,6 +89,25 @@ describe('Corvos', () => {
     expect(m.G.clareiras[7].guerreiros.marquesa).toBe(1); // infiltrados
     expect(m.G.clareiras[7].trama).toBeNull(); // acerto extra por não haver defensor
     expect(m.G.clareiras[8].guerreiros.corvos).toBeGreaterThanOrEqual(1);
+  });
+
+  it('Incursão com reserva curta: o jogador da vez escolhe onde', () => {
+    const m = corvil('marquesa');
+    m.G.fase = 'dia';
+    m.G.clareiras[7].trama = { tipo: 'incursao', aberta: false };
+    m.G.clareiras[7].guerreiros = { marquesa: 2 };
+    for (const i of IDS) delete m.G.clareiras[i].guerreiros.corvos;
+    m.G.clareiras[1].guerreiros.corvos = GUERREIROS.corvos - 1; // sobra 1 na reserva
+    m.j.rnd.Die = () => 1;
+    expect(m.faz('marquesa', 'batalhar', { clareira: 7, alvo: m.pid('corvos') })).toBe(true);
+    const d = m.G.pendente[0];
+    expect(d).toMatchObject({ tipo: 'incursao', quem: m.pid('marquesa') });
+    const onde = destinosDaIncursao(m.G, 7);
+    expect(onde.length).toBeGreaterThan(1);
+    const alvo = onde[onde.length - 1];
+    expect(m.resp('marquesa', { clareiras: [alvo] })).toBe(true);
+    expect(m.G.clareiras[alvo].guerreiros.corvos).toBeGreaterThanOrEqual(1);
+    expect(m.G.pendente).toHaveLength(0);
   });
 
   it('trapacear troca só tramas do mesmo lado; no Anoitecer a ação substitui a compra', () => {

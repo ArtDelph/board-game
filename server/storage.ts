@@ -99,7 +99,9 @@ export class PgStorage extends Sync {
     const traco = !!deltalog?.length && deltalog.every((l) => l.action.payload.type === 'traco');
     const antes = this.state.get(id);
     const autor = deltalog?.[0]?.action.payload.playerID;
-    if (antes && autor != null && !traco && antes._stateID !== state._stateID) {
+    // Mordaca (Bang!): a fala paga nao se desfaz, nem o que veio antes dela (a vida voltaria).
+    if (deltalog?.[0]?.action.payload.type === 'falar' && (this.metadata.get(id) as any)?.gameName === 'bang') this.anteriores.delete(id);
+    else if (antes && autor != null && !traco && antes._stateID !== state._stateID) {
       const pilha = [...(this.anteriores.get(id) ?? []), { state: antes, log: this.log.get(id) ?? [], autor: String(autor) }];
       this.anteriores.set(id, pilha.slice(-MAX_DESFAZER));
     }

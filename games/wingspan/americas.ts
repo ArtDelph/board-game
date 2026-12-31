@@ -1,4 +1,4 @@
-// Pacote Americas: jardim de beija-flores e trilha por grupo. Regras do manual; cartas e marcas da trilha próprias.
+// Pacote Americas: jardim de beija-flores e trilha por grupo. Regras e marcas da trilha do manual (p. 5); cartas próprias.
 import { anota, antes, espaco, jog, nomeDe, todasVagas } from './apoio';
 import type { Ctx } from './apoio';
 import { PULAR, pergunta } from './poderes';
@@ -26,8 +26,8 @@ export const beija = (id: string) => INDICE.get(id)!;
 
 /** Pontos por casa da trilha (a primeira é a de partida). */
 export const PONTOS_TRILHA = [-3, 0, 1, 2, 3, 4, 6, 8, 10];
-/** Casas que dão outra ação de beija-flor, por grupo (desenho próprio). */
-export const MARCAS = [[3, 7], [2, 6], [4, 8], [3, 6], [2, 5]];
+/** Casas (índices de PONTOS_TRILHA) que dão outra ação de beija-flor, por grupo (figura do manual, p. 5). */
+export const MARCAS = [[4, 8], [2, 6], [1, 5], [3, 7], [4, 8]];
 export const pontosTrilha = (j: Jogador) => (j.trilha ?? []).reduce((s, n) => s + PONTOS_TRILHA[n], 0);
 export const beijaEm = (j: Jogador, h: Hab) => (j.bf?.[h] ? 1 : 0);
 export const totalBeijas = (j: Jogador) => HABS.reduce((s, h) => s + beijaEm(j, h), 0);

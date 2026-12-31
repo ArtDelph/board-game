@@ -40,7 +40,7 @@ export const TIPOS: { id: Tipo; nome: string }[] = [
 export const SOBRE: Record<string, [Tipo, string]> = {
   'bang': ["blefe", "Faroeste com papéis secretos: descubra quem é quem antes do tiroteio."],
   'catan': ["tabuleiro", "Povoe a sesmaria: colha, troque e construa antes dos vizinhos."],
-  'wingspan': ["tabuleiro", "Revoada: atraia aves para floresta, campo e alagado e monte combinações."],
+  'wingspan': ["tabuleiro", "Atraia aves para floresta, campo e alagado e monte combinações."],
   'flamecraft': ["tabuleiro", "Dragõezinhos artesãos: visite lojas, junte bens, lance encantamentos e ganhe fama na vila."],
   'bombbusters': ["tabuleiro", "Cooperativo de 2 a 5: a turma corta os fios do parque deduzindo o que cada um tem."],
   'root': ["tabuleiro", "Guerra na floresta: cada facção com regras próprias disputa 30 pontos."],

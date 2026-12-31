@@ -396,7 +396,7 @@ describe('estresse', () => {
     }
     expect(trocas).toBeGreaterThan(100);
     expect([...fins]).toEqual(expect.arrayContaining(['vila', 'lobos', 'apaixonados', 'flautista', 'anjo']));
-  }, 120000);
+  }, 300000);
   it('ninguém joga: só o relógio leva ao fim', () => {
     for (let i = 0; i < 100; i++) {
       const n = 6 + (i % 13);

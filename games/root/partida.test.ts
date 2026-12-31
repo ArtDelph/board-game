@@ -1,6 +1,6 @@
 import { Client } from 'boardgame.io/client';
 import { describe, expect, it } from 'vitest';
-import { conferirFaccoes, jogada, montar, RootGame, visao, type Acao, type Args, type Resposta } from './game';
+import { conferirFaccoes, destinosDaIncursao, jogada, montar, RootGame, visao, type Acao, type Args, type Resposta } from './game';
 import { CARTA, contar, governa, reserva, type Estado, type J, type Rnd } from './estado';
 import { CAMINHOS, CANTOS, CLAREIRAS, FLORESTAS, IDS, PERSONAGENS, vizinhas, type Faccao } from './tabuleiro';
 
@@ -396,6 +396,7 @@ function sorteios(G: Estado, r: () => number) {
       case 'prepMalandro': return { personagem: um(Object.keys(PERSONAGENS)), floresta: ate(6) };
       case 'emboscada': case 'contraEmboscada': case 'hospital': return { carta };
       case 'arbitro': return { aceitar: r() < 0.7 };
+      case 'incursao': return { clareiras: varios(destinosDaIncursao(G, d.clareira), reserva(G, 'corvos')) };
       case 'indignacao': return { carta: um(p.mao) };
       case 'efeitoBatalha': return { usar: varios(['armeiros', 'armadilheiros', 'taticas-brutais', 'golpe-rapido'], ate(2)) };
       case 'baixas': return {

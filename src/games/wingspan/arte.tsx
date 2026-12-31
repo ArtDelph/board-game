@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { DUPLAS } from '../../../games/wingspan/apoio';
+import { bicoDe, espelhada } from '../../../games/wingspan/bico';
 import { ave, textoPoder } from '../../../games/wingspan/cartas';
 import { NOME_COMIDA, NOME_HAB, NOME_NINHO, type Hab, type Vaga } from '../../../games/wingspan/tipos';
 
@@ -21,7 +23,7 @@ export const Custo = ({ custo }: { custo: string[] }) => (
     {custo.length === 0 ? <small>sem custo</small> : custo.map((x, i) => <span key={i}>{x.split('/').map((c, k) => <span key={c}>{k > 0 && '/'}<Comida c={c} /></span>)}</span>)}
   </span>
 );
-export const Dado = ({ f }: { f: string }) => <span className="wg-dado">{f === 'm' ? <><Comida c="i" /><Comida c="s" /></> : <Comida c={f} />}</span>;
+export const Dado = ({ f }: { f: string }) => <span className="wg-dado">{(DUPLAS[f] ?? [f]).map((c) => <Comida key={c} c={c} />)}</span>;
 
 export const Ovo = ({ cheio }: { cheio: boolean }) => <svg className="wg-ovo" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1c3 0 5 6 5 9a5 5 0 0 1-10 0c0-3 2-9 5-9z" fill={cheio ? '#f2b632' : '#fffdf7'} stroke="#1b2250" strokeWidth="1.2" /></svg>;
 
@@ -56,10 +58,10 @@ export function CartaAve({ id, vaga, marcada, aoTocar, rotulo }: { id: string; v
     <>
       {vaga?.dupla && <em>ocupa 2 vagas</em>}
       <span className="wg-topo"><span>{a.habitats.map((h) => <SeloHab key={h} h={h} />)}</span><Custo custo={a.custo} /></span>
-      {src ? <img className="wg-figura" src={src} alt="" loading="lazy" decoding="async" /> : <Silhueta id={id} />}
+      <span className="wg-moldura" data-espelho={espelhada(id) || undefined}>{src ? <img className="wg-figura" src={src} alt="" loading="lazy" decoding="async" /> : <Silhueta id={id} />}</span>
       <strong>{a.nome}</strong>
       <small className="wg-latim">{a.latim}</small>
-      <span className="wg-dados"><b title="pontos">{a.pontos} pt</b><span title="ninho">ninho {NOME_NINHO[a.ninho]}</span><span title="envergadura">{a.env ? `${a.env} cm` : 'não voa'}</span></span>
+      <span className="wg-dados"><b title="pontos">{a.pontos} pt</b><span title="ninho">ninho {NOME_NINHO[a.ninho]}</span><span title="envergadura">{a.env ? `${a.env} cm` : 'não voa'}</span><span title="para onde o bico aponta">bico {bicoDe(id) === 'e' ? '←' : bicoDe(id) === 'd' ? '→' : 'de frente'}</span></span>
       <span className="wg-ovos" aria-label={`${vaga?.ovos ?? 0} de ${a.ovos} ovos`}>{Array.from({ length: a.ovos }, (_, i) => <Ovo key={i} cheio={i < (vaga?.ovos ?? 0)} />)}</span>
       {!!(vaga && (vaga.guardada || vaga.sob)) && <small>{vaga.guardada > 0 && `${vaga.guardada} guardado(s) `}{vaga.sob > 0 && `${vaga.sob} carta(s) sob`}</small>}
       {texto && <small className="wg-poder" data-quando={a.poder[0]}>{texto}</small>}

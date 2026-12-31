@@ -48,6 +48,8 @@ export interface Jogador {
   /** Americas: beija-flor em cada fileira e posição nas 5 colunas da trilha. */
   bf?: Record<Hab, string | null>;
   trilha?: number[];
+  /** Oceania: néctar gasto em cada fileira. */
+  gasto?: Record<Hab, number>;
 }
 
 export interface Jardim { baralho: string[]; descarte: string[]; casas: (string | null)[]; devolvidos: string[] }
@@ -62,19 +64,19 @@ export interface Automa {
   /** Quantidade de cartas viradas para baixo. */
   viradas: number;
   ovos: number;
-  reserva: number;
   bonus: string;
   /** Cubos sobre a meta da rodada. */
   cubosMeta: number;
   metas: number[];
   cubos: number;
+  gasto?: Record<Hab, number>;
 }
 
 export interface Opcao { id: string; txt: string }
 export interface Pergunta { p: string; titulo: string; opcoes: Opcao[]; tipo: string; aves?: string[] }
 export interface Tarefa { t: string; p: string; [k: string]: any }
 
-export interface Placar { beija?: number; mapa?: number; p: string; aves: number; bonus: number; metas: number; ovos: number; guardada: number; sob: number; total: number; sobra: number }
+export interface Placar { nectar?: number; beija?: number; mapa?: number; p: string; aves: number; bonus: number; metas: number; ovos: number; guardada: number; sob: number; total: number; sobra: number }
 
 export interface Opcoes { dificuldade?: number; metaAzul?: boolean; europa?: boolean; oceania?: boolean; asia?: boolean; americas?: boolean; duet?: boolean }
 

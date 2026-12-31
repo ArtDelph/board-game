@@ -20,6 +20,12 @@ describe('exploradores e piratas', () => {
     expect(malformados(CatanGame, 3, 'ep-mal', setup)).toEqual([]);
   });
 
+  it('fichas de covil: 6, com o 3 e o 5 que o manual mostra', () => {
+    const x = mesa(() => {}).G.ex!;
+    expect([...x.fichasCovil, ...(Object.values(x.covis) as { n: number }[]).map((c) => c.n)].sort()).toEqual([3, 4, 5, 6, 8, 9]);
+    expect(EX.FICHAS_COVIL).toContain(5);
+  });
+
   it('covil: 3 tripulantes tomam o garimpo no fim do movimento', () => {
     let h = -1;
     const c = mesa((G) => {

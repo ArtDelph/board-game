@@ -72,7 +72,7 @@ describe('tela do Root', () => {
     const decisoes = [
       { tipo: 'prepMarquesa' }, { tipo: 'prepAguias' }, { tipo: 'prepMalandro' }, { tipo: 'prepCorvos' }, { tipo: 'emboscada' }, { tipo: 'contraEmboscada', carta: 1 },
       { tipo: 'arbitro' }, { tipo: 'efeitoBatalha', lado: 'ataque' }, { tipo: 'baixas', n: 1, por: 'aguias' }, { tipo: 'danos', n: 1, comAliados: 1 },
-      { tipo: 'hospital', clareira: 7, n: 1 }, { tipo: 'indignacao', clareira: 7 }, { tipo: 'apoiadores', n: 1 }, { tipo: 'descartar', n: 1 },
+      { tipo: 'hospital', clareira: 7, n: 1 }, { tipo: 'indignacao', clareira: 7 }, { tipo: 'incursao', clareira: 7 }, { tipo: 'apoiadores', n: 1 }, { tipo: 'descartar', n: 1 },
       { tipo: 'itensDemais', n: 1 }, { tipo: 'novoLider' },
     ];
     for (const d of decisoes) {

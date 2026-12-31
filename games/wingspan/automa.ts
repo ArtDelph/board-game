@@ -4,6 +4,7 @@ import { anota, encherBandeja, puxar, rolar, todasIguais, todasVagas } from './a
 import type { Ctx } from './apoio';
 import { ave } from './cartas';
 import { BONUS, bonus, ligado } from './objetivos';
+import { HABS } from './tipos';
 import type { Automa, Estado } from './tipos';
 
 /** c compra · j joga ave · o:N ovos · d:faces comida · r poderes entre turnos · + põe cubo · - tira cubo. */
@@ -23,7 +24,6 @@ export const CARTAS_AUTOMA: CartaAutoma[] = [
 ];
 
 export const PONTOS_VIRADA = [3, 4, 5];
-export const CACHE_POR_OVO = [5, 4, 3];
 const FAIXA = [[2, 3], [3, 4], [4, 5]];
 
 /** Quantidade mínima do Automa em cada meta, por rodada (valores próprios). */
@@ -44,8 +44,10 @@ export function criarAutoma(ctx: Ctx, dificuldade: 0 | 1 | 2): Automa {
   const { r } = ctx;
   const opcoes = ['pontos', ...BONUS.filter((b) => b.serve && ligado(b, ctx.G.cfg)).map((b) => b.id)];
   return {
-    dificuldade, baralho: r.Shuffle(CARTAS_AUTOMA.map((_, i) => i)), descarte: [], abertas: [], viradas: 0, ovos: 0, reserva: 0,
+    dificuldade, baralho: r.Shuffle(CARTAS_AUTOMA.map((_, i) => i)), descarte: [], abertas: [], viradas: 0, ovos: 0,
     bonus: r.Shuffle(opcoes)[0], cubosMeta: 0, metas: [], cubos: 0,
+    // Oceania: começa com 3/4/5 néctares gastos em cada fileira, conforme a dificuldade
+    ...(ctx.G.cfg.oceania ? { gasto: { f: 3 + dificuldade, c: 3 + dificuldade, a: 3 + dificuldade } } : {}),
   };
 }
 
@@ -83,7 +85,9 @@ export function acaoAutoma(ctx: Ctx, carta: CartaAutoma) {
     else if (tipo === 'o') a.ovos += +arg;
     else if (tipo === 'd') {
       if (todasIguais(G)) rolar(ctx);
-      const face = arg.split('').find((f) => G.comedouro.includes(f)) ?? 'm';
+      // Oceania: onde a chave mostra semente ou fruta, ele leva a face com néctar
+      const chave = G.cfg.oceania ? arg.replace('s', 'x').replace('f', 'y') : arg;
+      const face = chave.split('').find((f) => G.comedouro.includes(f)) ?? 'm';
       const n = G.comedouro.filter((d) => d === face).length;
       G.comedouro = G.comedouro.filter((d) => d !== face);
       G.fora.push(...Array(n).fill(face));
@@ -115,16 +119,37 @@ export function turnoAutoma(ctx: Ctx) {
   anota(G, 'O Rival fez seu turno.');
 }
 
+/**
+ * Oceania, fim de rodada: 2 vezes, vira uma carta; os cubos das seções 1, 2 e 3 alinham com floresta,
+ * campo e alagado (+ põe 1 néctar gasto, - tira 1). A 4ª seção não conta.
+ */
+export function ajustarNectar(G: Ctx['G'], r: Ctx['r']) {
+  const a = G.automa!;
+  if (!a.gasto) return;
+  for (let k = 0; k < 2; k++) {
+    if (!a.baralho.length) a.baralho = r.Shuffle(a.descarte.splice(0));
+    const i = a.baralho.pop();
+    if (i === undefined) return;
+    a.descarte.push(i);
+    HABS.forEach((h, n) => {
+      const passos = CARTAS_AUTOMA[i].rodadas[n].split(' ');
+      if (passos.includes('+')) a.gasto![h]++;
+      if (passos.includes('-')) a.gasto![h] = Math.max(0, a.gasto![h] - 1);
+    });
+  }
+}
+
 export function fimRodadaAutoma({ G, r }: Ctx) {
   const a = G.automa!;
+  ajustarNectar(G, r);
   const resto = [...a.baralho, ...a.descarte].filter((i) => CARTAS_AUTOMA[i].sai !== G.rodada + 1);
   a.baralho = r.Shuffle(resto);
   a.descarte = [];
   a.cubosMeta = 0;
 }
 
+/** O Rival não ganha nada dos poderes alheios; no desempate tem sempre 2 alimentos (manual do Automa, p. 4). */
 export function placarAutoma(a: Automa) {
-  const ovos = a.ovos + Math.floor(a.reserva / CACHE_POR_OVO[a.dificuldade]);
   const aves = a.abertas.reduce((s, c) => s + ave(c).pontos, 0) + a.viradas * PONTOS_VIRADA[a.dificuldade];
-  return { aves, ovos, sobra: a.reserva % CACHE_POR_OVO[a.dificuldade] };
+  return { aves, ovos: a.ovos, sobra: 2 };
 }

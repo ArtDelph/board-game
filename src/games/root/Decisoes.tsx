@@ -1,7 +1,8 @@
 // Decisões fora da sequência normal (G.pendente[0]): uma tela para cada tipo.
 import { useState } from 'react';
 import type { Resposta } from '../../../games/root/game';
-import { CARTA, construcoesETokens, naipeDe, serve, type Decisao, type Estado, type Lider, type Peca } from '../../../games/root/estado';
+import { CARTA, construcoesETokens, naipeDe, reserva, serve, type Decisao, type Estado, type Lider, type Peca } from '../../../games/root/estado';
+import { destinosDaIncursao } from '../../../games/root/game';
 import { efeitosDe } from '../../../games/root/combate';
 import { LIDERES, MALANDROS } from '../../../games/root/cartas';
 import { CANTOS, FLORESTAS, IDS, vizinhas } from '../../../games/root/tabuleiro';
@@ -18,7 +19,7 @@ const EFEITO: Record<string, string> = {
 export const TITULO: Record<Decisao['tipo'], string> = {
   prepMarquesa: 'Prepare a Marquesa', prepAguias: 'Prepare as Águias', prepCorvos: 'Prepare os Corvos', prepMalandro: 'Escolha o personagem',
   emboscada: 'Quer emboscar?', contraEmboscada: 'Cancelar a emboscada?', arbitro: 'Chamar o Árbitro?', efeitoBatalha: 'Efeitos de batalha',
-  baixas: 'Escolha o que perder', danos: 'Danifique itens', hospital: 'Hospital de Campanha', indignacao: 'Indignação',
+  baixas: 'Escolha o que perder', danos: 'Danifique itens', hospital: 'Hospital de Campanha', indignacao: 'Indignação', incursao: 'Incursão',
   apoiadores: 'Descarte apoiadores', descartar: 'Descarte cartas', itensDemais: 'Jogue itens fora', novoLider: 'Novo líder',
 };
 
@@ -93,6 +94,12 @@ export function Decisoes({ G, d, floresta, clareira, responder }: Props) {
   } else if (d.tipo === 'hospital') {
     passar = 'Não usar';
     corpo = <><p>Gaste uma carta de {naipeDe(d.clareira)} (ou pássaro) para levar {d.n} guerreiro(s) à Fortaleza.</p>{cartas(p.mao, (c) => serve(c, naipeDe(d.clareira)))}</>;
+  } else if (d.tipo === 'incursao') {
+    const onde = destinosDaIncursao(G, d.clareira);
+    const n = reserva(G, 'corvos');
+    resposta = { clareiras: varios };
+    corpo = <><p>Faltam corvos: escolha {n} clareira(s) vizinha(s) da {d.clareira}.</p>
+      <Varios rotulo="Clareiras" max={n} valor={varios} onChange={setVarios} opcoes={onde.map((i) => [i, `Clareira ${i}`] as [number, string])} /></>;
   } else if (d.tipo === 'indignacao') {
     corpo = <><p>Entregue à Aliança uma carta do naipe da clareira {d.clareira} (ou pássaro).</p>{cartas(p.mao, (c) => serve(c, naipeDe(d.clareira)))}</>;
   } else if (d.tipo === 'arbitro') {

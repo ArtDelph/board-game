@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { placarAutoma } from './automa';
 import { habitatsPossiveis, ocupadas } from './apoio';
 import { TODAS, ehCacador } from './cartas';
 import { montar, prepararMesa } from './game';
@@ -72,5 +73,13 @@ describe('mecânicas europeias', () => {
   });
   it('quem caça com vários dados também é caçador', () => {
     expect(ehCacador(TODAS.find((a) => a.nome === 'Ganso-patola')!)).toBe(true);
+  });
+});
+
+describe('Rival', () => {
+  it('não ganha nada dos poderes alheios e desempata com 2 alimentos', () => {
+    const G = prepararMesa(['0'], sorte(9));
+    expect(placarAutoma(G.automa!).sobra).toBe(2);
+    expect(G.automa).not.toHaveProperty('reserva');
   });
 });

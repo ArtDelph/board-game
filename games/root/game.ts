@@ -3,10 +3,10 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE, Stage } from 'boardgame.io/core';
 import { meta } from './meta';
-import { ALCANCE, ALCANCE_MINIMO, CLAREIRAS, IDS, ITENS_RUINA, SUPRIMENTO, type Faccao, type NaipeClareira } from './tabuleiro';
+import { ALCANCE, ALCANCE_MINIMO, CLAREIRAS, IDS, ITENS_RUINA, SUPRIMENTO, vizinhas, type Faccao, type NaipeClareira } from './tabuleiro';
 import {
-  CARTA, comprar, conferirIndignacao, construcoesETokens, contar, descartar, ganharApoiador, moverGuerreiros, naipeDe, pidDe,
-  podeColocar, pontuar, registrar, removerGuerreiros, serve, tirarDaMao, turnoNovo, type Coluna, type Decisao, type Estado, type J, type Lider,
+  CARTA, colocarGuerreiros, comprar, conferirIndignacao, construcoesETokens, contar, descartar, ganharApoiador, moverGuerreiros, naipeDe, pidDe,
+  podeColocar, pontuar, registrar, removerGuerreiros, reserva, serve, tirarDaMao, turnoNovo, type Coluna, type Decisao, type Estado, type J, type Lider,
   type Local, type Peca, type Rnd, type TipoTrama,
 } from './estado';
 import { continuarBatalha, efeitosDe, espadas, iniciarBatalha, removerEmBatalha, resolverEmboscada, usarEmboscada } from './combate';
@@ -292,6 +292,15 @@ function responder(j: J, r: Resposta = {}): boolean {
       G.clareiras[keep].guerreiros.marquesa = (G.clareiras[keep].guerreiros.marquesa ?? 0) + d.n;
       return true;
     }
+    case 'incursao': {
+      // Reserva curta: o jogador da vez escolhe onde (Lei 1.1.3 e 1.5.4).
+      const onde = destinosDaIncursao(G, d.clareira);
+      const n = reserva(G, 'corvos');
+      if (!distintos(r.clareiras, n) || !r.clareiras.every((i) => onde.includes(i))) return false;
+      sair();
+      for (const i of r.clareiras) colocarGuerreiros(G, i, 'corvos', 1);
+      return true;
+    }
     case 'indignacao':
       if (!p.mao.includes(r.carta!) || !serve(r.carta!, naipeDe(d.clareira))) return false;
       sair();
@@ -506,15 +515,31 @@ function agir(j: J, pid: string, acao: Acao, a: Args): boolean {
   return false;
 }
 
+export const destinosDaIncursao = (G: Estado, i: number) => vizinhas(i).filter((v) => podeColocar(G, v, 'corvos'));
+
+/** Incursões que não pedem escolha (há corvos para todas as vizinhas, ou nenhum). */
+function resolverIncursoes(G: Estado) {
+  while (G.pendente[0]?.tipo === 'incursao') {
+    const onde = destinosDaIncursao(G, G.pendente[0].clareira);
+    const n = reserva(G, 'corvos');
+    if (n && onde.length > n) return;
+    G.pendente.shift();
+    for (const i of onde) colocarGuerreiros(G, i, 'corvos', 1);
+  }
+}
+
 /** Depois de cada jogada: continua a batalha, o decreto e o fim do turno. */
 function resolver(j: J) {
   const { G } = j;
+  resolverIncursoes(G);
   // Fortaleza removida no mesmo efeito: não há Hospital de Campanha (Lei 1.5.4).
   if (!IDS.some((i) => G.clareiras[i].fortaleza)) G.pendente = G.pendente.filter((d) => d.tipo !== 'hospital');
   conferirIndignacao(j);
   continuarBatalha(j);
+  resolverIncursoes(G);
   conferirIndignacao(j);
   continuarBatalha(j);
+  resolverIncursoes(G);
   if (G.pendente.length || G.batalha || G.vencedor) return;
   if (G.fase === 'preparo') iniciarTurno(j, G.primeiro);
   else if (G.turno.encerrando) passarVez(j);

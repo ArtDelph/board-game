@@ -15,7 +15,7 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const [mao, setMao] = useState<string | null>(null);
   const [visita, setVisita] = useState<{ casa: number; presentes: Ficha[] } | null>(null);
   const [aberto, setAberto] = useState<string | null>(null);
-  const [preparo, setPreparo] = useState<{ v?: string; b?: TBem; r?: string }>({});
+  const [preparo, setPreparo] = useState<{ v?: string; b?: TBem; r?: string; cor?: TBem }>({});
   const [presente, setPresente] = useState<{ para: string; premio: 'fama' | 'moeda'; ficha: Ficha }[]>([]);
   const [devolve, setDevolve] = useState<string[]>([]);
   const [encNpc, setEncNpc] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
     if (!minha || !mao || !meu!.mao.includes(mao)) return null;
     const normal = !pd && t.passo === 'colher' && !t.colocou && !t.acendeu && !t.usouHab && casa === t.casa;
     if (!colocando && !normal) return null;
-    return vagasPara(G, mao, colocando?.livre).some(([c, v]) => c === casa && v === vaga) ? () => { moves.colocar(mao, casa, vaga); setMao(null); } : null;
+    return vagasPara(G, mao, colocando?.livre, colocando?.casa).some(([c, v]) => c === casa && v === vaga) ? () => { moves.colocar(mao, casa, vaga); setMao(null); } : null;
   };
   const acaoDragao = (casa: number, vaga: number, pilha: number) => {
     if (!minha) return null;
@@ -90,7 +90,11 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const habilidade = (): ReactNode => {
     if (!livre || t.passo !== 'colher' || !lojaAtual?.hab || t.usouHab > (t.habExtra ? 1 : 0)) return null;
     const j = meu!;
-    if (lojaAtual.hab === 'balanca') return <Contador rotulo="Trocar na balança" opc={[...BENS]} total={6} ate unico max={temDe(j)} onOk={(l) => usar(l)} />;
+    if (lojaAtual.hab === 'balanca') {
+      const custo = pagamento(j, ['cristal', 'cristal']);
+      if (!custo) return <p>A troca custa 2 Cristais.</p>;
+      return <Contador rotulo="Pagar 2 Cristais e trocar" opc={[...BENS, 'moeda']} total={6} ate unico max={(f) => temDe(j)(f) - custo.filter((x) => x === f).length} onOk={(l) => usar(l)} />;
+    }
     if (lojaAtual.hab === 'presentes') {
       const linhas = [0, 1, 2].map((i) => presente[i] ?? { para: alvos[0], premio: 'fama' as const, ficha: (BENS.find((b) => j.bens[b] > 0) ?? 'moeda') as Ficha });
       const muda = (i: number, x: object) => setPresente(linhas.map((l, k) => (k === i ? { ...l, ...x } : l)));
@@ -339,7 +343,8 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
               {meu!.escolha.length > 0 && <><p>Fique com 1 visitante ilustre.</p><div className="bof-fila">{meu!.escolha.map((v) => <Visitante key={v} id={v}><button type="button" aria-pressed={preparo.v === v} onClick={() => setPreparo({ ...preparo, v })}>Ficar</button></Visitante>)}</div></>}
               {meu!.bemInicial && <><p>Você joga depois: pegue 1 bem.</p><div className="bof-botoes">{BENS.map((b) => <button type="button" key={b} aria-pressed={preparo.b === b} onClick={() => setPreparo({ ...preparo, b })}><Bem f={b} /></button>)}</div></>}
               {meu!.reservaInicial && <><p>Bento: reserve 1 encantamento.</p><div className="bof-botoes">{G.fileira.map((e) => <button type="button" key={e} aria-pressed={preparo.r === e} onClick={() => setPreparo({ ...preparo, r: e })}>{encanto(e).nome}</button>)}</div></>}
-              <button type="button" className="bof-forte" disabled={(meu!.escolha.length > 0 && !preparo.v) || (meu!.bemInicial && !preparo.b) || (meu!.reservaInicial && !preparo.r)} onClick={() => moves.preparar(preparo.v, preparo.b, preparo.r)}>Pronto</button>
+              {ids.length === 1 && <><p>Sua cor (se não escolher, fica a sorteada).</p><div className="bof-botoes">{BENS.map((b) => <button type="button" key={b} aria-pressed={(preparo.cor ?? meu!.cor) === b} onClick={() => setPreparo({ ...preparo, cor: b })}><Bem f={b} /></button>)}</div></>}
+              <button type="button" className="bof-forte" disabled={(meu!.escolha.length > 0 && !preparo.v) || (meu!.bemInicial && !preparo.b) || (meu!.reservaInicial && !preparo.r)} onClick={() => moves.preparar(preparo.v, preparo.b, preparo.r, preparo.cor)}>Pronto</button>
             </>
           )}
           {livre && t.passo === 'visitar' && !visita && <p role="status">{semVisita(G, eu!) ? 'Nenhuma loja aberta para você.' : 'Visite uma loja da vila.'}</p>}

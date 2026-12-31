@@ -14,20 +14,23 @@ Partida aleatória é lenta: rodar uma mesa por processo, em paralelo (`vitest r
 
 ## Fontes
 - Cartas: `Downloads/root cards`, PDF "cartas de root traduzidas" (recortes em `assets/originais/root/`, sem alteração). Os demais PDFs são do Root RPG ou duplicam em inglês.
-- Base: Lei do Root de outubro/2025; trilhas do kit oficial; vagas do guia Walking Through Root.
-- Expansões: texto da Lei em therootdatabase.com (site da comunidade que reproduz a Lei; consultado em 31/12/2026).
+- Base e expansões: [Lei do Root de outubro/2025](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/Root_Base_Law_Oct_2025.pdf) (oficial; traz também Malandro e Corvos, conferidos nela em 31/12/2026); [app de regras da Leder](https://rules.ledergames.com/?product=root) (personagens); [biblioteca de cartas da Leder](https://cards.ledergames.com) (texto e errata); trilhas do kit oficial; vagas do guia Walking Through Root ([recursos](https://ledergames.com/resources/)).
 
 ## Divergências entre carta/tradução e a regra (vale a regra)
-- Cartas 37-38 (Better Burrow Bank): imagem diz "Vendinha de Bolos" e "início do Dia". Vale: Amanhecer; no catálogo, "Banco da Toca".
-- Patife: a carta diz que destrói os edifícios; a Lei diz "todas as peças inimigas". Implementado pela Lei.
-- Vagante: a carta fala em remover acertos para os dois; a Lei diz forçar um jogador a batalhar outro, e construções/fichas removidas contam como do Vagante. Implementado pela Lei.
+- Cartas 37-38 (Better Burrow Bank): imagem diz "Vendinha de Bolos" e "início do Dia". Vale: Amanhecer (confirmado na biblioteca de cartas); no catálogo, "Banco da Toca".
+- Patife: a carta diz que destrói os edifícios; vale "todas as peças inimigas" (confirmado no app de regras).
+- Vagante: a carta fala em remover acertos para os dois; vale forçar um jogador a batalhar outro, e construções/fichas removidas contam como do Vagante (confirmado no app e na errata).
 
-## Escolhas a revisar
-- Efeito de carta que manda o Malandro mover/batalhar (Sapateiro, Comando): não gasta bota/espada (bota extra em clareira hostil continua). Conferir no FAQ.
-- Malandro: chá, moedas e bolsas vão sozinhos para as trilhas.
-- Empate de 30 PV simultâneo: vale quem pontuou primeiro.
-- Corvos: com reserva curta, a Incursão coloca os corvos na ordem das clareiras, sem escolha. A compra extra de Extorsão soma ao 1 normal.
-- Emboscada vem antes da pergunta do Árbitro.
+## Conferência das escolhas (31/12/2026)
+| Item | Resultado | Fonte |
+|---|---|---|
+| Sapateiro e Comando da Toca não gastam bota/espada do Malandro | sem FAQ: **não confirmado**, mantido (leitura da Lei: o custo está nas ações 9.5.1/9.5.2, não no movimento/batalha genéricos; a bota extra em clareira hostil vale mesmo forçada, 9.2.9.IIIb) | Lei 4.2, 4.3, 9.2.9 |
+| Chá, moedas e bolsas vão sozinhos para as trilhas | confirmado | Lei 9.2.5.I |
+| 30 PV ao mesmo tempo: vence quem pontuou primeiro | confirmado (empate: o mais próximo no sentido horário a partir do jogador da vez; na prática só ocorre na batalha, em que o atacante pontua primeiro) | Lei 3.1.1 |
+| Incursão com reserva curta colocava em ordem de clareira | **corrigido**: o jogador da vez escolhe as clareiras | Lei 1.1.3 e 1.5.4 |
+| Extorsão compra 1 a mais além da compra normal | confirmado | Lei 13.6.2 |
+| Emboscada antes da pergunta do Árbitro | confirmado | Lei 4.3.1-4.3.2; app de regras |
+| Os 9 personagens do Malandro implementados | confirmado | app de regras |
 
 ## Ficou de fora
 - **Mapa de inverno**: a Lei só traz a regra do rio; não achei caminhos, vagas e ruínas em texto. Para fazer: foto do tabuleiro de inverno.

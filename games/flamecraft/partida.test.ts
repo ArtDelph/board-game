@@ -70,7 +70,7 @@ describe('brasa e ofício: regras', () => {
     expect(m.G.jog['0'].bens.pao).toBe(2);
     expect(m.j('0', 'colocar', 'cristal-1', casa, 1)).toBe(false); // ícone não combina
     expect(m.j('0', 'colocar', 'carne-1', casa, 1)).toBe(true);
-    expect(m.G.jog['0'].fama).toBe(3);
+    expect(m.G.jog['0'].moedas).toBe(1);
     expect(m.j('0', 'colocar', 'pao-1', casa, 2)).toBe(false); // só 1 por turno
     expect(m.j('0', 'acender', { casa, vaga: 0, pilha: 0 }, false)).toBe(true); // Pão: compra 1
     expect(m.j('0', 'encerrar')).toBe(false); // escolha pendente
@@ -113,12 +113,12 @@ describe('brasa e ofício: regras', () => {
     const m = nova(2, (G) => {
       const casa = casaLoja(G, 'i-pao');
       G.vila[casa]!.vagas[1] = ['carne-2'];
-      G.jog['0'].mao = ['cristal-1'];
+      G.jog['0'].mao = ['carne-1'];
     });
     const casa = casaLoja(m.G, 'i-pao');
     m.j('0', 'visitar', casa, []);
     m.j('0', 'colher');
-    expect(m.j('0', 'colocar', 'cristal-1', casa, 2)).toBe(true);
+    expect(m.j('0', 'colocar', 'carne-1', casa, 2)).toBe(true);
     if (m.G.pend.length) m.j('0', 'resolver', -1);
     const nova1 = m.G.vila.filter((c: any) => c?.oculta);
     expect(nova1).toHaveLength(1);
@@ -204,6 +204,56 @@ describe('brasa e ofício: regras', () => {
     expect(m.G.jog['0'].fama).toBe(0);
     expect(m.G.vila[casa].vagas[0]).toEqual(['pao-1', 'erva-1']);
     expect(m.G.vila.some((c: any) => c?.oculta)).toBe(false);
+  });
+  it('cartas do manual: iniciais em ciclo e as 8 receitas roxas lidas', () => {
+    const ciclo: Bem[] = ['pao', 'carne', 'ferro', 'pocao', 'cristal', 'erva'];
+    ciclo.forEach((b, i) => {
+      const l = LOJAS.find((x) => x.id === `i-${b}`)!, prox = ciclo[(i + 1) % 6];
+      expect(l.vagas[1]).toEqual({ icones: [b, prox], premio: { moedas: 1 } });
+      expect(l.vagas[2]).toEqual({ icones: [prox], premio: { chique: 1 } });
+    });
+    const lidas = ['r-ferro-0', 'r-ferro-1', 'r-ferro-2', 'r-cristal-0', 'r-cristal-1', 'r-erva-0', 'r-erva-1', 'r-pocao-0'];
+    for (const e of encantos('roxo').filter((x) => lidas.includes(x.id))) {
+      expect(e.custo).not.toContain(e.tipo);
+      if (e.tabela) expect(e.tabela).toEqual([0, 2, 4, 8]);
+    }
+  });
+  it('Balança: custa 2 Cristais e moeda vale como um bem', () => {
+    const m = nova(2, (G) => { vaz(G); G.vila[1] = { id: 'balanca', vagas: [[], [], []], encantos: [] }; G.jog['0'].bens.cristal = 2; G.jog['0'].bens.erva = 1; G.jog['0'].moedas = 1; G.jog['0'].mao = []; });
+    m.j('0', 'visitar', 1, []);
+    m.j('0', 'colher'); // +1 Cristal
+    expect(m.j('0', 'habilidade', ['cristal', 'cristal'])).toBe(false);
+    expect(m.j('0', 'habilidade', ['cristal', 'erva', 'moeda'])).toBe(true);
+    expect(m.G.jog['0']).toMatchObject({ fama: 3, moedas: 0 });
+    expect(m.G.jog['0'].bens).toMatchObject({ cristal: 0, erva: 0 });
+  });
+  it('Ateliê: o dragão da habilidade vai só para ele, e a fama vira moedas', () => {
+    const m = nova(2, (G) => { vaz(G); G.vila[1] = { id: 'atelie', vagas: [[], [], []], encantos: [] }; G.jog['0'].mao = ['pao-1']; });
+    m.j('0', 'visitar', 1, []);
+    m.j('0', 'colher');
+    m.j('0', 'resolver', -1);
+    expect(m.j('0', 'habilidade')).toBe(true);
+    expect(m.j('0', 'colocar', 'pao-1', casaLoja(m.G, 'i-pao'), 1)).toBe(false);
+    expect(m.j('0', 'colocar', 'pao-1', 1, 0)).toBe(true);
+    expect(m.G.jog['0']).toMatchObject({ fama: 0, moedas: 3 });
+  });
+  it('Malu: o dragão de Carne que colocou acende de novo se o novo for para a loja dele', () => {
+    const m = nova(2, (G) => { vaz(G); G.jog['0'].mao = ['ferro-1', 'ferro-2']; G.jog['0'].comp = { id: 'manny', usado: false }; }, { companheiros: 'base' });
+    const casa = casaLoja(m.G, 'i-carne');
+    m.j('0', 'visitar', casa, []);
+    m.j('0', 'colher');
+    expect(m.j('0', 'acender', { casa, vaga: 0, pilha: 0 }, false)).toBe(true);
+    expect(m.j('0', 'companheiro')).toBe(true);
+    expect(m.j('0', 'colocar', 'ferro-1', casa, 2)).toBe(true);
+    const vagas = (m.G as FcState).pend.flatMap((p) => (p.t === 'acender' && 'casa' in p.ref ? [p.ref.vaga] : []));
+    expect(vagas.sort()).toEqual([0, 2]);
+  });
+  it('solo: escolhe a cor e usa no máximo 1 módulo', () => {
+    const m = cena(FcGame, 1, undefined, { parques: true, ancioes: true, hidras: true });
+    expect(m.G.opc).toMatchObject({ parques: true, ancioes: false, hidras: false });
+    const cor = m.G.jog['0'].cor === 'erva' ? 'pao' : 'erva';
+    expect(m.j('0', 'preparar', m.G.jog['0'].escolha[0], undefined, undefined, cor)).toBe(true);
+    expect(m.G.jog['0'].cor).toBe(cor);
   });
   it('visão: mão e visitantes dos outros ficam escondidos', () => {
     const m = cena(FcGame, 3);

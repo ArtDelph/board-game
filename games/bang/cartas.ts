@@ -108,7 +108,7 @@ export const CARTAS: Record<string, DefCarta> = {
   cano2: { nome: 'Cano Duplo', moldura: 'laranja', arma: 1, texto: 'Alcance 1. (1) Tiro de ouros não pode ser desviado.' }, // Double Barrel
   gazua: { nome: 'Gazua', moldura: 'laranja', texto: '(3) compre 1 carta da mão de alguém.' }, // Lock Pick
   trovao: { nome: 'Trovejante', moldura: 'laranja', arma: 3, texto: 'Alcance 3. (1) a carta Tiro volta para a mão.' }, // Thunderer
-  feno: { nome: 'Bola de Feno', moldura: 'laranja', texto: '(1) repete uma sorte sua que deu errado.' }, // Tumbleweed
+  feno: { nome: 'Bola de Feno', moldura: 'laranja', texto: '(1) manda repetir qualquer sorte! (sua ou de outro), deu certo ou não.' }, // Tumbleweed
   chicote: { nome: 'Chicote', moldura: 'laranja', texto: '(3) descarte uma carta em jogo.' }, // Whip
   // The Great Train Robbery: vagoes (ficam na mesa como azul e nunca vao para a mao)
   bagagem: { nome: 'Vagão de Bagagem', moldura: 'vagao', texto: 'Descarte: vale como Errou!, Surrupio, Despejo ou um Tiro extra.' }, // Baggage Car
@@ -128,11 +128,13 @@ export const CARTAS: Record<string, DefCarta> = {
   reservado: { nome: 'Vagão Reservado', moldura: 'vagao', texto: 'De mão vazia, você não pode ser alvo de cartas Tiro.' }, // Private Car
   leito: { nome: 'Vagão-Leito', moldura: 'vagao', texto: 'Uma vez por turno, descarte outra carta azul sua em jogo como Tiro extra.' }, // Sleeper Car
   // The Great Train Robbery: cartas do baralho
+  // Cactus: nao ha texto oficial; efeito segundo listas de fas (docs/bang.md)
+  cactus: { nome: 'Cacto', moldura: 'marrom', texto: 'Errou!: se o tiro desviado veio de carta de copas ou ouros, recupere 1 vida.', ef: { faz: 'errou' } },
   dragao: { nome: 'Dragão', moldura: 'azul', arma: 2, texto: 'Alcance 2. Você pode jogar 1 Tiro a mais no turno.' }, // Dragoon
   mapa: { nome: 'Mapa', moldura: 'azul', texto: 'Antes de comprar, olhe as 2 do topo e descarte 1 se quiser.' }, // Map
   reembolso: { nome: 'Reembolso', moldura: 'azul', texto: 'Quando pegam ou descartam outra carta sua, compre 1.' }, // Refund
   cofre: { nome: 'Cofre', moldura: 'azul', texto: 'No fim do seu turno, compre 1.' }, // Strongbox
-  triz: { nome: 'Por um Triz!', moldura: 'marrom', texto: 'Errou!: a carta que atiraram vem para a sua mão.', ef: { faz: 'errou' } }, // Evaded!
+  triz: { nome: 'Por um Triz!', moldura: 'marrom', texto: 'Errou!: a carta que atiraram em você vem para a sua mão.', ef: { faz: 'errou' } }, // Evaded!
   vapor: { nome: 'Todo Vapor', moldura: 'marrom', texto: 'O trem vai ao fim da linha; dobre ou anule o efeito.', ef: { faz: 'trem', qual: 'vapor' } }, // Full Steam
   navalha: { nome: 'Revólver-Faca', moldura: 'marrom', texto: 'Conta como seu Tiro do turno. Sorte: J, Q, K ou Ás devolve a carta.', ef: { faz: 'tiro', alvo: 'alcance' } }, // Knife Revolver
   saco: { nome: 'Saco de Dinheiro', moldura: 'marrom', texto: 'Copie a carta marrom do topo do descarte.', ef: { faz: 'trem', qual: 'saco' } }, // Money Bag
@@ -214,6 +216,7 @@ export const VALE: Lista = {
 
 /** Fica na mesa como azul (o manual de Armed & Dangerous trata a laranja como azul em tudo). */
 export const ehAzul = (c: Carta) => ['azul', 'laranja', 'vagao'].includes(defDe(c).moldura);
+export const ehVagao = (c: Carta) => defDe(c).moldura === 'vagao';
 
 /** 28 cartas de Armed & Dangerous. */
 export const PERIGO: Lista = {
@@ -222,8 +225,8 @@ export const PERIGO: Lista = {
   manga: 'AH', bandoleira: '2H', barrilete: '4H', torre: '7C', cinquenta: 'QS', bomba: '7D', especial: 'JS', caixa: '3H', cano2: '6C', gazua: '2C', trovao: '3C', feno: '4C', chicote: '5C',
 };
 
-/** 15 das 16 cartas de The Great Train Robbery (a Cactus ficou de fora). */
+/** As 16 cartas de jogo de The Great Train Robbery. */
 export const TREM: Lista = {
   dragao: 'JS', mapa: '3D', reembolso: '3S', cofre: '9H', triz: 'QC', vapor: '2S', navalha: '5D', saco: 'QC', procurados: 'KS',
-  parada: '2D KC', desvio: '6H', assalto: '4D JC', caixadagua: '8H',
+  parada: '2D KC', desvio: '6H', assalto: '4D JC', caixadagua: '8H', cactus: '7H',
 };

@@ -31,5 +31,5 @@ Motores não avançam: a soma deve ser no máximo o último freio ligado. Vence 
 
 ## Cenários (games/skyteam/cenarios.ts)
 - `manual`: Montreal. `promo`: 14 trilhas transcritas do ST_Print&Play_EN.pdf oficial. `nosso`: 20, com os módulos do Flight Log e trilhas criadas por nós (não testadas em jogo).
-- Não implementado: cartas de habilidade especial.
+- Cartas de habilidade implementadas (`games/skyteam/habilidades.ts`), escolhidas na mesa antes da 1ª rolagem. Fontes: Flight Log p. 2 (Maestria, Sincronização) e Dized (as outras quatro). Dado de tráfego: faces 2,3,3,4,4,5 (Dized). Leituras nossas: Adaptação pode ser usada a qualquer momento da fase de dados; a Sincronização dispara uma vez por rodada.
 - A conferir: faces do dado de tráfego (usamos 1 a 6); lado vermelho/preto da trilha de altitude (usamos o verde/amarelo); limite da reserva de aviões (sem limite).

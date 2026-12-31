@@ -73,6 +73,7 @@ describe('bang: tiro e errou', () => {
     const a = k('tiro');
     const t = mesa({ maos: [[a]], mesas: [[], [k('barril')]], baralho: [k('errou', '3H')] });
     t.j('0', 'jogar', a, { alvo: '1' });
+    expect(t.j('1', 'responder', { op: 'barril' })).toBe(true);
     expect(vida(t, '1')).toBe(4);
     expect(t.G.pilha.at(-1).k).toBe('jogar');
   });

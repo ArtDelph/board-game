@@ -30,17 +30,27 @@ export function encherBandeja(ctx: Ctx) {
   while (ctx.G.bandeja.length < 3) { const c = puxar(ctx); if (!c) break; ctx.G.bandeja.push(c); }
 }
 
-// Comedouro
-export const faces = (G: Estado): string[] => (G.cfg.oceania ? ['i', 's', 'f', 'p', 'r', 'm'] : ['i', 's', 'p', 'f', 'r', 'm']);
+// Comedouro. Faces duplas: m inseto/semente; no Oceania, x semente/néctar e y fruta/néctar (no lugar de s e f).
+export const DUPLAS: Record<string, Comida[]> = { m: ['i', 's'], x: ['s', 'n'], y: ['f', 'n'] };
+export const faces = (G: Estado): string[] => (G.cfg.oceania ? ['i', 'p', 'r', 'm', 'x', 'y'] : ['i', 's', 'p', 'f', 'r', 'm']);
+/** Alimentos que "1 alimento qualquer da reserva geral" pode dar. */
+export const doEstoque = (G: Estado): Comida[] => (G.cfg.oceania ? ['i', 's', 'p', 'f', 'r', 'n'] : ['i', 's', 'p', 'f', 'r']);
+/** Néctar gasto fica na fileira onde foi usado (só com o Oceania). */
+export function gastar(G: Estado, p: string, c: string, hab?: Hab) {
+  const j = G.jogadores[p];
+  if (c !== 'n' || !hab || !G.cfg.oceania) return;
+  j.gasto ??= { f: 0, c: 0, a: 0 };
+  j.gasto[hab]++;
+}
 export function rolar({ G, r }: Ctx) {
   const f = faces(G);
   G.comedouro = [0, 1, 2, 3, 4].map(() => f[r.D6() - 1]);
   G.fora = [];
 }
 export const todasIguais = (G: Estado) => G.comedouro.length > 0 && G.comedouro.every((d) => d === G.comedouro[0]);
-/** A face rende o alimento pedido? "m" é inseto ou semente. */
-export const rende = (face: string, c: string) => face === c || (face === 'm' && (c === 'i' || c === 's'));
-export const comidasDaFace = (face: string): Comida[] => (face === 'm' ? ['i', 's'] : [face as Comida]);
+/** A face rende o alimento pedido? */
+export const rende = (face: string, c: string) => face === c || !!DUPLAS[face]?.includes(c as Comida);
+export const comidasDaFace = (face: string): Comida[] => DUPLAS[face] ?? [face as Comida];
 export function tirarDado(ctx: Ctx, face: string) {
   const { G } = ctx;
   if (!tirar(G.comedouro, face)) return false;
@@ -91,7 +101,9 @@ export function pagamentos(comida: Record<Comida, number>, custo: string[]): str
     const aceita = pede === '*' ? tipos : (pede.split('/') as Comida[]);
     // néctar é curinga no pagamento de aves
     for (const c of tipos) if (aceita.includes(c) || c === 'n') usa(c, () => passo(i + 1));
-    tipos.forEach((a, x) => usa(a, () => tipos.slice(x).forEach((b) => usa(b, () => passo(i + 1)))));
+    // 2 por 1: o néctar não entra na troca (manual do Oceania, p. 3)
+    const trocaveis = tipos.filter((c) => c !== 'n');
+    trocaveis.forEach((a, x) => usa(a, () => trocaveis.slice(x).forEach((b) => usa(b, () => passo(i + 1)))));
   };
   passo(0);
   return [...res];

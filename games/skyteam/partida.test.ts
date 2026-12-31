@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cena, jogar, type Cand } from '../_teste/util';
-import { LIMITE_EIXO, MAX_CAFE, SkyTeamGame, espacos, semJogada, type SkyState } from './game';
+import { LIMITE_EIXO, MAX_CAFE, SkyTeamGame, cabeExtra, quantasHabilidades, espacos, semJogada, type SkyState } from './game';
 import { CENARIOS } from './cenarios';
+import { HABILIDADES } from './habilidades';
 
 const dados = (...v: number[]) => v.map((x) => ({ v: x, usado: false }));
 const emJogo = (f?: (G: SkyState) => void) => (G: SkyState) => {
@@ -40,7 +41,12 @@ describe('skyteam', () => {
       const { G } = jogar({
         game: { ...SkyTeamGame, setup: (c: Parameters<NonNullable<typeof SkyTeamGame.setup>>[0]) => SkyTeamGame.setup!(c, { cenario: id }) }, n: 2, seed: `s${n}`,
         candidatos: (G: SkyState, _ctx, p, r) => {
-          if (G.fase === 'conversa') return [[['pronto']]];
+          if (G.fase === 'conversa') return [HABILIDADES.map((h): Cand => ['escolher', h.id]).filter((c) => !G.habilidades.includes(c[1] as never) && G.habilidades.length < quantasHabilidades(G)), [['pronto']]];
+          if (G.extra !== null) return [p === '1' ? espacos(G).filter((x) => cabeExtra(G, x, G.extra!)).map((x): Cand => ['colocarExtra', x.id]) : []];
+          const meus = G.dados[p].flatMap((d, i) => (d.usado ? [] : [i]));
+          if (G.troca) return [G.troca.p === p ? [] : meus.map((i): Cand => ['trocar', i])];
+          if (G.ficha && G.ficha !== p) return [[]];
+          const cartas: Cand[] = r.r() < 0.15 ? meus.flatMap((i): Cand[] => [['virar', i], ['antecipar', i], ['trocar', i]]) : [];
           if (G.rolando.length) return [G.rolando.includes(p) ? [['rerolar', G.dados[p].flatMap((d, i) => (!d.usado && r.r() < 0.5 ? [i] : []))]] : []];
           if (G.vez !== p) return [[]];
           const livres = G.dados[p].flatMap((d, i) => (d.usado ? [] : [i]));
@@ -49,7 +55,7 @@ describe('skyteam', () => {
           const cafe: Cand[] = G.cafe ? livres.flatMap((i) => espacos(G).flatMap((x) => [['colocar', i, x.id, 1], ['colocar', i, x.id, -1]])) : [];
           const rolar: Cand[] = G.rolagens && r.r() < 0.1 ? [['pedirRolagem']] : [];
           const resto = por(['radio', 'trem', 'flape', 'freio', 'conc', 'kero', 'est']);
-          return [rolar, por(['eixo', 'motor']), r.r() < 0.2 ? cafe : resto, resto, semJogada(G, p) ? livres.map((i) => ['descartar', i]) : []];
+          return [cartas, rolar, por(['eixo', 'motor']), r.r() < 0.2 ? cafe : resto, resto, semJogada(G, p) ? livres.map((i) => ['descartar', i]) : []];
         },
         checar: (G: SkyState) => {
           expect(G.cafe).toBeGreaterThanOrEqual(0);
@@ -78,6 +84,37 @@ describe('skyteam', () => {
     expect(gelo.G.freios).toBe(0);
     gelo.j('1', 'colocar', 0, 'geloB0');
     expect(gelo.G.freios).toBe(1);
+  });
+  it('cartas: controle, maestria, adaptação, equipe e sincronização', () => {
+    const m = cena(SkyTeamGame, 2, emJogo((G) => {
+      G.habilidades = ['controle', 'maestria', 'adaptacao', 'equipe', 'sincronizacao'];
+      G.dados = { '0': dados(3, 2, 1, 6), '1': dados(3, 2, 1, 5) };
+    }));
+    expect(m.j('0', 'virar', 3)).toBe(true);
+    expect(m.j('0', 'virar', 2)).toBe(false);
+    expect(m.G.dados['0'][3].v).toBe(1);
+    expect(m.j('0', 'trocar', 3)).toBe(true);
+    expect(m.j('0', 'colocar', 0, 'eixoP')).toBe(false);
+    expect(m.j('1', 'trocar', 3)).toBe(true);
+    expect([m.G.dados['0'][3].v, m.G.dados['1'][3].v]).toEqual([5, 1]);
+    m.j('0', 'colocar', 0, 'eixoP'); m.j('1', 'colocar', 0, 'eixoC');
+    expect(m.G.cafe).toBe(1);
+    m.j('0', 'colocar', 1, 'motorP'); m.j('1', 'colocar', 1, 'motorC');
+    expect(m.G.rolagens).toBe(1);
+    m.j('0', 'colocar', 2, 'trem0'); m.j('1', 'colocar', 2, 'flape0');
+    expect(m.G.extra).not.toBeNull();
+    expect(m.j('0', 'colocar', 3, 'radioP')).toBe(false);
+    expect(m.j('0', 'colocarExtra', 'conc0')).toBe(false);
+    expect(m.j('1', 'colocarExtra', 'conc0')).toBe(true);
+    expect([m.G.extra, m.G.cafe, m.G.vez]).toEqual([null, 2, '0']);
+  });
+  it('cenário com estrela só começa depois de escolher as cartas', () => {
+    const jogo = { ...SkyTeamGame, setup: (c: Parameters<NonNullable<typeof SkyTeamGame.setup>>[0]) => SkyTeamGame.setup!(c, { cenario: 'prg' }) };
+    const m = cena(jogo, 2, () => {});
+    expect(m.j('0', 'pronto')).toBe(false);
+    m.j('0', 'escolher', 'controle'); m.j('1', 'escolher', 'maestria');
+    expect(m.j('0', 'escolher', 'equipe')).toBe(false);
+    expect(m.j('0', 'pronto')).toBe(true);
   });
   it('pouso completo vence', () => {
     const m = cena(SkyTeamGame, 2, emJogo((G) => {

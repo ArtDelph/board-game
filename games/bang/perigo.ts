@@ -2,7 +2,7 @@
 // Fonte: faces oficiais das cartas e o manual de Armed & Dangerous (docs/bang.md).
 import { defDe, tipoDe, type Carta, type Efeito } from './cartas';
 import {
-  alcance, aPartirDe, comprar, curar, descartar, distancia, empilhar, imune, log, mesaVale, nomeCarta, sorte, tem,
+  alcance, aPartirDe, comprar, curar, descartar, distancia, empilhar, imune, log, mesaVale, nomeCarta, sortear, tem,
   tiroEm, tirarDaMao, tirarDaMesa, vivos, type BangState, type C, type Resposta, type Tarefa, type Uso, type Poder,
 } from './motor';
 import { atingir } from './vale';
@@ -60,19 +60,19 @@ export function aoEquipar(C: C, p: string, azul: boolean) {
   if (azul) empilhar(G, { k: 'carregar', alvo: p, n: 1 });
 }
 
-/** Ms. Abigail ignora marrom J, Q, K ou As quando e o unico alvo. */
-export function ignora(C: C, alvo: string, c: Carta, de: string) {
-  if (!c || alvo === de || !tem(C.G, alvo, 'abigail') || defDe(c).moldura !== 'marrom' || !/^[JQKA]/.test(c.split('.')[1])) return false;
-  log(C, `{${alvo}} ignora ${nomeCarta(c)}.`);
-  return true;
-}
+/** Ms. Abigail pode ignorar marrom J, Q, K ou As quando e o unico alvo. */
+export const podeIgnorar = (G: BangState, alvo: string, c: Carta, de: string) =>
+  !!c && alvo !== de && tem(G, alvo, 'abigail') && defDe(c).moldura === 'marrom' && /^[JQKA]/.test(c.split('.')[1]);
+/** `seguir`, precedido da pergunta a Abigail (o Calibre Cinquenta carregado apaga o poder dela). */
+export const comAbigail = (G: BangState, alvo: string, c: Carta, de: string, seguir: Tarefa): Tarefa =>
+  !seguir.anula && podeIgnorar(G, alvo, c, de) ? { k: 'abigail', alvo, c, seguir } : seguir;
 
 /** Um Tiro foi todo desviado. */
 export function cancelado(C: C, t: Tarefa) {
   const { G } = C;
   if (!t.de || !G.jog[t.de].vivo) return;
   if (t.flint && G.descarte.includes(t.flint) && totalCargas(G, t.de) >= 2) empilhar(G, { k: 'pederneira', alvo: t.de, carta: t.flint });
-  if (t.buntline) empilhar(G, { k: 'escopeta', alvo: t.alvo });
+  if (t.buntline) empilhar(G, { k: 'escopeta', alvo: t.alvo, de: t.de });
   if (t.carta && tem(G, t.de, 'sangria')) comprar(C, t.de, 1);
 }
 
@@ -107,21 +107,20 @@ export function resolverPerigo(C: C, p: string, c: Carta, ef: Efeito, u: Uso) {
   const { G } = C;
   const n = vezes(ef, u);
   const alvos = [u.alvo!, ...(u.alvos ?? [])];
-  const um = (q: string, t: Tarefa) => (alvos.length === 1 && ignora(C, q, c, p) ? null : atingir(G, q, c, t));
+  const um = (q: string, t: Tarefa) => (alvos.length === 1 ? comAbigail(G, q, c, p, atingir(G, q, c, t)) : atingir(G, q, c, t));
   if (u.pagar?.length) pagar(C, p, u.pagar);
   switch (ef.qual) {
     case 'gole': curar(G, p, 1 + n); break;
     case 'caravana': comprar(C, p, 2 + n); break;
     case 'recarga': empilhar(G, { k: 'carregar', alvo: p, n: 3 }); break;
-    case 'flecha': empilhar(G, ...alvos.map((q) => um(q, { k: 'exige', alvo: q, de: p })).filter(Boolean) as Tarefa[]); break;
-    case 'rapido': empilhar(G, ...alvos.map((q) => um(q, tiroEm(p, q, 1, 'Tiro Rápido'))).filter(Boolean) as Tarefa[]); break;
+    case 'flecha': empilhar(G, ...alvos.map((q) => um(q, { k: 'exige', alvo: q, de: p }))); break;
+    case 'rapido': empilhar(G, ...alvos.map((q) => um(q, { ...tiroEm(p, q, 1, 'Tiro Rápido'), fonte: c }))); break;
     case 'ferrugem':
       empilhar(G, ...aPartirDe(G, p).filter((q) => q !== p && !imune(G, q, c)).map((q) => atingir(G, q, c, { k: 'ferrugem', alvo: q, de: p })));
       break;
     case 'india': {
       const q = u.alvo!;
-      const t = um(q, { k: 'tomar', de: p, alvo: q, item: u.item, pegar: n > 0 });
-      if (t) empilhar(G, t);
+      empilhar(G, um(q, { k: 'tomar', de: p, alvo: q, item: u.item, pegar: n > 0 }));
       break;
     }
   }
@@ -139,10 +138,8 @@ export const EXEC_PERIGO: Record<string, (C: C, t: Tarefa) => void> = {
     const { G } = C;
     const c = G.jog[t.p].mesa.find((x) => tipoDe(x) === 'bomba');
     if (!c || !G.jog[t.p].vivo || !mesaVale(G, t.p)) return sair(C);
-    if (!t.sorteou) {
-      t.sorteou = true;
-      if (!sorte(C, t.p, 'Bomba', (s) => s === 'H' || s === 'D')) { sair(C); gastar(C, t.p, c, 2); return; }
-    }
+    if (t.r === undefined) return sortear(G, t.p, 'bomba');
+    if (!t.r) { sair(C); gastar(C, t.p, c, 2); return; }
     if (!vivos(G).some((q) => q !== t.p && !G.jog[q].mesa.some((x) => tipoDe(x) === 'bomba'))) return sair(C);
     t.espera = t.p;
   },

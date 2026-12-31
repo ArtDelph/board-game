@@ -175,10 +175,16 @@ describe('armados: Bomba', () => {
     expect(u.j('1', 'responder', { alvo: '2' })).toBe(true);
     expect([naMesa(u, '2'), u.G.vez, u.G.cubos[b]]).toEqual([[b], '2', 3]);
   });
-  it('Bola de Feno repete a sorte que deu errado', () => {
+  it('Bola de Feno: o dono decide repetir, tenha dado certo ou nao', () => {
     const [b, f] = [k('barril'), k('feno')];
     const t = m({ maos: [[k('tiro')]], mesas: [[], [b, f]], cubos: [[f, 3]], baralho: [k('sela', '2H'), k('sela', '2S')] });
     t.j('0', 'jogar', mao(t, '0')[0], { alvo: '1' });
+    t.j('1', 'responder', { op: 'barril' });
+    expect([topo(t).k, topo(t).modo, topo(t).espera]).toEqual(['sorte', 'feno', '1']);
+    t.j('1', 'responder', { op: 'repetir' });
+    // deu certo, e mesmo assim pergunta de novo enquanto houver carga
+    expect([topo(t).res, t.G.cubos[f]]).toEqual([true, 2]);
+    t.j('1', 'responder', { op: 'nao' });
     expect([vida(t, '1'), t.G.cubos[f], topo(t).k]).toEqual([4, 2, 'jogar']);
   });
 });
@@ -193,6 +199,7 @@ describe('armados: personagens', () => {
     const b = k('tiro', 'KD');
     const u = m({ maos: [[b]], pessoas: ['', 'abigail'] });
     u.j('0', 'jogar', b, { alvo: '1' });
+    expect(u.j('1', 'responder', { op: 'ignorar' })).toBe(true);
     expect([vida(u, '1'), topo(u).k]).toEqual([4, 'jogar']);
   });
   it('Julia revida; Pregador compra', () => {

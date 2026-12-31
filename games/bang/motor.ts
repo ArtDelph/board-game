@@ -1,10 +1,11 @@
 // Motor de Poeira e Chumbo: os efeitos sao empilhados em G.pilha (topo = fim) e a pilha anda sozinha
 // ate alguem precisar escolher (tarefa com "espera"). Regras: manual e FAQ da dV Giochi (docs/bang.md).
-import { CARTAS, defDe, ehAzul, naipeDe, numeroDe, rotulo, tipoDe, type Carta, type Efeito, type Naipe } from './cartas';
+import { CARTAS, defDe, ehAzul, ehVagao, naipeDe, numeroDe, rotulo, tipoDe, type Carta, type Efeito, type Naipe } from './cartas';
 import { PESSOAS } from './pessoas';
+import { amordacado } from './gag';
 import { EVENTOS } from './eventos';
 import {
-  aoEquipar, anulado, armaPerigo, cancelado, conferirPerigo, EXEC_PERIGO, gastar, ignora, naReserva, pagar, podePagar, poderPerigo, RESP_PERIGO, resolverPerigo, varrer,
+  aoEquipar, anulado, armaPerigo, cancelado, comAbigail, conferirPerigo, EXEC_PERIGO, gastar, naReserva, pagar, podePagar, poderPerigo, RESP_PERIGO, resolverPerigo, varrer,
 } from './perigo';
 import { andar, comprarVagao, reservado, desviar, EXEC_TREM, podeDesviar, poderTrem, reembolsar, RESP_TREM, temVagao, varrerVagoes, alvosVagao, type Trem } from './trem';
 import { atingir, conferirAssombros, EXEC_VALE, limonada, RESP_VALE, revide, salvadores } from './vale';
@@ -86,6 +87,10 @@ export interface BangState {
   trem: Trem | null;
   /** Quem ja ganhou turno extra pelo Vagao Expresso. */
   semExpresso?: string | null;
+  /** Dama da Rosa: trocas de lugar em turnos seguidos (FAQ: no maximo o numero de vivos). */
+  trocas?: number;
+  /** Mordaca: quem falou e ainda vai pagar a vida. */
+  devendo?: string[];
   /** Algemas: unico naipe que a pessoa da vez pode usar. */
   algemas?: Naipe | null;
   /** Sargento Brasa: quem ficou de fora da carta que esta sendo resolvida. */
@@ -160,7 +165,8 @@ export function distancia(G: BangState, de: string, para: string): number {
 
 export const alcance = (G: BangState, p: string) => Math.max(1, ...G.jog[p].mesa.map((c) => (mesaVale(G, p) ? defDe(c).arma ?? 0 : 0)));
 
-export const barris = (G: BangState, p: string) => conta(G, p, ['barril']) + (tem(G, p, 'barnabe') ? 1 : 0);
+/** De onde `p` pode tentar um Barril agora (cada fonte vale uma vez por tiro). */
+export const barris = (G: BangState, p: string) => [...(conta(G, p, ['barril']) ? ['barril'] : []), ...(tem(G, p, 'barnabe') ? ['barnabe'] : [])];
 
 /** A carta conta como Tiro nas maos de `p`? */
 export const ehTiro = (G: BangState, p: string, c: Carta) => tipoDe(c) === 'tiro' || (tem(G, p, 'joana') && tipoDe(c) === 'errou');
@@ -351,20 +357,41 @@ export function sortearDaMao(C: C, q: string): Carta | null {
   return m.splice(C.random.Die(m.length) - 1, 1)[0];
 }
 
-/** "Sorte!": vira a carta do topo, confere e descarta. */
-export function sorte(C: C, p: string, motivo: string, bom: (naipe: Naipe, n: number) => boolean): boolean {
-  const viradas = doMonte(C, viradasNaSorte(C.G, p));
-  const ok = viradas.some((c) => bom(naipe(C.G, c), numeroDe(c)));
-  log(C, `{${p}} tentou a sorte (${motivo}): ${viradas.map(rotulo).join(' e ')} — ${ok ? 'deu certo' : 'não deu'}.`);
-  const feno = ok ? undefined : C.G.jog[p].mesa.find((c) => tipoDe(c) === 'feno' && (C.G.cubos[c] ?? 0) > 0);
-  const tenorio = vivos(C.G).find((q) => tem(C.G, q, 'tenorio') && C.G.jog[q].mao.length + (C.G.retidas[q]?.length ?? 0) < 6);
-  for (const c of viradas) if (tenorio) (C.G.retidas[tenorio] ??= []).push(c); else descartar(C.G, c);
-  if (feno && mesaVale(C.G, p)) {
-    gastar(C, p, feno, 1);
-    log(C, `{${p}} repete a sorte com a Bola de Feno.`);
-    return sorte(C, p, motivo, bom);
-  }
-  return ok;
+/** Cada "Sorte!" do jogo: nome no historico e o que conta como certo. */
+export const SORTES: Record<string, { motivo: string; bom: (naipe: Naipe, n: number) => boolean }> = {
+  barril: { motivo: 'Barril', bom: (s) => s === 'H' },
+  julia: { motivo: 'Júlia Talho', bom: (s) => s === 'H' || s === 'D' },
+  terencio: { motivo: 'Terêncio', bom: (s) => s !== 'S' },
+  helena: { motivo: 'Helena', bom: (s) => s === 'H' || s === 'D' },
+  navalha: { motivo: 'Revólver-Faca', bom: (_s, n) => n >= 11 },
+  certeiro: { motivo: 'Cido Certeiro', bom: (s) => s === 'S' },
+  dinamite: { motivo: 'Dinamite', bom: (s, n) => !(s === 'S' && n >= 2 && n <= 9) },
+  cadeia: { motivo: 'Cadeia', bom: (s) => s === 'H' },
+  serpente: { motivo: 'Cascavel', bom: (s) => s !== 'S' },
+  dom: { motivo: 'Dom Relógio', bom: (s) => s === 'H' || s === 'D' },
+  vinganca: { motivo: 'Vingança', bom: (s) => s === 'H' },
+  procurados: { motivo: 'Mais Procurados', bom: (s) => s !== 'S' },
+  refeitorio: { motivo: 'Vagão-Restaurante', bom: (s) => s === 'H' },
+  bomba: { motivo: 'Bomba', bom: (s) => s === 'H' || s === 'D' },
+  rum: { motivo: 'Rum', bom: () => true },
+};
+export const resultadoDe = (G: BangState, regra: string, c: Carta) => SORTES[regra].bom(naipe(G, c), numeroDe(c));
+/** Bola de Feno carregada de `p`, se valer agora. */
+export const fenoDe = (G: BangState, p: string) => (mesaVale(G, p) ? G.jog[p].mesa.find((c) => tipoDe(c) === 'feno' && (G.cubos[c] ?? 0) > 0) : undefined);
+
+/** Empilha um "Sorte!" por cima da tarefa atual; o resultado vai para o `campo` dela. */
+export const sortear = (G: BangState, p: string, regra: string, campo = 'r') => empilhar(G, { k: 'sorte', p, regra, campo });
+
+/** Vira as cartas da sorte (Tenorio fica com elas, uma a uma, ate ter 6). */
+function virar(C: C, t: Tarefa) {
+  const { G } = C;
+  // Helena vira sozinha, nao e um jogador que "compra" (FAQ do Wild West Show)
+  const sozinha = t.regra === 'helena';
+  const n = sozinha ? 1 : (t.regra === 'rum' ? 3 : 0) + viradasNaSorte(G, t.p);
+  t.viradas = doMonte(C, n);
+  const na = (q: string) => G.jog[q].mao.length + (G.retidas[q]?.length ?? 0);
+  const tenorio = sozinha ? undefined : vivos(G).find((q) => tem(G, q, 'tenorio') && na(q) < 6);
+  for (const c of t.viradas as Carta[]) if (tenorio && na(tenorio) < 6) (G.retidas[tenorio] ??= []).push(c); else descartar(G, c);
 }
 
 // ---------- fim de jogo ----------
@@ -420,8 +447,7 @@ function morrer(C: C, p: string, por: string | null) {
     log(C, `{${p}} continua no jogo como assombração.`);
     return;
   }
-  const quemLevou = por && por !== p && G.jog[por].vivo ? por : null;
-  if (!j.fantasma) recompensaProcurado(C, p, quemLevou);
+  const procurado = !j.fantasma && temEq(G, p, 'procurado');
   for (const e of j.equip ?? []) G.equipDescarte.push(e);
   j.equip = [];
   if (!j.fantasma) {
@@ -434,19 +460,10 @@ function morrer(C: C, p: string, por: string | null) {
   j.vivo = false;
   j.vida = 0;
   const cartas = [...j.mao, ...j.mesa, ...(G.retidas[p] ?? [])];
+  const emJogo = [...j.mesa];
   j.mao = [];
   j.mesa = [];
   delete G.retidas[p];
-  // Abutre (e Vera copiando): as cartas se dividem, comecando por quem vem primeiro depois do morto.
-  const herdeiros = aPartirDe(G, p).filter((q) => tem(G, q, 'abutre'));
-  if (herdeiros.length && cartas.length) {
-    C.random.Shuffle(cartas).forEach((c, i) => G.jog[herdeiros[i % herdeiros.length]].mao.push(c));
-    log(C, `${herdeiros.map((q) => `{${q}}`).join(' e ')} ficou com as cartas de {${p}}.`);
-  } else for (const c of cartas) descartar(G, c);
-  for (const q of vivos(G)) {
-    if (tem(G, q, 'coveiro')) curar(G, q, 2);
-    if (tem(G, q, 'achador')) comprar(C, q, 2);
-  }
 
   // Some da pilha o que era do morto; se era o turno dele, o proximo entra no lugar.
   const primeira = G.pilha.findIndex((t) => DO_TURNO.includes(t.k) && t.p === p);
@@ -458,10 +475,37 @@ function morrer(C: C, p: string, por: string | null) {
   }
 
   checarFim(C, p, por);
-  if (G.vencedor) return;
-  const k = por && por !== p && G.jog[por].vivo ? por : null;
+  if (G.vencedor) { for (const c of cartas) descartar(G, c); return; }
+
+  // Abutre (e Vera copiando): as cartas se dividem, comecando por quem vem primeiro depois do morto.
+  const herdeiros = aPartirDe(G, p).filter((q) => tem(G, q, 'abutre'));
+  const resto: Tarefa = { k: 'espolio', p, por, procurado };
+  if (herdeiros.length && cartas.length) {
+    log(C, `${herdeiros.map((q) => `{${q}}`).join(' e ')} ${herdeiros.length > 1 ? 'dividem' : 'fica com'} as cartas de {${p}}.`);
+    empilhar(G, { ...resto, k: 'partilha', cartas, emJogo, fila: herdeiros });
+    return;
+  }
+  // o eliminado escolhe a ordem do descarte (vagoes voltam direto para a pilha deles)
+  for (const c of cartas.filter(ehVagao)) descartar(G, c);
+  const soltas = cartas.filter((c) => !ehVagao(c));
+  if (soltas.length > 1) { empilhar(G, { ...resto, cartas: soltas }); return; }
+  for (const c of soltas) descartar(G, c);
+  posMorte(C, resto);
+}
+
+/** O que vem depois de as cartas do morto terem um destino: coveiros e recompensas. */
+function posMorte(C: C, t: Tarefa) {
+  const { G } = C;
+  const p = t.p as string;
+  const k = t.por && t.por !== p && G.jog[t.por].vivo ? (t.por as string) : null;
+  for (const q of vivos(G)) {
+    if (tem(G, q, 'coveiro')) curar(G, q, 2);
+    if (tem(G, q, 'achador')) comprar(C, q, 2);
+  }
   if (!k) return;
+  if (t.procurado) recompensaProcurado(C, k);
   if (G.trio) { comprar(C, k, 3); log(C, `{${k}} compra 3 de recompensa.`); return; }
+  const j = G.jog[p];
   if (j.papel === 'foradalei') { comprar(C, k, 3); log(C, `{${k}} compra 3 de recompensa.`); }
   if (j.papel === 'ajudante' && G.jog[k].papel === 'xerife') {
     for (const c of [...G.jog[k].mao, ...G.jog[k].mesa]) descartar(G, c);
@@ -477,13 +521,13 @@ export const NOME_PAPEL: Record<Papel, string> = { xerife: 'Xerife', ajudante: '
 function aoFerir(C: C, p: string, n: number, de: string | null, ultima = false) {
   const { G } = C;
   ouroAoFerir(C, p, n, ultima);
-  if (tem(G, p, 'julia') && de && de !== p && G.jog[de].vivo && sorte(C, p, 'Júlia Talho', (s) => s === 'H' || s === 'D')) empilhar(G, tiroEm(p, de, 1, 'Júlia Talho'));
+  if (tem(G, p, 'julia') && de && de !== p && G.jog[de].vivo) empilhar(G, { k: 'julia', p, de });
   if (tem(G, p, 'tiao')) { comprar(C, p, n); log(C, `{${p}} compra ${n} por ter se ferido.`); }
   if (tem(G, p, 'cobrador') && de && de !== p && G.jog[de].vivo) {
     let levou = 0;
     for (let i = 0; i < n; i++) {
       const c = sortearDaMao(C, de);
-      if (c) { G.jog[p].mao.push(c); levou++; }
+      if (c) { G.jog[p].mao.push(c); levou++; reembolsar(C, de, p); }
     }
     if (levou) log(C, `{${p}} pega ${levou} da mão de {${de}}.`);
   }
@@ -502,7 +546,7 @@ function acertou(C: C, t: Tarefa) {
   const { G } = C;
   const de = t.de as string | null;
   const depois: Tarefa[] = [{ k: 'dano', p: t.alvo, n: t.dano ?? 1, de, ...(t.anula ? { anula: true, alvo: t.alvo } : {}) }];
-  if (de && de !== t.alvo && G.jog[de].vivo && conta(G, de, ['escopeta'])) depois.push({ k: 'escopeta', alvo: t.alvo });
+  if (de && de !== t.alvo && G.jog[de].vivo && conta(G, de, ['escopeta'])) depois.push({ k: 'escopeta', alvo: t.alvo, de });
   if (de && de !== t.alvo && t.carta && naMesa(G, t.alvo, 'taglia').length && G.jog[de].vivo) comprar(C, de, 1);
   empilhar(G, ...depois);
 }
@@ -511,16 +555,77 @@ function acertou(C: C, t: Tarefa) {
 function sucumbir(C: C, t: Tarefa) {
   const { G } = C;
   pop(G);
-  if (tem(G, t.p, 'terencio') && sorte(C, t.p, 'Terêncio', (s) => s !== 'S')) {
-    G.jog[t.p].vida = 1;
-    comprar(C, t.p, 1);
-    aoFerir(C, t.p, t.n, t.de);
-    return;
-  }
+  if (tem(G, t.p, 'terencio')) { empilhar(G, { k: 'terencio', p: t.p, n: t.n, de: t.de }); return; }
   morrer(C, t.p, t.de);
 }
 
 const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
+  sorte(C, t) {
+    const { G } = C;
+    if (!t.viradas) virar(C, t);
+    const viradas = t.viradas as Carta[];
+    if (t.res === undefined) {
+      if (t.regra === 'rum') t.res = Math.min(4, new Set(viradas.map((c) => naipe(G, c))).size);
+      else {
+        const saidas = viradas.map((c) => resultadoDe(G, t.regra, c));
+        // Nico Trevo e Ferradura: quem tira a sorte escolhe a carta, quando isso muda algo
+        if (saidas.includes(true) && saidas.includes(false)) { t.modo = 'escolher'; t.espera = t.p; return; }
+        t.res = saidas[0] ?? false;
+      }
+    }
+    // Bola de Feno: qualquer um pode mandar repetir, tenha dado certo ou nao
+    t.fila = ((t.fila ?? aPartirDe(G, t.p)) as string[]).filter((q) => G.jog[q].vivo && fenoDe(G, q));
+    if (t.fila.length) { t.modo = 'feno'; t.espera = t.fila[0]; return; }
+    pop(G);
+    log(C, `{${t.p}} tentou a sorte (${SORTES[t.regra].motivo}): ${viradas.map(rotulo).join(' e ')} — ${t.regra === 'rum' ? `${t.res} naipe(s)` : t.res ? 'deu certo' : 'não deu'}.`);
+    G.pilha[G.pilha.length - 1][t.campo] = t.res;
+  },
+  julia(C, t) {
+    const { G } = C;
+    if (t.r === undefined) return sortear(G, t.p, 'julia');
+    pop(G);
+    if (t.r && G.jog[t.de].vivo) empilhar(G, tiroEm(t.p, t.de, 1, 'Júlia Talho'));
+  },
+  terencio(C, t) {
+    const { G } = C;
+    if (t.r === undefined) return sortear(G, t.p, 'terencio');
+    pop(G);
+    if (!t.r) return morrer(C, t.p, t.de);
+    G.jog[t.p].vida = 1;
+    comprar(C, t.p, 1);
+    aoFerir(C, t.p, t.n, t.de);
+  },
+  rum(C, t) {
+    pop(C.G);
+    curar(C.G, t.p, t.r);
+    log(C, `{${t.p}} recupera ${t.r} com o Rum.`);
+  },
+  /** Revolver-Faca e Cido Certeiro tiram a sorte antes de o tiro sair. */
+  disparo(C, t) {
+    const { G } = C;
+    if (t.navalha) {
+      if (t.volta === undefined) return sortear(G, t.p, 'navalha', 'volta');
+      t.navalha = false;
+      if (t.volta && G.descarte.includes(t.c)) { G.descarte.splice(G.descarte.lastIndexOf(t.c), 1); G.jog[t.p].mao.push(t.c); }
+    }
+    if (t.certeiro) {
+      if (t.certo === undefined) return sortear(G, t.p, 'certeiro', 'certo');
+      if (t.certo) t.tiro.inevitavel = true;
+    }
+    pop(G);
+    lancar(G, t.alvo, t.c, t.p, t.tiro, t.comum);
+  },
+  abigail(C, t) { t.espera = t.alvo; },
+  espolio(_C, t) { t.espera = t.p; },
+  partilha(C, t) {
+    const { G } = C;
+    const cartas = t.cartas as Carta[];
+    // sem escolha a fazer (um herdeiro so, ou so cartas da mao): divide de uma vez
+    if (t.fila.length > 1 && cartas.some((c) => t.emJogo.includes(c))) { t.espera = t.fila[0]; return; }
+    pop(G);
+    C.random.Shuffle(cartas).forEach((c, i) => G.jog[t.fila[i % t.fila.length]].mao.push(c));
+    posMorte(C, t);
+  },
   turno(C, t) {
     const { G } = C;
     pop(G);
@@ -536,6 +641,7 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
     G.tiros = 0;
     G.sino = false;
     G.verdes = [];
+    if (!G.usos.troca) G.trocas = 0;
     G.usos = {};
     G.obrigado = null;
     G.outroTurno = false;
@@ -564,8 +670,9 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   },
   helena(C, t) {
     const { G } = C;
+    if (t.r === undefined) return sortear(G, t.p, 'helena');
     pop(G);
-    if (!sorte(C, t.p, 'Helena', (s) => s === 'H' || s === 'D')) return;
+    if (!t.r) return;
     const quem = vivos(G).filter((q) => G.jog[q].papel !== 'xerife');
     const papeis = C.random.Shuffle(quem.map((q) => G.jog[q].papel));
     quem.forEach((q, i) => { G.jog[q].papel = papeis[i]; });
@@ -668,12 +775,21 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   },
   posTurno(C, t) {
     const { G } = C;
-    pop(G);
     const j = G.jog[t.p];
-    if (j.vivo) {
-      const extra = (temVagao(G, t.p, 'cofre') ? 1 : 0) + (tem(G, t.p, 'texano') ? 1 : 0);
+    if (!t.pago) {
+      t.pago = true;
+      const extra = j.vivo ? (temVagao(G, t.p, 'cofre') ? 1 : 0) + (tem(G, t.p, 'texano') ? 1 : 0) : 0;
       if (extra) comprar(C, t.p, extra);
     }
+    if (j.vivo && !j.fantasma && !j.sombra && !G.outroTurno && !t.extra) {
+      if (tem(G, t.p, 'dom') && !t.preso) {
+        if (t.dom === undefined) return sortear(G, t.p, 'dom', 'dom');
+      }
+      if (!t.dom && ev(G, 'vinganca')) {
+        if (t.vinganca === undefined) return sortear(G, t.p, 'vinganca', 'vinganca');
+      }
+    }
+    pop(G);
     if (j.fantasma) { empilhar(G, { k: 'proximo', de: t.p }); morrer(C, t.p, null); return; }
     if (j.sombra) {
       // sombra sai de novo: nao conta como eliminacao
@@ -686,14 +802,7 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
       return;
     }
     if (G.outroTurno && j.vivo) { empilhar(G, { k: 'turno', p: t.p, extra: true }); return; }
-    if (tem(G, t.p, 'dom') && j.vivo && !t.extra && !t.preso && sorte(C, t.p, 'Dom Relógio', (s) => s === 'H' || s === 'D')) {
-      empilhar(G, { k: 'turno', p: t.p, extra: true });
-      return;
-    }
-    if (ev(G, 'vinganca') && j.vivo && !t.extra && sorte(C, t.p, 'Vingança', (s) => s === 'H')) {
-      empilhar(G, { k: 'turno', p: t.p, extra: true });
-      return;
-    }
+    if (j.vivo && (t.dom || t.vinganca)) { empilhar(G, { k: 'turno', p: t.p, extra: true }); return; }
     empilhar(G, { k: 'proximo', de: t.p });
   },
   proximo(C, t) {
@@ -702,12 +811,12 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   },
   dinamite(C, t) {
     const { G } = C;
-    pop(G);
     const d = naMesa(G, t.p, 'dinamite')[0];
-    if (!d || ev(G, 'laco')) return;
-    const explodiu = !sorte(C, t.p, 'Dinamite', (s, n) => !(s === 'S' && n >= 2 && n <= 9));
+    if (!d || ev(G, 'laco')) { pop(G); return; }
+    if (t.r === undefined) return sortear(G, t.p, 'dinamite');
+    pop(G);
     tirarDaMesa(G, t.p, d);
-    if (explodiu) {
+    if (!t.r) {
       descartar(G, d);
       log(C, `A Dinamite explodiu em {${t.p}}!`);
       empilhar(G, { k: 'dano', p: t.p, n: 3, de: null });
@@ -719,13 +828,13 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   },
   prisao(C, t) {
     const { G } = C;
-    pop(G);
     const c = naMesa(G, t.p, 'cadeia')[0];
-    if (!c || ev(G, 'laco')) return;
-    const saiu = sorte(C, t.p, 'Cadeia', (s) => s === 'H');
+    if (!c || ev(G, 'laco')) { pop(G); return; }
+    if (t.r === undefined) return sortear(G, t.p, 'cadeia');
+    pop(G);
     tirarDaMesa(G, t.p, c);
     descartar(G, c);
-    if (saiu) { log(C, `{${t.p}} escapou da cadeia.`); return; }
+    if (t.r) { log(C, `{${t.p}} escapou da cadeia.`); return; }
     log(C, `{${t.p}} fica preso e perde o turno.`);
     const extra = G.pilha.some((x) => x.k === 'jogar' && x.p === t.p && x.extra);
     // a Bomba ainda e conferida (por ultimo) mesmo com o turno perdido
@@ -740,9 +849,10 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   },
   serpente(C, t) {
     const { G } = C;
+    if (ev(G, 'laco') || !naMesa(G, t.p, 'serpente').length) { pop(G); return; }
+    if (t.r === undefined) return sortear(G, t.p, 'serpente');
     pop(G);
-    if (ev(G, 'laco') || !naMesa(G, t.p, 'serpente').length) return;
-    if (!sorte(C, t.p, 'Cascavel', (s) => s !== 'S')) empilhar(G, { k: 'dano', p: t.p, n: 1, de: null });
+    if (!t.r) empilhar(G, { k: 'dano', p: t.p, n: 1, de: null });
   },
   compra(C, t) {
     const { G } = C;
@@ -811,11 +921,19 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
     const { G } = C;
     if (!G.jog[t.alvo].vivo) { pop(G); return; }
     if (t.inevitavel) { pop(G); acertou(C, t); return; }
-    if (!t.sorteou) {
-      t.sorteou = true;
-      for (let i = barris(G, t.alvo); i > 0 && t.faltam > 0; i--) if (sorte(C, t.alvo, 'Barril', (s) => s === 'H')) t.faltam--;
+    if (t.barrilOk !== undefined) {
+      if (t.barrilOk) t.faltam--;
+      delete t.barrilOk;
     }
-    if (t.faltam <= 0) { pop(G); log(C, `{${t.alvo}} desviou.`); cancelado(C, t); return; }
+    if (t.faltam <= 0) {
+      pop(G);
+      log(C, `{${t.alvo}} desviou.`);
+      if (t.cacto) curarCacto(G, t.fonte, t.alvo);
+      // Por um Triz! / Volta-Volta: a carta que atiraram vai para quem desviou
+      if (t.evitou) devolver(G, t.fonte, t.alvo);
+      cancelado(C, t);
+      return;
+    }
     t.espera = t.alvo;
   },
   dano(C, t) {
@@ -874,6 +992,18 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
 
 /** Resposta do jogador ao topo da pilha. Devolve false (sem mexer em nada) se for invalida. */
 export interface Resposta { cartas?: Carta[]; op?: string; alvo?: string; alvo2?: string; avancar?: boolean; /** Cargas gastas, uma entrada por carga. */ pagar?: string[] }
+/** Cacto: desviou um tiro de copas ou ouros, recupera 1 vida. */
+function curarCacto(G: BangState, fonte: Carta | null | undefined, p: string) {
+  if (fonte && vermelha(G, fonte)) curar(G, p, 1);
+}
+
+/** Tira a carta do descarte e poe na mao de `q` (vagoes nunca vao para a mao). */
+function devolver(G: BangState, c: Carta | null | undefined, q: string) {
+  if (!c || !G.descarte.includes(c) || ehVagao(c)) return;
+  G.descarte.splice(G.descarte.lastIndexOf(c), 1);
+  G.jog[q].mao.push(c);
+}
+
 /** Descarta um Errou! (da mao ou verde da mesa) em resposta. */
 export function usarErrou(C: C, p: string, r: Resposta): boolean {
   const { G } = C;
@@ -901,6 +1031,66 @@ export function usarErrou(C: C, p: string, r: Resposta): boolean {
 const vermelha = (G: BangState, c: Carta) => ['H', 'D'].includes(naipe(G, c));
 
 const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
+  sorte(C, t, r) {
+    const { G } = C;
+    if (t.modo === 'escolher') {
+      const c = r.cartas?.[0];
+      if (!c || r.cartas!.length !== 1 || !t.viradas.includes(c)) return false;
+      t.res = resultadoDe(G, t.regra, c);
+      t.espera = undefined;
+      return true;
+    }
+    if (r.op === 'nao') { t.fila.shift(); t.espera = undefined; return true; }
+    const q = t.fila[0] as string;
+    const feno = fenoDe(G, q);
+    if (r.op !== 'repetir' || !feno) return false;
+    log(C, `{${q}} usa a Bola de Feno: {${t.p}} repete a sorte.`);
+    gastar(C, q, feno, 1);
+    delete t.viradas;
+    delete t.res;
+    delete t.fila;
+    t.espera = undefined;
+    return true;
+  },
+  abigail(C, t, r) {
+    const { G } = C;
+    if (r.op !== 'ignorar' && r.op !== 'nao') return false;
+    pop(G);
+    if (r.op === 'nao') empilhar(G, t.seguir);
+    else log(C, `{${t.alvo}} ignora ${nomeCarta(t.c)}.`);
+    return true;
+  },
+  /** As cartas escolhidas vao por cima, na ordem dada (a ultima fica no topo). */
+  espolio(C, t, r) {
+    const { G } = C;
+    const cartas = t.cartas as Carta[];
+    const ordem = r.cartas ?? [];
+    if (new Set(ordem).size !== ordem.length || !ordem.every((c) => cartas.includes(c))) return false;
+    pop(G);
+    for (const c of [...cartas.filter((x) => !ordem.includes(x)), ...ordem]) descartar(G, c);
+    posMorte(C, t);
+    return true;
+  },
+  /** Abutre + Vera (FAQ): um de cada vez, uma carta da mao ao acaso ou uma que estava na mesa. */
+  partilha(C, t, r) {
+    const { G } = C;
+    const cartas = t.cartas as Carta[];
+    let c: Carta;
+    if (r.op === 'mao') {
+      const mao = cartas.filter((x) => !t.emJogo.includes(x));
+      if (!mao.length) return false;
+      c = mao[C.random.Die(mao.length) - 1];
+    } else {
+      c = r.cartas?.[0] as Carta;
+      if (r.cartas?.length !== 1 || !cartas.includes(c) || !t.emJogo.includes(c)) return false;
+    }
+    cartas.splice(cartas.indexOf(c), 1);
+    const q = t.fila.shift() as string;
+    t.fila.push(q);
+    G.jog[q].mao.push(c);
+    t.espera = undefined;
+    return true;
+  },
   gregorio(C, t, r) {
     if (r.op !== 'manter' && r.op !== 'trocar') return false;
     pop(C.G);
@@ -915,6 +1105,7 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
     tirarDaMao(G, q, c);
     G.jog[t.p].mao.push(c);
     log(C, `{${q}} entrega uma carta a {${t.p}}.`);
+    reembolsar(C, q, t.p);
     t.fila.shift();
     t.espera = undefined;
     return true;
@@ -985,10 +1176,15 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
       tirarDaMesa(G, p, t.item);
       descartar(G, t.item);
       log(C, `{${p}} perde ${nomeCarta(t.item)} no ricochete.`);
+      reembolsar(C, p, t.de, t.item);
       return true;
     }
+    const triz = tipoDe(r.cartas?.[0] ?? '') === 'triz';
+    const cacto = tipoDe(r.cartas?.[0] ?? '') === 'cactus';
     if (!usarErrou(C, p, r)) return false;
     pop(G);
+    if (triz) devolver(G, t.fonte, p);
+    if (cacto) curarCacto(G, t.fonte, p);
     return true;
   },
   vera(C, t, r) {
@@ -1123,20 +1319,26 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
       tirarDaMao(G, p, c);
       descartar(G, c);
       log(C, `{${p}} desvia o tiro para {${q}}.`);
+      delete t.cacto;
       t.alvo = q;
-      t.sorteou = false;
+      delete t.usados;
+      delete t.evitou;
       t.espera = undefined;
+      return true;
+    }
+    if (r.op === 'barril' || r.op === 'barnabe') {
+      if (!barris(G, p).includes(r.op) || t.usados?.includes(r.op)) return false;
+      (t.usados ??= []).push(r.op);
+      t.espera = undefined;
+      sortear(G, p, 'barril', 'barrilOk');
       return true;
     }
     const coice = defDe(r.cartas?.[0] ?? 'tiro.AS.0')?.ef?.coice;
     if (!usarErrou(C, p, r)) return false;
-    const volta = (c: Carta, q: string) => {
-      if (!G.descarte.includes(c)) return;
-      G.descarte.splice(G.descarte.lastIndexOf(c), 1);
-      G.jog[q].mao.push(c);
-    };
-    if (t.fonte && t.carta && t.de && tem(G, t.de, 'bumerangue')) volta(r.cartas![0], t.de);
-    if (t.fonte && (tipoDe(r.cartas![0]) === 'triz' || (t.carta && tem(G, p, 'bumerangue')))) volta(t.fonte, p);
+    if (t.fonte && t.carta && t.de && tem(G, t.de, 'bumerangue')) devolver(G, r.cartas![0], t.de);
+    // so vale quando o tiro inteiro for desviado (Caveira pede 2)
+    if (t.fonte && (tipoDe(r.cartas![0]) === 'triz' || (t.carta && tem(G, p, 'bumerangue')))) t.evitou = true;
+    if (tipoDe(r.cartas![0]) === 'cactus') t.cacto = true;
     t.faltam--;
     if (coice && t.de && t.de !== p && G.jog[t.de].vivo) {
       // entra por baixo deste tiro: resolve depois dele
@@ -1174,17 +1376,25 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
       return true;
     }
     const c = r.cartas?.[0];
-    if (!c || r.cartas!.length !== 1 || !G.jog[p].mao.includes(c) || !respondeTiro(G, p, c)) return false;
-    tirarDaMao(G, p, c);
+    if (!c || r.cartas!.length !== 1) return false;
+    const leito = r.op === 'leito';
+    if (leito) {
+      if (!leitoServe(G, p).includes(c)) return false;
+      G.usos[`leito:${p}`] = 1;
+      tirarDaMesa(G, p, c);
+    } else {
+      if (!G.jog[p].mao.includes(c) || !respondeTiro(G, p, c)) return false;
+      tirarDaMao(G, p, c);
+    }
     descartar(G, c);
     log(C, `{${p}} descarta ${nomeCarta(c)}.`);
     pop(G);
     // no duelo, a vez de descartar passa ao outro
     if (t.duelo) {
       const soma = { ...t.troco };
-      if (p !== G.vez && tem(G, p, 'moira') && tipoDe(c) === 'tiro') soma[p] = (soma[p] ?? 0) + 1;
+      if (!leito && p !== G.vez && tem(G, p, 'moira') && tipoDe(c) === 'tiro') soma[p] = (soma[p] ?? 0) + 1;
       empilhar(G, { k: 'exige', duelo: true, alvo: t.outro, outro: p, de: t.de, troco: soma });
-    } else troco(C, p, c);
+    } else if (!leito) troco(C, p, c);
     return true;
   },
   descartar(C, t, r) {
@@ -1361,9 +1571,14 @@ function usarSaco(C: C, p: string, c: Carta, u: Uso): boolean {
   return false;
 }
 
+/** O que sai de cada um: quem joga escolhe; so ha padrao quando existe uma unica opcao. */
 const pancadas = (G: BangState, p: string, c: Carta, u: Uso) => aPartirDe(G, p)
-  .filter((q) => q !== p && temCarta(G, q) && !imune(G, q, c))
-  .map((q) => [q, u.itens?.[q] ?? (G.jog[q].mao.length ? 'mao' : G.jog[q].mesa[0])] as const);
+  .filter((q) => q !== p && q !== u.poupa && temCarta(G, q) && !imune(G, q, c))
+  .map((q) => {
+    const { mao, mesa } = G.jog[q];
+    const unico = !mesa.length ? 'mao' : !mao.length && mesa.length === 1 ? mesa[0] : undefined;
+    return [q, u.itens?.[q] ?? unico] as const;
+  });
 
 /** As escolhas que o efeito pede foram dadas? */
 function conferir(G: BangState, p: string, c: Carta, ef: Efeito | undefined, u: Uso, repetindo = false): boolean {
@@ -1390,19 +1605,18 @@ export function resolver(C: C, p: string, c: Carta, ef: Efeito, u: Uso, comum: b
   const outros = aPartirDe(G, p).filter((q) => q !== p);
   const expostos = outros.filter((q) => !imune(G, q, c));
   // carta de um alvo so: a Abigail pode ignorar
-  const so = (t: Tarefa) => { if (!ignora(C, alvo, c, p)) empilhar(G, t); };
+  const so = (t: Tarefa) => empilhar(G, comAbigail(G, alvo, c, p, t));
+  /** Um tiro da carta em varias pessoas: Por um Triz! pode ficar com ela. */
+  const daCarta = (q: string): Tarefa => ({ ...tiroEm(p, q, 1, def!.nome), fonte: c });
   switch (ef.faz) {
     case 'tiro': {
       if (comum && !repetindo) G.tiros++;
       if (ef.compra) comprar(C, p, 1);
       // Caveira: os 2 Errou! valem so para a carta Tiro.
       const tiro: Tarefa = { ...tiroEm(p, alvo, comum && tem(G, p, 'caveira') ? 2 : 1), carta: comum, fonte: c || null };
-      if (c && tipoDe(c) === 'navalha') {
-        G.tiros++;
-        if (sorte(C, p, 'Revólver-Faca', (_s, n) => n >= 11) && G.descarte.includes(c)) { G.descarte.splice(G.descarte.lastIndexOf(c), 1); G.jog[p].mao.push(c); }
-      }
+      const navalha = !!c && tipoDe(c) === 'navalha';
+      if (navalha) G.tiros++;
       if (comum && u.mira) tiro.dano = 2;
-      if (comum && tem(G, p, 'certeiro') && sorte(C, p, 'Cido Certeiro', (s) => s === 'S')) tiro.inevitavel = true;
       if (c && tipoDe(c) === 'pederneira') tiro.flint = c;
       const arma = comum && u.arma ? armaPerigo(G, p) : null;
       if (arma) {
@@ -1413,7 +1627,9 @@ export function resolver(C: C, p: string, c: Carta, ef: Efeito, u: Uso, comum: b
         if (qual === 'cinquenta') tiro.anula = true;
         if (qual === 'trovao' && G.descarte.includes(c)) { G.descarte.splice(G.descarte.lastIndexOf(c), 1); G.jog[p].mao.push(c); }
       }
-      so(comum ? tiro : atingir(G, alvo, c, tiro));
+      const certeiro = comum && tem(G, p, 'certeiro');
+      if (navalha || certeiro) empilhar(G, { k: 'disparo', p, alvo, c, tiro, comum, navalha, certeiro });
+      else lancar(G, alvo, c, p, tiro, comum);
       break;
     }
     case 'trem': {
@@ -1426,21 +1642,22 @@ export function resolver(C: C, p: string, c: Carta, ef: Efeito, u: Uso, comum: b
         }
         case 'parada': andar(C); comprar(C, p, 1); break;
         case 'procurados': empilhar(G, ...aPartirDe(G, p).filter((q) => q === p || !imune(G, q, c)).map((q) => atingir(G, q, c, { k: 'procurado', alvo: q, de: p }))); break;
-        case 'desvio': if (!ignora(C, alvo, c, p) && u.custo) desviar(C, p, alvo, u.custo, u.item as Carta); break;
+        case 'desvio': if (u.custo) desviar(C, p, alvo, u.custo, u.item as Carta); break;
         case 'assalto': G.tiros++; so(atingir(G, alvo, c, { k: 'assalto', alvo, de: p, itens: [...G.jog[alvo].mesa] })); break;
         case 'caixadagua': comprarVagao(C, p, { item: u.item as Carta, alvo: u.alvo }, true); break;
       }
       break;
     }
     case 'perigo': resolverPerigo(C, p, c, ef, u); break;
-    case 'machado': so(atingir(G, alvo, c, tiroEm(p, alvo, 1, def!.nome))); break;
+    case 'machado': so(atingir(G, alvo, c, daCarta(alvo))); break;
     case 'leque': {
       G.tiros++;
       const lista = [alvo];
       const segundo = u.alvo2;
       if (segundo) lista.push(segundo);
       // nao e carta Tiro: Fuga e Miguel Defesa valem contra ela
-      empilhar(G, ...lista.filter((q) => lista.length > 1 || !ignora(C, q, c, p)).map((q) => atingir(G, q, c, tiroEm(p, q, 1, def!.nome))));
+      const tiros = lista.map((q) => atingir(G, q, c, daCarta(q)));
+      empilhar(G, ...(lista.length > 1 ? tiros : [comAbigail(G, alvo, c, p, tiros[0])]));
       break;
     }
     case 'saideira': curar(G, p, 1); break;
@@ -1465,7 +1682,7 @@ export function resolver(C: C, p: string, c: Carta, ef: Efeito, u: Uso, comum: b
       if (!repetindo && def?.moldura === 'marrom' && G.show.length) empilhar(G, { k: 'espetaculo', p });
       comprar(C, p, ef.n!);
       break;
-    case 'rajada': empilhar(G, ...expostos.map((q) => atingir(G, q, c, tiroEm(p, q, 1, def!.nome)))); break;
+    case 'rajada': empilhar(G, ...expostos.map((q) => atingir(G, q, c, daCarta(q)))); break;
     case 'emboscada': empilhar(G, ...expostos.filter((q) => !temVagao(G, q, 'cela')).map((q) => atingir(G, q, c, { k: 'exige', alvo: q, de: p }))); break;
     case 'duelo': so(atingir(G, alvo, c, { k: 'exige', duelo: true, alvo, outro: p, de: p })); break;
     case 'armazem': {
@@ -1478,6 +1695,15 @@ export function resolver(C: C, p: string, c: Carta, ef: Efeito, u: Uso, comum: b
     case 'pancadaria': empilhar(G, ...pancadas(G, p, c, u).map(([q, item]) => atingir(G, q, c, { k: 'tomar', de: p, alvo: q, item, pegar: false }))); break;
   }
 }
+
+/** O tiro sai (com direito a escapar ou a ignorar antes). */
+function lancar(G: BangState, alvo: string, c: Carta, de: string, tiro: Tarefa, comum: boolean) {
+  empilhar(G, comAbigail(G, alvo, c, de, comum ? tiro : atingir(G, alvo, c, tiro)));
+}
+
+/** Cartas azuis que o Vagao-Leito deixa `p` descartar como Tiro em Indios/Duelo (1x por turno). */
+export const leitoServe = (G: BangState, p: string) => (temVagao(G, p, 'leito') && !G.usos[`leito:${p}`] && !(ev(G, 'sermao') && p === G.vez)
+  ? G.jog[p].mesa.filter((c) => ehAzul(c) && tipoDe(c) !== 'leito') : []);
 
 export interface Poder { avancar?: boolean; nome: string; cartas?: Carta[]; alvo?: string; item?: Carta; itens?: Record<string, Carta | 'mao'>; /** Dona Furia: carta nomeada e o alvo dela. */ tipo?: string; alvo2?: string; equip?: string }
 
@@ -1516,7 +1742,7 @@ export function usarPoder(C: C, p: string, x: Poder): boolean {
     G.usos.flora = 1;
     gastar();
     log(C, `{${p}} usa paus como Tiro em {${q}}.`);
-    empilhar(G, { ...tiroEm(p, q, tem(G, p, 'caveira') ? 2 : 1), carta: true });
+    empilhar(G, { ...tiroEm(p, q, tem(G, p, 'caveira') ? 2 : 1), carta: true, fonte: cs[0] });
     return true;
   }
   if (x.nome === 'rajada') {
@@ -1524,7 +1750,7 @@ export function usarPoder(C: C, p: string, x: Poder): boolean {
     G.usos.rajada = 1;
     gastar();
     log(C, `{${p}} dispara uma rajada.`);
-    empilhar(G, ...aPartirDe(G, p).filter((q) => q !== p && !imune(G, q, cs[0])).map((q) => tiroEm(p, q, 1, 'Rajada')));
+    empilhar(G, ...aPartirDe(G, p).filter((q) => q !== p && !imune(G, q, cs[0])).map((q) => ({ ...tiroEm(p, q, 1, 'Rajada'), fonte: cs[0] })));
     return true;
   }
   if (x.nome === 'repique') {
@@ -1550,16 +1776,19 @@ export function usarPoder(C: C, p: string, x: Poder): boolean {
     G.jog[q].mao.push(cs[0]);
     j.mao.push(...pegas);
     log(C, `{${p}} troca 1 carta por ${pegas.length} de {${q}}.`);
+    // Reembolso e Muralha reagem a cada carta puxada
+    for (const _ of pegas) revide(C, q, p);
     return true;
   }
   if (x.nome === 'troca') {
-    if (!ev(G, 'damarosa') || G.usos.troca) return false;
+    if (!ev(G, 'damarosa') || G.usos.troca || (G.trocas ?? 0) >= vivos(G).length) return false;
     const i = G.ordem.indexOf(p), n = G.ordem.length;
     let k = 1;
     while (!G.jog[G.ordem[(i - k + n) % n]].vivo) k++;
     const q = G.ordem[(i - k + n) % n];
     if (q === p) return false;
     G.usos.troca = 1;
+    G.trocas = (G.trocas ?? 0) + 1;
     G.ordem[i] = q;
     G.ordem[(i - k + n) % n] = p;
     G.pula[q] = true;
@@ -1580,7 +1809,7 @@ export function usarPoder(C: C, p: string, x: Poder): boolean {
     G.vez = q;
     G.tiros = 0;
     const custo = G.jog[q].mao.find((y) => y !== c);
-    const deu = jogarCarta(C, q, c, { alvo: x.alvo2, item: x.item, custo });
+    const deu = jogarCarta(C, q, c, { alvo: x.alvo2, item: x.item, itens: x.itens, custo });
     Object.assign(G, antes);
     if (!deu) return false;
     G.usos.furia = 1;
@@ -1593,13 +1822,13 @@ export function usarPoder(C: C, p: string, x: Poder): boolean {
     if (!G.jog[q].mesa.includes(item)) return false;
     gastar();
     log(C, `{${p}} mira ${nomeCarta(item)} de {${q}}.`);
-    empilhar(G, { k: 'ricochete', alvo: q, item });
+    empilhar(G, { k: 'ricochete', alvo: q, item, de: p, fonte: cs[0] });
     return true;
   }
   if (x.nome === 'franco') {
     const q = x.alvo!;
     if (!ev(G, 'franco') || cs.length !== 2 || !minhas || !cs.every((c) => valeTiro(G, p, c)) || !podeAtirarDeNovo(G, p)) return false;
-    if (q === p || !G.jog[q]?.vivo || distancia(G, p, q) > alcance(G, p)) return false;
+    if (q === p || !G.jog[q]?.vivo || distancia(G, p, q) > alcance(G, p) || reservado(G, q)) return false;
     G.tiros++;
     gastar();
     log(C, `{${p}} mira com calma em {${q}}.`);
@@ -1650,6 +1879,15 @@ export function responder(C: C, p: string, r: Resposta): boolean {
   return (RESP[t.k] ?? RESP_VALE[t.k] ?? RESP_PERIGO[t.k] ?? RESP_TREM[t.k])?.(C, t, r) ?? false;
 }
 
+/** Mordaca: o proprio jogador falou. A vida sai no proximo momento livre (entre um efeito e outro). */
+export function falar(C: C, p: string): boolean {
+  const { G } = C;
+  if (!amordacado(G, p)) return false;
+  (G.devendo ??= []).push(p);
+  log(C, `{${p}} falou com a Mordaça em jogo.`);
+  return true;
+}
+
 /** Anda a pilha ate alguem precisar escolher. */
 export function avancar(C: C) {
   const { G } = C;
@@ -1658,6 +1896,12 @@ export function avancar(C: C) {
     const t = G.pilha[G.pilha.length - 1];
     if (!t) return;
     if (t.espera) {
+      // so cobra a fala com nada pendente: ninguem morre no meio de um efeito
+      if ((t.k === 'jogar' || t.k === 'descartar') && G.devendo?.length) {
+        const p = G.devendo.shift()!;
+        if (G.jog[p].vivo) { t.espera = undefined; empilhar(G, { k: 'dano', p, n: 1, de: null }); }
+        continue;
+      }
       varrer(G); // cartas tiradas direto na jogada devolvem as cargas
       varrerVagoes(G);
       if (['jogar', 'compra', 'descartar'].includes(t.k)) {

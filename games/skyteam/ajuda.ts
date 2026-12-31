@@ -11,6 +11,7 @@ export const ajudaSkyteam = {
     'São 7 rodadas. Na última, o avião tem que estar no aeroporto e a soma dos motores não pode passar do último freio.',
     'Vitória: sem tráfego, trem e flapes completos, eixo nivelado e velocidade dentro dos freios.',
     'Curvas: casas com marcas verdes e vermelhas exigem o eixo numa posição verde para você sair delas. Dados (🎲) fazem chegar mais aviões no começo da rodada.',
+    'Habilidades: cenários com estrela pedem que vocês escolham essa quantidade de cartas antes da primeira rolagem.',
     'Módulos: querosene (não pode acabar), vazamento (gasta a diferença dos motores + 1), vento (soma à velocidade e gira com o eixo), freios de gelo (pares de dados iguais, os quatro no pouso), estagiário (usar todas as fichas), tempo real (60 s) e sem motores (avança 1 por rodada).',
   ],
   dicas: ['Cada dado também é um recado: pense no que seu parceiro vai entender dele.', 'Não deixe o Eixo para o último dado dos dois.'],

@@ -20,7 +20,7 @@ describe('vila fornalha: tela', () => {
           const chave = `${s.G.etapa}:${s.G.pend?.tipo ?? ''}`;
           if (!vistas.has(chave) || passo % 6 === 0) for (const eu of [...s.ctx.playOrder, null]) {
             const html = renderToString(createElement(FcBoard, { G: m.vista(s, eu), ctx: s.ctx, playerID: eu, moves: {}, matchData: s.ctx.playOrder.map((id: string) => ({ id: Number(id), name: `J${id}` })) } as any));
-            expect(html).toContain('Vila Fornalha');
+            expect(html).toContain('Flamecraft Duals');
           }
           vistas.add(chave);
           if (s.ctx.gameover) break;

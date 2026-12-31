@@ -88,6 +88,8 @@ describe('eventos: efeitos', () => {
     passa(t);
     expect([t.G.vez, naMao(t, '1'), t.G.jog['1'].fantasma]).toEqual(['1', 3, true]);
     t.j('1', 'encerrar');
+    // ao sair de novo, o fantasma escolhe a ordem do descarte
+    expect(t.j('1', 'responder', { cartas: [] })).toBe(true);
     expect([t.G.jog['1'].vivo, naMao(t, '1'), t.G.vez]).toEqual([false, 0, '2']);
   });
   it('Volta do Finado: 2 vidas, 2 cartas e mais a compra', () => {

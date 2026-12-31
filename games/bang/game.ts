@@ -5,7 +5,7 @@ import { BASE, DODGE, PERIGO, TREM, VALE, montar, type Carta } from './cartas';
 import { PESSOAS } from './pessoas';
 import { repor as reporMercado, todosEquips } from './ouro';
 import { pilhaDeEventos, pilhaDoEspetaculo } from './eventos';
-import { avancar, empilhar, encerrar, jogarCarta, responder, sortearPoderes, usarPoder, type BangState, type C, type Papel, type Poder, type Resposta, type Sorte, type Uso } from './motor';
+import { avancar, empilhar, encerrar, falar, jogarCarta, responder, sortearPoderes, usarPoder, type BangState, type C, type Papel, type Poder, type Resposta, type Sorte, type Uso } from './motor';
 import { cartaVagao, novoTrem, VAGOES } from './trem';
 
 export type { BangState };
@@ -18,10 +18,10 @@ export const EXPANSOES = [
   { id: 'dodge', nome: 'Cidade Grande', base: 'Dodge City', texto: '40 cartas (inclusive as verdes) e 15 personagens.' },
   { id: 'hn', nome: 'Meio-Dia', base: 'High Noon', texto: '13 eventos virados pelo Xerife, um por rodada (4+ jogadores).' },
   { id: 'fof', nome: 'Chuva de Chumbo', base: 'A Fistful of Cards', texto: '15 eventos. Com o Meio-Dia junto, sorteiam-se 12 + 1.' },
-  { id: 'wws', nome: 'Grande Espetáculo', base: 'Wild West Show', texto: '9 cartas viradas por Diligência e Carro-forte, e 8 personagens.' },
+  { id: 'wws', nome: 'Grande Espetáculo', base: 'Wild West Show', texto: '10 cartas viradas por Diligência e Carro-forte, e 8 personagens.' },
   { id: 'vale', nome: 'Vale das Sombras', base: 'The Valley of Shadows', texto: '16 cartas e 8 personagens.' },
   { id: 'perigo', nome: 'Armados e Perigosos', base: 'Armed & Dangerous', texto: '28 cartas com cargas e 8 personagens.' },
-  { id: 'trem', nome: 'Grande Assalto', base: 'The Great Train Robbery', texto: 'O trem: 15 cartas, 16 vagões e 8 personagens.' },
+  { id: 'trem', nome: 'Grande Assalto', base: 'The Great Train Robbery', texto: 'O trem: 16 cartas, 16 vagões e 8 personagens.' },
   { id: 'promo', nome: 'Promos', base: 'Promos', texto: '5 personagens; com o Meio-Dia, as cartas Nova Cara e Algemas.' },
   { id: 'ouro', nome: 'Febre do Ouro', base: 'Gold Rush', texto: 'Pepitas, 24 equipamentos e 8 personagens.' },
   { id: 'sombra', nome: 'Pistoleiros Sombra', base: 'Gold Rush (variante)', texto: 'Quem cai volta no seu turno para seguir jogando.' },
@@ -121,6 +121,12 @@ export const BangGame: Game<BangState> = {
       client: false,
       move: (x: any, u: Poder) => (u && typeof u === 'object' && (u.cartas === undefined || Array.isArray(u.cartas)) && !x.G.vencedor && x.G.ordem.includes(x.playerID) ? acao(x, (c) => usarPoder(c, x.playerID, u)) : INVALID_MOVE),
     },
+    // Mordaca: so tira a vida de quem manda (o playerID vem do servidor)
+    falar: {
+      client: false,
+      ignoreStaleStateID: true, // duas falas seguidas, ou cruzando outra jogada, tambem pagam
+      move: (x: any) => (x.G.ordem.includes(x.playerID) && !x.G.vencedor ? acao(x, (c) => falar(c, x.playerID)) : INVALID_MOVE),
+    },
     encerrar: {
       client: false,
       move: (x: any) => dono(x.G, x.playerID) ? acao(x, (c) => encerrar(c, x.playerID)) : INVALID_MOVE,
@@ -137,10 +143,12 @@ export const BangGame: Game<BangState> = {
     for (const [p, j] of Object.entries(G.jog)) {
       const aberto = fim || p === playerID || !j.vivo || j.papel === 'xerife' || !!G.trio;
       jog[p] = { ...j, mao: maosAbertas || p === playerID ? j.mao : ocultar(j.mao), papel: aberto ? j.papel : ('?' as Papel) };
-      if (j.reserva && !fim && p !== playerID) jog[p].reserva = '?';
     }
     const pilha = G.pilha.map((t) => {
       if (t.k === 'compra' && t.cartas && t.p !== playerID) return { ...t, cartas: ocultar(t.cartas) };
+      // cartas da mao do eliminado: so ele ve a ordem; na partilha so as que estavam na mesa aparecem
+      if (t.k === 'espolio' && t.p !== playerID) return { ...t, cartas: ocultar(t.cartas) };
+      if (t.k === 'partilha') return { ...t, cartas: (t.cartas as Carta[]).map((c) => (t.emJogo.includes(c) ? c : 'x')) };
       // Poquer: as cartas separadas so aparecem quando todas ja foram entregues
       if (t.k === 'poquer') return { ...t, cartas: ocultar(t.cartas) };
       if ((t.k === 'mapa' || t.k === 'salao' || t.k === 'claus') && t.cartas && t.p !== playerID) return { ...t, cartas: ocultar(t.cartas) };

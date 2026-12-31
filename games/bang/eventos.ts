@@ -36,7 +36,8 @@ export const EVENTOS: Record<string, Evento> = {
   vinganca: { de: 'fof', nome: 'Vingança', texto: 'Ao fim do turno, sorte: copas dá outro turno (sem repetir).' }, // Vendetta
   chumbo: { de: 'fof', nome: 'Chuva de Chumbo', texto: 'No começo do turno, leva um tiro para cada carta na mão.', final: true }, // A Fistful of Cards
 
-  // Wild West Show: pilha propria, virada por Diligencia e Carro-forte. ("Gag", de nao falar, fica de fora.)
+  // Wild West Show: pilha propria, virada por Diligencia e Carro-forte.
+  gag: { de: 'wws', nome: 'Mordaça', texto: 'Ninguém pode falar (gestos e gemidos valem). Cada mensagem com texto no chat custa 1 vida; só emojis é livre. A voz fica travada.' }, // Gag
   camposanto: { de: 'wws', nome: 'Campo-Santo', texto: 'Cada eliminado volta no seu turno com 1 vida e um papel sorteado entre os eliminados.' }, // Bone Orchard
   valentim: { de: 'wws', nome: 'Seu Valentim', texto: 'No começo do turno, descarte a mão e compre o mesmo número.' }, // Darling Valentine
   furia: { de: 'wws', nome: 'Dona Fúria', texto: 'No seu turno, obrigue outro a jogar uma carta que você nomear.' }, // Dorothy Rage

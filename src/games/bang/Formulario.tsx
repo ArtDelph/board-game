@@ -26,9 +26,12 @@ export function Formulario({ acao, enviar }: { acao: Acao; enviar: (move: [strin
           {c.opcoes.map((o) => {
             const n = (limpo[c.id] ?? []).filter((y) => y === o.v).length;
             const fig = o.carta ? arteCarta(tipoDe(o.carta)) : undefined;
+            // no descarte do eliminado a ordem do toque importa: mostra a posicao
+            const pos = acao.id === 'espolio' && n ? limpo[c.id].indexOf(o.v) + 1 : 0;
             return (
               <button key={o.v} type="button" className="bg-chip" aria-pressed={n > 0} onClick={() => tocar(c.id, o.v, c.max, o.vezes ?? 1)}>
                 {fig && <img src={fig} alt="" />}
+                {pos > 0 && <b>{pos}º </b>}
                 {o.rotulo}{(o.vezes ?? 1) > 1 && <b> {n}/{o.vezes}</b>}
               </button>
             );

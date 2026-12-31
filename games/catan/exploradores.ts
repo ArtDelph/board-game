@@ -5,6 +5,8 @@ import { RECURSOS, anotar, geoDe, maoValida, qtd, tem, transferir, type Estado, 
 import { vermelho, type Misturar } from './mapas';
 import { conferirVitoria, prox, type Cx } from './regras';
 
+// Só o 3 e o 5 aparecem nos manuais (exemplos de covil tomado); 4, 6, 8 e 9 não estão confirmados.
+export const FICHAS_COVIL = [3, 4, 5, 6, 8, 9];
 export type CenarioEP = 'terra' | 'covis' | 'peixe' | 'especiarias' | 'completo';
 export type Missao = 'covis' | 'peixe' | 'especiaria';
 export const CENARIOS_EP: Record<CenarioEP, { nome: string; meta: number; missoes: Missao[] }> = {
@@ -132,7 +134,7 @@ export function mapaEP(cenario: CenarioEP, misturar: Misturar) {
       } else oculto[x] = t;
     });
   });
-  return { tiles, oculto, regiao, inicial, conselho, cardumes, fazendas, discos: [misturar([3, 4, 5, 6, 9, 10]), misturar([4, 5, 8, 9, 10, 11])] as [number[], number[]], fichasCovil: misturar([3, 4, 6, 8, 9, 11]) };
+  return { tiles, oculto, regiao, inicial, conselho, cardumes, fazendas, discos: [misturar([3, 4, 5, 6, 9, 10]), misturar([4, 5, 8, 9, 10, 11])] as [number[], number[]], fichasCovil: misturar([...FICHAS_COVIL]) };
 }
 
 export function novoExplorar(ordem: string[], mapa: ReturnType<typeof mapaEP>): Explorar {

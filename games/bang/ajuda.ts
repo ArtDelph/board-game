@@ -4,7 +4,7 @@ export const ajudaBang = {
     'Só o Xerife se revela (e ganha 1 vida a mais). Cada um tem um personagem com um poder e tantas cartas quanto vidas.',
     'No seu turno: compre 2 cartas; jogue quantas quiser, mas só 1 Tiro e nunca duas iguais na sua frente; depois descarte até ficar com no máximo tantas cartas quanto vidas.',
     'Tiro só alcança quem está dentro do alcance da sua arma. A distância é o número de lugares até a pessoa (pelo lado mais curto); cavalo e luneta mudam a conta.',
-    'Levou um Tiro? Jogue Errou! (ou conte com o Barril) ou perca 1 vida.',
+    'Levou um Tiro? Jogue Errou! (ou tente o Barril, se tiver) ou perca 1 vida.',
     'Ao perder a última vida, só uma Cerveja salva (não vale quando restam 2 pessoas).',
     'Quem elimina um Fora da Lei compra 3 cartas. Xerife que elimina um Ajudante perde todas as cartas.',
     'Com 3 pessoas os papéis ficam abertos e cada uma caça um alvo. Com 8 há dois Renegados.',

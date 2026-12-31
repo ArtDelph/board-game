@@ -9,9 +9,9 @@ const naMao = (t: ReturnType<typeof mesa>, p: string) => t.G.jog[p].mao.length;
 const passa = (t: ReturnType<typeof mesa>) => t.j('0', 'encerrar');
 
 describe('wild west show: cartas', () => {
-  it('9 na pilha (sem "Gag"), a final por baixo', () => {
+  it('10 na pilha, a final por baixo', () => {
     const pilha = pilhaDoEspetaculo(['wws'], (a) => [...a]);
-    expect([pilha.length, pilha[0], Object.values(EVENTOS).filter((e) => e.de === 'wws').length]).toEqual([9, 'espetaculo', 9]);
+    expect([pilha.length, pilha[0], Object.values(EVENTOS).filter((e) => e.de === 'wws').length]).toEqual([10, 'espetaculo', 10]);
   });
   it('Diligencia compra e vira a proxima', () => {
     const d = k('diligencia');
@@ -105,6 +105,7 @@ describe('wild west show: personagens', () => {
     const a = k('tiro');
     const t = mesa({ maos: [[a]], mesas: [[], [k('barril')]], pessoas: ['ninguem', 'ninguem', 'tenorio'], baralho: [k('errou', '3H')] });
     t.j('0', 'jogar', a, { alvo: '1' });
+    t.j('1', 'responder', { op: 'barril' });
     expect(naMao(t, '2')).toBe(1);
   });
   it('Iolanda recebe 1 de quem tem mais cartas', () => {

@@ -10,7 +10,7 @@ export const PESSOAS: Record<string, Pessoa> = {
   maoleve: { de: 'base', vida: 4, nome: 'Zé Mão-Leve', texto: 'Na compra, a 1ª carta pode vir da mão de outro.' }, // Jesse Jones
   barnabe: { de: 'base', vida: 4, nome: 'Barnabé Tonel', texto: 'Tem sempre um Barril.' }, // Jourdonnais
   dita: { de: 'base', vida: 4, nome: 'Dita Olho-Vivo', texto: 'Na compra, olha 3 cartas e fica com 2.' }, // Kit Carlson
-  trevo: { de: 'base', vida: 4, nome: 'Nico Trevo', texto: 'Na sorte, vira 2 cartas e usa a melhor.' }, // Lucky Duke
+  trevo: { de: 'base', vida: 4, nome: 'Nico Trevo', texto: 'Na sorte, vira 2 cartas e escolhe qual usar.' }, // Lucky Duke
   paulina: { de: 'base', vida: 3, nome: 'Paulina Distante', texto: 'Tem sempre um Alazão.' }, // Paul Regret
   sucata: { de: 'base', vida: 4, nome: 'Pedro Sucata', texto: 'Na compra, a 1ª carta pode vir do topo do descarte.' }, // Pedro Ramirez
   rosa: { de: 'base', vida: 4, nome: 'Rosa da Mira', texto: 'Tem sempre uma Luneta.' }, // Rose Doolan
@@ -64,7 +64,7 @@ export const PESSOAS: Record<string, Pessoa> = {
   chico: { de: 'perigo', vida: 4, nome: 'Chico Cantão', texto: 'Uma vez por turno, puxe 1 carga de qualquer carta ou pessoa para você.' }, // Frankie Canton
   julia: { de: 'perigo', vida: 4, nome: 'Júlia Talho', texto: 'Feriram você? Sorte: vermelho, quem feriu leva um Tiro.' }, // Julie Cutter
   mexica: { de: 'perigo', vida: 4, nome: 'Guri do Norte', texto: 'Uma vez por turno, pague 2 cargas para um Tiro extra sem carta.' }, // Mexicali Kid
-  abigail: { de: 'perigo', vida: 4, nome: 'Dona Abigail', texto: 'Sendo o único alvo, ignora cartas marrons J, Q, K e Ás.' }, // Ms. Abigail
+  abigail: { de: 'perigo', vida: 4, nome: 'Dona Abigail', texto: 'Sendo o único alvo, pode ignorar cartas marrons J, Q, K e Ás.' }, // Ms. Abigail
   ringo: { de: 'perigo', vida: 5, nome: 'Rubro Ringo', texto: 'Começa com 4 cargas; uma vez por turno passa até 2 para as cartas.' }, // Red Ringo
   brigao: { de: 'trem', vida: 4, nome: 'Bento Brigão', texto: 'Pode pegar quantos vagões puder pagar no seu turno.' }, // Benny Brawler
   desviador: { de: 'trem', vida: 4, nome: 'Ivo Ricochete', texto: 'Alvo de um Tiro: descarte carta do mesmo naipe e passe o tiro a quem está a distância 1.' }, // Evan Babbit

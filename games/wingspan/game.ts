@@ -27,7 +27,7 @@ export function prepararMesa(ordem: string[], r: Sorte, opcoes: Opcoes = {}): Es
   const ctx: Ctx = { G, r };
   for (const p of ordem) {
     G.jogadores[p] = {
-      mao: G.baralho.splice(-5), comida: { i: 1, s: 1, p: 1, f: 1, r: 1, n: 0 }, mapa: { f: [], c: [], a: [] },
+      mao: G.baralho.splice(-5), comida: { i: 1, s: 1, p: 1, f: 1, r: 1, n: cfg.oceania ? 1 : 0 }, mapa: { f: [], c: [], a: [] },
       bonus: [], cubos: 0, metas: [], rosaUsada: [], acoes: { f: 0, c: 0, a: 0, j: 0 }, descartar: 0, inicial: { bonus: G.baralhoBonus.splice(0, 2) }, pronto: false,
     };
   }

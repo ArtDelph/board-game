@@ -28,7 +28,8 @@ edição 2025 (CN3081 a CN3090); o almanaque 2020 só completa casos-limite.
 ## Extensão 5-6 (conferido)
 Automática com 5 ou 6 jogadores: 30 hexes (2 sertões), 28 fichas, 11 portos, 24 cartas por recurso, 34 cartas de
 desenvolvimento, "jogadores em par" (o 3º à esquerda age sem trocar com jogadores). A divisão das 28 fichas
-(2 e 12 duas vezes; 3 a 11 três vezes) vem das figuras, não do texto.
+(2 e 12 duas vezes; 3 a 11 três vezes) está **confirmada** no
+[manual 5-6 da Kosmos](https://cms.kosmos.de/game-instructions/400205685058_CAT_NE_Basis56_Manual_DE_web.pdf) (p.1).
 
 ## Navegadores (opção `expansao: 'mar'`, 3-6)
 Regras: navio lã+madeira (15), mover 1 navio aberto por vez (nunca o recém-feito), pirata no 7/Vaqueiro
@@ -43,7 +44,10 @@ The Wonders of Catan; variante New World.
 Maior Comitiva; dado de evento; bárbaros; muralhas (máx. 3, +2 no limite); 3 trilhas com metrópoles e
 habilidades no nível 3; cavaleiros; 54 cartas de progresso; onça parada até o 1º ataque; defensor/imprensa/
 constituição como pontos. Custos conferidos no manual 2020 (no de 2025 são figura).
-**Só em figura:** a trilha dos bárbaros foi feita com 7 casas; o dado de evento com 3 navios e 1 de cada portão.
+**Conferido em 31/12:** trilha dos bárbaros com 7 avanços até o ataque (figura da peça no
+[manual 2020](https://cdn.shopify.com/s/files/1/0024/8617/3749/files/catan_c_k_2020_rule_book_200708.pdf) p.3, e trilha no
+[manual 2025](https://catancollector.com/images/rules-archive/6e-2025/05-CN3087-CATAN-CitiesKnights-Rulebook.pdf) p.6, cópia em
+arquivo de terceiro); dado de evento com 3 navios e 1 portão de cada cor (texto do manual 2020).
 **De fora:** combinar com Navegadores.
 
 ## Mercadores e Bárbaros (opções da sala)
@@ -84,11 +88,15 @@ Fonte: *Explorers & Pirates* (livro de regras e guia de missões). Módulo separ
 Custos: estrada barro+madeira; vila ou colono barro+madeira+lã+trigo; porto 2 trigo+2 ferro; navio madeira+lã; tripulante lã+ferro. Trilhas: covis e peixe 1,1,2,2,2,3,3; especiarias 1,1,2,2,3,3; líder +1 (empate: quem chegou antes).
 
 **Escolhas nossas (não são do manual):**
-- Mapa próprio (ilha de 14 hexes a oeste, um canal, duas regiões encobertas) e distribuição dos números da ilha.
-- **Números das 6 fichas de covil: 3, 4, 6, 8, 9, 11.** Os manuais não os listam; conferir com uma caixa física.
-- Dados de bônus contra o pirata nas aldeias: 5 e 4 (o manual diz que com as duas se expulsa com 4, 5 ou 6); qual região tem qual é escolha nossa.
-- Âncoras do Conselho: qualquer ponta do hex do Conselho.
-- Terra à Vista usa a mesma preparação livre dos outros cenários (o manual fixa as peças iniciais).
+- Mapa próprio (ilha de 14 hexes a oeste, um canal, duas regiões encobertas) e distribuição dos números da ilha: diferentes do manual de propósito.
+- **Números das 6 fichas de covil: 3, 4, 5, 6, 8, 9.** Os manuais não os listam. O exemplo 12 do
+  [livro 2020](https://www.catan.com/sites/default/files/2021-06/catan_e_p_2020_merged_200707.pdf) (p.11) mostra o **5** e o das
+  [missões 2025](https://www.catan.com/sites/default/files/2025-04/CN3085%20CATAN%20%E2%80%93%20E%26P%20Missions.pdf) (p.13) mostra o **3**.
+  Corrigido em 31/12: entrou o 5 no lugar do 11 (qual sair foi escolha nossa). **4, 6, 8 e 9: não confirmados.**
+  A [extensão 5-6](https://www.catan.com/sites/default/files/2024-03/Catan%20E&P%205-6%202022%20Rules%20240313.pdf) soma as fichas 9 e 10.
+- Dados de bônus contra o pirata nas aldeias: 5 e 4 (o manual diz que com as duas se expulsa com 4, 5 ou 6); qual região tem qual é escolha nossa. Os valores 5 e 4 estão confirmados no texto do livro 2020.
+- Âncoras do Conselho: qualquer ponta do hex do Conselho (simplificação: o manual desenha âncoras em pontas específicas, só na figura; não confirmado quais).
+- **Divergência não corrigida:** Terra à Vista usa a mesma preparação livre dos outros cenários; o manual fixa as peças iniciais em posições do mapa dele, que não existem no nosso.
 
 **De fora:** extensão 5-6 de Exploradores (com 5-6 a sala cai no jogo base), variante de 2 jogadores, combinação com outras expansões e com as variantes `amigavel`/`portosFortes`.
 

@@ -96,7 +96,7 @@ function MesaBase({ G, ctx, moves, playerID, matchData }: BoardProps<Estado>) {
   const acao = minha && G.fase === 'acao';
 
   return (
-    <Mesa titulo="Sesmaria" status={status} extra={`${eu != null ? MB.metaDe(G, eu) : G.cfg.meta} pontos para vencer${G.dados ? ` · dados ${G.dados[0]} + ${G.dados[1]} = ${G.dados[0] + G.dados[1]}` : ''}`}>
+    <Mesa titulo="Catan" status={status} extra={`${eu != null ? MB.metaDe(G, eu) : G.cfg.meta} pontos para vencer${G.dados ? ` · dados ${G.dados[0]} + ${G.dados[1]} = ${G.dados[0] + G.dados[1]}` : ''}`}>
       <ul className="ct-assentos">
         {ctx.playOrder.map((p) => {
           const j = G.jog[p];

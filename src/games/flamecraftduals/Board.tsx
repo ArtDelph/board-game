@@ -97,7 +97,7 @@ export function FcBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<F
   const devolvendo = minha && G.pend?.tipo === 'devolver' ? G.pend.n : 0;
 
   return (
-    <Mesa titulo="Vila Fornalha" status={status} extra={`Saco ${G.saco.length}${G.reserva.length ? ` + ${G.reserva.length} de reserva` : ''} · Monte ${G.baralho.length}${G.gatilho && !G.fim ? ' · fim chegando' : ''}`}>
+    <Mesa titulo="Flamecraft Duals" status={status} extra={`Saco ${G.saco.length}${G.reserva.length ? ` + ${G.reserva.length} de reserva` : ''} · Monte ${G.baralho.length}${G.gatilho && !G.fim ? ' · fim chegando' : ''}`}>
       <div className="fcd">
         {ids.filter((p) => p !== eu).map((p) => <div key={p} className="fcd-linha">{assento(p)}</div>)}
 

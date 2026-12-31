@@ -74,6 +74,7 @@ export type Decisao = { quem: string } & (
   | { tipo: 'danos'; n: number; comAliados: number }
   | { tipo: 'hospital'; clareira: number; n: number }
   | { tipo: 'indignacao'; clareira: number }
+  | { tipo: 'incursao'; clareira: number }
   | { tipo: 'apoiadores'; n: number }
   | { tipo: 'descartar'; n: number }
   | { tipo: 'itensDemais'; n: number }
@@ -331,8 +332,9 @@ export function removerPeca(j: J, i: number, p: Peca, { por, batalha, exposicao 
     if (!c.trama) return;
     const incursao = c.trama.tipo === 'incursao';
     c.trama = null;
-    // Incursão: ao sair (menos por Exposição), um corvo em cada vizinha.
-    if (incursao && !exposicao) for (const v of vizinhas(i)) colocarGuerreiros(G, v, 'corvos', 1);
+    // Incursão: ao sair (menos por Exposição), um corvo em cada vizinha. Fica na fila para valer depois que
+    // todas as peças do mesmo efeito saírem (Lei 1.5.4).
+    if (incursao && !exposicao) G.pendente.push({ tipo: 'incursao', quem: G.vez, clareira: i });
   } else {
     const k = c.predios.indexOf(p);
     if (k < 0) return;

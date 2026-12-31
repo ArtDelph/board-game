@@ -17,6 +17,7 @@ const mola = { type: 'spring', bounce: 0, duration: 0.35 } as const;
 
 /** O que a mesa esta esperando de quem. */
 const ESPERA: Record<string, string> = {
+  sorte: 'decidir a sorte', abigail: 'decidir se ignora a carta', espolio: 'ordenar o descarte', partilha: 'escolher as cartas do eliminado',
   tiro: 'desviar do tiro', exige: 'responder com um Tiro', morrendo: 'se salvar', descartar: 'descartar o excesso', compra: 'comprar', fimCompra: 'fechar a compra',
   loja: 'escolher no armazém', gregorio: 'decidir os poderes', youl: 'entregar uma carta', inicio: 'decidir a doação', josias: 'usar o equipamento', ferraz: 'descartar uma carta azul',
   roleta: 'desviar na roleta', ricochete: 'proteger a carta', vera: 'copiar um poder', escapar: 'tentar escapar', salvo: 'decidir se salva', limonada: 'aproveitar a rodada',
@@ -96,6 +97,7 @@ export function BangBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Ban
           {j.fantasma && <span className="bg-selo">Fantasma</span>}
           {j.sombra && <span className="bg-selo">Sombra{j.lado ? ` (${j.lado === 'lei' ? 'lei' : 'fora da lei'})` : ''}</span>}
           {!j.vivo && <span className="bg-selo">Fora</span>}
+          {j.reserva && <span className="bg-selo" title={PESSOAS[j.reserva]?.texto}>Reserva: {PESSOAS[j.reserva]?.nome}</span>}
           {extras.map((id) => <span key={id} className="bg-selo" title={PESSOAS[id]?.texto}>+ {PESSOAS[id]?.nome}</span>)}
         </div>
         {p !== eu && G.wws === 'cartasabertas' && <div className="bg-fileira">{j.mao.map((c) => <button key={c} type="button" className="bg-fig" onClick={() => ampliarCarta(c)}>{face(c, 'bg-mini')}</button>)}</div>}
@@ -128,7 +130,7 @@ export function BangBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Ban
     <MotionConfig reducedMotion="user">
       <div className="bg-mesa" data-jogadores={ctx.numPlayers}>
         <header className="bg-topo">
-          <h2>Poeira e Chumbo</h2>
+          <h2>Bang!</h2>
           <p className="bg-status" role="status" aria-live="polite" data-minha={meu || undefined}>{status}</p>
         </header>
 

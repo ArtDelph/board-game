@@ -3,7 +3,7 @@
 import { defDe, tipoDe, type Carta } from './cartas';
 import { reembolsar } from './trem';
 import {
-  aPartirDe, checarFim, comprar, curar, descartar, empilhar, log, mesaVale, nomeCarta, sorte, tem, temCarta, tiroEm, usarErrou,
+  aPartirDe, checarFim, comprar, curar, descartar, empilhar, log, mesaVale, nomeCarta, tem, temCarta, tiroEm, usarErrou,
   tirarDaMao, tirarDaMesa, sortearDaMao, valeErrou, vivos, type BangState, type C, type Resposta, type Tarefa,
 } from './motor';
 
@@ -115,7 +115,9 @@ export const EXEC_VALE: Record<string, (C: C, t: Tarefa) => void> = {
     if (t.cartas.some((c: Carta) => c.split('.')[1].startsWith('A'))) {
       log(C, 'Saiu um Ás: as cartas vão todas para o descarte.');
       for (const c of t.cartas) descartar(G, c);
-      return sair(C);
+      sair(C);
+      for (const q of t.donos as string[]) reembolsar(C, q, t.de);
+      return;
     }
     if (!t.cartas.length || !G.jog[t.de].vivo) { for (const c of t.cartas) descartar(G, c); return sair(C); }
     t.k = 'poquerLevar';
@@ -177,6 +179,7 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
     tirarDaMao(G, t.alvo, c);
     descartar(G, c);
     log(C, `{${t.alvo}} é obrigado a descartar uma carta.`);
+    reembolsar(C, t.alvo, t.de, c);
     return true;
   },
   bandoleiros(C, t, r) {
@@ -188,6 +191,7 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
     sair(C);
     for (const c of cs) { tirarDaMao(G, t.alvo, c); descartar(G, c); }
     log(C, `{${t.alvo}} descarta ${cs.length} para os bandoleiros.`);
+    for (const c of cs) reembolsar(C, t.alvo, t.de, c);
     return true;
   },
   ventania(C, t, r) {
@@ -197,6 +201,7 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
     sair(C);
     tirarDaMao(G, t.alvo, c);
     descartar(G, c);
+    reembolsar(C, t.alvo, t.de, c);
     comprar(C, t.alvo, 2);
     return true;
   },
@@ -218,11 +223,11 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
     if (cs.length > 2 || new Set(cs).size !== cs.length || !cs.every((c) => t.cartas.includes(c))) return false;
     sair(C);
     G.jog[t.de].mao.push(...cs);
-    for (const c of t.cartas as Carta[]) if (!cs.includes(c)) descartar(G, c);
+    (t.cartas as Carta[]).forEach((c, i) => { if (!cs.includes(c)) { descartar(G, c); reembolsar(C, t.donos[i], t.de, c); } });
     log(C, `{${t.de}} leva ${cs.length} do pôquer.`);
     for (const c of cs) revide(C, t.donos[t.cartas.indexOf(c)], t.de);
     return true;
   },
 };
 
-export { aPartirDe, mesaVale, sorte, temCarta };
+export { aPartirDe, mesaVale, temCarta };

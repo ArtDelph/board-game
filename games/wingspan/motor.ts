@@ -2,7 +2,7 @@
 // de escolha, fica em G.pergunta até o jogador responder com um dos ids oferecidos.
 import {
   CUSTO_OVOS, aPartirDe, anota, antes, comNinho, comprar, comidasDaFace, aoPagar, custoEmCartas, encherBandeja, espaco, habitatsPossiveis, jog, ocupadas, semFichas, nomeDe, pagamentos,
-  rolar, tirar, tirarDado, todasIguais, todasVagas, totalComida, totalOvos, vagaDe,
+  rolar, tirar, tirarDado, todasIguais, DUPLAS, doEstoque, gastar, todasVagas, totalComida, totalOvos, vagaDe,
 } from './apoio';
 import type { Ctx } from './apoio';
 import './europa';
@@ -138,8 +138,8 @@ const PASSOS: Record<string, Passo> = {
         formas.map((f) => ({ id: f, txt: f.split('').map((c) => NOME_COMIDA[c as Comida]).join(' + ') })));
     }
     const pagas = (resp ?? formas[0] ?? '').split('') as Comida[];
-    for (const c of pagas) j.comida[c]--;
     const coloca = G.fila.find((x) => x.t === 'coloca' && x.ave === t.ave);
+    for (const c of pagas) { j.comida[c]--; gastar(G, t.p, c, coloca?.hab as Hab); }
     if (coloca) {
       // 2 por 1 e "a/b" valem como o alimento que a ave pedia
       coloca.comidas = ave(t.ave).custo.flatMap((c) => {
@@ -178,7 +178,7 @@ const PASSOS: Record<string, Passo> = {
     if (!G.comedouro.length) rolar(ctx);
     if (resp === 'rolar') { rolar(ctx); resp = undefined; }
     if (!resp) {
-      const ops = [...new Set(G.comedouro)].flatMap((f) => comidasDaFace(f).map((c) => ({ id: `${f}:${c}`, txt: f === 'm' ? `${NOME_COMIDA[c]} (dado duplo)` : NOME_COMIDA[c] })));
+      const ops = [...new Set(G.comedouro)].flatMap((f) => comidasDaFace(f).map((c) => ({ id: `${f}:${c}`, txt: DUPLAS[f] ? `${NOME_COMIDA[c]} (dado duplo)` : NOME_COMIDA[c] })));
       if (todasIguais(G)) ops.push({ id: 'rolar', txt: 'Rolar os 5 dados de novo' });
       return pergunta(t.p, 'dado', 'Escolha um dado do comedouro', ops);
     }
@@ -202,6 +202,7 @@ const PASSOS: Record<string, Passo> = {
     if (!resp) return pergunta(t.p, 'comida', `Pagar 1 alimento para renovar ${oque}?`, [...tem.map(opComida), PULAR]);
     if (resp === 'pular') return;
     j.comida[resp as Comida]--;
+    gastar(G, t.p, resp, t.onde === 'comida' ? 'f' : 'a');
     if (t.onde === 'comida') rolar(ctx);
     else { G.descarte.push(...G.bandeja.splice(0)); encherBandeja(ctx); }
   },
@@ -235,7 +236,7 @@ const PASSOS: Record<string, Passo> = {
     if (!resp) return pergunta(t.p, 'comida', titulo, [...tem.map(opComida), ...cartas.map((c) => opAve(c, ' (carta)')), PULAR]);
     if (resp === 'pular') return;
     if (tirar(j.mao, resp)) G.descarte.push(resp);
-    else j.comida[resp as Comida]--;
+    else { j.comida[resp as Comida]--; gastar(G, t.p, resp, 'c'); }
     antes(G, { t: 'ovo', p: t.p });
   },
 
@@ -257,7 +258,7 @@ const PASSOS: Record<string, Passo> = {
     antes(G, { t: 'carta', p: t.p });
   },
   qualquer: ({ G }, t, resp) => {
-    if (!resp) return pergunta(t.p, 'comida', 'Pegar qual alimento?', (['i', 's', 'p', 'f', 'r'] as Comida[]).map(opComida));
+    if (!resp) return pergunta(t.p, 'comida', 'Pegar qual alimento?', doEstoque(G).map(opComida));
     jog(G, t.p).comida[resp as Comida]++;
   },
   distribui: ({ G }, t, resp) => {
@@ -325,8 +326,8 @@ const PASSOS: Record<string, Passo> = {
   encerrar: ({ G }) => { G.fila = []; encerrar(G); },
   fecharRodada: (ctx) => {
     const { G } = ctx;
-    // o néctar que sobrou na reserva se perde antes de pontuar a meta
-    for (const p of G.ordem) jog(G, p).comida.n = 0;
+    // Oceania: o néctar que sobrou na reserva se perde antes de pontuar a meta (só Americas: fica)
+    if (G.cfg.oceania) for (const p of G.ordem) jog(G, p).comida.n = 0;
     pontuarMeta(G);
     G.descarte.push(...G.bandeja.splice(0));
     encherBandeja(ctx);
@@ -400,9 +401,30 @@ export function pontuarMeta(G: Estado) {
 function pontuarDupla(G: Estado) {
   const m = METAS_DUET.find((x) => x.id === G.metasRodada[G.rodada])!;
   const [a, b] = G.ordem.map((p) => m.conta(G, p));
-  [a, b].forEach((q, i) => { jog(G, G.ordem[i]).metas[G.rodada] = q > 0 && q >= Math.max(a, b) ? PREMIO_DUET[G.rodada] : 0; });
-  G.primeiro = a === b ? 1 - G.primeiro : a < b ? 0 : 1;
+  // na meta de "menos", ganha quem tem menos (zero vale); nas outras é preciso ter pelo menos 1
+  const ganha = (q: number) => (m.menos ? q === Math.min(a, b) : q > 0 && q === Math.max(a, b));
+  [a, b].forEach((q, i) => { jog(G, G.ordem[i]).metas[G.rodada] = ganha(q) ? PREMIO_DUET[G.rodada] : 0; });
+  // quem ficou em segundo começa a próxima; no empate, troca
+  G.primeiro = a === b ? 1 - G.primeiro : (m.menos ? a > b : a < b) ? 0 : 1;
   anota(G, `Meta "${m.nome}": ${nomeDe(G.ordem[0])} ${a}, ${nomeDe(G.ordem[1])} ${b}.`);
+}
+
+/** Néctar gasto: em cada fileira, 5 para quem tem mais e 2 para o segundo (mínimo 1; empate soma e divide). */
+export function pontosNectar(G: Estado): Record<string, number> {
+  const quem = [...G.ordem, ...(G.automa ? [AUTOMA] : [])];
+  const pts = Object.fromEntries(quem.map((p) => [p, 0]));
+  for (const h of HABS) {
+    const qtd = quem.map((p) => (p === AUTOMA ? G.automa!.gasto?.[h] : jog(G, p).gasto?.[h]) ?? 0);
+    quem.forEach((p, i) => {
+      if (!qtd[i]) return;
+      const acima = qtd.filter((x) => x > qtd[i]).length;
+      const iguais = qtd.filter((x) => x === qtd[i]).length;
+      let soma = 0;
+      for (let k = acima; k < acima + iguais; k++) soma += [5, 2][k] ?? 0;
+      pts[p] += Math.floor(soma / iguais);
+    });
+  }
+  return pts;
 }
 
 export function placarDe(G: Estado, p: string): Placar {
@@ -419,8 +441,9 @@ export function placarDe(G: Estado, p: string): Placar {
     sobra: totalComida(j),
     ...(G.jardim ? { beija: pontosTrilha(j) } : {}),
     ...(G.duet ? { mapa: maiorBloco(G, p) } : {}),
+    ...(G.cfg.oceania ? { nectar: pontosNectar(G)[p] } : {}),
   };
-  return { ...x, total: x.aves + x.bonus + x.metas + x.ovos + x.guardada + x.sob + (x.beija ?? 0) + (x.mapa ?? 0) };
+  return { ...x, total: x.aves + x.bonus + x.metas + x.ovos + x.guardada + x.sob + (x.beija ?? 0) + (x.mapa ?? 0) + (x.nectar ?? 0) };
 }
 
 export function encerrar(G: Estado) {
@@ -428,7 +451,8 @@ export function encerrar(G: Estado) {
   if (G.automa) {
     const a = placarAutoma(G.automa);
     const metas = G.automa.metas.reduce((s, n) => s + n, 0);
-    placar.push({ p: AUTOMA, aves: a.aves, bonus: 0, metas, ovos: a.ovos, guardada: 0, sob: 0, sobra: a.sobra, total: a.aves + metas + a.ovos });
+    const nectar = G.cfg.oceania ? pontosNectar(G)[AUTOMA] : undefined;
+    placar.push({ p: AUTOMA, aves: a.aves, bonus: 0, metas, ovos: a.ovos, guardada: 0, sob: 0, sobra: a.sobra, ...(nectar === undefined ? {} : { nectar }), total: a.aves + metas + a.ovos + (nectar ?? 0) });
   }
   const max = Math.max(...placar.map((x) => x.total));
   const topo = placar.filter((x) => x.total === max);

@@ -79,7 +79,7 @@ export function ExploradoresBoard({ G, ctx, moves, playerID, matchData }: BoardP
   ];
 
   return (
-    <Mesa titulo="Sesmaria" status={status} extra={`${cen.nome} · ${G.cfg.meta} pontos${G.dados ? ` · dados ${G.dados[0]} + ${G.dados[1]} = ${G.dados[0] + G.dados[1]}` : ''}`}>
+    <Mesa titulo="Catan" status={status} extra={`${cen.nome} · ${G.cfg.meta} pontos${G.dados ? ` · dados ${G.dados[0]} + ${G.dados[1]} = ${G.dados[0] + G.dados[1]}` : ''}`}>
       <ul className="ct-assentos">
         {ctx.playOrder.map((p) => (
           <li key={p} data-assento={p} data-vez={p === vez || undefined}>

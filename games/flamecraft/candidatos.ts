@@ -18,7 +18,7 @@ export function candidatos(G: FcState, p: string, r: Rng): Cand[][] {
     let c: Cand[] = [];
     if (pd.t === 'bens') c = pd.regra === 'iguais' ? pd.opc.map((b) => res(b)) : pd.regra === 'distintos' ? [res(r.mistura([...BENS]).slice(0, pd.n))] : [res([pd.opc[r.int(pd.opc.length)]])];
     if (pd.t === 'dragao') c = [...G.parque.map((_, i) => res(i)), res(-1), ...(G.opc.parques ? G.parque.map((_, i) => res(i, true)) : [])];
-    if (pd.t === 'colocar') c = [...j.mao.flatMap((id) => vagasPara(G, id, pd.livre).map(([a, b]): Cand => ['colocar', id, a, b])), ...(j.comp?.id === 'manny' ? [['companheiro']] : [])];
+    if (pd.t === 'colocar') c = [...j.mao.flatMap((id) => vagasPara(G, id, pd.livre, pd.casa).map(([a, b]): Cand => ['colocar', id, a, b])), ...(j.comp?.id === 'manny' ? [['companheiro']] : [])];
     if (pd.t === 'trocar') c = alvosTroca(G, pd.ref).map((x) => res(x.casa, x.vaga, x.pilha));
     if (pd.t === 'presente') c = fichas.map((f) => res(alvo(), f));
     if (pd.t === 'acender') c = [res(), ['pular'], ...(t.pocus ? [res(true)] : [])];
@@ -80,7 +80,7 @@ export function candidatos(G: FcState, p: string, r: Rng): Cand[][] {
   if (t.passo === 'colher') {
     const c = G.vila[t.casa!]!, hab = loja(c.id).hab;
     let arg: unknown;
-    if (hab === 'balanca') arg = BENS.filter((b) => j.bens[b]);
+    if (hab === 'balanca') arg = BENS.filter((b) => j.bens[b] - (b === 'cristal' ? 2 : 0) > 0);
     if (hab === 'bazar') arg = { id: j.visitantes[r.int(j.visitantes.length || 1)], arg: BENS.filter((b) => j.bens[b]) };
     if (hab === 'presentes') {
       const b = BENS.find((x) => j.bens[x] + j.moedas >= 3) ?? 'pao';

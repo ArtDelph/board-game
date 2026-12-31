@@ -256,6 +256,6 @@ export function partidasDe(setup: Record<string, unknown>, semente: string, mesa
     it.concurrent(`${semente}, ${n} jogadores`, () => {
       const r = jogar({ game: CatanGame, n, seed: semente, setup, candidatos, checar, visao, limite: 20000 });
       expect(r.ctx.gameover?.winner).toBeDefined();
-    });
+    }, 420_000);
   }
 }

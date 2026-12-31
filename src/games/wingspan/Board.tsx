@@ -4,7 +4,7 @@ import { textoBonusAutoma } from '../../../games/wingspan/automa';
 import { ACOES, TURNOS, fileira } from '../../../games/wingspan/motor';
 import { GRUPOS, TEXTO_BENEFICIO, beija, pontosTrilha } from '../../../games/wingspan/americas';
 import { ocupadas } from '../../../games/wingspan/apoio';
-import { MAPA, METAS_DUET, PREMIO_DUET, textoSimbolo } from '../../../games/wingspan/duet';
+import { MAPA, METAS_DUET, PREMIO_DUET, habDe, textoSimbolo } from '../../../games/wingspan/duet';
 import { bonus, meta, pontosBonus, textoBonus } from '../../../games/wingspan/objetivos';
 import { AUTOMA, COMIDAS, HABS, NOME_COMIDA, NOME_HAB, type Comida as Tc, type Estado, type Jogador, type Opcao } from '../../../games/wingspan/tipos';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
@@ -68,7 +68,7 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
       : `Rodada ${G.rodada + 1} de 4 · ${minha ? q!.titulo : `vez de ${nome(q?.p ?? G.vez)}`}`;
 
   return (
-    <Mesa titulo="Revoada" status={status}>
+    <Mesa titulo="Wingspan" status={status}>
       <div className="wg-mesa">
         <div className="wg-assentos">
           {G.ordem.map((p) => {
@@ -85,7 +85,7 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
             <div className="wg-assento">
               <strong>Rival</strong>
               <small>{G.automa.abertas.length} aves abertas · {G.automa.viradas} viradas · {G.automa.ovos} ovos</small>
-              <small>{G.automa.reserva} fichas · metas {G.automa.metas.reduce((s, n) => s + n, 0)}</small>
+              <small>metas {G.automa.metas.reduce((s, n) => s + n, 0)}</small>
               <small>Bônus: {textoBonusAutoma(G.automa)}</small>
             </div>
           )}
@@ -93,8 +93,8 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
 
         {G.fim && (
           <table className="wg-placar">
-            <thead><tr><th>Jogador</th><th>Aves</th><th>Bônus</th><th>Metas</th><th>Ovos</th><th>Guardado</th><th>Sob</th>{G.jardim && <th>Trilha</th>}{G.duet && <th>Mapa</th>}<th>Total</th></tr></thead>
-            <tbody>{G.fim.placar.map((x) => <tr key={x.p} data-venceu={G.fim!.vencedores.includes(x.p) || undefined}><th>{nome(x.p)}</th><td>{x.aves}</td><td>{x.bonus}</td><td>{x.metas}</td><td>{x.ovos}</td><td>{x.guardada}</td><td>{x.sob}</td>{G.jardim && <td>{x.beija}</td>}{G.duet && <td>{x.mapa}</td>}<td><b>{x.total}</b></td></tr>)}</tbody>
+            <thead><tr><th>Jogador</th><th>Aves</th><th>Bônus</th><th>Metas</th><th>Ovos</th><th>Guardado</th><th>Sob</th>{G.cfg.oceania && <th>Néctar</th>}{G.jardim && <th>Trilha</th>}{G.duet && <th>Mapa</th>}<th>Total</th></tr></thead>
+            <tbody>{G.fim.placar.map((x) => <tr key={x.p} data-venceu={G.fim!.vencedores.includes(x.p) || undefined}><th>{nome(x.p)}</th><td>{x.aves}</td><td>{x.bonus}</td><td>{x.metas}</td><td>{x.ovos}</td><td>{x.guardada}</td><td>{x.sob}</td>{G.cfg.oceania && <td>{x.nectar}</td>}{G.jardim && <td>{x.beija}</td>}{G.duet && <td>{x.mapa}</td>}<td><b>{x.total}</b></td></tr>)}</tbody>
           </table>
         )}
 
@@ -117,7 +117,7 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
                   const dono = G.duet!.mapa[i];
                   const pode = q?.tipo === 'duet' && opDe(String(i));
                   return (
-                    <button key={i} type="button" data-hab={['f', 'c', 'a'][Math.floor(i / 12)]} data-assento={dono ?? undefined} data-dono={dono ?? undefined} disabled={!pode} onClick={() => escolher(String(i))}>
+                    <button key={i} type="button" data-hab={habDe(i)} data-desloca={Math.floor(i / 6) % 2 || undefined} data-assento={dono ?? undefined} data-dono={dono ?? undefined} disabled={!pode} onClick={() => escolher(String(i))}>
                       {dono !== null ? nome(dono) : textoSimbolo(s)}
                     </button>
                   );
@@ -157,6 +157,7 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
         <div className="wg-caixa wg-mapa">
           <h3>{proprio && sou ? 'Seu mapa' : `Mapa de ${nome(olhando)}`}</h3>
           <Reserva j={j} />
+          {G.cfg.oceania && <small>Néctar gasto: {HABS.map((h) => `${NOME_HAB[h]} ${j.gasto?.[h] ?? 0}`).join(' · ')}{G.automa ? ` · Rival: ${HABS.map((h) => G.automa!.gasto?.[h] ?? 0).join('/')}` : ''}</small>}
           {j.trilha && <small>Trilha: {GRUPOS.map((g, i) => `${g} ${j.trilha![i]}`).join(' · ')} ({pontosTrilha(j)} pt)</small>}
           {HABS.map((h) => {
             const { n, trocas, reinicia } = fileira(G.cfg.oceania, h, ocupadas(j.mapa[h]));

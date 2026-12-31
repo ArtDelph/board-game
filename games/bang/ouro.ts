@@ -2,8 +2,8 @@
 // Precos e efeitos: faces oficiais das cartas + manual e FAQ (docs/bang.md).
 import { tipoDe, type Carta, type Efeito } from './cartas';
 import {
-  alcance, aPartirDe, curar, distancia, doMonte, comprar, empilhar, ev, imune, itemValido, log, naipe, nomeCarta, resolver,
-  sorte, tem, tiroEm, tirarDaMao, descartar, temCarta, viradasNaSorte, vivos, type BangState, type C, type Poder, type Uso,
+  alcance, curar, distancia, comprar, empilhar, ev, itemValido, log, resolver,
+  sortear, tem, tiroEm, tirarDaMao, descartar, temCarta, vivos, type BangState, type C, type Poder, type Uso,
 } from './motor';
 
 export interface Equip { nome: string; preco: number; cor: 'marrom' | 'preto'; qtd: number; texto: string }
@@ -100,12 +100,9 @@ function usarEquip(C: C, p: string, e: string, u: Uso & { como?: Como }, pagar: 
     G.outroTurno = true;
     empilhar(G, { k: 'fimTurno', p, extra: t.extra });
   } else if (tipo === 'rum') {
-    const viradas = doMonte(C, 4 + viradasNaSorte(G, p) - 1);
-    // com cartas a mais, escolhe as 4 de naipes mais variados
-    const n = Math.min(4, new Set(viradas.map((c) => naipe(G, c))).size);
-    log(C, `{${p}} vira ${viradas.map(nomeCarta).join(', ')}: ${n} de vida.`);
-    for (const c of viradas) descartar(G, c);
-    curar(G, p, n);
+    // sorte com 4 cartas (Nico e Ferradura viram mais): 1 vida por naipe
+    empilhar(G, { k: 'rum', p });
+    sortear(G, p, 'rum');
   }
   return true;
 }
@@ -215,11 +212,9 @@ export function cervejaJogada(C: C) {
 }
 
 /** Premio por eliminar quem estava com Procura-se. */
-export function recompensaProcurado(C: C, morto: string, quem: string | null) {
-  const { G } = C;
-  if (!quem || !temEq(G, morto, 'procurado')) return;
+export function recompensaProcurado(C: C, quem: string) {
   comprar(C, quem, 2);
-  ganhar(G, quem, 1);
+  ganhar(C.G, quem, 1);
   log(C, `{${quem}} leva a recompensa do Procura-se.`);
 }
 
@@ -232,5 +227,3 @@ export function ouroAoFerir(C: C, p: string, n: number, ultima: boolean) {
   if (conta > 0 && temEq(G, p, 'amuleto')) ganhar(G, p, conta);
   if (tem(G, p, 'simao')) ganhar(G, p, n);
 }
-
-export { aPartirDe, imune, sorte };

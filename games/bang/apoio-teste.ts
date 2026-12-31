@@ -6,7 +6,7 @@ import { CARTAS, tipoDe, type Carta } from './cartas';
 import { alvosEq, OPCOES_EQ, tipoEq } from './ouro';
 import { escapes } from './vale';
 import { ARMAS, cargasEm, comVaga, fontes, totalCargas } from './perigo';
-import { alvosDe, efeitoDe, errouDe, limiteMao, podeJogar, raizPode, respondeTiro, valeTiro, vivos } from './motor';
+import { alvosDe, barris, efeitoDe, leitoServe, errouDe, limiteMao, podeJogar, raizPode, respondeTiro, valeTiro, vivos } from './motor';
 
 /** Preenche os campos; como um campo pode depender de outro, repete ate estabilizar. */
 export function preencher(a: Acao, r: Rng): Valores | null {
@@ -84,6 +84,7 @@ export function candidatos(G: BangState, _ctx: unknown, p: string, r: Rng): Cand
   const j = G.jog[p];
   const dois = () => r.mistura(j.mao).slice(0, 2);
   const extras: Cand[] = raizPode(G, p) && r.r() < 0.1 ? [['poder', { nome: 'raiz', cartas: dois() }]] : [];
+  if (G.wws === 'gag' && r.r() < 0.05) extras.push(['falar']);
   if (!t || t.espera !== p) return extras.length ? [extras] : [];
   const resp = (x: object): Cand => ['responder', x];
   const errou = errouDe(G, p).map((c) => resp({ cartas: [c] }));
@@ -97,6 +98,15 @@ export function candidatos(G: BangState, _ctx: unknown, p: string, r: Rng): Cand
   const trem = (G.trem || G.exp.includes('promo')) && (t.k === 'jogar' || t.k === 'tiro' || t.k === 'exige') && r.r() < 0.4 ? doTrem(G, p, r) : [];
   if (trem.length) return [trem, ...candidatos({ ...G, trem: null, exp: G.exp.filter((e) => e !== 'promo') }, _ctx, p, r)];
   switch (t.k) {
+    case 'sorte':
+      if (t.modo === 'escolher') return [(t.viradas as Carta[]).map((c) => resp({ cartas: [c] }))];
+      return [[resp({ op: 'repetir' }), resp({ op: 'nao' })]];
+    case 'abigail':
+      return [[resp({ op: 'ignorar' }), resp({ op: 'nao' })]];
+    case 'espolio':
+      return [[resp({ cartas: r.mistura(t.cartas as Carta[]).slice(0, r.int(t.cartas.length + 1)) })]];
+    case 'partilha':
+      return [[resp({ op: 'mao' }), ...(t.cartas as Carta[]).map((c) => resp({ cartas: [c] }))]];
     case 'carregar':
       return [[resp({ cartas: r.mistura(comVaga(G, p)).slice(0, t.n) }), resp({ cartas: [] })]];
     case 'pregador':
@@ -148,12 +158,14 @@ export function candidatos(G: BangState, _ctx: unknown, p: string, r: Rng): Cand
     case 'vera':
       return [G.ordem.map((alvo) => resp({ alvo }))];
     case 'jogar': {
+      /** Pancadaria: o que sai de cada um, sorteado. */
+      const qualquer = () => Object.fromEntries(vivos(G).map((q) => [q, r.mistura([...(G.jog[q].mao.length ? ['mao'] : []), ...G.jog[q].mesa])[0]]));
       const jogadas: Cand[] = [...j.mao, ...j.mesa].filter((c) => podeJogar(G, p, c)).flatMap((c): Cand[] => {
         const custo = efeitoDe(G, p, c)?.custo ? r.mistura(j.mao.filter((x) => x !== c))[0] : undefined;
         const alvos = alvosDe(G, p, c);
-        if (!alvos) return [['jogar', c, { custo }]];
+        if (!alvos) return [['jogar', c, { custo, itens: qualquer() }]];
         const faz = efeitoDe(G, p, c)?.faz;
-        if (valeTiro(G, p, c) || (faz !== 'pegar' && faz !== 'largar')) return alvos.map((alvo) => ['jogar', c, { alvo, custo }]);
+        if (faz !== 'pegar' && faz !== 'largar') return alvos.map((alvo) => ['jogar', c, { alvo, custo }]);
         return alvos.flatMap((alvo) => [
           ...(G.jog[alvo].mao.length ? [['jogar', c, { alvo, custo, item: 'mao' }] as Cand] : []),
           ...G.jog[alvo].mesa.map((item): Cand => ['jogar', c, { alvo, custo, item }]),
@@ -206,16 +218,18 @@ export function candidatos(G: BangState, _ctx: unknown, p: string, r: Rng): Cand
         poderes.push(['poder', { nome: 'rajada', cartas: [c] }]);
         for (const alvo of vivos(G)) poderes.push(['poder', { nome: 'flora', alvo, cartas: [c] }]);
       }
+      // Lei do Oeste: a carta obrigada pode pedir escolhas que so o formulario monta
+      if (G.obrigado) jogadas.push(...doTrem(G, p, r));
       if (G.wws === 'acerto') for (const c of j.mao) for (const alvo of vivos(G)) jogadas.push(['jogar', c, { alvo, comoTiro: true }]);
       if (r.r() < 0.3) {
         const tipos = Object.keys(CARTAS);
         for (const alvo of vivos(G)) {
           for (const c of j.mao) poderes.push(['poder', { nome: 'flint', alvo, cartas: [c] }]);
           const tipo = tipos[r.int(tipos.length)];
-          for (const alvo2 of vivos(G)) poderes.push(['poder', { nome: 'furia', alvo, tipo, alvo2, item: 'mao' }]);
+          for (const alvo2 of vivos(G)) poderes.push(['poder', { nome: 'furia', alvo, tipo, alvo2, item: 'mao', itens: qualquer() }]);
         }
         const tiro = j.mao.find((c) => valeTiro(G, p, c));
-        if (tiro && G.marrom) for (const alvo of [undefined, ...vivos(G)]) poderes.push(['poder', { nome: 'repique', alvo, cartas: [tiro], item: 'mao' }]);
+        if (tiro && G.marrom) for (const alvo of [undefined, ...vivos(G)]) poderes.push(['poder', { nome: 'repique', alvo, cartas: [tiro], item: 'mao', itens: qualquer() }]);
         poderes.push(['poder', { nome: 'troca' }]);
       }
       if (G.ouro && r.r() < 0.5) {
@@ -237,7 +251,9 @@ export function candidatos(G: BangState, _ctx: unknown, p: string, r: Rng): Cand
     case 'tiro':
     case 'exige': {
       const servem = t.k === 'tiro' ? errouDe(G, p) : j.mao.filter((c) => respondeTiro(G, p, c));
-      return [[...servem.map((c) => resp({ cartas: [c] })), ...extras], [resp({ op: 'levar' })]];
+      const barril = t.k === 'tiro' ? barris(G, p).filter((f) => !t.usados?.includes(f)).map((f) => resp({ op: f })) : [];
+      const leito = t.k === 'exige' ? leitoServe(G, p).map((c) => resp({ op: 'leito', cartas: [c] })) : [];
+      return [[...servem.map((c) => resp({ cartas: [c] })), ...barril, ...leito, ...extras], [resp({ op: 'levar' })]];
     }
     case 'morrendo':
       return [[['poder', { nome: 'alforje' }], ...j.mao.map((c) => resp({ cartas: [c] })), ...(raizPode(G, p) ? [resp({ op: 'raiz', cartas: r.mistura(j.mao).slice(0, 2) })] : [])], [resp({ op: 'levar' })]];

@@ -2,6 +2,7 @@ import type { Game } from 'boardgame.io';
 import { INVALID_MOVE, Stage } from 'boardgame.io/core';
 import { meta } from './meta';
 import { cenario, type Modulo } from './cenarios';
+import { HABILIDADES, type Habilidade } from './habilidades';
 
 /** Assentos: '0' piloto, '1' copiloto. */
 export const PILOTO = '0', COPILOTO = '1';
@@ -13,6 +14,10 @@ export const QUEROSENE = 20;
 /** Anel de vento no sentido horário, a partir do +3 (vento de cauda). Vento de frente começa no -3. */
 export const ANEL = [3, 3, 2, 2, 1, 0, -1, -2, -2, -3, -3, -3, -2, -2, -1, 0, 1, 2, 2, 3];
 export const SEGUNDOS = 60;
+/** Faces do dado de tráfego (Dized). */
+export const DADO_TRAFEGO = [2, 3, 3, 4, 4, 5];
+/** Fichas de rerrolagem na caixa (manual p. 3). */
+export const FICHAS_ROLAGEM = 2;
 
 export type Grupo = 'eixo' | 'motor' | 'radio' | 'trem' | 'flape' | 'freio' | 'conc' | 'kero' | 'est';
 export interface Espaco { id: string; grupo: Grupo; dono: '0' | '1' | null; valores?: number[]; indice: number }
@@ -61,6 +66,18 @@ export interface SkyState {
   prazo: number;
   /** Velocidade dos motores nesta rodada, já com o vento. */
   velocidade: number | null;
+  /** Cartas de habilidade escolhidas para o voo. */
+  habilidades: Habilidade[];
+  /** Antecipação já usada ou Sincronização já disparada nesta rodada; Trabalho em equipe idem. */
+  antecipou: boolean;
+  sincronizou: boolean;
+  trocou: boolean;
+  /** Quem já usou a Adaptação (uma vez por partida). */
+  adaptou: string[];
+  /** Trabalho em equipe esperando o dado do parceiro. */
+  troca: { p: string; i: number } | null;
+  /** Dado de tráfego da Sincronização, esperando o copiloto. */
+  extra: number | null;
   log: string[];
   fim: Fim | null;
 }
@@ -80,6 +97,14 @@ export function espacos(G: SkyState): Espaco[] {
     ...(tem(G, 'estagiario') ? [e('estP', 'est', '0'), e('estC', 'est', '1')] : []),
   ];
 }
+
+export const com = (G: SkyState, h: Habilidade) => G.habilidades.includes(h);
+/** Quantas cartas o cenário manda escolher. */
+export const quantasHabilidades = (G: SkyState) => Math.min(cenario(G.cenario).habilidades, HABILIDADES.length);
+export const podeEscolher = (G: SkyState) => G.fase === 'conversa' && G.rodada === cenario(G.cenario).rodadaInicial && !G.fim;
+/** O dado de tráfego ignora a cor: vale como dado do dono do espaço (ou do copiloto). */
+export const donoExtra = (esp: Espaco) => esp.dono ?? COPILOTO;
+export const cabeExtra = (G: SkyState, esp: Espaco, v: number) => cabeNo(G, donoExtra(esp), esp, v);
 
 export const marcaAzul = (G: SkyState) => 4 + G.trem.filter(Boolean).length;
 export const marcaLaranja = (G: SkyState) => 8 + G.flapes;
@@ -106,6 +131,7 @@ export const semJogada = (G: SkyState, p: string) => G.dados[p].every((d) => d.u
 
 const outro = (p: string) => (p === PILOTO ? COPILOTO : PILOTO);
 const restam = (G: SkyState, p: string) => G.dados[p].some((d) => !d.usado);
+const dadoTrafego = (random: { D6: () => number }) => DADO_TRAFEGO[random.D6() - 1];
 const d6 = (random: { D6: () => number }): Dado => ({ v: random.D6(), usado: false });
 const perder = (G: SkyState, motivo: string) => { G.fim = { venceu: false, motivo }; };
 const anotar = (G: SkyState, texto: string) => { G.log.push(texto); if (G.log.length > 30) G.log.shift(); };
@@ -149,10 +175,18 @@ function efeito(G: SkyState, p: string, esp: Espaco, v: number) {
       if (!G.postos.eixoP || !G.postos.eixoC) return;
       G.eixo += G.postos.eixoC.v - G.postos.eixoP.v;
       if (Math.abs(G.eixo) >= LIMITE_EIXO) return perder(G, 'O avião entrou em parafuso.');
+      if (com(G, 'controle') && G.postos.eixoP.v === G.postos.eixoC.v && G.cafe < MAX_CAFE) { G.cafe++; anotar(G, 'Controle: mais um café.'); }
       if (temVento(G)) G.vento = (G.vento + G.eixo + ANEL.length) % ANEL.length;
       return;
     }
-    case 'motor': if (G.postos.motorP && G.postos.motorC) motores(G); return;
+    case 'motor': {
+      if (!G.postos.motorP || !G.postos.motorC) return;
+      // Só há ficha livre se as duas não estiverem na mão ou ainda na trilha de altitude.
+      const naTrilha = RODADAS_COM_ROLAGEM.filter((r) => r > G.rodada).length;
+      if (com(G, 'maestria') && G.postos.motorP.v === G.postos.motorC.v && G.rolagens + naTrilha < FICHAS_ROLAGEM) { G.rolagens++; anotar(G, 'Maestria: ficha de rerrolagem.'); }
+      motores(G);
+      return;
+    }
     case 'radio': {
       const alvo = G.pos + v - 1;
       if (G.trafego[alvo] > 0) { G.trafego[alvo]--; anotar(G, `Rádio: um avião saiu da casa ${v}.`); }
@@ -182,7 +216,7 @@ function efeito(G: SkyState, p: string, esp: Espaco, v: number) {
 function iniciarRodada(G: SkyState, random: Sorte) {
   const n = cenario(G.cenario).casas[G.pos].trafego;
   for (let i = 0; i < n; i++) {
-    const v = random.D6(), alvo = Math.min(G.pos + v - 1, aeroporto(G));
+    const v = dadoTrafego(random), alvo = Math.min(G.pos + v - 1, aeroporto(G));
     G.trafego[alvo]++;
     anotar(G, `Dado de tráfego ${v}: chegou um avião.`);
   }
@@ -223,11 +257,24 @@ function passar(G: SkyState, quem: string, random: Sorte) {
   if (G.fim) return;
   // Sem motores, cada um joga só 3 dos 4 dados.
   if (tem(G, 'semMotor') && G.dados[quem].filter((d) => d.usado).length >= 3) for (const d of G.dados[quem]) d.usado = true;
+  G.troca = null;
   if (!restam(G, PILOTO) && !restam(G, COPILOTO)) return fimDaRodada(G, random);
   G.vez = restam(G, outro(quem)) ? outro(quem) : quem;
 }
 
-const podePor = (G: SkyState, p: string) => !G.fim && G.fase === 'dados' && !G.rolando.length && G.vez === p;
+/** Nada pendente: dá para usar uma carta. */
+const livre = (G: SkyState) => !G.fim && G.fase === 'dados' && !G.rolando.length && !G.ficha && !G.troca && G.extra === null;
+const podePor = (G: SkyState, p: string) => !G.fim && G.fase === 'dados' && !G.rolando.length && !G.troca && G.extra === null && (G.ficha ? G.ficha === p : G.vez === p);
+
+/** Sincronização: um dado no trem e outro nos flapes, na mesma rodada. */
+function sincronizar(G: SkyState, random: Sorte) {
+  const postos = Object.keys(G.postos);
+  if (!com(G, 'sincronizacao') || G.sincronizou || G.fim || !postos.some((x) => x.startsWith('trem')) || !postos.some((x) => x.startsWith('flape'))) return;
+  G.sincronizou = true;
+  const v = dadoTrafego(random);
+  if (espacos(G).some((x) => cabeExtra(G, x, v))) { G.extra = v; anotar(G, `Sincronização: dado de tráfego ${v} para o copiloto.`); }
+  else anotar(G, `Sincronização: o ${v} não cabe em lugar nenhum.`);
+}
 
 export const SkyTeamGame: Game<SkyState> = {
   name: meta.id,
@@ -244,6 +291,7 @@ export const SkyTeamGame: Game<SkyState> = {
       vento: c.modulos.includes('ventoContra') ? ANEL.length / 2 : 0, querosene: QUEROSENE,
       estagio: c.modulos.includes('estagiario') ? random.Shuffle([1, 2, 3, 4, 5, 6]) : [],
       ficha: null, prazo: 0, velocidade: null, log: [], fim: null,
+      habilidades: [], antecipou: false, sincronizou: false, trocou: false, adaptou: [], troca: null, extra: null,
     };
     iniciarRodada(G, random);
     return G;
@@ -255,12 +303,15 @@ export const SkyTeamGame: Game<SkyState> = {
     pronto: {
       client: false,
       move: ({ G, playerID, random }) => {
-        if (G.fim || G.fase !== 'conversa' || G.prontos.includes(playerID)) return INVALID_MOVE;
+        if (G.fim || G.fase !== 'conversa' || G.prontos.includes(playerID) || G.habilidades.length < quantasHabilidades(G)) return INVALID_MOVE;
         G.prontos.push(playerID);
         if (G.prontos.length < 2) return;
         G.fase = 'dados';
         G.postos = {};
         G.velocidade = null;
+        G.antecipou = G.sincronizou = G.trocou = false;
+        G.troca = null;
+        G.extra = null;
         G.prazo = tem(G, 'tempo') ? Date.now() + SEGUNDOS * 1000 : 0;
         G.vez = G.rodada % 2 ? PILOTO : COPILOTO;
         for (const p of [PILOTO, COPILOTO]) G.dados[p] = [0, 1, 2, 3].map(() => d6(random));
@@ -283,7 +334,75 @@ export const SkyTeamGame: Game<SkyState> = {
         G.postos[esp.id] = { p: playerID, v };
         if (d.ficha) G.ficha = null;
         efeito(G, playerID, esp, v);
-        if (G.ficha !== playerID) passar(G, playerID, random);
+        sincronizar(G, random);
+        // Com ficha ou dado de tráfego na mão, a vez só passa depois de colocá-los.
+        if (!G.ficha && G.extra === null) passar(G, G.vez, random);
+      },
+    },
+    /** Escolha das cartas antes do primeiro dado; clicar de novo desmarca. */
+    escolher: {
+      client: false,
+      move: ({ G }, id: unknown) => {
+        const max = quantasHabilidades(G), carta = HABILIDADES.find((h) => h.id === id);
+        if (!podeEscolher(G) || !max || !carta) return INVALID_MOVE;
+        if (com(G, carta.id)) G.habilidades = G.habilidades.filter((h) => h !== carta.id);
+        else if (G.habilidades.length < max) G.habilidades.push(carta.id);
+        else return INVALID_MOVE;
+        G.prontos = [];
+      },
+    },
+    antecipar: {
+      client: false,
+      move: ({ G, playerID, random }, i: unknown) => {
+        const d = G.dados[playerID]?.[i as number];
+        if (!com(G, 'antecipacao') || !livre(G) || G.vez !== playerID || G.antecipou || Object.keys(G.postos).length || !d || d.usado) return INVALID_MOVE;
+        d.v = random.D6();
+        G.antecipou = true;
+        anotar(G, 'Antecipação: um dado foi rerrolado.');
+      },
+    },
+    virar: {
+      client: false,
+      move: ({ G, playerID }, i: unknown) => {
+        const d = G.dados[playerID]?.[i as number];
+        if (!com(G, 'adaptacao') || !livre(G) || G.adaptou.includes(playerID) || !d || d.usado || d.ficha) return INVALID_MOVE;
+        d.v = 7 - d.v;
+        G.adaptou.push(playerID);
+        anotar(G, 'Adaptação: um dado foi virado.');
+      },
+    },
+    trocar: {
+      client: false,
+      move: ({ G, playerID }, i: unknown) => {
+        const d = G.dados[playerID]?.[i as number];
+        if (!com(G, 'equipe') || G.fim || G.fase !== 'dados' || G.rolando.length || G.ficha || G.extra !== null || !d || d.usado || d.ficha) return INVALID_MOVE;
+        if (!G.troca) {
+          if (G.trocou || !G.dados[outro(playerID)]?.some((x) => !x.usado && !x.ficha)) return INVALID_MOVE;
+          G.troca = { p: playerID, i: i as number };
+          anotar(G, 'Trabalho em equipe: falta o dado do parceiro.');
+          return;
+        }
+        if (G.troca.p === playerID) return INVALID_MOVE;
+        const par = G.dados[G.troca.p][G.troca.i], v = par.v;
+        par.v = d.v;
+        d.v = v;
+        G.troca = null;
+        G.trocou = true;
+        anotar(G, 'Trabalho em equipe: valores trocados.');
+      },
+    },
+    colocarExtra: {
+      client: false,
+      move: ({ G, playerID, random }, id: unknown, cafe: unknown = 0) => {
+        const esp = espacos(G).find((x) => x.id === id);
+        if (G.fim || G.extra === null || playerID !== COPILOTO || !esp || !Number.isInteger(cafe)) return INVALID_MOVE;
+        const gasto = Math.abs(cafe as number), v = G.extra + (cafe as number), dono = donoExtra(esp);
+        if (gasto > G.cafe || v < 1 || v > 6 || !cabeNo(G, dono, esp, v)) return INVALID_MOVE;
+        G.cafe -= gasto;
+        G.extra = null;
+        G.postos[esp.id] = { p: COPILOTO, v };
+        efeito(G, dono, esp, v);
+        if (!G.ficha) passar(G, G.vez, random);
       },
     },
     /** Relógio zerado: a rodada acaba com o que estiver na mesa. */
@@ -292,6 +411,8 @@ export const SkyTeamGame: Game<SkyState> = {
       move: ({ G, random }) => {
         if (G.fim || G.fase !== 'dados' || !G.prazo || Date.now() < G.prazo) return INVALID_MOVE;
         G.ficha = null;
+        G.troca = null;
+        G.extra = null;
         G.rolando = [];
         for (const p of [PILOTO, COPILOTO]) for (const d of G.dados[p]) d.usado = true;
         fimDaRodada(G, random);
@@ -304,13 +425,14 @@ export const SkyTeamGame: Game<SkyState> = {
         const d = G.dados[playerID]?.[i as number];
         if (!podePor(G, playerID) || !d || d.usado || !semJogada(G, playerID)) return INVALID_MOVE;
         d.usado = true;
-        passar(G, playerID, random);
+        if (d.ficha) G.ficha = null;
+        passar(G, G.vez, random);
       },
     },
     pedirRolagem: {
       client: false,
       move: ({ G, playerID }) => {
-        if (G.fim || G.fase !== 'dados' || G.rolando.length || G.ficha || G.rolagens < 1) return INVALID_MOVE;
+        if (!livre(G) || G.rolagens < 1) return INVALID_MOVE;
         G.rolagens--;
         G.rolando = [PILOTO, COPILOTO].filter((p) => restam(G, p));
         anotar(G, `${playerID === PILOTO ? 'Piloto' : 'Copiloto'} pediu nova rolagem.`);

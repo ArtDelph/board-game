@@ -29,7 +29,7 @@ export type Ref = { casa: number; vaga: number; pilha: number } | { parque: numb
 export type Pend =
   | { t: 'bens'; n: number; regra: 'iguais' | 'distintos' | 'livre'; opc: Bem[]; motivo: string }
   | { t: 'dragao'; n: number; soParque?: boolean; acender?: boolean }
-  | { t: 'colocar'; livre?: boolean; brasa?: boolean; atelie?: boolean; venus?: boolean; manny?: boolean; carne?: boolean }
+  | { t: 'colocar'; livre?: boolean; brasa?: boolean; atelie?: boolean; casa?: number; venus?: boolean; manny?: boolean; carne?: boolean }
   | { t: 'trocar'; ref: Ref; tank?: boolean }
   | { t: 'presente' }
   | { t: 'acender'; ref: Ref }
@@ -170,11 +170,11 @@ function premiar(G: FcState, p: string, premio: Premio, semFama = false) {
 }
 
 /** Espaços vazios onde a carta cabe: [casa, vaga]. */
-export function vagasPara(G: FcState, carta: string, livre = false): [number, number][] {
+export function vagasPara(G: FcState, carta: string, livre = false, casa?: number): [number, number][] {
   const tipos = dragao(carta).tipos;
   const r: [number, number][] = [];
   G.vila.forEach((c, i) => {
-    if (!c || c.oculta) return;
+    if (!c || c.oculta || (casa !== undefined && i !== casa)) return;
     const l = loja(c.id);
     l.vagas.forEach((v, k) => {
       const cabeIcone = livre || v.icones.includes('curinga') || tipos.some((t) => v.icones.includes(t));
@@ -234,7 +234,7 @@ export function alvosTroca(G: FcState, ref: Ref): { casa: number; vaga: number; 
   const r: { casa: number; vaga: number; pilha: number }[] = [];
   G.vila.forEach((c, casa) => {
     if (!c || c.oculta) return;
-    if ('casa' in ref && ref.casa === casa && modulos(G)) return;
+    if ('casa' in ref && ref.casa === casa && (modulos(G) || G.opc.companheiros === 'dd')) return;
     c.vagas.forEach((pl, vaga) => pl.forEach((_, pilha) => {
       if (!('casa' in ref && ref.casa === casa && ref.vaga === vaga && ref.pilha === pilha)) r.push({ casa, vaga, pilha });
     }));
@@ -606,7 +606,7 @@ function colocar({ G, p }: Amb, carta: unknown, casa: unknown, vaga: unknown): b
   const j = G.jog[p], pd = topo(G), t = G.turno;
   if (!j.mao.includes(carta as string) || !int(casa) || !int(vaga)) return false;
   if (pd) {
-    if (pd.t !== 'colocar' || !vagasPara(G, carta as string, pd.livre).some(([c, v]) => c === casa && v === vaga)) return false;
+    if (pd.t !== 'colocar' || !vagasPara(G, carta as string, pd.livre, pd.casa).some(([c, v]) => c === casa && v === vaga)) return false;
   } else if (t.passo !== 'colher' || t.colocou || t.acendeu || t.usouHab || casa !== t.casa || !vagasPara(G, carta as string).some(([c, v]) => c === casa && v === vaga)) return false;
   const info = pd?.t === 'colocar' ? pd : null;
   if (info) G.pend.pop(); else t.colocou = true;
@@ -618,8 +618,10 @@ function colocar({ G, p }: Amb, carta: unknown, casa: unknown, vaga: unknown): b
   if (info?.venus && combina) j.fama += 2;
   if (info?.manny) {
     // Malu: acende o colocado e os demais daquela loja (um a um, se quiser).
+    // O dragão de Carne que colocou pode acender de novo se o novo foi para a loja dele (pág. 17).
     const c = G.vila[casa]!;
-    c.vagas.forEach((pl, v) => pl.forEach((d, k) => { if (!t.acesos.includes(d)) G.pend.unshift({ t: 'acender', ref: { casa, vaga: v, pilha: k } }); }));
+    const fonte = info.carne && t.ultimo && 'casa' in t.ultimo && t.ultimo.casa === casa ? dragaoEm(G, p, t.ultimo) : null;
+    c.vagas.forEach((pl, v) => pl.forEach((d, k) => { if (!t.acesos.includes(d) || d === fonte) G.pend.unshift({ t: 'acender', ref: { casa, vaga: v, pilha: k } }); }));
   }
   return true;
 }
@@ -793,6 +795,11 @@ export const FcGame: Game<FcState> = {
       parques: d.parques === true, duplas: !sozinho && d.duplas === true, ancioes: d.ancioes === true, hidras: d.hidras === true,
       extra: !sozinho && d.extra === true,
     };
+    // Solo da expansão: no máximo 1 módulo (pág. 18 de Dragons & Dragons).
+    if (sozinho) {
+      if (opc.parques) opc.ancioes = opc.hidras = false;
+      else if (opc.ancioes) opc.hidras = false;
+    }
     const sh = <T,>(a: T[]) => random.Shuffle(a);
     const conjuntos = (n === 2 ? 4 : n >= 4 ? 6 : 5) + (opc.extra ? 1 : 0);
     const artesaos = BENS.flatMap((t) => Array.from({ length: conjuntos }, (_, k) => `${t}-${k + 1}`));
@@ -839,8 +846,9 @@ export const FcGame: Game<FcState> = {
     if (sozinho) lojas = sh([...LOJAS_SOLO]);
     else {
       const dePilha = LOJAS.filter((l) => !l.inicial && !l.dupla);
-      const bens = BENS.map((b) => sh(dePilha.filter((l) => l.icone === b).map((l) => l.id))[0]);
-      const resto = sh(dePilha.filter((l) => !eBem(l.icone)).map((l) => l.id)).slice(0, 4);
+      // Não há loja de Poção com habilidade conhecida: a pilha vazia é reposta pela das outras.
+      const bens = BENS.map((b) => sh(dePilha.filter((l) => l.icone === b).map((l) => l.id))[0]).filter(Boolean);
+      const resto = sh(dePilha.filter((l) => !eBem(l.icone)).map((l) => l.id)).slice(0, 10 - bens.length);
       lojas = sh([...bens, ...resto]);
     }
 
@@ -863,9 +871,11 @@ export const FcGame: Game<FcState> = {
 
   moves: {
     /** Escolhas do primeiro turno: visitante, bem (4º e 5º) e encantamento do Bento. */
-    preparar: jogada(({ G, p }, visitante: unknown, bem: unknown, reserva: unknown) => {
+    preparar: jogada(({ G, p }, visitante: unknown, bem: unknown, reserva: unknown, cor: unknown) => {
       const j = G.jog[p];
       if (!emPreparo(j) || (j.escolha.length && !j.escolha.includes(visitante as string)) || (j.bemInicial && !eBem(bem)) || (j.reservaInicial && !G.fileira.includes(reserva as string))) return false;
+      // No solo o jogador escolhe a própria cor (pág. 18); sem escolha fica a sorteada.
+      if (solo(G) && eBem(cor)) j.cor = cor;
       if (j.escolha.length) {
         j.visitantes.push(visitante as string);
         G.chiques.push(...j.escolha.filter((c) => c !== visitante));
@@ -944,14 +954,16 @@ export const FcGame: Game<FcState> = {
           if (!podeColocar(G, p, true)) return false;
           G.pend.push({ t: 'colocar', livre: true, brasa: true });
           break;
-        case 'atelie':
-          if (!podeColocar(G, p)) return false;
-          G.pend.push({ t: 'colocar', atelie: true });
+        case 'atelie': // La Petite Dragonne (pág. 15): o dragão vai para esta loja.
+          if (!j.mao.some((id) => vagasPara(G, id, false, t.casa!).length)) return false;
+          G.pend.push({ t: 'colocar', atelie: true, casa: t.casa! });
           break;
         case 'balanca': {
-          if (!Array.isArray(arg) || !arg.length || !arg.every(eBem) || new Set(arg).size !== arg.length) return false;
-          if (!possui(j, arg)) return false;
-          tirar(j, arg);
+          // Moeda vale como um bem que falta (págs. 8 e 16); o custo de 2 Cristais sai primeiro.
+          if (!Array.isArray(arg) || !arg.length || arg.length > 6 || !arg.every(eFicha)) return false;
+          const bens = arg.filter(eBem), custo = pagamento(j, ['cristal', 'cristal']);
+          if (new Set(bens).size !== bens.length || !custo || !possui(j, [...custo, ...arg])) return false;
+          tirar(j, [...custo, ...arg]);
           j.fama += arg.length;
           break;
         }

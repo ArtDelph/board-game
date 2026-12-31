@@ -3,7 +3,7 @@
 import { CARTAS, defDe, ehAzul, rotulo, tipoDe, type Carta } from './cartas';
 import {
   alcance, alvosDe, distancia, efeitoDe, ehTiro, errouDe, limiteMao, naipe, podeJogar, quantasCompra, raizPode,
-  algemado, mesaVale, respondeTiro, valeTiro, valorCerveja, vivos, tem, type BangState, type Tarefa,
+  algemado, barris, imune, leitoServe, mesaVale, respondeTiro, SORTES, temCarta, valeTiro, valorCerveja, vivos, tem, type BangState, type Tarefa,
 } from './motor';
 import { alvosEq, EQUIPS, OPCOES_EQ, preco, temEq, tipoEq, type Como } from './ouro';
 import { escapes } from './vale';
@@ -72,6 +72,14 @@ const itens = (G: BangState, q: string | undefined, mao: boolean): Opcao[] => (q
   ...cartas(G.jog[q].mesa),
 ]);
 
+/** Pancadaria jogada por `p`: um campo por pessoa que tem mais de uma opcao. */
+function camposPancada(G: BangState, p: string, c: Carta, nome: Nome, poupa?: string): Campo[] {
+  return vivos(G).filter((q) => q !== p && q !== poupa && temCarta(G, q) && !imune(G, q, c))
+    .map((q) => um(`item:${q}`, `O que sai de ${nome(q)}`, itens(G, q, true).filter((o) => o.v !== c)))
+    .filter((campo) => campo.opcoes.length > 1);
+}
+const itensDe = (v: Valores) => Object.fromEntries(Object.keys(v).filter((k) => k.startsWith('item:') && v[k][0]).map((k) => [k.slice(5), v[k][0]]));
+
 function jogadas(G: BangState, p: string, nome: Nome): Acao[] {
   const j = G.jog[p];
   const lista: Acao[] = [];
@@ -129,6 +137,7 @@ function acaoCarta(G: BangState, p: string, c: Carta, comoTiro: boolean, nome: N
       const alvos = alvosCom(v);
       if (alvos) campos.push(um('alvo', 'Alvo', jogadores(alvos, nome)));
       if (ef?.faz === 'pegar' || ef?.faz === 'largar') campos.push(um('item', 'O quê', itens(G, alvo, true)));
+      if (ef?.faz === 'pancadaria') campos.push(...camposPancada(G, p, c, nome, v.poupa?.[0]));
       if (ef?.qual === 'india') campos.push(um('item', 'Qual carta', itens(G, alvo, false).filter((o) => o.v !== c)));
       if (ef && tem(G, p, 'sargento') && VARIOS_ALVOS.includes(ef.qual ?? ef.faz)) {
         campos.push(talvez('poupa', 'Poupar alguém?', jogadores(vivos(G).filter((q) => q !== p), nome)));
@@ -171,6 +180,7 @@ function acaoCarta(G: BangState, p: string, c: Carta, comoTiro: boolean, nome: N
       if (v.alvos?.length) uso.alvos = v.alvos;
       if (usaArma(v)) uso.arma = true;
       if (comoTiro) uso.comoTiro = true;
+      if (ef?.faz === 'pancadaria') uso.itens = itensDe(v);
       return ['jogar', c, uso];
     },
   };
@@ -205,21 +215,23 @@ function poderes(G: BangState, p: string, nome: Nome): Acao[] {
         um('cartas', 'Gastando um Tiro', cartas(tiros)),
         ...(alvos ? [um('alvo', 'Alvo', jogadores(alvos, nome))] : []),
         ...(ef.faz === 'pegar' || ef.faz === 'largar' ? [um('item', 'O quê', itens(G, v.alvo?.[0], true))] : []),
-      ], (v) => ({ ...alvoE(v), item: v.item?.[0] }));
+        ...(ef.faz === 'pancadaria' ? camposPancada(G, p, c, nome) : []),
+      ], (v) => ({ ...alvoE(v), item: v.item?.[0], itens: itensDe(v) }));
     }
   }
   if (uma('flint') && j.mao.length) {
     const com = outros.filter((q) => G.jog[q].mao.length);
     poder('flint', 'Trocar 1 carta por 2 de alguém', () => [um('cartas', 'Sua carta', cartas(j.mao)), um('alvo', 'De quem', jogadores(com, nome))], alvoE);
   }
-  if (G.wws === 'damarosa' && !G.usos.troca) poder('troca', 'Trocar de lugar com quem está à sua direita', () => []);
+  if (G.wws === 'damarosa' && !G.usos.troca && (G.trocas ?? 0) < vivos(G).length) poder('troca', 'Trocar de lugar com quem está à sua direita', () => []);
   if (G.wws === 'furia' && !G.usos.furia) {
     const tipos = Object.entries(CARTAS).filter(([, d]) => d.ef && d.ef.faz !== 'errou' && d.ef.faz !== 'reacao').map(([v, d]) => ({ v, rotulo: d.nome }));
     poder('furia', 'Obrigar alguém a jogar uma carta', (v) => [
       um('alvo', 'Quem', jogadores(outros, nome)), um('tipo', 'Que carta', tipos),
       talvez('alvo2', 'Contra quem', jogadores(vivos(G).filter((q) => q !== v.alvo?.[0]), nome)),
       talvez('item', 'Qual carta da mesa', itens(G, v.alvo2?.[0], true)),
-    ], (v) => ({ alvo: v.alvo?.[0], tipo: v.tipo?.[0], alvo2: v.alvo2?.[0], item: v.item?.[0] }));
+      ...(v.alvo?.[0] && CARTAS[v.tipo?.[0] ?? '']?.ef?.faz === 'pancadaria' ? camposPancada(G, v.alvo[0], '', nome) : []),
+    ], (v) => ({ alvo: v.alvo?.[0], tipo: v.tipo?.[0], alvo2: v.alvo2?.[0], item: v.item?.[0], itens: itensDe(v) }));
   }
   if (G.evento === 'ricochete' && tiros.length) {
     const comMesa = outros.filter((q) => G.jog[q].mesa.length);
@@ -294,7 +306,7 @@ function poderes(G: BangState, p: string, nome: Nome): Acao[] {
     }
     if (uma('foguista') && trem.pos < trem.estacoes.length) poder('foguista', 'Foguista: avançar o trem', () => []);
     const azuis = j.mesa.filter((c) => ehAzul(c) && tipoDe(c) !== 'leito');
-    if (temVagao(G, p, 'leito') && !G.usos.leito && azuis.length && perto.length) {
+    if (temVagao(G, p, 'leito') && !G.usos[`leito:${p}`] && azuis.length && perto.length) {
       poder('leito', 'Vagão-Leito: Tiro extra', () => [um('cartas', 'Carta azul', cartas(azuis)), um('alvo', 'Alvo', jogadores(perto.filter((q) => !reservado(G, q)), nome))], alvoE);
     }
     if (mesaVale(G, p)) for (const c of j.mesa) {
@@ -404,6 +416,28 @@ function respostas(G: BangState, p: string, t: Tarefa, nome: Nome): Acao[] {
   };
 
   switch (t.k) {
+    case 'sorte':
+      if (t.modo === 'escolher') daMao('sorte', `Usar esta (${SORTES[t.regra].motivo})`, 'Carta virada', t.viradas);
+      else {
+        const saiu = (t.viradas as Carta[]).map(nomeDe).join(' e ');
+        const deu = t.regra === 'rum' ? `${t.res} naipe(s)` : t.res ? 'deu certo' : 'não deu';
+        L.push(resp('repetir', `Bola de Feno: repetir ${SORTES[t.regra].motivo} de ${nome(t.p)} (${saiu}, ${deu})`, { op: 'repetir' }));
+        nao('Deixar assim');
+      }
+      break;
+    case 'abigail':
+      L.push(resp('ignorar', `Ignorar ${nomeDe(t.c)}`, { op: 'ignorar' }));
+      nao('Deixar acontecer');
+      break;
+    case 'espolio':
+      escolher('espolio', 'Descartar', () => [varios('cartas', 'Toque na ordem: a última fica no topo (as outras vão por baixo)', cartas(t.cartas), 0, t.cartas.length)], (v) => ({ cartas: v.cartas ?? [] }));
+      break;
+    case 'partilha': {
+      const cs = t.cartas as Carta[];
+      if (cs.some((c) => !t.emJogo.includes(c))) L.push(resp('mao', 'Pegar uma da mão (sorteada)', { op: 'mao' }));
+      daMao('mesa', 'Pegar esta', 'Estava na mesa', cs.filter((c) => t.emJogo.includes(c)));
+      break;
+    }
     case 'identidade':
       L.push(resp('trocar', `Virar ${PESSOAS[j.reserva!]?.nome}, com 2 vidas`, { op: 'trocar' }), resp('manter', 'Continuar assim', { op: 'manter' }));
       break;
@@ -446,9 +480,11 @@ function respostas(G: BangState, p: string, t: Tarefa, nome: Nome): Acao[] {
         const para = vivos(G).filter((q) => q !== p && q !== t.de && distancia(G, p, q) <= 1);
         if (mesmas.length && para.length) escolher('passar', 'Passar o tiro adiante', () => [um('cartas', 'Mesmo naipe', cartas(mesmas)), um('alvo', 'Para quem', jogadores(para, nome))], (v) => ({ op: 'desviar', cartas: v.cartas, alvo: v.alvo[0] }));
       }
+      if (t.k === 'tiro') for (const f of barris(G, p)) if (!t.usados?.includes(f)) L.push(resp(f, f === 'barril' ? 'Tentar o Barril' : 'Tentar o Barril do Barnabé', { op: f }));
       levar(t.k === 'ricochete' ? 'Perder a carta' : 'Levar o tiro'); break;
     case 'exige':
       daMao('tiro', 'Descartar um Tiro', 'Carta', j.mao.filter((c) => respondeTiro(G, p, c)));
+      daMao('leito', 'Vagão-Leito: descartar carta azul como Tiro', 'Carta azul', leitoServe(G, p), (c) => ({ cartas: c, op: 'leito' }));
       levar('Perder 1 vida');
       break;
     case 'morrendo':

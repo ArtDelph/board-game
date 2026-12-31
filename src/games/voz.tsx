@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { LocalTrack, RemoteTrack, Room } from 'livekit-client';
 import { lerCred } from '../assento';
 import { API, lerId, useGrupo } from '../grupoApi';
+import { useVozTravada } from './vozTrava';
 
 /** Botao de voz/camera (LiveKit). Some se o servidor nao tiver LiveKit configurado. */
 export function Voz({ game, match, playerID, nome, cred, slotDe }: { game: string; match: string; playerID: string; nome?: string; cred?: string; slotDe?: (identity: string) => string }) {
@@ -16,6 +17,16 @@ export function Voz({ game, match, playerID, nome, cred, slotDe }: { game: strin
   slotRef.current = slotDe;
   const nomeRef = useRef(nome);
   nomeRef.current = nome;
+  const travada = useVozTravada();
+  const travadaRef = useRef(travada);
+  travadaRef.current = travada;
+
+  // Jogo travou a voz: desliga o microfone (depois de liberada, cada um religa o seu).
+  useEffect(() => {
+    if (!travada || estado !== 'on') return;
+    sala.current?.localParticipant.setMicrophoneEnabled(false);
+    setMic(false);
+  }, [travada, estado]);
 
   const limparMidia = () => {
     videos.current.forEach((el) => el.remove());
@@ -80,10 +91,11 @@ export function Voz({ game, match, playerID, nome, cred, slotDe }: { game: strin
     try {
       await room.connect(url, token);
       if (!montado.current) { await room.disconnect(); return; }
-      await room.localParticipant.setMicrophoneEnabled(true);
+      const comMic = !travadaRef.current;
+      await room.localParticipant.setMicrophoneEnabled(comMic);
       if (!montado.current) { await room.disconnect(); return; }
       sala.current = room;
-      setMic(true); setCam(false);
+      setMic(comMic); setCam(false);
       setEstado('on');
     } catch {
       await room.disconnect().catch(() => {});
@@ -93,7 +105,7 @@ export function Voz({ game, match, playerID, nome, cred, slotDe }: { game: strin
   async function alternar(tipo: 'mic' | 'cam') {
     const lp = sala.current?.localParticipant;
     if (!lp) return;
-    if (tipo === 'mic') { await lp.setMicrophoneEnabled(!mic); setMic(!mic); }
+    if (tipo === 'mic') { if (travadaRef.current) return; await lp.setMicrophoneEnabled(!mic); setMic(!mic); }
     else { await lp.setCameraEnabled(!cam); setCam(!cam); }
   }
   function desligar() { limparMidia(); sala.current?.disconnect(); sala.current = null; setEstado('off'); }
@@ -110,7 +122,7 @@ export function Voz({ game, match, playerID, nome, cred, slotDe }: { game: strin
       )}
       {estado === 'on' && (
         <div style={{ display: 'flex', gap: 5 }}>
-          <button type="button" style={b} aria-pressed={mic} aria-label={mic ? 'Desligar microfone' : 'Ligar microfone'} onClick={() => alternar('mic')}>{mic ? 'Mic' : 'Mudo'}</button>
+          <button type="button" style={b} aria-pressed={mic} disabled={travada} title={travada ? 'O jogo travou o microfone' : undefined} aria-label={travada ? 'Microfone travado pelo jogo' : mic ? 'Desligar microfone' : 'Ligar microfone'} onClick={() => alternar('mic')}>{travada ? 'Travado' : mic ? 'Mic' : 'Mudo'}</button>
           <button type="button" style={b} aria-pressed={cam} aria-label={cam ? 'Desligar câmera' : 'Ligar câmera'} onClick={() => alternar('cam')}>{cam ? 'Câm' : 'Sem câm'}</button>
           <button type="button" style={{ ...b, background: '#d8432a' }} aria-label="Sair da chamada de voz" onClick={desligar}>Sair</button>
         </div>

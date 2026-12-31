@@ -21,6 +21,30 @@ Fonte: <https://cardboardalchemy.com/downloads/FlamecraftDuals_Rulebook.pdf> (16
 | Floreio | Flair | Trindade | Trinity |
 | Alfaiate | Taylor | Vidente | Oracle |
 
+## Conferência de 31/12/2026
+Fonte: [manual oficial](https://cardboardalchemy.com/downloads/FlamecraftDuals_Rulebook.pdf), p.13, 14 e 16 (renderizadas).
+
+| Item | Situação |
+|---|---|
+| Joia: precisa ter ficha na mão | confirmado (manual) |
+| Joia: escolher qualquer ficha do saco | não confirmado; só a resenha da [Wargamer](https://www.wargamer.com/flamecraft-duals/review) |
+| Floreio: mover entre uma pontuação e outra | confirmado (manual) |
+| Floreio: distância de 1 casa | não confirmado |
+| Alfaiate: a outra ficha volta ao saco | confirmado (manual) |
+| Alfaiate: puxar exatamente 1 a mais | não confirmado |
+| Solo: completar 1 carta ou gastar moeda; comprar cartas reduz os turnos | confirmado (manual p.16) |
+| Solo: o limite de 1 moeda por turno não inclui essa | não confirmado |
+| Fagulha e Trindade | confirmado pelo texto das cartas na figura (p.13) |
+| Prateado: quem sobra com moeda marca 0 por elas | confirmado (manual p.14) |
+| Prateado: cara ou coroa ao gastar e +3 para quem zerar | não confirmado |
+| 42 cartas de loja (cores, formas, corações) | não confirmado; desenho nosso |
+| Nomes dos títulos do solo | nossos; só as faixas 40 a 100 são do manual |
+
+Páginas da editora, Dized (404) e Kickstarter (403) não trouxeram o texto das cartas Joia, Floreio, Alfaiate e Prateado.
+
+**Teste falhando (31/12, fora desta conferência):** `src/games/flamecraftduals/tela.test.tsx` espera "Vila Fornalha", mas uma
+edição sem commit em `meta.ts` mudou o nome para "Flamecraft Duals". Ajustar o teste ou o nome.
+
 ## Não confirmado (conferir com o jogo físico)
 O manual não imprime o texto de todas as cartas.
 - **Joia**: só há o esclarecimento "precisa ter ficha na mão" e uma resenha ([Wargamer](https://www.wargamer.com/flamecraft-duals/review)): trocar a ficha puxada por uma à escolha. Implementado: escolhe qualquer ficha **do saco**.

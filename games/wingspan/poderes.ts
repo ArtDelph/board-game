@@ -1,6 +1,6 @@
 // Tarefas dos poderes de ave.
 import {
-  aPartirDe, anota, antes, comNinho, comprar, espaco, habitatsPossiveis, jog, nomeDe, ocupadas, puxar, rende, tirar, tirarDado, todasVagas, vagaDe, faces,
+  aPartirDe, anota, antes, comNinho, comprar, espaco, habitatsPossiveis, jog, nomeDe, ocupadas, puxar, rende, tirar, tirarDado, todasVagas, vagaDe, faces, doEstoque, gastar,
 } from './apoio';
 import type { Ctx } from './apoio';
 import { beijaEm } from './americas';
@@ -15,7 +15,6 @@ export const PULAR: Opcao = { id: 'pular', txt: 'Não usar' };
 export const pergunta = (p: string, tipo: string, titulo: string, opcoes: Opcao[], aves?: string[]): Pergunta => ({ p, tipo, titulo, opcoes, ...(aves ? { aves } : {}) });
 export const opAve = (id: string, extra = ''): Opcao => ({ id, txt: ave(id).nome + extra });
 export const opComida = (c: Comida): Opcao => ({ id: c, txt: NOME_COMIDA[c] });
-export const automaGanha = (G: Estado, n: number) => { if (G.automa) G.automa.reserva += n; };
 
 /** Insere antes do fim do turno (gatilhos de "entre turnos"). */
 export function antesDoFim(G: Estado, t: Tarefa) {
@@ -79,13 +78,11 @@ export const PODERES: Record<string, Poder> = {
   },
   todosSup: ({ G }, p, _id, [c]) => {
     for (const q of aPartirDe(G, p)) jog(G, q).comida[c as Comida]++;
-    automaGanha(G, 2);
     anota(G, `Todos pegaram 1 ${NOME_COMIDA[c as Comida]}.`);
   },
   todosCom: ({ G }, p, _id, _a, _t, resp) => {
     if (!resp && G.ordem.length > 1) return pergunta(p, 'jogador', 'Quem pega o primeiro dado?', G.ordem.map((q) => ({ id: q, txt: nomeDe(q) })));
     antes(G, ...aPartirDe(G, resp ?? p).map((q) => ({ t: 'dado', p: q })));
-    automaGanha(G, 2);
   },
   menosFlor: ({ G }, p) => {
     const aves = (q: string) => jog(G, q).mapa.f.length + beijaEm(jog(G, q), 'f');
@@ -113,7 +110,7 @@ export const PODERES: Record<string, Poder> = {
     vivo(G, p, resp)!.ovos--;
     antes(G, { t: 'carta', p }, { t: 'carta', p });
   },
-  troca: ({ G }, p, _id, _a, t, resp) => {
+  troca: ({ G }, p, id, _a, t, resp) => {
     const j = jog(G, p);
     const tem = (Object.keys(j.comida) as Comida[]).filter((c) => j.comida[c] > 0);
     if (!tem.length) return;
@@ -121,8 +118,9 @@ export const PODERES: Record<string, Poder> = {
       if (!resp) return pergunta(p, 'comida', 'Trocar qual alimento?', [...tem.map(opComida), PULAR]);
       if (resp === 'pular') return;
       j.comida[resp as Comida]--;
+      gastar(G, p, resp, vagaDe(j, id)?.hab);
       t.deu = resp;
-      return pergunta(p, 'comida', 'Receber qual alimento?', COMIDAS.map(opComida));
+      return pergunta(p, 'comida', 'Receber qual alimento?', doEstoque(G).map(opComida));
     }
     j.comida[resp as Comida]++;
   },
@@ -130,19 +128,16 @@ export const PODERES: Record<string, Poder> = {
   ovoAqui: ({ G }, p, id) => { const v = vivo(G, p, id); if (v && espaco(v) > 0) v.ovos++; },
   ovoNinho: ({ G }, p, _id, [ninho]) => {
     antes(G, ...aPartirDe(G, p).map((q) => ({ t: 'ovo', p: q, ninho })), { t: 'ovo', p, ninho, extra: true });
-    automaGanha(G, 2);
   },
   compra: ({ G }, p) => antes(G, { t: 'carta', p }),
   compraDesc: ({ G }, p) => { jog(G, p).descartar++; antes(G, { t: 'carta', p }, { t: 'carta', p }); },
   todosCompram: (ctx, p) => {
     for (const q of aPartirDe(ctx.G, p)) comprar(ctx, q);
-    automaGanha(ctx.G, 2);
   },
   distribui: (ctx, p) => {
     const cartas: string[] = [];
     for (let i = 0; i <= ctx.G.ordem.length; i++) { const c = puxar(ctx); if (c) cartas.push(c); }
     antes(ctx.G, { t: 'distribui', p, cartas, ordem: aPartirDe(ctx.G, p), i: 0 });
-    automaGanha(ctx.G, 2);
   },
   tuckMao: (ctx, p, id, [depois, c], _t, resp) => {
     const { G } = ctx;

@@ -7,6 +7,8 @@ import { corValida } from '../prefs';
 import { cssAssentos } from '../perfil/assentoCss';
 import { Comemoracao } from '../perfil/Comemoracao';
 import { vezNaFesta } from '../../games/festa';
+import { amordacado, soGesto } from '../../games/bang/gag';
+import { travarVoz } from './vozTrava';
 
 /** Sky Team: os dois ficam ativos no motor, mas a vez é G.vez (ou a confirmação pendente). */
 const vezNaCabine = (jogo: string, G: any, eu: string): boolean | null => // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -73,7 +75,8 @@ type ChatProps = {
   playerID?: string | null;
 };
 
-function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = '', calado = false }: ChatProps & { calado?: boolean }) {
+/** `mordaca`: chamada a cada fala (mensagem que nao seja so emojis) enquanto ela vale. */
+function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = '', calado = false, mordaca }: ChatProps & { calado?: boolean; mordaca?: () => void }) {
   const mensagens = chatMessages.filter((m) => typeof m.payload === 'string');
   const [aberto, setAberto] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -114,6 +117,7 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
     e.preventDefault();
     const t = texto.trim();
     if (!t || !sendChatMessage || calado) return;
+    if (mordaca && !soGesto(t)) mordaca();
     sendChatMessage(t.slice(0, 300));
     setTexto('');
   };
@@ -148,15 +152,16 @@ function Chat({ chatMessages = [], sendChatMessage, playerID, jogadores, jogo = 
             ))}
             <div ref={fim} />
           </div>
+          {mordaca && <p role="alert" style={{ margin: 0, padding: '6px 8px', background: '#d8432a', color: '#f7f0df', fontWeight: 700 }}>Mordaça: cada mensagem com texto custa 1 vida. Só emojis é de graça.</p>}
           <form style={estilo.form} onSubmit={enviar}>
             <input style={estilo.input} value={texto} onChange={(e) => setTexto(e.target.value)} aria-label="Mensagem" placeholder={calado ? 'Silêncio na cabine' : 'Mensagem…'} disabled={calado} maxLength={300} enterKeyHint="send" autoComplete="off" />
-            <button type="submit" style={estilo.enviar} disabled={!texto.trim()} aria-label="Enviar mensagem">Enviar</button>
+            <button type="submit" style={estilo.enviar} disabled={!texto.trim()} aria-label={mordaca && texto.trim() && !soGesto(texto.trim()) ? 'Enviar e perder 1 vida' : 'Enviar mensagem'}>{mordaca && texto.trim() && !soGesto(texto.trim()) ? 'Enviar (−1 ♥)' : 'Enviar'}</button>
           </form>
         </div>
       )}
       {menu && (
         <div className="rx-menu" role="group" aria-label="Reações">
-          {[...(FRASES[jogo] ?? []), ...REACOES].map((r) => <button key={r} type="button" onClick={() => reagir(r)}>{r}</button>)}
+          {[...(FRASES[jogo] ?? []), ...REACOES].filter((r) => !mordaca || soGesto(r)).map((r) => <button key={r} type="button" onClick={() => reagir(r)}>{r}</button>)}
         </div>
       )}
       <div style={{ display: 'flex', gap: 5, justifyContent: 'flex-end' }}>
@@ -182,6 +187,8 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
     const acabou = props.ctx?.gameover !== undefined;
     // Primeira vez neste jogo: as regras abrem antes da janela de espera, uma vez por aparelho.
     const [regras, setRegras] = useState(() => eu !== null && !acabou && regrasNovas(jogo));
+    const amordacada = jogo === 'bang' && eu !== null && !acabou && amordacado(props.G, eu);
+    useEffect(() => { travarVoz(amordacada); return () => travarVoz(false); }, [amordacada]);
     return (
       <>
         <Board {...props} />
@@ -202,7 +209,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
         {eu !== null && <Comemoracao fim={props.ctx?.gameover} eu={eu} />}
         <QuemCaiu jogadores={jogadores} eu={eu} conectado={props.isConnected !== false} />
         <Baloes chatMessages={props.chatMessages ?? []} jogadores={props.matchData} />
-        {props.playerID != null && <Chat jogo={jogo} jogadores={props.matchData} calado={jogo === 'skyteam' && props.G?.fase === 'dados' && !acabou} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} />}
+        {props.playerID != null && <Chat jogo={jogo} jogadores={props.matchData} calado={jogo === 'skyteam' && props.G?.fase === 'dados' && !acabou} chatMessages={props.chatMessages} sendChatMessage={props.sendChatMessage} playerID={props.playerID} mordaca={amordacada ? () => props.moves.falar() : undefined} />}
       </>
     );
   };

@@ -56,23 +56,24 @@ const ini = (id: string, nome: string, icone: Bem, a: Vaga, b: Vaga): Loja => ({
 const L = (id: string, nome: string, icone: IconeLoja, vagas: Vaga[], extra: Partial<Loja> = {}): Loja => ({ id, nome, icone, vagas, ...extra });
 
 export const LOJAS: Loja[] = [
-  ini('i-pao', 'Padaria do Largo', 'pao', v('carne pao', { fama: 3 }), v('curinga', { dragao: 1 })),
-  ini('i-carne', 'Açougue da Esquina', 'carne', v('erva carne', { moedas: 1 }), v('curinga', { fama: 3 })),
-  ini('i-ferro', 'Ferraria Velha', 'ferro', v('cristal ferro', { fama: 3 }), v('curinga', { chique: 1 })),
-  ini('i-cristal', 'Lapidário', 'cristal', v('pocao cristal', { chique: 1 }), v('curinga', { fama: 3 })),
-  ini('i-erva', 'Viveiro', 'erva', v('pao erva', { dragao: 1 }), v('curinga', { moedas: 1 })),
-  ini('i-pocao', 'Botica', 'pocao', v('ferro pocao', { fama: 4 }), v('curinga', { dragao: 1 })),
+  // Espaços das 6 iniciais como nas cartas das págs. 4-5 do manual.
+  ini('i-pao', 'Padaria do Largo', 'pao', v('pao carne', { moedas: 1 }), v('carne', { chique: 1 })),
+  ini('i-carne', 'Açougue da Esquina', 'carne', v('carne ferro', { moedas: 1 }), v('ferro', { chique: 1 })),
+  ini('i-ferro', 'Ferraria Velha', 'ferro', v('ferro pocao', { moedas: 1 }), v('pocao', { chique: 1 })),
+  ini('i-cristal', 'Lapidário', 'cristal', v('cristal erva', { moedas: 1 }), v('erva', { chique: 1 })),
+  ini('i-erva', 'Viveiro', 'erva', v('erva pao', { moedas: 1 }), v('pao', { chique: 1 })),
+  ini('i-pocao', 'Botica', 'pocao', v('pocao cristal', { moedas: 1 }), v('cristal', { chique: 1 })),
   L('bolos', 'Confeitaria Fofa', 'pao', [v('pao', { fama: 3 }), v('cristal pocao', { chique: 1 }), v('carne', { fama: 4 })], { hab: 'bolos', texto: 'Pague 2 Pães para levar 2 dragões do parque.' }),
   L('brasa', 'Churrasco do Chão', 'carne', [v('carne', { fama: 3 }), v('erva ferro', { moedas: 2 }), v('pao', { dragao: 1 })], { hab: 'brasa', texto: 'Coloque um dragão em qualquer espaço vazio da vila, sem conferir ícone, e ganhe 2 moedas.' }),
-  L('balanca', 'Balança & Bigorna', 'ferro', [v('ferro', { fama: 4 }), v('pao cristal', { dragao: 1 }), v('pocao', { fama: 3 })], { hab: 'balanca', texto: 'Troque até 6 bens diferentes: 1 de fama por bem.' }),
+  L('balanca', 'Balança & Bigorna', 'cristal', [v('cristal', { fama: 3 }), v('ferro erva', { chique: 1 }), v('curinga', { fama: 2 })], { hab: 'balanca', texto: 'Pague 2 Cristais para trocar até 6 bens diferentes: 1 de fama por bem.' }),
   L('forja', 'Forja Eterna', 'ferro', [v('curinga', {}), v('ferro carne', { fama: 5 }), v('curinga', {})], { eterna: true, texto: 'Ao ser revelada, recebe 2 dragões do baralho (1º e 3º espaços).' }),
   L('bazar', 'Bazar das Curiosidades', 'cristal', [v('cristal', { chique: 1 }), v('erva pao', { fama: 4 }), v('ferro', { moedas: 2 })], { hab: 'bazar', texto: 'Revele um visitante cuja meta você cumpre e pontue-o já.' }),
   L('jardim', 'Jardim das Prendas', 'erva', [v('erva', { fama: 3 }), v('cristal carne', { dragao: 1 }), v('pocao', { fama: 4 })], { hab: 'presentes', texto: 'Presenteie 3 bens iguais: cada um vale 2 de fama ou 1 moeda.' }),
   L('salvia', 'Sábia Sálvia', 'erva', [v('erva pocao', { fama: 4 }), v('carne', { chique: 1 }), v('pao ferro', { moedas: 1 })], { hab: 'salvia', texto: 'Ganhe 3 bens do custo de um encantamento da fileira (ou reservado); pode reservá-lo.' }),
-  L('cera', 'Cera da Vovó', 'pocao', [v('pocao', { fama: 3 }), v('pao carne', { moedas: 2 }), v('cristal', { dragao: 1 })], { hab: 'cera', texto: 'Pague 1 moeda para acender os dragões daqui.' }),
+  L('cera', 'Cera da Vovó', 'curinga', [v('pocao', { fama: 3 }), v('pao carne', { moedas: 2 }), v('cristal', { dragao: 1 })], { hab: 'cera', texto: 'Pague 1 moeda para acender os dragões daqui.' }),
   L('taverna', 'Taverna Porta Aberta', 'curinga', [v('curinga', { fama: 2 }), v('curinga', { fama: 2 }), v('curinga', { fama: 3 })], { semPedagio: true, texto: 'Ninguém precisa presentear para entrar aqui.' }),
   L('correio', 'Correio Escamado', 'curinga', [v('cristal ferro', { fama: 4 }), v('erva pocao', { dragao: 1 }), v('pao carne', { fama: 4 })], { hab: 'correio', texto: 'Compre 2 visitantes: fique com 1 e dê o outro a alguém.' }),
-  L('atelie', 'Ateliê Miúdo', 'dragao', [v('curinga', { fama: 3 }), v('pao cristal', { fama: 4 }), v('erva ferro', { fama: 5 })], { hab: 'atelie', texto: 'Coloque um dragão em qualquer loja: a fama do espaço vira moedas.' }),
+  L('atelie', 'Ateliê Miúdo', 'dragao', [v('curinga', { fama: 3 }), v('pao cristal', { fama: 4 }), v('erva ferro', { fama: 5 })], { hab: 'atelie', texto: 'Coloque um dragão nesta loja: a fama do espaço vira moedas.' }),
   L('poco', 'Poço dos Desejos', 'moeda', [v('carne pocao', { fama: 3 }), v('curinga', { dragao: 1 }), v('ferro erva', { fama: 4 })], { hab: 'poco', texto: 'Jogue até 3 moedas na sorte: cara, 2 de fama; coroa, perde a moeda.' }),
   L('beco', 'Beco do Dragão', 'moeda', [], { hab: 'beco', texto: 'Deixe 2 moedas num espaço, leve os dois prêmios e jogue outro turno; ou recolha todas as moedas.' }),
   L('dupla', 'Casa das Duplas', 'curinga', [v('curinga', { fama: 2 }), v('curinga', { dragao: 1 }), v('curinga', { chique: 1 })], { dupla: true, texto: 'Até 6 dragões, em pares. Empilhar não dá o prêmio; aqui se acendem os dois do par.' }),
@@ -106,6 +107,25 @@ const NOMES_ENC: Record<'roxo' | 'dourado', Record<Bem, string[]>> = {
   },
 };
 
+/**
+ * Receitas lidas nas cartas roxas das figuras do manual base (págs. 5, 6, 10 e 11). Os custos são legíveis;
+ * vários prêmios estão borrados (ver docs/flamecraft.md). As demais cartas têm valores nossos.
+ */
+const SEIS: Premio = { fama: 6 }, CINCO: Premio = { fama: 4, dragao: 1 }, ESCADA = [0, 2, 4, 8];
+type Receita = Omit<Encanto, 'id' | 'nome' | 'tipo'>;
+const r = (bens: string, premio: Premio): Receita => ({ custo: bens.split(' ') as Bem[], premio });
+const par = (bens: string): Receita => ({ custo: bens.split(' ') as Bem[], premio: {}, tabela: ESCADA });
+const LIDAS: Record<string, Receita> = {
+  'r-ferro-0': r('erva cristal cristal carne carne carne', SEIS), // Smelting Pot
+  'r-ferro-1': r('carne carne pocao pocao pocao', CINCO), // Spell-Cast Iron
+  'r-ferro-2': par('carne pao'), // Joe Forgeman
+  'r-cristal-0': par('pocao ferro'), // Mirror of Truth
+  'r-cristal-1': r('pao carne carne pocao pocao pocao', SEIS), // Ring of Destiny
+  'r-erva-0': r('cristal cristal pao pao pao', CINCO), // Orkish Orchids
+  'r-erva-1': r('pocao ferro ferro cristal cristal cristal', SEIS), // Wraith Rose
+  'r-pocao-0': r('cristal cristal cristal cristal pao pao', SEIS), // Martini: só o custo é legível (o prêmio tem 3 partes)
+};
+
 /** 18 por baralho: 3 de cada ofício, como no manual. */
 export function encantos(baralho: 'roxo' | 'dourado'): Encanto[] {
   return BENS.flatMap((t, i) => {
@@ -120,7 +140,10 @@ export function encantos(baralho: 'roxo' | 'dourado'): Encanto[] {
         { custo: [o(1), o(3), o(5), t], premio: { fama: 9 }, semMoeda: true },
         { custo: [t, o(1), o(5)], premio: { fama: 3, chique: 1 } },
       ];
-    return receitas.map((r, k) => ({ ...r, id: `${baralho[0]}-${t}-${k}`, nome: NOMES_ENC[baralho][t][k], tipo: t }));
+    return receitas.map((x, k) => {
+      const id = `${baralho[0]}-${t}-${k}`;
+      return { ...(LIDAS[id] ?? x), id, nome: NOMES_ENC[baralho][t][k], tipo: t };
+    });
   });
 }
 export const encanto = (id: string): Encanto => encantos(id[0] === 'r' ? 'roxo' : 'dourado').find((e) => e.id === id)!;

@@ -6,7 +6,7 @@ import { WingspanBoard } from './Board';
 
 const tela = (G: any, eu: string) => renderToStaticMarkup(<WingspanBoard {...({ G, ctx: { numMoves: 0, turn: 1 }, moves: {}, playerID: eu, matchData: [] } as any)} />);
 
-describe('tela do Revoada', () => {
+describe('tela do Wingspan', () => {
   it('mostra o mapa da dupla, o jardim e a trilha', () => {
     const r = sorte(9);
     const G = prepararMesa(['0', '1'], r, { duet: true, americas: true });

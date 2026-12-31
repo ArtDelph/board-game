@@ -1,8 +1,9 @@
-// The Great Train Robbery: estacoes, locomotiva, vagoes, 15 cartas e 8 personagens.
-// Fonte: faces oficiais e o manual (docs/bang.md). A carta Cactus ficou de fora (sem texto oficial).
-import { defDe, ehAzul, numeroDe, tipoDe, type Carta } from './cartas';
+// The Great Train Robbery: estacoes, locomotiva, vagoes, 16 cartas e 8 personagens.
+// Fonte: faces oficiais e o manual (docs/bang.md); o efeito da Cactus nao e oficial.
+import { defDe, ehAzul, ehVagao, numeroDe, tipoDe, type Carta } from './cartas';
+export { ehVagao };
 import {
-  aPartirDe, comprar, curar, descartar, distancia, alcance, doMonte, empilhar, log, mesaVale, naipe, nomeCarta, sorte, tem, tiroEm,
+  aPartirDe, comprar, curar, descartar, distancia, alcance, doMonte, empilhar, log, mesaVale, naipe, nomeCarta, sortear, tem, tiroEm,
   tirarDaMao, tirarDaMesa, vivos, type BangState, type C, type Poder, type Resposta, type Tarefa,
 } from './motor';
 
@@ -28,7 +29,6 @@ const temNaipe = (c: Carta) => defDe(c).moldura !== 'vagao';
 
 export const VAGOES = ['bagagem', 'freios', 'boiadeiro', 'circo', 'carvao', 'refeitorio', 'expresso', 'assombrado', 'salao', 'prancha', 'malote', 'mirante', 'passageiros', 'cela', 'reservado', 'leito'];
 export const cartaVagao = (tipo: string) => `${tipo}.--.g`;
-export const ehVagao = (c: Carta) => defDe(c).moldura === 'vagao';
 /** Vagoes que se descartam para usar, no proprio turno. */
 export const ATIVOS = ['bagagem', 'boiadeiro', 'circo', 'carvao', 'expresso', 'salao', 'malote', 'passageiros'];
 export const temVagao = (G: BangState, p: string, tipo: string) => mesaVale(G, p) && G.jog[p].mesa.some((c) => tipoDe(c) === tipo);
@@ -173,12 +173,12 @@ export function poderTrem(C: C, p: string, x: Poder & { avancar?: boolean }): bo
   if (x.nome === 'leito') {
     const c = cs[0];
     const q = x.alvo!;
-    if (!temVagao(G, p, 'leito') || G.usos.leito || cs.length !== 1 || !j.mesa.includes(c) || !ehAzul(c) && !ehVagao(c) || tipoDe(c) === 'leito') return false;
+    if (!temVagao(G, p, 'leito') || G.usos[`leito:${p}`] || cs.length !== 1 || !j.mesa.includes(c) || !ehAzul(c) && !ehVagao(c) || tipoDe(c) === 'leito') return false;
     if (q === p || !G.jog[q]?.vivo || distancia(G, p, q) > alcance(G, p) || reservado(G, q)) return false;
-    G.usos.leito = 1;
+    G.usos[`leito:${p}`] = 1;
     tirarDaMesa(G, p, c);
     descartar(G, c);
-    empilhar(G, tiroEm(p, q, 1, 'Vagão-Leito'));
+    empilhar(G, { ...tiroEm(p, q, 1, 'Vagão-Leito'), fonte: c });
     return true;
   }
   if (x.nome !== 'usarVagao') return null;
@@ -212,7 +212,7 @@ export function poderTrem(C: C, p: string, x: Poder & { avancar?: boolean }): bo
     }
     case 'circo':
       gastarVagao(C, p, c);
-      empilhar(G, ...aPartirDe(G, p).filter((o) => o !== p).map((o): Tarefa => ({ k: 'circo', alvo: o })));
+      empilhar(G, ...aPartirDe(G, p).filter((o) => o !== p).map((o): Tarefa => ({ k: 'circo', alvo: o, de: p })));
       return true;
     case 'carvao': {
       const alvo = x.item ? G.jog[q] : null;
@@ -305,13 +305,17 @@ export const EXEC_TREM: Record<string, (C: C, t: Tarefa) => void> = {
   correio(C, t) { if (C.G.jog[t.p].vivo && C.G.jog[t.p].mao.length && vivos(C.G).length > 1) t.espera = t.p; else sair(C); },
   procurado(C, t) {
     const { G } = C;
+    if (!G.jog[t.alvo].vivo) return sair(C);
+    if (t.r === undefined) return sortear(G, t.alvo, 'procurados');
     sair(C);
-    if (G.jog[t.alvo].vivo && !sorte(C, t.alvo, 'Mais Procurados', (s) => s !== 'S')) empilhar(G, { k: 'dano', p: t.alvo, n: 1, de: t.de });
+    if (!t.r) empilhar(G, { k: 'dano', p: t.alvo, n: 1, de: t.de });
   },
   refeitorio(C, t) {
     const { G } = C;
+    if (!temVagao(G, t.p, 'refeitorio') || G.jog[t.p].vida >= G.jog[t.p].max) return sair(C);
+    if (t.r === undefined) return sortear(G, t.p, 'refeitorio');
     sair(C);
-    if (temVagao(G, t.p, 'refeitorio') && G.jog[t.p].vida < G.jog[t.p].max && sorte(C, t.p, 'Vagão-Restaurante', (s) => s === 'H')) curar(G, t.p, 1);
+    if (t.r) curar(G, t.p, 1);
   },
 };
 
@@ -366,6 +370,7 @@ export const RESP_TREM: Record<string, (C: C, t: Tarefa, r: Resposta & { avancar
     tirarDaMesa(G, t.alvo, c);
     descartar(G, c);
     log(C, `{${t.alvo}} descarta ${nomeCarta(c)}.`);
+    reembolsar(C, t.alvo, t.de, c);
     return true;
   },
   salao(C, t, r) {
@@ -416,4 +421,5 @@ export function desviar(C: C, p: string, q: string, meu: Carta, dele: Carta) {
     G.jog[dono].mesa.push(c);
   }
   log(C, `{${p}} troca ${nomeCarta(meu)} por ${nomeCarta(dele)} de {${q}}.`);
+  reembolsar(C, q, p, dele);
 }

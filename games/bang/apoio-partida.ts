@@ -36,7 +36,7 @@ export const visao = (v: BangState, G: BangState, p: string | null) => {
 };
 
 /** Cartas em jogo com estas expansoes. */
-const total = (exp: string[]) => 80 + (exp.includes('dodge') ? 40 : 0) + (exp.includes('vale') ? 16 : 0) + (exp.includes('perigo') ? 28 : 0) + (exp.includes('trem') ? 15 : 0);
+const total = (exp: string[]) => 80 + (exp.includes('dodge') ? 40 : 0) + (exp.includes('vale') ? 16 : 0) + (exp.includes('perigo') ? 28 : 0) + (exp.includes('trem') ? 16 : 0);
 
 /** Um grupo de partidas inteiras por combinacao de expansoes ("" = base). */
 export function partidas(grupos: string[], de: number, ate: number, sementes: number) {

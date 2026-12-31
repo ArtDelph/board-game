@@ -131,7 +131,7 @@ export function BombbustersBoard({ G, ctx, moves, playerID, matchData }: BoardPr
   const extra = `Missão ${m.id} · ${m.nome} · Curtos ${G.curto}/${G.limite}${G.turnos === null ? '' : ` · ${G.turnos} turnos até amanhecer`}`;
 
   return (
-    <Mesa titulo="Fio a Fio" status={status} extra={extra}>
+    <Mesa titulo="Bomb Busters" status={status} extra={extra}>
       <div className="fa-mesa">
         <div className="fa-outros">{outros.map((p) => assento(p, false))}</div>
 

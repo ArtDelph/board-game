@@ -1,5 +1,5 @@
 // Poderes do pacote Europa.
-import { anota, antes, espaco, habitatsPossiveis, jog, nomeDe, ocupadas, puxar, rende, rolar, tirar, vagaDe, faces } from './apoio';
+import { anota, antes, espaco, habitatsPossiveis, jog, nomeDe, ocupadas, puxar, rende, rolar, tirar, vagaDe, faces, gastar } from './apoio';
 import type { Ctx } from './apoio';
 import { ave } from './cartas';
 import { PODERES, PULAR, gatilho, opAve, pergunta } from './poderes';
@@ -27,6 +27,7 @@ Object.assign(PODERES, {
     if (resp === 'pular') return;
     if (resp) {
       j.comida[resp as Comida]--;
+      gastar(ctx.G, p, resp, vagaDe(j, id)?.hab);
       if (poe(ctx, p, id, puxar(ctx))) { t.feitas++; juntou(ctx.G, p); }
     }
     const tem = (Object.keys(j.comida) as Comida[]).filter((c) => j.comida[c] > 0);

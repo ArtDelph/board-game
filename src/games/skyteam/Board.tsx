@@ -4,8 +4,10 @@ import { motion } from 'motion/react';
 import {
   LIMITE_EIXO, PILOTO, RODADAS, RODADAS_COM_ROLAGEM, aeroporto, altitude, cabeNo, espacos, modVento,
   proximaFicha, semJogada, tem, temQuerosene, temVento, type Espaco, type Grupo, type SkyState,
+  cabeExtra, com, podeEscolher, quantasHabilidades,
 } from '../../../games/skyteam/game';
 import { cenario, rotulo } from '../../../games/skyteam/cenarios';
+import { HABILIDADES } from '../../../games/skyteam/habilidades';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import aviao from '../../../assets/skyteam/aviao.webp';
 import cafeImg from '../../../assets/skyteam/cafe.webp';
@@ -46,7 +48,12 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
   const meus = G.dados[eu] ?? [];
   const jogando = !ctx.gameover && playerID != null && G.fase === 'dados';
   const escolhendo = jogando && G.rolando.includes(eu);
-  const minha = jogando && !G.rolando.length && G.vez === eu;
+  const minha = jogando && !G.rolando.length && !G.troca && G.extra === null && (G.ficha ? G.ficha === eu : G.vez === eu);
+  const extra = jogando && G.extra !== null && eu === '1';
+  const [cafeExtra, setCafeExtra] = useState(0);
+  const ajusteExtra = G.extra === null ? 0 : Math.max(-G.cafe, 1 - G.extra, Math.min(cafeExtra, G.cafe, 6 - G.extra));
+  const trocando = jogando && G.troca !== null && G.troca.p !== eu;
+  const max = quantasHabilidades(G), faltam = max - G.habilidades.length;
   const dado = sel != null && meus[sel] && !meus[sel].usado ? meus[sel] : null;
   const ajuste = dado && !dado.ficha ? Math.max(-G.cafe, 1 - dado.v, Math.min(cafe, G.cafe, 6 - dado.v)) : 0;
   useSomAoMudar(Object.keys(G.postos).length, 'virar');
@@ -65,7 +72,9 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
   const ficha = G.ficha === eu ? meus.findIndex((d) => d.ficha && !d.usado) : -1;
   useEffect(() => { if (ficha >= 0) { setSel(ficha); setCafe(0); } }, [ficha]);
   const status = G.fim ? G.fim.motivo
-    : G.fase === 'conversa' ? 'Conversem sobre o plano e confirmem'
+    : G.fase === 'conversa' ? (faltam > 0 ? `Escolham ${faltam} carta(s) de habilidade` : 'Conversem sobre o plano e confirmem')
+      : G.troca ? (trocando ? 'Trabalho em equipe: escolha seu dado e troque' : 'Esperando o dado do parceiro')
+      : G.extra !== null ? (extra ? `Ponha o dado de tráfego (${G.extra + ajusteExtra})` : 'Copiloto coloca o dado de tráfego')
       : G.rolando.length ? 'Nova rolagem: escolham os dados'
         : minha ? 'Sua vez: ponha um dado' : `Vez de ${nome(G.vez)}`;
 
@@ -75,6 +84,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
     setCafe(0);
   };
   const colocar = (e: Espaco) => {
+    if (extra) { moves.colocarExtra(e.id, ajusteExtra); setCafeExtra(0); return; }
     if (sel == null) return;
     moves.colocar(sel, e.id, ajuste);
     setSel(null);
@@ -96,7 +106,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
         {G.fase === 'dados' && !G.fim && <p className="sk-silencio" role="status">Silêncio na cabine: sem falar de dados, nem por voz. O chat fica travado.</p>}
 
         <section className="sk-cartao sk-rota" style={{ backgroundImage: `linear-gradient(#f7f0dfcc, #f7f0dfee), url(${ceu})` }} aria-label={`Trilha até ${cen.nome}`}>
-          <strong>{rotulo(cen)}{cen.habilidades > 0 && ' · sem as cartas de habilidade (mais difícil)'}</strong>
+          <strong>{rotulo(cen)}</strong>
           <ol className="sk-trilha" style={{ gridTemplateColumns: `repeat(${G.trafego.length}, minmax(0, 1fr))` }}>
             {G.trafego.map((n, i) => {
               const c = cen.casas[i];
@@ -125,6 +135,22 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
           </ol>
         </section>
 
+        {max > 0 && !G.fim && (
+          <section className="sk-cartao sk-habs" aria-label="Cartas de habilidade">
+            <h3>Habilidades ({G.habilidades.length}/{max})</h3>
+            <ul>
+              {HABILIDADES.filter((h) => podeEscolher(G) || com(G, h.id)).map((h) => (
+                <li key={h.id}>
+                  {podeEscolher(G) && playerID != null
+                    ? <button type="button" aria-pressed={com(G, h.id)} disabled={!com(G, h.id) && faltam < 1} onClick={() => moves.escolher(h.id)}>{com(G, h.id) ? '✓ ' : ''}{h.nome}</button>
+                    : <strong>{h.nome}</strong>}
+                  <small>{h.texto}</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <p className="sk-cartao sk-fichas">
           <img src={cafeImg} alt="Café" />{G.cafe}<img src={rolagemImg} alt="Rolagens" />{G.rolagens}
           {temQuerosene(G) && <span>⛽ {G.querosene}{tem(G, 'vazamento') && ' · vaza diferença dos motores + 1'}</span>}
@@ -142,7 +168,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
               <div>
                 {painel.filter((e) => e.grupo === grupo).map((e) => {
                   const posto = G.postos[e.id];
-                  const pode = minha && !!dado && cabeNo(G, eu, e, dado.v + ajuste);
+                  const pode = extra ? cabeExtra(G, e, G.extra! + ajusteExtra) : minha && !!dado && cabeNo(G, eu, e, dado.v + ajuste);
                   return (
                     <button key={e.id} type="button" className="sk-espaco" data-cor={e.dono ?? 'ambos'} data-ligado={ligado(G, e) || undefined} data-pode={pode || undefined}
                       disabled={!pode} onClick={() => colocar(e)} aria-label={`${titulo}${e.valores ? ` ${e.valores.join(' ou ')}` : ''}${posto ? `: ${posto.v}` : ''}`}>
@@ -169,7 +195,7 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
             <span className="sk-dados">
               {meus.map((d, i) => !d.usado && G.fase === 'dados' && (
                 <button key={i} type="button" className="sk-dado" data-cor={eu} data-sel={(escolhendo ? rerol.includes(i) : sel === i) || undefined}
-                  disabled={(!minha && !escolhendo) || (ficha >= 0 && i !== ficha) || (escolhendo && d.ficha)} onClick={() => escolher(i)} aria-label={`Dado ${d.v}`}>{sel === i ? d.v + ajuste : d.v}</button>
+                  disabled={(!minha && !escolhendo && !trocando && !(jogando && (com(G, 'adaptacao') || com(G, 'equipe')))) || (ficha >= 0 && i !== ficha) || (escolhendo && d.ficha)} onClick={() => escolher(i)} aria-label={`Dado ${d.v}`}>{sel === i ? d.v + ajuste : d.v}</button>
               ))}
             </span>
           </section>
@@ -177,7 +203,20 @@ export function SkyTeamBoard({ G, ctx, moves, playerID, matchData }: BoardProps<
 
         {playerID != null && !G.fim && (
           <section className="sk-acoes">
-            {G.fase === 'conversa' && <button type="button" disabled={G.prontos.includes(eu)} onClick={() => moves.pronto()}>{G.prontos.includes(eu) ? 'Esperando o parceiro…' : 'Pronto, rolar os dados'}</button>}
+            {extra && G.cafe > 0 && (
+              <>
+                <button type="button" disabled={ajusteExtra <= Math.max(-G.cafe, 1 - G.extra!)} onClick={() => setCafeExtra(ajusteExtra - 1)}>Café −1</button>
+                <button type="button" disabled={ajusteExtra >= Math.min(G.cafe, 6 - G.extra!)} onClick={() => setCafeExtra(ajusteExtra + 1)}>Café +1</button>
+              </>
+            )}
+            {jogando && dado && !dado.ficha && !G.rolando.length && !G.ficha && G.extra === null && (
+              <>
+                {com(G, 'antecipacao') && minha && !G.antecipou && !Object.keys(G.postos).length && <button type="button" onClick={() => moves.antecipar(sel)}>Rerrolar (Antecipação)</button>}
+                {com(G, 'adaptacao') && !G.troca && !G.adaptou.includes(eu) && <button type="button" onClick={() => moves.virar(sel)}>Virar para {7 - dado.v} (Adaptação)</button>}
+                {com(G, 'equipe') && (trocando || (!G.troca && !G.trocou)) && <button type="button" onClick={() => { moves.trocar(sel); setSel(null); }}>Trocar este dado (Equipe)</button>}
+              </>
+            )}
+            {G.fase === 'conversa' && <button type="button" disabled={G.prontos.includes(eu) || faltam > 0} onClick={() => moves.pronto()}>{G.prontos.includes(eu) ? 'Esperando o parceiro…' : 'Pronto, rolar os dados'}</button>}
             {minha && dado && !dado.ficha && G.cafe > 0 && (
               <>
                 <button type="button" disabled={ajuste <= Math.max(-G.cafe, 1 - dado.v)} onClick={() => setCafe(ajuste - 1)}>Café −1</button>
