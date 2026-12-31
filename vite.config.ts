@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   build: {
+    // TV box antiga: Chrome 78 não entende `?.` e `??`
+    target: ['es2019', 'chrome78'],
     assetsInlineLimit: 0,
     rollupOptions: {
       output: {
