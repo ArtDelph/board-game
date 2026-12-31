@@ -18,6 +18,7 @@ import './prefs';
 
 const Lobby = lazy(() => importar(() => import('./Lobby')).then((m) => ({ default: m.Lobby })));
 const Sala = lazy(() => importar(() => import('./Sala')).then((m) => ({ default: m.Sala })));
+const Tv = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.Tv })));
 const Grupo = lazy(() => importar(() => import('./Grupo')).then((m) => ({ default: m.Grupo })));
 const Perfil = lazy(() => importar(() => import('./Perfil')).then((m) => ({ default: m.Perfil })));
 const Redefinir = lazy(() => importar(() => import('./Redefinir')).then((m) => ({ default: m.Redefinir })));
@@ -36,6 +37,8 @@ function App() {
   const q = new URLSearchParams(busca);
   const match = q.get('match');
   const grupo = q.get('grupo');
+  // Modo festa: tela da TV, sem assento.
+  const tv = !!match && q.has('tv');
   useEffect(manterPresenca, []);
   const jogo = q.get('game') ?? 'coup';
   const jogando = match ? jogo : '';
@@ -46,7 +49,7 @@ function App() {
       {!match && <AvisoServidor />}
       <TelaErro key={busca}>
         <Suspense fallback={<TelaCarregando />}>
-          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
+          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : tv ? <Tv key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
         </Suspense>
       </TelaErro>
       {grupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
@@ -54,8 +57,8 @@ function App() {
       {(match || grupo) && <Opcional><Suspense fallback={null}><Musica key={grupo ?? match} game={grupo ? 'grupo' : jogo} match={grupo ?? match!} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
-      {match && <CopiarLinkBtn />}
-      {match && (
+      {match && !tv && <CopiarLinkBtn />}
+      {match && !tv && (
         <Opcional>
           <Suspense fallback={null}>
             <ComoJogar jogo={jogo} nome={games.find((g) => g.meta.id === jogo)?.meta.nome ?? ''} className="fs-btn ajuda-btn" naMesa>?</ComoJogar>

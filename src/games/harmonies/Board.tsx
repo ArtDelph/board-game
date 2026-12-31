@@ -72,7 +72,7 @@ export function HarmoniesBoard({ G, ctx, moves, playerID, matchData }: BoardProp
 
       {ctx.numPlayers > 1 && (
         <div className="hm-outros">
-          {ctx.playOrder.filter((p) => p !== eu).map((p) => (
+          {ctx.playOrder.filter((p) => p !== playerID).map((p) => (
             <details key={p} className="hm-outro" data-assento={p} open={p === ctx.currentPlayer}>
               <summary>{nome(p)} · {pontuar(G.lado, G.jogadores[p]).total} pts</summary>
               <Tabuleiro lado={G.lado} tab={G.jogadores[p].tab} rotulo={`Terreno de ${nome(p)}`} />
@@ -118,19 +118,22 @@ export function HarmoniesBoard({ G, ctx, moves, playerID, matchData }: BoardProp
         </div>
       )}
 
-      <section className="hm-eu fs-cartao" data-assento={eu} aria-label="Seu terreno">
-        <Tabuleiro lado={G.lado} tab={meu.tab} podem={podem} onCasa={naCasa} rotulo="Seu terreno" />
-        <p>{parcial.total} pontos até agora</p>
-      </section>
+      {/* Espectador (TV): todos já estão em "outros", não há área própria. */}
+      {(playerID != null || ctx.numPlayers === 1) && <>
+        <section className="hm-eu fs-cartao" data-assento={eu} aria-label="Seu terreno">
+          <Tabuleiro lado={G.lado} tab={meu.tab} podem={podem} onCasa={naCasa} rotulo="Seu terreno" />
+          <p>{parcial.total} pontos até agora</p>
+        </section>
 
-      <section className="hm-fileira" aria-label="Suas cartas">
-        {meu.cartas.map((a) => <Cartao key={a.id} c={cartaDe(a.id)} postos={a.postos}>{botaoAnimal(a)}</Cartao>)}
-        {meu.espirito && (() => {
-          const e = ESPIRITOS.find((x) => x.id === meu.espirito)!;
-          return <Cartao c={e} texto={meu.espiritoPosto ? `Ativo: ${e.texto}` : e.texto}>{!meu.espiritoPosto && botaoAnimal({ id: e.id, postos: 0 })}</Cartao>;
-        })()}
-        {meu.feitas.map((a) => <Cartao key={a.id} c={cartaDe(a.id)} postos={a.postos}><small>Completa</small></Cartao>)}
-      </section>
+        <section className="hm-fileira" aria-label="Suas cartas">
+          {meu.cartas.map((a) => <Cartao key={a.id} c={cartaDe(a.id)} postos={a.postos}>{botaoAnimal(a)}</Cartao>)}
+          {meu.espirito && (() => {
+            const e = ESPIRITOS.find((x) => x.id === meu.espirito)!;
+            return <Cartao c={e} texto={meu.espiritoPosto ? `Ativo: ${e.texto}` : e.texto}>{!meu.espiritoPosto && botaoAnimal({ id: e.id, postos: 0 })}</Cartao>;
+          })()}
+          {meu.feitas.map((a) => <Cartao key={a.id} c={cartaDe(a.id)} postos={a.postos}><small>Completa</small></Cartao>)}
+        </section>
+      </>}
     </Mesa>
   );
 }

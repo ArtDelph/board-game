@@ -69,7 +69,7 @@ export function MauMauBoard({ G, ctx, moves, playerID, matchData }: BoardProps<M
         </div>
       )}
       mao={(
-        <Mao de='[data-pilha="monte"]' sel={escolhida ? [escolhida] : []} dica={dica} eu={<Eu p={eu} nome={nome(eu)} vez={minha} />}
+        <Mao de='[data-pilha="monte"]' sel={escolhida ? [escolhida] : []} dica={dica} eu={<Eu p={eu} nome={nome(eu)} vez={minha}>{playerID ? null : `${G.maos[eu]?.length ?? 0} cartas`}</Eu>}
           itens={mao.map((c) => ({ id: c, face: faceDe(c), ok: minha ? jogavel(G, c) : undefined, motivo }))}
           extra={precisaGritar && <button type="button" className="mb-ordenar maumau-grito" aria-pressed={mm} onClick={() => setMm(!mm)} title="Ao ficar com 1 carta, avise. Quem esquece compra 2.">{mm ? 'Vai gritar Mau-Mau!' : 'Gritar Mau-Mau!'}</button>}
           onToque={minha ? (c, direto) => { setPedindoNaipe(false); if (direto || escolhida === c) usar(c); else setSel(c); } : undefined} />

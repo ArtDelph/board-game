@@ -156,7 +156,7 @@
 .ficha-corpo fieldset>.hp-opcoes+legend{margin-top:10px}
 .ficha-pe{flex:none;display:grid;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:2px solid #1b2250;background:#fffdf7}
 .ficha-resumo{margin:0;font-size:.9rem;font-weight:500}
-.ficha-acoes{display:flex;gap:10px}
+.ficha-acoes{display:flex;flex-wrap:wrap;gap:10px}
 .ficha-acoes .hp-btn--vermelho{flex:1}
 @media (max-width:640px){
   .ficha{inset:auto 0 0 0;width:100%;height:auto;max-height:92dvh;border-left:0;border-top:3px solid #1b2250;border-radius:22px 22px 0 0;overflow:hidden;transform:translateY(100%)}

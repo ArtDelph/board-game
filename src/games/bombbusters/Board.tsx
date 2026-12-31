@@ -127,7 +127,7 @@ function PropriaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<FioStat
     );
   };
 
-  const outros = ctx.playOrder.filter((p) => p !== eu);
+  const outros = ctx.playOrder.filter((p) => p !== playerID); // espectador (TV) vê todos
   const marcas = (lista: number[], real: number, rotulo: string, cls: string) => lista.length > 0 && (
     <p className={`fa-marcas ${cls}`}>
       <strong>{rotulo}{lista.length > real ? ` (${real} de ${lista.length})` : ''}:</strong> {lista.map((k) => `${k}–${k + 1}`).join(' · ')}

@@ -166,7 +166,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     id === 'coup' && rotuloCoup(emb, duq, tema, vars),
   ].filter(Boolean).join(' · ');
 
-  async function criar() {
+  async function criar(tv = false) {
     if (busy) return;
     if (!pode(n)) { setMsg(`${meta.nome} aceita ${faixa(meta)} com estas opções.`); return; }
     if (id === 'stop' && temasStop.length < MIN_TEMAS) { setMsg(`Marque pelo menos ${MIN_TEMAS} temas.`); return; }
@@ -182,7 +182,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
         dlg.current?.close();
         return;
       }
-      navegar(`?${new URLSearchParams({ game: id, match: matchID, tema })}`);
+      navegar(`?${new URLSearchParams({ game: id, match: matchID, tema, ...(tv ? { tv: '1' } : {}) })}`);
     } catch (e) { setMsg(msgErro(e)); setBusy(false); }
   }
 
@@ -340,6 +340,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
           <p className={`hp-msg${msg ? ' is-erro' : ''}`} role="status" aria-live="polite">{msg}</p>
           <div className="ficha-acoes">
             <ComoJogar jogo={id} nome={meta.nome} className="hp-btn">Como jogar</ComoJogar>
+            {!grupo && !aoTestar && meta.maxPlayers > 1 && <button type="button" className="hp-btn" disabled={busy} title="Modo festa: esta tela vira a mesa, com QR code, e cada pessoa joga pelo celular" onClick={() => criar(true)}>Abrir na TV</button>}
             <button type="submit" className="hp-btn hp-btn--vermelho" disabled={busy}>{busy ? 'Criando sala…' : grupo ? 'Jogar com o grupo' : 'Criar sala'}</button>
           </div>
         </footer>

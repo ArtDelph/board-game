@@ -236,3 +236,9 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 /* Chat: a área vazia ao lado dos botões não cobre o botão de Voz */
 .chat-cx,.chat-cx>div:last-child{pointer-events:none}.chat-cx>div:not(:last-child),.chat-cx button{pointer-events:auto}
 .chat-cx input[type=range]{height:40px}
+/* Modo festa na TV (src/Tv.tsx): QR ao lado dos nomes; o topo fica livre para os botões fixos. */
+.tv{height:100dvh;overflow:auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;align-content:safe center;justify-content:center;gap:5vmin;padding:64px 4vmin 4vmin;text-align:center}
+.tv-qr{width:min(66vh,82vw);aspect-ratio:1;border-radius:20px;border:3px solid var(--azul);background:#fff}
+.tv-lado{display:grid;gap:2vmin;justify-items:center;max-width:min(520px,90vw);font-size:clamp(16px,2.6vmin,28px)}
+.tv-lado :is(h1,h2,p){margin:0}.tv-lado h1{font-size:2.2em}.tv-lado .ui-assentos{justify-content:center}
+.tv-link{font-size:.7em;overflow-wrap:anywhere;opacity:.7}

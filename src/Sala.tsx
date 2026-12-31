@@ -8,6 +8,7 @@ import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
 import { catalogo as games } from '../games/metas';
 import { TelaCarregando } from './TelaCarregando';
+import { navegar } from './nav';
 import { chaveSala, lerCred, lobby, semSala, sentar, type Cred } from './assento';
 
 type Fase = 'carregando' | 'ok' | 'inexistente' | 'erro';
@@ -221,7 +222,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
           </form>
         )}
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
-        <div className="ui-link"><ComoJogar jogo={game} nome={nomeJogo} />{voltar}</div>
+        <div className="ui-link"><ComoJogar jogo={game} nome={nomeJogo} />{voltar}<button type="button" className="ui-btn" title="Modo festa: esta tela vira a mesa, com QR code, sem ocupar lugar" onClick={() => navegar(`${new URL(link).search}&tv=1`)}>Usar como TV</button></div>
       </section>
       <section className="ui-card"><Convite link={link} titulo="Link de convite" /></section>
     </main>
