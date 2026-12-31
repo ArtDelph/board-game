@@ -7,6 +7,7 @@ import { comRetry } from './conexao';
 import { navegar } from './nav';
 import { Estado, voltarLobby } from './salaUi';
 import { TelaCarregando } from './TelaCarregando';
+import { useGrupo } from './grupoApi';
 
 function telaCheia() {
   const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -60,11 +61,48 @@ export function Palco({ game, matchID }: { game: string; matchID: string }) {
   return Cliente ? <Suspense fallback={<TelaCarregando />}><Cliente matchID={matchID} /></Suspense> : null;
 }
 
+function useQr(link: string) {
+  const [qr, setQr] = useState('');
+  useEffect(() => {
+    let vivo = true;
+    import('uqr').then(({ renderSVG }) => { if (vivo) setQr(`data:image/svg+xml,${encodeURIComponent(renderSVG(link, { border: 4 }))}`); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [link]);
+  return qr;
+}
+
+/** Modo festa de grupo (`?grupo=ID&tv=1`): o primeiro a escanear é o líder e escolhe o jogo no celular; a TV acompanha. */
+export function TvGrupo({ id }: { id: string }) {
+  const { g, erro, inexistente } = useGrupo(id);
+  const link = `${location.origin}${location.pathname}?grupo=${id}`;
+  const qr = useQr(link);
+  const voltar = <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao início</button>;
+  if (inexistente) return <Estado titulo="Sala encerrada" erro texto="Abra o modo festa de novo para gerar outro QR code.">{voltar}</Estado>;
+  if (!g) return <TelaCarregando texto={erro ? 'Sem conexão, tentando de novo…' : 'Abrindo a sala…'}>{voltar}</TelaCarregando>;
+  if (g.jogo) {
+    const { game, match, tema } = g.jogo;
+    return <Mesa key={match} src={`?${new URLSearchParams({ game, match, tema, palco: '1' })}`} />;
+  }
+  const lider = g.membros.find((m) => m.pid === g.lider);
+  return (
+    <main className="tv">
+      {qr ? <img className="tv-qr" src={qr} alt="QR code para entrar na sala" /> : <div className="tv-qr" />}
+      <section className="tv-lado">
+        <h1>Modo festa</h1>
+        <p>Aponte a câmera do celular para o código. Quem entrar primeiro é o líder e escolhe o jogo.</p>
+        <h2 role="status">{lider ? `${lider.nome} é o líder` : 'Esperando o líder…'}</h2>
+        {!!g.membros.length && <ul className="ui-assentos">{g.membros.map((m) => <li key={m.pid}><span className="ui-assento">{m.nome}</span></li>)}</ul>}
+        <p className="tv-link">{link}</p>
+        <button type="button" className="ui-btn ui-btn--primario" autoFocus onClick={telaCheia}>Tela cheia</button>
+      </section>
+    </main>
+  );
+}
+
 /** Modo festa (`?tv=1`): a TV não ocupa assento. Mostra o QR até a mesa completar e depois só a mesa, como espectadora. */
 export function Tv({ game, matchID }: { game: string; matchID: string }) {
   const [match, setMatch] = useState<LobbyAPI.Match | null>(null);
   const [sumiu, setSumiu] = useState(false);
-  const [qr, setQr] = useState('');
   const Cliente = clientes[game];
   const tema = new URLSearchParams(location.search).get('tema');
   const params = { game, match: matchID, ...(tema ? { tema } : {}) };
@@ -87,11 +125,7 @@ export function Tv({ game, matchID }: { game: string; matchID: string }) {
     return () => { vivo = false; clearInterval(t); };
   }, [game, matchID]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    let vivo = true;
-    import('uqr').then(({ renderSVG }) => { if (vivo) setQr(`data:image/svg+xml,${encodeURIComponent(renderSVG(link, { border: 4 }))}`); }).catch(() => {});
-    return () => { vivo = false; };
-  }, [link]);
+  const qr = useQr(link);
 
   const voltar = <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao início</button>;
   if (!Cliente) return <Estado titulo="Jogo desconhecido" erro texto="Confira o link da TV.">{voltar}</Estado>;

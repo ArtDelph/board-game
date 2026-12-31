@@ -249,3 +249,11 @@ html[data-noite] .tela-carga :is(h1,p){color:#ece3cc}
 html[data-tv] .sair-btn{right:max(6px,env(safe-area-inset-right));top:calc(max(6px,env(safe-area-inset-top)) + 52px)}
 /* Controle remoto (src/controle.ts): o item escolhido bem visível de longe. */
 html[data-controle] :focus,html[data-controle] label:focus-within{outline:4px solid var(--verm)!important;outline-offset:2px}
+/* TV box antiga (Chrome 78) nao entende min/max/clamp: sem isto os botoes fixos ficam gigantes no meio da tela. */
+@supports not (width:clamp(1px,2px,3px)){
+  .fs-btn{top:6px;right:6px;width:44px;height:44px}
+  .sair-btn{right:58px}.copiar-btn{right:110px}.ajuda-btn{right:162px}.desfazer-btn{right:214px}.pausa-btn{right:266px}
+  html[data-tv] .sair-btn{right:6px;top:58px}
+  .grupo-barra{top:6px;left:6px}
+  .tv-qr{width:42vw}.tv-lado{max-width:45vw;font-size:18px}
+}

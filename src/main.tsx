@@ -20,6 +20,7 @@ import './controle';
 const Lobby = lazy(() => importar(() => import('./Lobby')).then((m) => ({ default: m.Lobby })));
 const Sala = lazy(() => importar(() => import('./Sala')).then((m) => ({ default: m.Sala })));
 const Tv = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.Tv })));
+const TvGrupo = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.TvGrupo })));
 const Palco = lazy(() => importar(() => import('./Tv')).then((m) => ({ default: m.Palco })));
 const Grupo = lazy(() => importar(() => import('./Grupo')).then((m) => ({ default: m.Grupo })));
 const Perfil = lazy(() => importar(() => import('./Perfil')).then((m) => ({ default: m.Perfil })));
@@ -41,23 +42,24 @@ function App() {
   const grupo = q.get('grupo');
   // Modo festa: tela da TV, sem assento.
   const tv = !!match && q.has('tv');
+  const tvGrupo = !match && !!grupo && q.has('tv');
   useEffect(manterPresenca, []);
   const jogo = q.get('game') ?? 'coup';
   const jogando = match ? jogo : '';
   useEffect(() => { if (jogando) marcarRecente(jogando); }, [jogando]);
   useEffect(() => { document.documentElement.toggleAttribute('data-mesa', !!match); }, [match]);
-  useEffect(() => { document.documentElement.toggleAttribute('data-tv', tv); }, [tv]);
+  useEffect(() => { document.documentElement.toggleAttribute('data-tv', tv || tvGrupo); }, [tv, tvGrupo]);
   return (
     <>
       {!match && <AvisoServidor />}
       <TelaErro key={busca}>
         <Suspense fallback={<TelaCarregando />}>
-          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : tv ? <Tv key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
+          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : tv ? <Tv key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : tvGrupo ? <TvGrupo key={grupo} id={grupo!} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
         </Suspense>
       </TelaErro>
-      {grupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
+      {grupo && !tvGrupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
       {/* Playlist: em grupo, a mesma segue de um jogo para o outro. */}
-      {(match || grupo) && <Opcional><Suspense fallback={null}><Musica key={grupo ?? match} game={grupo ? 'grupo' : jogo} match={grupo ?? match!} /></Suspense></Opcional>}
+      {(match || (grupo && !tvGrupo)) && <Opcional><Suspense fallback={null}><Musica key={grupo ?? match} game={grupo ? 'grupo' : jogo} match={grupo ?? match!} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
       {match && !tv && <CopiarLinkBtn />}

@@ -35,6 +35,8 @@ export interface Grupo {
   chaves?: Record<number, string>;
   /** Jogos que ja terminaram nesta noite. */
   jogados?: string[];
+  /** Grupo aberto por uma TV (modo festa): ultima consulta (ms). Vale mesmo sem ninguem dentro. */
+  tv?: number;
   /** Ultima gravacao no banco (ms). */
   salvo?: number;
 }
@@ -80,7 +82,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const novo = g.membros.find(aqui);
     if (novo) { g.lider = novo.pid; mudou(g); }
   };
-  const limpar = () => { for (const g of [...grupos.values()]) if (g.membros.every((m) => Date.now() - m.visto > VALE)) { grupos.delete(g.id); guardar(g.id, null); } };
+  const limpar = () => { for (const g of [...grupos.values()]) if (g.membros.every((m) => Date.now() - m.visto > VALE) && Date.now() - (g.tv ?? 0) > VALE) { grupos.delete(g.id); guardar(g.id, null); } };
   setInterval(limpar, 10 * 60_000).unref();
   /** Soma a partida atual ao placar assim que ela termina (uma vez so). */
   const contar = (g: Grupo) => {
@@ -148,9 +150,12 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
       criacoes.set(ip, [...rec, agora]);
     }
     const g = novoGrupo();
+    // A TV nao e membro: quem entrar primeiro (o primeiro a escanear o QR) e o lider.
+    if (q(ctx, 'tv')) { g.tv = Date.now(); ctx.body = { id: g.id }; return; }
     ctx.body = { id: g.id, ...entrar(g, nomeLimpo(ctx.query.nome)) };
   });
   router.get('/grupo/:id', (ctx) => { const g = achar(ctx);
+    if (g.tv) g.tv = Date.now();
     const m = g.membros.find((x) => x.token === q(ctx, 'token'));
     if (m) {
       m.visto = Date.now();
@@ -273,7 +278,7 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const m = eu(ctx, g);
     tirar(g, m.pid);
     if (g.lider === m.pid && g.membros.length) g.lider = (g.membros.find(aqui) ?? g.membros[0]).pid;
-    if (g.membros.length) mudou(g); else { grupos.delete(g.id); guardar(g.id, null); }
+    if (g.membros.length || g.tv) mudou(g); else { grupos.delete(g.id); guardar(g.id, null); }
     ctx.body = { ok: true };
   });
 }

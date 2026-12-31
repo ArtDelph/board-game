@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LobbyAPI } from 'boardgame.io';
 import { clientes } from './games/clientes';
 import { sincronizarEu, tokenConta } from './Conta';
-import { API, guardarNome, lerNome } from './grupoApi';
+import { API, chamar, guardarNome, lerNome } from './grupoApi';
 import { comRetry, msgErro } from './conexao';
 import { ComoJogar } from './ComoJogar';
 import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
@@ -195,6 +195,15 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   }
 
   const players = match?.players ?? [];
+  /** Sala ainda vazia vira modo festa com líder (grupo). Com gente sentada, a TV só acompanha esta mesa. */
+  async function usarComoTv() {
+    if (players.every((p) => !p.name)) {
+      try {
+        const { id } = await comRetry(() => chamar<{ id: string }>('/grupo/criar', { tv: '1' }));
+        navegar(`?grupo=${id}&tv=1`);
+      } catch (e) { setErro(msgErro(e)); }
+    } else navegar(`${new URL(link).search}&tv=1`);
+  }
   const pausada = !!pausa?.pausadaEm && !!pausa.expiraEm && pausa.expiraEm > Date.now();
   const livres = players.filter((p) => !p.name).length;
   const ehDesktop = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
@@ -222,7 +231,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
           </form>
         )}
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
-        <div className="ui-link"><ComoJogar jogo={game} nome={nomeJogo} />{voltar}<button type="button" className="ui-btn" title="Modo festa: esta tela vira a mesa, com QR code, sem ocupar lugar" onClick={() => navegar(`${new URL(link).search}&tv=1`)}>Usar como TV</button></div>
+        <div className="ui-link"><ComoJogar jogo={game} nome={nomeJogo} />{voltar}<button type="button" className="ui-btn" title="Modo festa: esta tela vira a mesa, com QR code, sem ocupar lugar" onClick={() => void usarComoTv()}>Usar como TV</button></div>
       </section>
       <section className="ui-card"><Convite link={link} titulo="Link de convite" /></section>
     </main>

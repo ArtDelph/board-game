@@ -10,7 +10,7 @@ Site privado de jogos de tabuleiro online (Coup com extras/variantes, Xadrez, Da
 - Comandos: `npm run dev` (front), `npm run server` (porta 8000), `npm test` (vitest), `npm run build`. `npm run verificar` roda os testes 1x e barra o deploy se falhar.
 - Estrutura: `games/<jogo>/` (regras, meta, content, themes), `src/` (Lobby, Sala, `games/coup/` UI), `assets/coup/` (arte), `docs/` (manuais, dúvidas). Front usa `games/metas.ts` (leve; jogo carrega sob demanda em `src/games/clientes.ts`); início em `src/inicio/`; avisos/espera/revanche em `src/games/mesa.tsx`; cartas em `src/games/baralho/Mesa.tsx`.
 - Design: estilo papelaria (creme #f7f0df, azul #1b2250, vermelho #d8432a, ouro #f2b632; Fraunces + DM Sans). Fonte: `src/home.css`; mesa em `src/games/coup/coup.css`.
-- Sala por link: `?game=&match=&tema=` (tema funbox|classico). `&tv=1` = modo festa (`src/Tv.tsx`): TV sem assento, QR até lotar, depois a mesa como espectadora (Board novo tem de esconder segredos de `playerID` null).
+- Sala por link: `?game=&match=&tema=` (tema funbox|classico). `&tv=1` = modo festa (`src/Tv.tsx`): TV sem assento, QR até lotar, depois a mesa como espectadora (Board novo tem de esconder segredos de `playerID` null). Sala ainda vazia: `?grupo=ID&tv=1` (TV fora do grupo; 1º a escanear é líder e escolhe o jogo). TV é Chrome 78: sem `clamp/min/max` (fallback `@supports not` no fim de `src/index.css`).
 - Jogo novo: seguir a skill `novo-jogo` (`.claude/skills/novo-jogo/SKILL.md`).
 - Deploy: push na `main` publica sozinho (Vercel + Render, repo `ArtDelph/board-game`); ver README.
 - Salas: ociosas apagadas em 30 min; Pausar sala guarda até 3 h. Servidor no Render (`/health`), dados no Supabase.
