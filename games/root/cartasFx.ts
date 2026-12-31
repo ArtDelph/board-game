@@ -1,10 +1,7 @@
 // Fabricar, domínio e melhorias (Lei 3.3 e 4.1).
 import type { Naipe } from './cartas';
-import { CLAREIRAS, IDS, type Faccao } from './tabuleiro';
-import {
-  CARTA, comprar, descartar, governa, limparClareira, naipeDe, pontuar, registrar, removerGuerreiros, serve, tirarDaMao,
-  type J, type Estado,
-} from './estado';
+import { IDS, type Faccao } from './tabuleiro';
+import { CARTA, comprar, descartar, governa, limparClareira, naipeDe, pontuar, registrar, removerGuerreiros, serve, tirarDaMao, type J, type Estado, temPecas } from './estado';
 
 /** Peças de fabricação ainda não usadas (uma entrada por peça, com a clareira). */
 export function pecasDeFabricacao(G: Estado, f: Faccao): number[] {
@@ -29,9 +26,9 @@ function pagar(G: Estado, f: Faccao, carta: number): number[] | null {
   const livres = pecasDeFabricacao(G, f);
   const usa: number[] = [];
   const tirar = (naipe: Naipe | null) => {
-    const sobra = (n: string) => livres.filter((i) => naipeDe(i) === n).length;
-    const ordem = [...livres].sort((a, b) => sobra(naipeDe(b)) - sobra(naipeDe(a)));
-    const i = ordem.find((x) => !naipe || naipeDe(x) === naipe);
+    const sobra = (n: string) => livres.filter((i) => naipeDe(G, i) === n).length;
+    const ordem = [...livres].sort((a, b) => sobra(naipeDe(G, b)) - sobra(naipeDe(G, a)));
+    const i = ordem.find((x) => !naipe || naipeDe(G, x) === naipe);
     if (i === undefined) return false;
     livres.splice(livres.indexOf(i), 1);
     usa.push(i);
@@ -48,7 +45,7 @@ function pagar(G: Estado, f: Faccao, carta: number): number[] | null {
 /** O Malandro paga com martelos, todos do naipe da clareira em que está. */
 function pagarComMartelos(G: Estado, carta: number) {
   if (!G.local || !('clareira' in G.local)) return false;
-  const naipe = CLAREIRAS[G.local.clareira].naipe;
+  const naipe = naipeDe(G, G.local.clareira);
   const custo = CARTA[carta].custo!;
   if (Object.keys(custo).some((n) => n !== 'qualquer' && n !== naipe)) return false;
   const total = Object.values(custo).reduce((s, n) => s + n, 0);
@@ -64,7 +61,9 @@ export function fabricar(j: J, pid: string, carta: number) {
   const info = CARTA[carta];
   if (!p.mao.includes(carta) || !info?.custo) return false;
   if (info.tipo === 'melhoria' && p.area.some((c) => CARTA[c].id === info.id)) return false;
-  if (info.tipo === 'item' && !(G.suprimento[info.item!]! > 0)) return false;
+  const naForja = info.tipo === 'item' && G.forja.includes(info.item!);
+  if (info.tipo === 'item' && !naForja && !(G.suprimento[info.item!]! > 0)) return false;
+  if (naForja && !temPecas(G, G.marcos.forja!, p.faccao)) return false;
   if (p.faccao === 'malandro') {
     if (!pagarComMartelos(G, carta)) return false;
   } else {
@@ -78,13 +77,16 @@ export function fabricar(j: J, pid: string, carta: number) {
   else {
     descartar(G, carta);
     if (info.tipo === 'item') {
-      G.suprimento[info.item!]!--;
+      if (naForja) G.forja.splice(G.forja.indexOf(info.item!), 1);
+      else G.suprimento[info.item!]!--;
       if (p.faccao === 'malandro') G.mochila.push({ tipo: info.item!, virado: false, danificado: false });
       else p.itens.push(info.item!);
       const desdem = p.faccao === 'aguias' && G.lider !== 'construtor';
       pontuar(G, pid, desdem ? 1 : info.pontos!);
+      // Forja: 1 carta e 1 PV a mais (vale mesmo com o Desdém pelo Comércio).
+      if (naForja) { comprar(j, pid, 1); pontuar(G, pid, 1); }
     } else if (info.tipo === 'favor') {
-      for (const i of IDS) if (naipeDe(i) === info.naipe) limparClareira(j, i, p.faccao);
+      for (const i of IDS) if (naipeDe(G, i) === info.naipe) limparClareira(j, i, p.faccao);
     }
   }
   return true;
@@ -130,7 +132,7 @@ export function venceuPorDominio(G: Estado, pid: string) {
   const naipe = CARTA[p.dominio].naipe;
   const meu = (i: number) => governa(G, i) === p.faccao;
   if (naipe === 'passaro') return (meu(1) && meu(12)) || (meu(3) && meu(9));
-  return IDS.filter((i) => naipeDe(i) === naipe && meu(i)).length >= 3;
+  return IDS.filter((i) => naipeDe(G, i) === naipe && meu(i)).length >= 3;
 }
 
 /** Melhorias usadas por botão. `comandoBatalha` e `sapateiro` são tratadas no jogo. */

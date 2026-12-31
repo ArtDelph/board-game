@@ -1,21 +1,18 @@
 // Marquesa de Gato (Lei 6).
-import { CANTOS, CLAREIRAS, IDS, MADEIRA_CUSTO, OPOSTO, PV_PREDIO, vizinhas } from './tabuleiro';
-import {
-  colocarGuerreiros, contar, governa, naipeDe, pontuar, registrar, reserva, gastar, vagaLivre, podeColocar, serve, CARTA,
-  type J, type Estado,
-} from './estado';
+import { IDS, MADEIRA_CUSTO, PV_PREDIO } from './tabuleiro';
+import { colocarGuerreiros, contar, governa, naipeDe, pontuar, registrar, reserva, gastar, vagaLivre, podeColocar, serve, CARTA, type J, type Estado, mapaDe, vizinhas } from './estado';
 
 export type Edificio = 'serraria' | 'oficina' | 'recrutador';
 const MADEIRA_TOTAL = 8;
 
 export function preparar(G: Estado, canto: number, serraria: number, oficina: number, recrutador: number) {
-  if (!CANTOS.includes(canto)) return false;
-  const perto = [canto, ...vizinhas(canto)];
+  if (!mapaDe(G).cantos.includes(canto)) return false;
+  const perto = [canto, ...vizinhas(G, canto)];
   const escolhas: [Edificio, number][] = [['serraria', serraria], ['oficina', oficina], ['recrutador', recrutador]];
   if (escolhas.some(([, i]) => !perto.includes(i))) return false;
-  if (perto.some((i) => escolhas.filter((e) => e[1] === i).length > CLAREIRAS[i].vagas - (CLAREIRAS[i].ruina ? 1 : 0))) return false;
+  if (perto.some((i) => escolhas.filter((e) => e[1] === i).length > G.clareiras[i].vagas - (G.clareiras[i].ruina ? 1 : 0))) return false;
   G.clareiras[canto].fortaleza = true;
-  for (const i of IDS) if (i !== OPOSTO[canto]) G.clareiras[i].guerreiros.marquesa = 1;
+  for (const i of IDS) if (i !== mapaDe(G).oposto[canto]) G.clareiras[i].guerreiros.marquesa = 1;
   for (const [tipo, i] of escolhas) G.clareiras[i].predios.push(tipo);
   return true;
 }
@@ -59,13 +56,13 @@ export function redeDeMadeira(G: Estado, alvo: number) {
   if (governa(G, alvo) !== 'marquesa') return [];
   const rede = [alvo];
   for (let k = 0; k < rede.length; k++) {
-    for (const v of vizinhas(rede[k])) if (!rede.includes(v) && governa(G, v) === 'marquesa') rede.push(v);
+    for (const v of vizinhas(G, rede[k])) if (!rede.includes(v) && governa(G, v) === 'marquesa') rede.push(v);
   }
   return rede;
 }
 
 export function construir({ G }: J, pid: string, i: number, tipo: Edificio, madeiraDe?: number[]) {
-  if (!(tipo in PV_PREDIO) || !CLAREIRAS[i] || !vagaLivre(G, i) || !podeColocar(G, i, 'marquesa')) return false;
+  if (!(tipo in PV_PREDIO) || !G.clareiras[i] || !vagaLivre(G, i) || !podeColocar(G, i, 'marquesa')) return false;
   const n = contar(G, tipo);
   if (n >= 6) return false;
   const rede = redeDeMadeira(G, i);
@@ -84,7 +81,7 @@ export function construir({ G }: J, pid: string, i: number, tipo: Edificio, made
 export function sobretrabalho({ G }: J, pid: string, carta: number, i: number) {
   const c = G.clareiras[i];
   if (!c?.predios.includes('serraria') || !podeColocar(G, i, 'marquesa') || contar(G, 'madeira') >= MADEIRA_TOTAL) return false;
-  if (!gastar(G, pid, carta, naipeDe(i))) return false;
+  if (!gastar(G, pid, carta, naipeDe(G, i))) return false;
   c.madeira++;
   return true;
 }

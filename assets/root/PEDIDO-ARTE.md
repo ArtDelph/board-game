@@ -21,3 +21,8 @@ Capa:
 ## Complemento: Conspiração dos Corvos (roxo #4a2f6b)
 - `faccao-corvos.webp`, `guerreiro-corvos.webp`
 - `trama-trama.webp` (ficha virada: pena roxa), `trama-bomba.webp`, `trama-laco.webp` (laço de corda), `trama-extorsao.webp` (saco de moedas com pena), `trama-incursao.webp` (bando de corvos)
+
+## Pendente (31/12/2026)
+Fundos originais, sem clareiras, caminhos, rio, lago nem texto (o jogo desenha por cima), 1216x1114, no estilo de `mapa-outono.webp`:
+- `mapa-lago.webp`: floresta verde densa vista de cima, sem água no centro.
+- `mapa-montanha.webp`: serra rochosa avermelhada com pinheiros.

@@ -163,4 +163,10 @@ export const MALANDROS = [
     efeito: 'Planar (gaste 1 tocha): vá para qualquer clareira do mapa, sem gastar bota.' },
   { id: 'ronin', nome: 'Ronin', itens: ['bota', 'bota', 'tocha', 'espada'],
     efeito: 'Golpe Rápido: em batalha, depois dos dados, gaste 1 espada para causar 1 acerto a mais.' },
+  { id: 'trapaceiro', nome: 'Trapaceiro', itens: ['bota', 'bule', 'besta', 'tocha'],
+    efeito: 'Golpe de Sorte: uma vez por turno, cumpra uma missão gastando dois itens quaisquer. A missão volta embaralhada ao baralho.' },
+  { id: 'gladiador', nome: 'Gladiador', itens: ['bota', 'tocha', 'martelo'],
+    efeito: 'Duelo: gaste e danifique um item e remova 1 guerreiro inimigo da sua clareira para comprar 1 carta. Não gera hostilidade.' },
+  { id: 'carcereiro', nome: 'Carcereiro', itens: ['bota', 'besta', 'tocha'],
+    efeito: 'Coagir: uma vez por turno, gaste uma carta do naipe da clareira no lugar de um item. Depois da ação você perde 1 PV.' },
 ] as const;

@@ -1,7 +1,8 @@
+import type { Marco } from './marcos';
 // Estado do jogo e operações comuns (governo, pontuação, cartas, colocar e remover peças).
 import { CARTAS, type Carta, type Item, type Naipe } from './cartas';
 import {
-  CLAREIRAS, GUERREIROS, IDS, vizinhas, type Faccao, type NaipeClareira,
+  GUERREIROS, IDS, MAPAS, type Faccao, type MapaId, type NaipeClareira,
 } from './tabuleiro';
 
 export type Predio = 'serraria' | 'oficina' | 'recrutador' | 'poleiro' | 'base';
@@ -16,6 +17,8 @@ export const DONO: Record<Peca, Faccao> = {
 const PREDIOS: Peca[] = ['serraria', 'oficina', 'recrutador', 'poleiro', 'base'];
 
 export interface Clareira {
+  naipe: NaipeClareira;
+  vagas: number; // inclui a da ruína
   guerreiros: Partial<Record<Faccao, number>>;
   predios: Predio[];
   fortaleza: boolean;
@@ -40,7 +43,7 @@ export type Coluna = 'recrutar' | 'mover' | 'batalhar' | 'construir';
 export const COLUNAS: Coluna[] = ['recrutar', 'mover', 'batalhar', 'construir'];
 export type Lider = 'comandante' | 'despota' | 'construtor' | 'carismatico';
 
-export interface ItemMochila { tipo: Item; virado: boolean; danificado: boolean }
+export interface ItemMochila { tipo: Item; virado: boolean; danificado: boolean; coagido?: boolean } // coagido: a carta do Carcereiro fazendo de item
 export type Local = { clareira: number } | { floresta: number };
 
 export interface Batalha {
@@ -62,6 +65,7 @@ export interface Batalha {
 }
 
 export type Decisao = { quem: string } & (
+  | { tipo: 'prepMarco'; marco: Marco }
   | { tipo: 'prepMarquesa' }
   | { tipo: 'prepAguias' }
   | { tipo: 'prepCorvos' }
@@ -101,6 +105,11 @@ export interface Turno {
   improvisou: boolean; // Aventureiro
   tramas: number; // Corvos: tramas postas no turno
   exerceu: boolean; // Corvos: trocou a compra por uma ação
+  balsa: boolean; // já usou a balsa neste turno
+  desobstruiu: boolean;
+  trapaceou: boolean; // Trapaceiro
+  negociou: boolean; // Mercado Negro
+  coagiu: boolean; // Carcereiro
   renovou: boolean;
   ajudas: Partial<Record<Faccao, number>>;
   encerrando: boolean;
@@ -109,11 +118,16 @@ export interface Turno {
 export const turnoNovo = (): Turno => ({
   agiu: false, acoes: 3, marcha: 0, recrutou: false, usadas: [], efeitos: [], lutou: false, decretadas: 0,
   decretoPassaro: false, coluna: -1, pendentes: [], espalhou: false, operacoes: 0, deslizou: false, renovou: false,
-  improvisou: false, tramas: 0, exerceu: false,
+  improvisou: false, tramas: 0, exerceu: false, balsa: false, desobstruiu: false, trapaceou: false, coagiu: false, negociou: false,
   ajudas: {}, encerrando: false,
 });
 
 export interface Estado {
+  mapa: MapaId;
+  abertos: [number, number][]; // montanha: caminhos fechados já liberados
+  marcos: Partial<Record<Marco, number>>; // clareira de cada marco no mapa
+  mercado: number[]; // cartas viradas do Mercado Negro
+  forja: Item[]; // itens guardados na Forja Lendária
   ordem: string[];
   jogadores: Record<string, Jogador>;
   clareiras: Record<number, Clareira>;
@@ -153,7 +167,36 @@ export interface J { G: Estado; rnd: Rnd }
 export const CARTA: Carta[] = [];
 for (const c of CARTAS) for (const n of c.imagens) CARTA[n] = c;
 
-export const naipeDe = (c: number): NaipeClareira => CLAREIRAS[c].naipe;
+export const mapaDe = (G: Estado) => MAPAS[G.mapa];
+export const naipeDe = (G: Estado, i: number): NaipeClareira => G.clareiras[i].naipe;
+/** Clareiras ligadas por caminho (os fechados da montanha só contam depois de liberados). */
+export const vizinhas = (G: Estado, i: number) =>
+  [...mapaDe(G).caminhos, ...G.abertos].flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : []));
+export const fechados = (G: Estado) => mapaDe(G).fechados.filter(([a, b]) => !G.abertos.some(([x, y]) => x === a && y === b));
+/** Balsa: no lago, qualquer outra costeira; nos rios, a clareira de rio ao lado. Só no próprio turno. */
+export function pelaBalsa(G: Estado, f: Faccao, de: number) {
+  if (G.marcos.balsa !== de || G.turno.balsa || pidDe(G, f) !== G.vez) return [];
+  const { costeiras, rios } = mapaDe(G);
+  return costeiras.length ? costeiras.filter((i) => i !== de) : rios.flatMap(([a, b]) => (a === de ? [b] : b === de ? [a] : []));
+}
+/** Onde um movimento pode chegar: por caminho ou de balsa. */
+export const alcancaveis = (G: Estado, f: Faccao, i: number) => [...vizinhas(G, i), ...pelaBalsa(G, f, i)];
+/** A balsa acompanha quem a usou, e o dono das peças compra uma carta. */
+export function usarBalsa(j: J, f: Faccao, para: number) {
+  j.G.marcos.balsa = para;
+  j.G.turno.balsa = true;
+  comprar(j, pidDe(j.G, f)!, 1);
+}
+const arestas = (f: number[]) => f.map((a, i) => [a, f[(i + 1) % f.length]].sort((x, y) => x - y).join('-'));
+/** Florestas separadas por um só caminho (ou rio). No lago, as da margem também se ligam pela clareira costeira. */
+export function florestasVizinhas(G: Estado, i: number) {
+  const { florestas, costeiras, rios } = mapaDe(G);
+  const margem = (k: number) => costeiras.length > 0 && arestas(florestas[k]).some((e) => rios.some((r) => [...r].sort((x, y) => x - y).join('-') === e));
+  return florestas.flatMap((f, k) => (k !== i && (
+    arestas(f).some((e) => arestas(florestas[i]).includes(e)) ||
+    (margem(i) && margem(k) && f.some((c) => costeiras.includes(c) && florestas[i].includes(c)))
+  ) ? [k] : []));
+}
 /** Pássaro é curinga; o contrário não vale. */
 export const serve = (carta: number, naipe: Naipe) => carta < 0 || CARTA[carta].naipe === naipe || CARTA[carta].naipe === 'passaro';
 
@@ -191,7 +234,7 @@ export function governa(G: Estado, i: number): Faccao | null {
 }
 
 export const vagaLivre = (G: Estado, i: number) =>
-  G.queimada !== i && CLAREIRAS[i].vagas - G.clareiras[i].predios.length - (G.clareiras[i].ruina ? 1 : 0) > 0;
+  G.queimada !== i && G.clareiras[i].vagas - G.clareiras[i].predios.length - (G.clareiras[i].ruina ? 1 : 0) > 0;
 /** Só a Marquesa coloca peças na clareira da fortaleza. */
 export const podeColocar = (G: Estado, i: number, f: Faccao) =>
   G.queimada !== i && !enlacada(G, i, f) && (f === 'marquesa' || !G.clareiras[i].fortaleza);
@@ -260,7 +303,7 @@ export function ganharApoiador(G: Estado, carta: number) {
   else G.apoiadores.push(carta);
 }
 
-const temParaIndignacao = (G: Estado, pid: string, i: number) => G.jogadores[pid].mao.some((c) => serve(c, naipeDe(i)));
+const temParaIndignacao = (G: Estado, pid: string, i: number) => G.jogadores[pid].mao.some((c) => serve(c, naipeDe(G, i)));
 
 /** Sem carta: mostra a mão e a Aliança compra um apoiador. */
 function semCarta(j: J, pid: string) {
@@ -294,14 +337,14 @@ function hostilizar(G: Estado, alvo: Faccao) {
   return true;
 }
 
-export interface Remocao { por: Faccao; batalha?: boolean; exposicao?: boolean }
+export interface Remocao { por: Faccao; batalha?: boolean; exposicao?: boolean; semHostilidade?: boolean }
 
-export function removerGuerreiros(j: J, i: number, f: Faccao, n: number, { por, batalha }: Remocao) {
+export function removerGuerreiros(j: J, i: number, f: Faccao, n: number, { por, batalha, semHostilidade }: Remocao) {
   const { G } = j;
   const k = Math.min(n, G.clareiras[i].guerreiros[f] ?? 0);
   if (!k) return 0;
   G.clareiras[i].guerreiros[f]! -= k;
-  if (por === 'malandro') {
+  if (por === 'malandro' && !semHostilidade) {
     const virouHostil = hostilizar(G, f);
     // Infâmia: não conta o guerreiro que criou a hostilidade.
     if (batalha && G.vez === pidDe(G, 'malandro')) pontuar(G, G.vez, virouHostil ? k - 1 : k);
@@ -309,7 +352,7 @@ export function removerGuerreiros(j: J, i: number, f: Faccao, n: number, { por, 
   if (f === 'marquesa') {
     const pid = pidDe(G, 'marquesa')!;
     const temFortaleza = IDS.some((x) => G.clareiras[x].fortaleza);
-    if (temFortaleza && IDS.some((x) => G.clareiras[x].fortaleza && podeColocar(G, x, 'marquesa')) && G.jogadores[pid].mao.some((c) => serve(c, naipeDe(i)))) {
+    if (temFortaleza && IDS.some((x) => G.clareiras[x].fortaleza && podeColocar(G, x, 'marquesa')) && G.jogadores[pid].mao.some((c) => serve(c, naipeDe(G, i)))) {
       G.pendente.push({ tipo: 'hospital', quem: pid, clareira: i, n: k });
     }
   }
@@ -338,6 +381,8 @@ export function removerPeca(j: J, i: number, p: Peca, { por, batalha, exposicao 
   } else {
     const k = c.predios.indexOf(p);
     if (k < 0) return;
+    // Copa Anciã: com a clareira cheia, a construção que sai é a da vaga extra.
+    if (G.marcos.copa === i && DONO[p] !== por && c.predios.length + +c.ruina >= c.vagas) pontuar(G, pidDe(G, por)!, 1);
     c.predios.splice(k, 1);
   }
   const dono = DONO[p];
@@ -352,7 +397,7 @@ export function removerPeca(j: J, i: number, p: Peca, { por, batalha, exposicao 
 }
 
 function perderBase(G: Estado, i: number) {
-  const naipe = naipeDe(i);
+  const naipe = naipeDe(G, i);
   const ficam: number[] = [];
   for (const c of G.apoiadores) {
     if (serve(c, naipe)) descartar(G, c);
@@ -384,13 +429,14 @@ export const ehPredio = (p: Peca) => PREDIOS.includes(p);
 
 export function podeMover(G: Estado, f: Faccao, de: number, para: number, n: number) {
   return (
-    Number.isInteger(n) && n > 0 && G.queimada !== para && !!CLAREIRAS[de] && !enlacada(G, de, f) && !!CLAREIRAS[para] && vizinhas(de).includes(para) &&
+    Number.isInteger(n) && n > 0 && G.queimada !== para && !!G.clareiras[de] && !enlacada(G, de, f) && !!G.clareiras[para] && alcancaveis(G, f, de).includes(para) &&
     (G.clareiras[de].guerreiros[f] ?? 0) >= n && (f === 'corvos' || governa(G, de) === f || governa(G, para) === f)
   );
 }
 export function moverGuerreiros(j: J, f: Faccao, de: number, para: number, n: number) {
   const { G } = j;
   if (!podeMover(G, f, de, para, n)) return false;
+  if (!vizinhas(G, de).includes(para)) usarBalsa(j, f, para);
   G.clareiras[de].guerreiros[f]! -= n;
   G.clareiras[para].guerreiros[f] = (G.clareiras[para].guerreiros[f] ?? 0) + n;
   registrar(G, `${f} moveu ${n} de ${de} para ${para}`);

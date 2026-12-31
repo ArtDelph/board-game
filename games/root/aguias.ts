@@ -1,10 +1,6 @@
 // Dinastias das Águias (Lei 7).
-import { CANTOS, CLAREIRAS, IDS, OPOSTO, PV_POLEIRO, vizinhas } from './tabuleiro';
-import {
-  CARTA, COLUNAS, colocarGuerreiros, contar, descartar, governa, moverGuerreiros, naipeDe, pidDe, podeColocar,
-  podeMover, pontuar, registrar, reserva, serve, temPecas, tirarDaMao, vagaLivre, type Coluna, type J, type Estado,
-  type Lider,
-} from './estado';
+import { IDS, PV_POLEIRO } from './tabuleiro';
+import { CARTA, COLUNAS, colocarGuerreiros, contar, descartar, governa, moverGuerreiros, naipeDe, pidDe, podeColocar, podeMover, pontuar, registrar, reserva, serve, temPecas, tirarDaMao, vagaLivre, type Coluna, type J, type Estado, type Lider, mapaDe, alcancaveis, vizinhas } from './estado';
 import { iniciarBatalha } from './combate';
 
 export const VIZIRES: Record<Lider, [Coluna, Coluna]> = {
@@ -24,8 +20,8 @@ export function escolherLider(G: Estado, lider: Lider) {
 
 export function preparar(G: Estado, lider: Lider, canto?: number) {
   const keep = IDS.find((i) => G.clareiras[i].fortaleza);
-  const i = keep ? OPOSTO[keep] : canto;
-  if (!i || !CANTOS.includes(i) || !escolherLider(G, lider)) return false;
+  const i = keep ? mapaDe(G).oposto[keep] : canto;
+  if (!i || !mapaDe(G).cantos.includes(i) || !escolherLider(G, lider)) return false;
   G.clareiras[i].predios.push('poleiro');
   G.clareiras[i].guerreiros.aguias = 6;
   return true;
@@ -63,11 +59,11 @@ const recrutaQuantos = (G: Estado) => (G.lider === 'carismatico' ? 2 : 1);
 
 /** Existe alguma forma de cumprir esta carta nesta coluna? */
 export function daPraCumprir(G: Estado, carta: number, coluna: Coluna): boolean {
-  const casa = IDS.filter((i) => serve(carta, naipeDe(i)));
+  const casa = IDS.filter((i) => serve(carta, naipeDe(G, i)));
   if (coluna === 'recrutar') {
     return reserva(G, 'aguias') >= recrutaQuantos(G) && casa.some((i) => G.clareiras[i].predios.includes('poleiro') && podeColocar(G, i, 'aguias'));
   }
-  if (coluna === 'mover') return casa.some((i) => vizinhas(i).some((v) => podeMover(G, 'aguias', i, v, 1)));
+  if (coluna === 'mover') return casa.some((i) => alcancaveis(G, 'aguias', i).some((v) => podeMover(G, 'aguias', i, v, 1)));
   if (coluna === 'batalhar') {
     return casa.some((i) => (G.clareiras[i].guerreiros.aguias ?? 0) > 0 &&
       G.ordem.some((p) => G.jogadores[p].faccao !== 'aguias' && temPecas(G, i, G.jogadores[p].faccao)));
@@ -98,7 +94,7 @@ export function cumprir(
   const k = t.pendentes.indexOf(carta);
   const coluna = COLUNAS[t.coluna];
   const i = args?.clareira;
-  if (k < 0 || !CLAREIRAS[i] || !serve(carta, naipeDe(i))) return false;
+  if (k < 0 || !G.clareiras[i] || !serve(carta, naipeDe(G, i))) return false;
   if (coluna === 'recrutar') {
     if (!G.clareiras[i].predios.includes('poleiro') || !podeColocar(G, i, 'aguias') || reserva(G, 'aguias') < recrutaQuantos(G)) return false;
     colocarGuerreiros(G, i, 'aguias', recrutaQuantos(G));

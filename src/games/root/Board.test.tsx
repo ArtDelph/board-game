@@ -2,10 +2,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { RootBoard } from './Board';
-import { MATAS, POS, RAIO, RAIO_MATA } from './Mapa';
+import { MARCOS, ondeMarco, porMarco, type Marco } from '../../../games/root/marcos';
+import { RAIO, RAIO_MATA } from './Mapa';
 import { visao, jogada, montar, type Acao } from '../../../games/root/game';
 import { rndDe, semente } from '../../../games/root/apoio';
-import { FLORESTAS, PERSONAGENS, type Faccao } from '../../../games/root/tabuleiro';
+import { MAPAS, PERSONAGENS, type Faccao } from '../../../games/root/tabuleiro';
 import type { Estado } from '../../../games/root/estado';
 
 const FACCOES: Faccao[] = ['marquesa', 'aguias', 'alianca', 'malandro'];
@@ -15,7 +16,13 @@ const desenha = (G: Estado, eu: string) => renderToStaticMarkup(
 );
 
 describe('tela do Root', () => {
-  it('marcadores de floresta não encostam nas clareiras nem entre si, e ficam dentro da mata certa', () => {
+  it.each(Object.entries(MAPAS))('mapa %s: clareiras dentro do desenho e sem se tocar; marcadores de floresta na mata certa', (_, m) => {
+    const { pos: POS, matas: MATAS, florestas: FLORESTAS } = m;
+    const lugares = Object.values(POS);
+    lugares.forEach(([x, y], i) => {
+      expect(x >= RAIO && x <= 1216 - RAIO && y >= RAIO && y <= 1114 - RAIO - 10, `clareira ${i + 1}`).toBe(true);
+      for (const o of lugares.slice(i + 1)) expect(Math.hypot(x - o[0], y - o[1])).toBeGreaterThanOrEqual(2 * RAIO);
+    });
     const dentro = ([x, y]: [number, number], f: number[]) => f.reduce((c, a, k) => {
       const [ax, ay] = POS[a];
       const [bx, by] = POS[f[(k + 1) % f.length]];
@@ -100,4 +107,26 @@ describe('tela do Root', () => {
       }
     }
   });
+
+  it.each(['inverno', 'lago', 'montanha', 'outono'] as const)('mapa %s com marcos: posição dos marcos, mercado e painel', (mapa) => {
+    const G = montar(['0', '1', '2', '3'], rndDe(semente(11)), { faccoes: FACCOES, mapa, marcos: 'dois' });
+    const j = { G, rnd: rndDe(semente(12)) };
+    while (G.pendente[0]?.tipo === 'prepMarco') {
+      const d = G.pendente[0];
+      expect(desenha(G, d.quem)).toContain('Ponha o marco');
+      expect(jogada(j, d.quem, { responder: { clareira: ondeMarco(G, d.marco)[0] } })).toBe(true);
+    }
+    G.pendente = [];
+    porMarco(j, 'mercado', ondeMarco(G, 'mercado')[0] ?? -1);
+    G.vez = '0';
+    G.fase = 'dia';
+    const i = G.marcos.mercado;
+    if (i !== undefined) G.clareiras[i].guerreiros.marquesa = 1;
+    const html = desenha(G, '0');
+    expect(html).toContain('rt-mapa');
+    for (const m of Object.keys(G.marcos) as Marco[]) expect(html).toContain(MARCOS[m].efeito);
+    if (i !== undefined) expect(html).toContain('Mercado Negro');
+    if (mapa === 'montanha') expect(html).toContain('Liberar caminho');
+  });
 });
+

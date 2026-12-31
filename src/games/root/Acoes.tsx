@@ -1,18 +1,18 @@
 // Ações de quem está na vez. Cada ação lista os campos que pede; o mapa e a mão preenchem parte deles.
 import { useEffect, useState } from 'react';
 import type { Acao, Args } from '../../../games/root/game';
-import { CARTA, COLUNAS, naipeDe, serve, contar, reserva, temPecas, TIPOS_DE_TRAMA, type Estado, type Local } from '../../../games/root/estado';
-import { FLORESTAS, IDS, vizinhas, type Faccao } from '../../../games/root/tabuleiro';
+import { CARTA, COLUNAS, naipeDe, serve, contar, reserva, temPecas, TIPOS_DE_TRAMA, type Estado, type Local, mapaDe, alcancaveis, fechados } from '../../../games/root/estado';
+import { IDS, type Faccao } from '../../../games/root/tabuleiro';
 import { opcoesDeNovoPoleiro } from '../../../games/root/aguias';
 import { custoDeSimpatia } from '../../../games/root/alianca';
 import { serrarias as serrariasAtivas, recrutadores as recrutadoresAtivos } from '../../../games/root/marquesa';
-import { quantosRenova } from '../../../games/root/malandro';
+import { quantosRenova, TIPOS_DE_ITEM } from '../../../games/root/malandro';
 import { FACCAO, Icone, NAIPE, nomeCarta, nomeDaPeca, nomeMissao } from './arte';
 import { Copias, Sel, Varios, type Opcao } from './Campos';
 import { vale } from './regras';
 
 type Campo = 'clareira' | 'de' | 'para' | 'n' | 'alvo' | 'atacante' | 'aliado' | 'coluna' | 'tipo' | 'mao' | 'pendente' | 'apoiadores2' | 'apoiadores'
-  | 'trama' | 'naipe' | 'onde' | 'local' | 'item' | 'tomar' | 'itens' | 'renovar' | 'premio' | 'peca' | 'missao' | 'dominio' | 'descarte' | 'coringa' | 'madeira' | 'recrutas';
+  | 'trama' | 'naipe' | 'onde' | 'local' | 'item' | 'tomar' | 'itens' | 'renovar' | 'premio' | 'peca' | 'missao' | 'dominio' | 'descarte' | 'coringa' | 'virada' | 'coagido' | 'trapaca' | 'madeira' | 'recrutas';
 
 interface Def { id: string; acao: Acao; rotulo: string; desc: string; campos: Campo[]; fixo?: Args }
 const D = (acao: Acao, rotulo: string, desc: string, campos: Campo[] = [], fixo?: Args, id: string = acao): Def => ({ id, acao, rotulo, desc, campos, fixo });
@@ -21,7 +21,7 @@ const ICONE: Partial<Record<Acao, string>> = {
   mover: 'bota', marchar: 'bota', deslizar: 'bota', sapateiro: 'bota', batalhar: 'espada', comando: 'espada', golpe: 'besta',
   fabricar: 'martelo', consertar: 'martelo', construir: 'oficina', sobretrabalho: 'madeira', acaoExtra: 'bule', recrutar: 'recrutador',
   decretar: 'poleiro', cumprir: 'poleiro', revoltar: 'base', espalhar: 'simpatia', organizar: 'simpatia', mobilizar: 'bolsa', treinar: 'base',
-  renovar: 'bule', explorar: 'ruina', ajudar: 'bolsa', missao: 'moedas', especial: 'tocha', ativarDominio: 'fortaleza', pegarDominio: 'fortaleza',
+  renovar: 'bule', mercado: 'moedas', desobstruir: 'martelo', explorar: 'ruina', ajudar: 'bolsa', missao: 'moedas', especial: 'tocha', ativarDominio: 'fortaleza', pegarDominio: 'fortaleza',
   melhoria: 'moedas', virar: 'trama', tramar: 'trama', trapacear: 'trama', expor: 'trama',
 };
 const COLUNA = { recrutar: 'Recrutar', mover: 'Mover', batalhar: 'Batalhar', construir: 'Construir' } as const;
@@ -43,6 +43,12 @@ function lista(G: Estado, pid: string): Def[] {
     if (id === 'sapateiro' && G.fase === 'noite') r.push(D('sapateiro', 'Sapateiro', CARTA[c].efeito, f === 'malandro' ? ['para'] : ['de', 'para', 'n']));
   }
   const mover: Campo[] = ['de', 'para', 'n'];
+  if (G.marcos.mercado !== undefined && !G.turno.negociou && temPecas(G, G.marcos.mercado, f)) {
+    r.push(D('mercado', 'Mercado Negro', 'Troque uma carta da mão por uma das viradas (sem ver antes).', ['mao', 'virada']));
+  }
+  if (G.fase === 'dia' && !G.turno.desobstruiu && fechados(G).length) {
+    r.push(D('desobstruir', 'Liberar caminho', 'Gaste uma carta para abrir um caminho fechado com peça sua numa ponta: 1 PV (uma vez por turno).', ['de', 'para', 'mao']));
+  }
   // Exposição: qualquer inimigo dos Corvos, no seu turno, se houver trama fechada onde tem peças.
   if (f !== 'corvos' && IDS.some((i) => G.clareiras[i].trama && !G.clareiras[i].trama!.aberta && temPecas(G, i, f))) {
     r.push(D('expor', 'Expor trama', 'Mostre uma carta do naipe e adivinhe a trama. Errando, a carta vai para os Corvos.', ['clareira', 'mao', 'trama']));
@@ -78,7 +84,7 @@ function lista(G: Estado, pid: string): Def[] {
         D('batalhar', 'Batalhar', 'Gasta 1 espada.', ['alvo', 'aliado']),
         D('explorar', 'Explorar ruína', 'Gasta 1 tocha e pega o item.'),
         D('ajudar', 'Ajudar', 'Vire 1 item e dê uma carta do naipe da clareira.', ['alvo', 'item', 'mao', 'tomar']),
-        D('missao', 'Cumprir missão', 'Gaste os dois itens na clareira do naipe.', ['missao', 'premio', ...(G.personagem === 'aventureiro' ? ['coringa'] as Campo[] : [])]),
+        D('missao', 'Cumprir missão', 'Gaste os dois itens na clareira do naipe.', ['missao', 'premio', ...(G.personagem === 'aventureiro' ? ['coringa'] as Campo[] : []), ...(G.personagem === 'trapaceiro' && !G.turno.trapaceou ? ['trapaca'] as Campo[] : [])]),
         D('golpe', 'Golpe', 'Gasta a besta: remove 1 guerreiro (ou construção/ficha se não houver).', ['alvo', 'peca']),
         D('consertar', 'Consertar', 'Gasta 1 martelo.', ['item']));
       const especiais: Partial<Record<string, [string, string, Campo[]]>> = {
@@ -88,6 +94,8 @@ function lista(G: Estado, pid: string): Def[] {
         patife: ['Terra Arrasada', 'Deixe 1 tocha: remove as peças inimigas e fecha a clareira.', []],
         vagante: ['Instigar', '1 tocha: force uma batalha na sua clareira.', ['atacante', 'alvo']],
         gaviao: ['Planar', '1 tocha: vá para qualquer clareira.', ['local']],
+        gladiador: ['Duelo', 'Gaste e danifique um item: remova 1 guerreiro daqui e compre 1 carta.', ['item', 'alvo']],
+        carcereiro: ['Coagir', 'Gaste uma carta do naipe da clareira no lugar de um item (perde 1 PV depois da ação).', ['mao', 'coagido']],
       };
       const e = especiais[G.personagem!];
       if (e) r.push(D('especial', e[0], e[1], e[2]));
@@ -123,7 +131,7 @@ export function Acoes({ G, pid, nome, mapa, setMapa, aoAbrir, agir }: Props) {
 
   const clareira = mapa.clareira;
   const origem = f === 'malandro' && G.local && 'clareira' in G.local ? G.local.clareira : clareira;
-  const clareiras: Opcao[] = IDS.map((i) => [i, `${i} (${NAIPE[naipeDe(i)].nome})`]);
+  const clareiras: Opcao[] = IDS.map((i) => [i, `${i} (${NAIPE[naipeDe(G, i)].nome})`]);
   const outros: Opcao[] = G.ordem.filter((x) => x !== pid || tem('atacante')).map((x) => [x, `${nome(x)} · ${FACCAO[G.jogadores[x].faccao].nome}`]);
   const itensMochila = G.mochila.map((i) => `${nomeDaPeca(i.tipo)}${i.virado ? ' (virado)' : ''}${i.danificado ? ' (quebrado)' : ''}`);
   const nRenova = quantosRenova(G);
@@ -145,13 +153,13 @@ export function Acoes({ G, pid, nome, mapa, setMapa, aoAbrir, agir }: Props) {
     carta: def.fixo?.carta ?? (tem('pendente') ? numero(v.pendente) : tem('descarte') ? numero(v.descarte) : mapa.carta),
     clareira, // no Decreto, a origem do movimento também vem daqui
     de: clareira, para: f === 'malandro' || tem('de') ? mapa.para ?? (tem('de') ? undefined : clareira) : undefined,
-    n: aliado ? numero(v.n) ?? 1 : numero(v.n) ?? (tem('n') ? 1 : undefined),
+    n: tem('virada') ? numero(v.virada) ?? 0 : aliado ? numero(v.n) ?? 1 : numero(v.n) ?? (tem('n') ? 1 : undefined),
     alvo: v.alvo, atacante: v.atacante, aliado,
     coluna: v.coluna as Args['coluna'], tipo: v.tipo as Args['tipo'],
     cartas: tem('apoiadores') || tem('apoiadores2') ? varios.map((k) => G.apoiadores[k]) : undefined,
     local: tem('local') ? destino ?? (mapa.floresta !== undefined ? { floresta: mapa.floresta } : clareira ? { clareira } : undefined) : undefined,
-    item: numero(v.item), tomar: v.tomar as Args['tomar'], coringa: numero(v.coringa),
-    itens: tem('renovar') || tem('itens') ? varios : undefined,
+    item: numero(v.item), tomar: (tem('coagido') ? v.coagido : v.tomar) as Args['tomar'], coringa: numero(v.coringa),
+    itens: tem('renovar') || tem('itens') || (tem('trapaca') && varios.length) ? varios : undefined,
     premio: v.premio as Args['premio'], peca: v.peca, missao: numero(v.missao), dominio: numero(v.dominio),
     clareiras: (tem('recrutas') && recrutas.length > reserva(G, f)) ? varios.map((k) => recrutas[k]) : tem('onde') && varios.length ? varios : undefined,
     trama: v.trama as Args['trama'], naipe: v.naipe as Args['naipe'],
@@ -173,8 +181,8 @@ export function Acoes({ G, pid, nome, mapa, setMapa, aoAbrir, agir }: Props) {
           {tem('pendente') && <Sel rotulo="Carta do Decreto" valor={v.pendente} onChange={set('pendente')} opcoes={t.pendentes.map((c, k) => [c, `${nomeCarta(c)}${k ? ` #${k + 1}` : ''}`])} />}
           {tem('de') && <Sel rotulo="De" valor={clareira} opcoes={clareiras} onChange={(x) => setMapa({ ...mapa, clareira: numero(x), para: undefined })} />}
           {tem('clareira') && <Sel rotulo="Clareira" valor={clareira} opcoes={clareiras} onChange={(x) => setMapa({ ...mapa, clareira: numero(x) })} />}
-          {tem('para') && <Sel rotulo="Para" valor={f === 'malandro' ? mapa.para ?? clareira : mapa.para} opcoes={clareiras.filter(([i]) => def.acao === 'trapacear' || !origem || vizinhas(origem).includes(Number(i)))} onChange={(x) => setMapa({ ...mapa, para: numero(x) })} />}
-          {tem('local') && <Sel rotulo="Destino" valor={v.destino} onChange={set('destino')} opcoes={[...clareiras.map(([i, n]) => [`c${i}`, `Clareira ${n}`] as Opcao), ...FLORESTAS.map((x, i) => [`f${i}`, `Floresta ${i + 1} (${x.join(', ')})`] as Opcao)]} />}
+          {tem('para') && <Sel rotulo="Para" valor={f === 'malandro' ? mapa.para ?? clareira : mapa.para} opcoes={clareiras.filter(([i]) => def.acao === 'trapacear' || !origem || (def.acao === 'desobstruir' ? fechados(G).some((c) => c.includes(origem) && c.includes(Number(i))) : alcancaveis(G, f, origem).includes(Number(i))))} onChange={(x) => setMapa({ ...mapa, para: numero(x) })} />}
+          {tem('local') && <Sel rotulo="Destino" valor={v.destino} onChange={set('destino')} opcoes={[...clareiras.map(([i, n]) => [`c${i}`, `Clareira ${n}`] as Opcao), ...mapaDe(G).florestas.map((x, i) => [`f${i}`, `Floresta ${i + 1} (${x.join(', ')})`] as Opcao)]} />}
           {tem('n') && <Sel rotulo="Guerreiros" valor={v.n ?? 1} onChange={set('n')} opcoes={Array.from({ length: Math.max(1, (clareira && G.clareiras[clareira].guerreiros[f]) || 1) }, (_, i) => [i + 1, String(i + 1)])} />}
           {tem('atacante') && <Sel rotulo="Quem ataca" valor={v.atacante} onChange={set('atacante')} opcoes={outros} />}
           {tem('alvo') && <Sel rotulo={tem('atacante') ? 'Quem defende' : 'Jogador'} valor={v.alvo} onChange={set('alvo')}
@@ -184,21 +192,24 @@ export function Acoes({ G, pid, nome, mapa, setMapa, aoAbrir, agir }: Props) {
           {tem('coluna') && <Sel rotulo="Coluna" valor={v.coluna} onChange={set('coluna')} opcoes={COLUNAS.map((c) => [c, COLUNA[c]])} />}
           {tem('tipo') && <Sel rotulo="Construção" valor={v.tipo} onChange={set('tipo')} opcoes={['serraria', 'oficina', 'recrutador'].map((x) => [x, nomeDaPeca(x)])} />}
           {(tem('apoiadores') || tem('apoiadores2')) && <Copias rotulo="Apoiadores" itens={G.apoiadores} max={tem('apoiadores2') ? 2 : clareira ? custoDeSimpatia(G, clareira) : 4} valor={varios} onChange={setVarios}
-            mostrar={(c) => <span style={{ opacity: clareira && !serve(c, naipeDe(clareira)) ? 0.45 : 1 }}>{nomeCarta(c)}</span>} />}
+            mostrar={(c) => <span style={{ opacity: clareira && !serve(c, naipeDe(G, clareira)) ? 0.45 : 1 }}>{nomeCarta(c)}</span>} />}
           {tem('recrutas') && recrutas.length > reserva(G, f) && <Copias rotulo="Onde recrutar" itens={recrutas} max={reserva(G, f)} valor={varios} onChange={setVarios} mostrar={(i) => `Clareira ${i}`} />}
           {tem('trama') && <Sel rotulo="Trama" valor={v.trama} onChange={set('trama')} opcoes={TIPOS_DE_TRAMA.map((x) => [x, nomeDaPeca(x)])} />}
           {tem('naipe') && mapa.carta && CARTA[mapa.carta]?.naipe === 'passaro' && <Sel rotulo="Naipe" valor={v.naipe} onChange={set('naipe')} opcoes={['raposa', 'coelho', 'rato'].map((x) => [x, x])} />}
-          {tem('onde') && reserva(G, f) < 4 && <Varios rotulo="Onde (se faltarem corvos)" max={reserva(G, f)} valor={varios} onChange={setVarios} opcoes={IDS.map((i) => [i, `${i} (${NAIPE[naipeDe(i)].nome})`])} />}
+          {tem('onde') && reserva(G, f) < 4 && <Varios rotulo="Onde (se faltarem corvos)" max={reserva(G, f)} valor={varios} onChange={setVarios} opcoes={IDS.map((i) => [i, `${i} (${NAIPE[naipeDe(G, i)].nome})`])} />}
           {tem('item') && <Sel rotulo="Item" valor={v.item} onChange={set('item')} opcoes={itensMochila.map((n, i) => [i, n])} />}
           {tem('coringa') && <Sel rotulo="Improviso (opcional)" valor={v.coringa} onChange={set('coringa')} opcoes={itensMochila.map((n, i) => [i, n])} />}
           {tem('tomar') && v.alvo && G.jogadores[v.alvo].itens.length > 0 && <Sel rotulo="Pegar item dele(a)" valor={v.tomar} onChange={set('tomar')} opcoes={[...new Set(G.jogadores[v.alvo].itens)].map((x) => [x, nomeDaPeca(x)])} />}
           {tem('renovar') && <Varios rotulo="Itens virados" max={nRenova} valor={varios} onChange={setVarios} opcoes={G.mochila.flatMap((i, k) => (i.virado ? [[k, itensMochila[k]] as [number, string]] : []))} />}
+          {tem('virada') && <Sel rotulo="Carta virada" valor={v.virada ?? 0} onChange={set('virada')} opcoes={G.mercado.map((_, k) => [k, `Virada ${k + 1}`])} />}
+          {tem('coagido') && <Sel rotulo="Fazer de qual item" valor={v.coagido} onChange={set('coagido')} opcoes={TIPOS_DE_ITEM.map((x) => [x, nomeDaPeca(x)])} />}
+          {tem('trapaca') && <Varios rotulo="Trapaça (opcional): 2 itens quaisquer" max={2} valor={varios} onChange={setVarios} opcoes={G.mochila.flatMap((i, k) => (!i.virado && !i.danificado ? [[k, itensMochila[k]] as [number, string]] : []))} />}
           {tem('itens') && <Varios rotulo="Consertar" max={3} valor={varios} onChange={setVarios} opcoes={G.mochila.flatMap((i, k) => (i.danificado ? [[k, itensMochila[k]] as [number, string]] : []))} />}
           {tem('missao') && <Sel rotulo="Missão" valor={v.missao} onChange={set('missao')} opcoes={G.missoes.map((m) => [m, nomeMissao(m)])} />}
           {tem('premio') && <Sel rotulo="Prêmio" valor={v.premio} onChange={set('premio')} opcoes={[['pontos', 'Pontos'], ['cartas', '2 cartas']]} />}
           {tem('peca') && <Sel rotulo="Peça (se não houver guerreiro)" valor={v.peca} onChange={set('peca')} opcoes={['serraria', 'oficina', 'recrutador', 'poleiro', 'base', 'fortaleza', 'madeira', 'simpatia', 'trama'].map((x) => [x, nomeDaPeca(x)])} />}
           {tem('dominio') && <Sel rotulo="Domínio" valor={v.dominio} onChange={set('dominio')} opcoes={G.disponiveis.map((c) => [c, nomeCarta(c)])} />}
-          {tem('descarte') && <Sel rotulo="Carta do descarte" valor={v.descarte} onChange={set('descarte')} opcoes={G.descarte.filter((c) => CARTA[c].tipo !== 'dominio' && (!origem || serve(c, naipeDe(origem)))).map((c) => [c, nomeCarta(c)])} />}
+          {tem('descarte') && <Sel rotulo="Carta do descarte" valor={v.descarte} onChange={set('descarte')} opcoes={G.descarte.filter((c) => CARTA[c].tipo !== 'dominio' && (!origem || serve(c, naipeDe(G, origem)))).map((c) => [c, nomeCarta(c)])} />}
           <button type="button" className="rt-ok" disabled={!ok} onClick={confirmar}>Confirmar {def.rotulo.toLowerCase()}</button>
         </div>
       )}

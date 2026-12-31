@@ -1,8 +1,9 @@
 import { Client } from 'boardgame.io/client';
 import { describe, expect, it } from 'vitest';
 import { conferirFaccoes, destinosDaIncursao, jogada, montar, RootGame, visao, type Acao, type Args, type Resposta } from './game';
-import { CARTA, contar, governa, reserva, type Estado, type J, type Rnd } from './estado';
-import { CAMINHOS, CANTOS, CLAREIRAS, FLORESTAS, IDS, PERSONAGENS, vizinhas, type Faccao } from './tabuleiro';
+import { ondeMarco } from './marcos';
+import { CARTA, contar, fechados, governa, mapaDe, reserva, vizinhas, type Estado, type J, type Rnd } from './estado';
+import { CAMINHOS, CANTOS, CLAREIRAS, FLORESTAS, IDS, PERSONAGENS, type Faccao, type MapaId } from './tabuleiro';
 
 const semente = (s: number) => () => {
   s = (s + 0x6d2b79f5) | 0;
@@ -370,7 +371,7 @@ describe('ações menos frequentes', () => {
 const ACOES: Acao[] = [
   'fabricar', 'ativarDominio', 'pegarDominio', 'melhoria', 'comando', 'sapateiro', 'mover', 'batalhar', 'marchar',
   'recrutar', 'construir', 'sobretrabalho', 'acaoExtra', 'decretar', 'cumprir', 'revoltar', 'espalhar', 'mobilizar',
-  'treinar', 'organizar', 'virar', 'tramar', 'trapacear', 'expor', 'renovar', 'deslizar', 'explorar', 'ajudar', 'missao', 'golpe', 'consertar', 'especial',
+  'treinar', 'organizar', 'virar', 'tramar', 'trapacear', 'expor', 'renovar', 'deslizar', 'explorar', 'ajudar', 'missao', 'golpe', 'consertar', 'especial', 'desobstruir', 'mercado',
 ];
 
 function sorteios(G: Estado, r: () => number) {
@@ -385,15 +386,16 @@ function sorteios(G: Estado, r: () => number) {
     const p = G.jogadores[d.quem];
     const carta = r() < 0.3 ? undefined : um(p.mao);
     switch (d.tipo) {
+      case 'prepMarco': return { clareira: um(ondeMarco(G, d.marco)) };
       case 'prepMarquesa': {
-        const canto = um(CANTOS);
-        const perto = [canto, ...vizinhas(canto)];
+        const canto = um(mapaDe(G).cantos);
+        const perto = [canto, ...vizinhas(G, canto)];
         return { canto, serraria: um(perto), oficina: um(perto), recrutador: um(perto) };
       }
-      case 'prepAguias': return { lider: um(['comandante', 'despota', 'construtor', 'carismatico'] as const), canto: um(CANTOS) };
+      case 'prepAguias': return { lider: um(['comandante', 'despota', 'construtor', 'carismatico'] as const), canto: um(mapaDe(G).cantos) };
       case 'novoLider': return { lider: um(['comandante', 'despota', 'construtor', 'carismatico'] as const) };
       case 'prepCorvos': return { clareiras: varios(IDS, 3) };
-      case 'prepMalandro': return { personagem: um(Object.keys(PERSONAGENS)), floresta: ate(6) };
+      case 'prepMalandro': return { personagem: um(Object.keys(PERSONAGENS)), floresta: ate(mapaDe(G).florestas.length - 1) };
       case 'emboscada': case 'contraEmboscada': case 'hospital': return { carta };
       case 'arbitro': return { aceitar: r() < 0.7 };
       case 'incursao': return { clareiras: varios(destinosDaIncursao(G, d.clareira), reserva(G, 'corvos')) };
@@ -424,21 +426,22 @@ function sorteios(G: Estado, r: () => number) {
     const k = Math.min(viradas.length, 3 + 2 * Math.min(3, G.mochila.filter((i) => i.tipo === 'bule' && !i.virado && !i.danificado).length));
     const serrarias = IDS.filter((i) => G.clareiras[i].predios.includes('serraria'));
     const recrutadores = IDS.filter((i) => G.clareiras[i].predios.includes('recrutador'));
+    const virada = ate(2);
     const args: Args = {
       carta: nome === 'cumprir' ? um(G.turno.pendentes) : nome === 'especial' && r() < 0.5 ? um(G.descarte) : nome === 'melhoria' ? um(eu.area) : um(eu.mao),
       cartas: varios(G.apoiadores, 1 + ate(3)),
       clareira: r() < 0.5 ? origem : um(IDS),
       clareiras: nome === 'avancar' && r() < 0.7 ? varios(serrarias, 8 - contar(G, 'madeira'))
         : nome === 'recrutar' && r() < 0.5 ? varios(recrutadores, reserva(G, 'marquesa')) : undefined,
-      de: origem, para: um(vizinhas(origem)), n: 1 + ate(Math.min(3, (G.clareiras[origem].guerreiros[eu.faccao] ?? 1) - 1)),
+      de: origem, para: um(vizinhas(G, origem)), n: nome === 'mercado' ? virada : 1 + ate(Math.min(3, (G.clareiras[origem].guerreiros[eu.faccao] ?? 1) - 1)),
       alvo: nome === 'melhoria' && r() < 0.3 ? undefined : um(outros),
       coluna: um(['recrutar', 'mover', 'batalhar', 'construir'] as const),
       tipo: um(['serraria', 'oficina', 'recrutador'] as const),
       aliado: r() < 0.2 ? um(['marquesa', 'aguias', 'alianca'] as const) : undefined,
       local: r() < 0.7 ? { clareira: um(IDS) } : { floresta: ate(6) },
       item: ate(Math.max(0, G.mochila.length - 1)),
-      tomar: r() < 0.3 ? um(G.jogadores[um(outros)].itens) : undefined,
-      itens: nome === 'renovar' ? varios(viradas, k) : varios(indices().filter((i) => G.mochila[i].danificado), 1 + ate(2)),
+      tomar: nome === 'especial' ? um(['bota', 'tocha', 'espada', 'besta', 'martelo'] as const) : r() < 0.3 ? um(G.jogadores[um(outros)].itens) : undefined,
+      itens: nome === 'renovar' ? varios(viradas, k) : nome === 'missao' && r() < 0.5 ? varios(indices().filter((i) => !G.mochila[i].virado && !G.mochila[i].danificado), 2) : varios(indices().filter((i) => G.mochila[i].danificado), 1 + ate(2)),
       premio: um(['pontos', 'cartas'] as const),
       peca: um(pecas),
       missao: um(G.missoes),
@@ -448,9 +451,14 @@ function sorteios(G: Estado, r: () => number) {
       naipe: um(['raposa', 'coelho', 'rato'] as const),
       coringa: r() < 0.3 ? ate(Math.max(0, G.mochila.length - 1)) : undefined,
     };
+    if (nome === 'desobstruir' && fechados(G).length) [args.de, args.para] = um(fechados(G));
+    if (nome === 'mover' && mapaDe(G).costeiras.length && G.marcos.balsa !== undefined && r() < 0.3) {
+      args.de = G.marcos.balsa;
+      args.para = um(mapaDe(G).costeiras);
+    }
     if (nome === 'mover' && eu.faccao === 'malandro') {
       const l = G.local!;
-      args.para = um('floresta' in l ? FLORESTAS[l.floresta] : vizinhas(l.clareira));
+      args.para = um('floresta' in l ? mapaDe(G).florestas[l.floresta] : [...vizinhas(G, l.clareira), ...(l.clareira === G.marcos.balsa ? mapaDe(G).costeiras : [])]);
     }
     return { acao: nome, args };
   }
@@ -472,7 +480,7 @@ function contarNa(G: Estado, i: number, p: string) {
 
 function invariantes(G: Estado, total: number) {
   const cartas = [
-    ...G.baralho, ...G.descarte, ...G.disponiveis, ...G.apoiadores,
+    ...G.baralho, ...G.descarte, ...G.disponiveis, ...G.apoiadores, ...G.mercado,
     ...Object.values(G.decreto).flat().filter((c) => c > 0),
     ...Object.values(G.jogadores).flatMap((p) => [...p.mao, ...p.area, ...(p.dominio === null ? [] : [p.dominio])]),
   ];
@@ -480,7 +488,7 @@ function invariantes(G: Estado, total: number) {
   expect(new Set(cartas).size, 'carta duplicada').toBe(total);
   for (const i of IDS) {
     const c = G.clareiras[i];
-    expect(c.predios.length + +c.ruina, `vagas ${i}`).toBeLessThanOrEqual(CLAREIRAS[i].vagas);
+    expect(c.predios.length + +c.ruina, `vagas ${i}`).toBeLessThanOrEqual(c.vagas);
     for (const n of Object.values(c.guerreiros)) expect(n).toBeGreaterThanOrEqual(0);
   }
   for (const p of Object.values(G.jogadores)) expect(reserva(G, p.faccao) >= 0 || p.faccao === 'malandro', `reserva ${p.faccao}`).toBe(true);
@@ -504,13 +512,19 @@ const MESAS: Faccao[][] = [
   ['marquesa', 'alianca', 'malandro', 'corvos'],
 ];
 
+// As mesas do outono e uma de cada mapa novo.
+const PARTIDAS: [string, Faccao[], MapaId][] = [
+  ...MESAS.map((m): [string, Faccao[], MapaId] => [m.join('+'), m, 'outono']),
+  ...(['inverno', 'lago', 'montanha'] as const).map((m): [string, Faccao[], MapaId] => [`mapa ${m}`, ['marquesa', 'aguias', 'alianca', 'malandro'], m]),
+];
+
 describe('partidas aleatórias', () => {
-  it.each(MESAS.map((m) => [m.join('+'), m] as const))('%s: sem travar e sem sumir peça', (_, faccoes) => {
+  it.each(PARTIDAS)('%s: sem travar e sem sumir peça', (_, faccoes, mapa) => {
     const usadas = new Set<string>();
     let terminadas = 0;
     for (let s = 1; s <= 30; s++) {
       const r = semente(s * 97);
-      const G = montar(faccoes.map((_, i) => String(i)), rndDe(r), { faccoes });
+      const G = montar(faccoes.map((_, i) => String(i)), rndDe(r), { faccoes, mapa, marcos: s % 2 ? 'dois' : 'nenhum' });
       const j: J = { G, rnd: rndDe(r) };
       const total = faccoes.length > 2 ? 54 : 50;
       const sorte = sorteios(G, r);
@@ -532,6 +546,9 @@ describe('partidas aleatórias', () => {
             `log ${G.log.slice(-6).join(' | ')}`);
         }
         usadas.add(feito);
+        if (G.turno.balsa) usadas.add('usou-balsa');
+        if (G.turno.trapaceou) usadas.add('trapaceou');
+        if (G.turno.coagiu) usadas.add('coagiu');
         try {
           invariantes(G, total);
         } catch (e) {

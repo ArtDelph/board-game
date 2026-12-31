@@ -1,19 +1,15 @@
 // Malandro (Lei 9).
 import { MISSOES, type Item } from './cartas';
-import {
-  AJUDAS, CLAREIRAS, FLORESTAS, PERSONAGENS, PV_RELACAO, florestasVizinhas, vizinhas, type Faccao,
-} from './tabuleiro';
-import {
-  CARTA, comprar, construcoesETokens, enlacada, indignar, limparClareira, naipeDe, pontuar, registrar, removerGuerreiros, removerPeca,
-  serve, temPecas, tirarDaMao, type J, type Estado, type ItemMochila, type Local,
-} from './estado';
+import { AJUDAS, PERSONAGENS, PV_RELACAO, type Faccao } from './tabuleiro';
+import { CARTA, comprar, construcoesETokens, enlacada, indignar, limparClareira, naipeDe, pidDe, pontuar, registrar, removerGuerreiros, removerPeca, serve, temPecas, tirarDaMao, type J, type Estado, type ItemMochila, type Local, mapaDe, florestasVizinhas, vizinhas, alcancaveis, pelaBalsa, usarBalsa } from './estado';
 import { iniciarBatalha } from './combate';
 
+export const TIPOS_DE_ITEM: Item[] = ['bota', 'tocha', 'espada', 'besta', 'martelo', 'bule', 'moedas', 'bolsa'];
 const nova = (tipo: Item): ItemMochila => ({ tipo, virado: false, danificado: false });
 export const clareiraDoMalandro = (G: Estado) => (G.local && 'clareira' in G.local ? G.local.clareira : null);
 
 export function preparar({ G, rnd }: J, personagem: string, floresta: number) {
-  if (!PERSONAGENS[personagem] || !FLORESTAS[floresta]) return false;
+  if (!PERSONAGENS[personagem] || !mapaDe(G).florestas[floresta]) return false;
   G.personagem = personagem;
   G.local = { floresta };
   G.mochila = PERSONAGENS[personagem].map(nova);
@@ -28,7 +24,7 @@ export function preparar({ G, rnd }: J, personagem: string, floresta: number) {
 
 /** Itens virados para cima e inteiros que ficam na trilha (chá, moedas e bolsa; máx. 3). */
 export const naTrilha = (G: Estado, tipo: 'bule' | 'moedas' | 'bolsa') =>
-  Math.min(3, G.mochila.filter((i) => i.tipo === tipo && !i.virado && !i.danificado).length);
+  Math.min(3, G.mochila.filter((i) => i.tipo === tipo && !i.virado && !i.danificado && !i.coagido).length);
 
 const pronto = (G: Estado, tipo?: Item) => G.mochila.find((i) => (!tipo || i.tipo === tipo) && !i.virado && !i.danificado);
 function esgotar(G: Estado, tipo: Item, n = 1) {
@@ -59,11 +55,11 @@ export function destinos(G: Estado, slip: boolean): Local[] {
 function vizinhanca(G: Estado, slip: boolean): Local[] {
   const l = G.local!;
   if ('floresta' in l) {
-    const perto = FLORESTAS[l.floresta].map((clareira) => ({ clareira }));
-    return slip ? [...perto, ...florestasVizinhas(l.floresta).map((floresta) => ({ floresta }))] : perto;
+    const perto = mapaDe(G).florestas[l.floresta].map((clareira) => ({ clareira }));
+    return slip ? [...perto, ...florestasVizinhas(G, l.floresta).map((floresta) => ({ floresta }))] : perto;
   }
-  const perto = vizinhas(l.clareira).map((clareira) => ({ clareira }));
-  const matas = FLORESTAS.flatMap((f, floresta) => (f.includes(l.clareira) ? [{ floresta }] : []));
+  const perto = (slip ? vizinhas(G, l.clareira) : alcancaveis(G, 'malandro', l.clareira)).map((clareira) => ({ clareira }));
+  const matas = mapaDe(G).florestas.flatMap((f, floresta) => (f.includes(l.clareira) ? [{ floresta }] : []));
   return slip ? [...perto, ...matas] : perto;
 }
 const igual = (a: Local, b: Local) => JSON.stringify(a) === JSON.stringify(b);
@@ -88,6 +84,10 @@ export function mover(j: J, para: number, aliado?: { faccao: Faccao; n: number }
   const hostil = temHostil(G, para) || (!!aliado && G.relacoes[aliado.faccao] === 'hostil');
   const botas = (gratis ? 0 : 1) + (hostil ? 1 : 0);
   if (botas && !esgotar(G, 'bota', botas)) return false;
+  if (de !== null && !vizinhas(G, de).includes(para) && pelaBalsa(G, 'malandro', de).includes(para)) {
+    usarBalsa(j, 'malandro', para);
+    if (aliado) comprar(j, pidDe(G, aliado.faccao)!, 1);
+  }
   G.local = { clareira: para };
   registrar(G, `Malandro foi para ${para}`);
   if (aliado) {
@@ -117,7 +117,7 @@ export function ajudar(j: J, pid: string, alvo: string, item: number, carta: num
   const usado = G.mochila[item];
   if (i === null || !outro || alvo === pid || !usado || usado.virado || usado.danificado) return false;
   const f = outro.faccao;
-  if (!temPecas(G, i, f) || !G.jogadores[pid].mao.includes(carta) || !serve(carta, naipeDe(i))) return false;
+  if (!temPecas(G, i, f) || !G.jogadores[pid].mao.includes(carta) || !serve(carta, naipeDe(G, i))) return false;
   if (tomar !== undefined && !outro.itens.includes(tomar)) return false;
   usado.virado = true;
   tirarDaMao(G, pid, carta);
@@ -140,15 +140,31 @@ export function ajudar(j: J, pid: string, alvo: string, item: number, carta: num
   return true;
 }
 
-export function cumprirMissao(j: J, pid: string, imagem: number, premio: 'pontos' | 'cartas', coringa?: number) {
+/** Carcereiro: depois da ação que usou a coação, o "item" some e custa 1 PV. */
+export function cobrarCoacao(G: Estado, pid: string) {
+  const k = G.mochila.findIndex((i) => i.coagido && i.virado);
+  if (k < 0) return;
+  G.mochila.splice(k, 1);
+  pontuar(G, pid, -1);
+  registrar(G, 'Carcereiro perdeu 1 ponto pela coação');
+}
+
+export function cumprirMissao(j: J, pid: string, imagem: number, premio: 'pontos' | 'cartas', coringa?: number, improviso?: number[]) {
   const { G } = j;
   const i = clareiraDoMalandro(G);
   const k = G.missoes.indexOf(imagem);
   const m = MISSOES.find((x) => x.imagem === imagem);
-  if (i === null || k < 0 || !m || m.naipe !== naipeDe(i) || (premio !== 'pontos' && premio !== 'cartas')) return false;
+  if (i === null || k < 0 || !m || m.naipe !== naipeDe(G, i) || (premio !== 'pontos' && premio !== 'cartas')) return false;
   const [a, b] = m.itens;
   const livres = (t: Item) => G.mochila.filter((x) => x.tipo === t && !x.virado && !x.danificado).length;
-  if (coringa === undefined) {
+  const trapaca = improviso?.length === 2;
+  if (trapaca) {
+    // Trapaceiro: dois itens quaisquer, uma vez por turno.
+    const dois = improviso.map((x) => G.mochila[x]);
+    if (G.personagem !== 'trapaceiro' || G.turno.trapaceou || improviso[0] === improviso[1] || dois.some((x) => !x || x.virado || x.danificado)) return false;
+    dois.forEach((x) => (x.virado = true));
+    G.turno.trapaceou = true;
+  } else if (coringa === undefined) {
     if (a === b ? livres(a) < 2 : !livres(a) || !livres(b)) return false;
     esgotar(G, a);
     esgotar(G, b);
@@ -167,8 +183,11 @@ export function cumprirMissao(j: J, pid: string, imagem: number, premio: 'pontos
   G.missoesFeitas.push(imagem);
   if (premio === 'cartas') comprar(j, pid, 2);
   else pontuar(G, pid, G.missoesFeitas.filter((n) => MISSOES.find((x) => x.imagem === n)!.naipe === m.naipe).length);
+  // A missão da trapaça pontua desta vez, mas não fica: volta ao baralho depois da nova missão.
+  if (trapaca) G.missoesFeitas.pop();
   const nova3 = G.baralhoMissoes.pop();
   if (nova3 !== undefined) G.missoes.push(nova3);
+  if (trapaca) G.baralhoMissoes = j.rnd.Shuffle([...G.baralhoMissoes, imagem]);
   registrar(G, `Missão cumprida: ${m.nome}`);
   return true;
 }
@@ -194,11 +213,27 @@ export function consertar(G: Estado, item: number) {
   return true;
 }
 
-export function especial(j: J, pid: string, args: { alvo?: string; carta?: number; itens?: number[]; local?: Local }) {
+export function especial(j: J, pid: string, args: { alvo?: string; carta?: number; itens?: number[]; local?: Local; item?: number; tomar?: Item }) {
   const { G } = j;
   const i = clareiraDoMalandro(G);
-  if (!pronto(G, 'tocha')) return false;
-  if (G.personagem === 'ladrao') {
+  if (G.personagem === 'gladiador') {
+    // Duelo: não pede tocha e não gera hostilidade.
+    const item = G.mochila[args.item!];
+    const f = args.alvo ? G.jogadores[args.alvo]?.faccao : undefined;
+    if (i === null || !item || item.virado || item.danificado || item.coagido || !f || f === 'malandro' || !(G.clareiras[i].guerreiros[f] ?? 0)) return false;
+    item.virado = item.danificado = true;
+    removerGuerreiros(j, i, f, 1, { por: 'malandro', semHostilidade: true });
+    comprar(j, pid, 1);
+  } else if (G.personagem === 'carcereiro') {
+    const tipo = args.tomar;
+    if (i === null || G.turno.coagiu || !tipo || !TIPOS_DE_ITEM.includes(tipo) ||
+      !G.jogadores[pid].mao.includes(args.carta!) || !serve(args.carta!, naipeDe(G, i))) return false;
+    tirarDaMao(G, pid, args.carta!);
+    G.descarte.push(args.carta!);
+    G.mochila.push({ ...nova(tipo), coagido: true });
+    G.turno.coagiu = true;
+  } else if (!pronto(G, 'tocha')) return false;
+  else if (G.personagem === 'ladrao') {
     const outro = args.alvo && args.alvo !== pid ? G.jogadores[args.alvo] : null;
     if (i === null || !outro?.mao.length || !temPecas(G, i, outro.faccao)) return false;
     esgotar(G, 'tocha');
@@ -206,13 +241,13 @@ export function especial(j: J, pid: string, args: { alvo?: string; carta?: numbe
     G.jogadores[pid].mao.push(c);
   } else if (G.personagem === 'funileiro') {
     const k = G.descarte.indexOf(args.carta!);
-    if (i === null || k < 0 || !serve(args.carta!, naipeDe(i)) || CARTA[args.carta!].tipo === 'dominio') return false;
+    if (i === null || k < 0 || !serve(args.carta!, naipeDe(G, i)) || CARTA[args.carta!].tipo === 'dominio') return false;
     esgotar(G, 'tocha');
     G.descarte.splice(k, 1);
     G.jogadores[pid].mao.push(args.carta!);
   } else if (G.personagem === 'gaviao') {
     const para = args.local && 'clareira' in args.local ? args.local.clareira : null;
-    if (para === null || !CLAREIRAS[para] || para === i || para === G.queimada || (i !== null && enlacada(G, i, 'malandro'))) return false;
+    if (para === null || !G.clareiras[para] || para === i || para === G.queimada || (i !== null && enlacada(G, i, 'malandro'))) return false;
     esgotar(G, 'tocha');
     G.local = { clareira: para };
   } else if (G.personagem === 'patife') {
@@ -248,7 +283,7 @@ export function instigar(j: J, atacante: string, defensor: string) {
 
 export const limiteDeItens = (G: Estado) => 6 + 2 * naTrilha(G, 'bolsa');
 /** Itens da mochila e da caixa de danificados (os das trilhas não contam). */
-export const carregados = (G: Estado) => G.mochila.length - naTrilha(G, 'bule') - naTrilha(G, 'moedas') - naTrilha(G, 'bolsa');
+export const carregados = (G: Estado) => G.mochila.filter((i) => !i.coagido).length - naTrilha(G, 'bule') - naTrilha(G, 'moedas') - naTrilha(G, 'bolsa');
 
 export function descansar(G: Estado) {
   if (G.local && 'floresta' in G.local) {

@@ -1,17 +1,11 @@
 // Mapa de outono em SVG: posições tiradas do mapa oficial (608x557, aqui em dobro).
-import { CAMINHOS, CLAREIRAS, IDS, type Faccao } from '../../../games/root/tabuleiro';
-import { governa, type Estado, type Local } from '../../../games/root/estado';
+import { MARCOS, type Marco } from '../../../games/root/marcos';
+import { IDS, MAPAS, type Faccao } from '../../../games/root/tabuleiro';
+import { fechados, governa, mapaDe, vizinhas, type Estado, type Local } from '../../../games/root/estado';
 import { arte, artePeca, FACCAO, NAIPE, nomeDaPeca, PECA } from './arte';
 
-export const POS: Record<number, [number, number]> = {
-  1: [135, 145], 2: [630, 125], 3: [1055, 250], 4: [480, 325], 5: [125, 440], 6: [360, 610],
-  7: [760, 525], 8: [1085, 575], 9: [125, 930], 10: [440, 990], 11: [700, 850], 12: [1035, 935],
-};
 export const RAIO = 100;
 export const RAIO_MATA = 34;
-/** Marcadores de floresta (mesma ordem de FLORESTAS), fora do alcance de qualquer clareira. */
-export const MATAS: [number, number][] = [[605, 265], [275, 380], [205, 660], [405, 845], [730, 390], [715, 710], [960, 680]];
-
 function Peca({ p, x, y, s }: { p: string; x: number; y: number; s: number }) {
   const url = artePeca(p);
   const [nome, cor] = PECA[p];
@@ -49,15 +43,23 @@ interface Props {
 }
 
 export function Mapa({ G, marcadas, floresta, florestas, aoTocar }: Props) {
-  const fundo = arte('mapa-outono');
+  const fundo = arte(`mapa-${G.mapa}`);
+  const { pos: POS, matas: MATAS, rios } = mapaDe(G);
+  const caminhos = [...new Set(IDS.flatMap((a) => vizinhas(G, a).filter((b) => b > a).map((b) => `${a}-${b}`)))]
+    .map((s) => s.split('-').map(Number) as [number, number]);
+  const meio = (a: number, b: number) => [(POS[a][0] + POS[b][0]) / 2, (POS[a][1] + POS[b][1]) / 2];
   const local = G.local;
   const teclas = (l: Local) => (e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aoTocar(l); } };
   return (
     <svg className="rt-mapa" viewBox="0 0 1216 1114" role="group" aria-label="Mapa da Floresta">
       <rect width="1216" height="1114" rx="30" fill="#b9c29a" />
       {fundo && <image href={fundo} width="1216" height="1114" preserveAspectRatio="xMidYMid slice" opacity=".85" />}
-      <path d="M690 0C650 140 480 190 520 260S620 390 750 500C640 650 640 720 680 800S560 900 410 850 190 840 0 920" fill="none" stroke="#8fc0cc" strokeWidth="34" opacity=".8" />
-      {CAMINHOS.map(([a, b]) => <line key={`${a}-${b}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke="#f7f0df" strokeWidth="14" strokeDasharray="4 18" strokeLinecap="round" />)}
+      {G.mapa === 'outono' && <path d="M690 0C650 140 480 190 520 260S620 390 750 500C640 650 640 720 680 800S560 900 410 850 190 840 0 920" fill="none" stroke="#8fc0cc" strokeWidth="34" opacity=".8" />}
+      {G.mapa === 'outono' ? null : G.mapa === 'lago' ? <path d={`M${rios.map(([a]) => POS[a].join(' ')).join('L')}Z`} fill="#8fc0cc" stroke="#8fc0cc" strokeWidth="60" strokeLinejoin="round"><title>Lago</title></path>
+        : rios.map(([a, b]) => <line key={`r${a}-${b}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke="#8fc0cc" strokeWidth="34" strokeLinecap="round" opacity=".8" />)}
+      {caminhos.map(([a, b]) => <line key={`${a}-${b}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke="#f7f0df" strokeWidth="14" strokeDasharray="4 18" strokeLinecap="round" />)}
+      {fechados(G).map(([a, b]) => <line key={`f${a}-${b}`} x1={POS[a][0]} y1={POS[a][1]} x2={POS[b][0]} y2={POS[b][1]} stroke="#4a2f35" strokeWidth="26" opacity=".85"><title>Caminho fechado {a}-{b}</title></line>)}
+      {G.mapa === 'montanha' && <path d="M1110 130C900 260 760 470 586 446S300 700 176 923L40 1060" fill="none" stroke="#8fc0cc" strokeWidth="16" opacity=".7" />}
       {florestas && MATAS.map(([x, y], i) => (
         <g key={i} className="rt-clique" role="button" tabIndex={0} aria-label={`Floresta ${i + 1}`} onClick={() => aoTocar({ floresta: i })} onKeyDown={teclas({ floresta: i })}>
           <circle cx={x} cy={y} r={RAIO_MATA} fill="#3f6b4a" stroke={floresta === i ? '#d8432a' : '#f7f0df'} strokeWidth={floresta === i ? 9 : 3} />
@@ -68,7 +70,7 @@ export function Mapa({ G, marcadas, floresta, florestas, aoTocar }: Props) {
       ))}
       {IDS.map((i) => {
         const [x, y] = POS[i];
-        const info = CLAREIRAS[i];
+        const info = G.clareiras[i];
         const c = G.clareiras[i];
         const dono = governa(G, i);
         const vagas: (string | null)[] = [...(c.ruina ? ['ruina'] : []), ...c.predios];
@@ -102,6 +104,9 @@ export function Mapa({ G, marcadas, floresta, florestas, aoTocar }: Props) {
                 <Peca p={p} x={x - (fichas.length * 46) / 2 + k * 46 + 4} y={y + 48} s={36} />
                 {p === 'madeira' && c.madeira > 1 && <text x={x - (fichas.length * 46) / 2 + k * 46 + 40} y={y + 90} fontSize="22" fontWeight="700" textAnchor="middle" fill="#1b2250">{c.madeira}</text>}
               </g>
+            ))}
+            {(Object.keys(MARCOS) as Marco[]).filter((m) => G.marcos[m] === i).map((m) => (
+              <text key={m} x={x} y={y - 87} fontSize="18" textAnchor="middle"><title>{MARCOS[m].nome}: {MARCOS[m].efeito}</title>{MARCOS[m].icone}</text>
             ))}
             {dono && <rect x={x - 30} y={y + 96} width="60" height="14" rx="7" fill={FACCAO[dono].cor} stroke="#fffdf7" strokeWidth="2"><title>Governada por {FACCAO[dono].nome}</title></rect>}
           </g>

@@ -3,12 +3,8 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE, Stage } from 'boardgame.io/core';
 import { meta } from './meta';
-import { ALCANCE, ALCANCE_MINIMO, CLAREIRAS, IDS, ITENS_RUINA, SUPRIMENTO, vizinhas, type Faccao, type NaipeClareira } from './tabuleiro';
-import {
-  CARTA, colocarGuerreiros, comprar, conferirIndignacao, construcoesETokens, contar, descartar, ganharApoiador, moverGuerreiros, naipeDe, pidDe,
-  podeColocar, pontuar, registrar, removerGuerreiros, reserva, serve, tirarDaMao, turnoNovo, type Coluna, type Decisao, type Estado, type J, type Lider,
-  type Local, type Peca, type Rnd, type TipoTrama,
-} from './estado';
+import { ALCANCE, ALCANCE_MINIMO, CLAREIRAS, IDS, ITENS_RUINA, SUPRIMENTO, type Faccao, type NaipeClareira, MAPAS, type MapaId } from './tabuleiro';
+import { CARTA, colocarGuerreiros, comprar, conferirIndignacao, construcoesETokens, contar, descartar, ganharApoiador, moverGuerreiros, naipeDe, pidDe, podeColocar, pontuar, registrar, removerGuerreiros, reserva, serve, tirarDaMao, turnoNovo, type Coluna, type Decisao, type Estado, type J, type Lider, type Local, type Peca, type Rnd, type TipoTrama, mapaDe, fechados, vizinhas, temPecas, governa } from './estado';
 import { continuarBatalha, efeitosDe, espadas, iniciarBatalha, removerEmBatalha, resolverEmboscada, usarEmboscada } from './combate';
 import { ativarDominio, fabricar, pegarDominio, usarMelhoria, venceuPorDominio } from './cartasFx';
 import * as marquesa from './marquesa';
@@ -17,11 +13,12 @@ import * as alianca from './alianca';
 import * as malandro from './malandro';
 import * as corvos from './corvos';
 import type { Item } from './cartas';
+import { MARCOS, porMarco, trocarNoMercado, type Marco } from './marcos';
 
 const ORDEM_DE_PREPARO: Faccao[] = ['marquesa', 'aguias', 'alianca', 'malandro', 'corvos'];
 
 /** `mesa`: facções separadas por vírgula, vinda da opção de sala ('padrao' = as primeiras da lista). */
-export interface Opcoes { faccoes?: Faccao[]; mesa?: string }
+export interface Opcoes { faccoes?: Faccao[]; mesa?: string; mapa?: MapaId; marcos?: 'nenhum' | 'um' | 'dois' }
 const daMesa = (mesa: string | undefined, n: number) =>
   (!mesa || mesa === 'padrao' ? ORDEM_DE_PREPARO.slice(0, n) : (mesa.split(',') as Faccao[]));
 
@@ -37,7 +34,11 @@ export function montar(ordem: string[], rnd: Rnd, opcoes: Opcoes = {}): Estado {
   // Pela sala, os assentos são sorteados.
   const pedida = opcoes.mesa !== undefined ? rnd.Shuffle(daMesa(opcoes.mesa, ordem.length)) : opcoes.faccoes;
   const faccoes = pedida && !conferirFaccoes(pedida, ordem.length) ? pedida : ORDEM_DE_PREPARO.slice(0, ordem.length);
+  const mapa: MapaId = opcoes.mapa && opcoes.mapa in MAPAS ? opcoes.mapa : 'outono';
   const G: Estado = {
+    mapa, abertos: [], mercado: [], forja: [],
+    // Padrão dos mapas: a balsa do lago no canto costeiro e a torre da montanha.
+    marcos: mapa === 'lago' ? { balsa: 12 } : mapa === 'montanha' ? { torre: MAPAS.montanha.passagem } : {},
     ordem, jogadores: {}, clareiras: {}, baralho: [], nBaralho: 0, descarte: [], disponiveis: [],
     suprimento: { ...SUPRIMENTO }, vez: ordem[0], primeiro: ordem[0], fase: 'preparo', turno: turnoNovo(), pendente: [],
     batalha: null, lider: null, lideresUsados: [], decreto: { recrutar: [], mover: [], batalhar: [], construir: [] },
@@ -47,8 +48,12 @@ export function montar(ordem: string[], rnd: Rnd, opcoes: Opcoes = {}): Estado {
   ordem.forEach((p, k) => {
     G.jogadores[p] = { faccao: faccoes[k], mao: [], area: [], dominio: null, coalizao: null, pontos: 0, itens: [], espiada: null };
   });
+  const info = MAPAS[mapa];
+  // Fora do outono os naipes são marcadores embaralhados, 4 de cada.
+  const naipes = mapa === 'outono' ? IDS.map((i) => CLAREIRAS[i].naipe)
+    : rnd.Shuffle(IDS.map((i) => (['raposa', 'coelho', 'rato'] as const)[i % 3]));
   for (const i of IDS) {
-    G.clareiras[i] = { guerreiros: {}, predios: [], fortaleza: false, madeira: 0, simpatia: false, ruina: !!CLAREIRAS[i].ruina };
+    G.clareiras[i] = { guerreiros: {}, predios: [], fortaleza: false, madeira: 0, simpatia: false, ruina: info.ruinas.includes(i), naipe: naipes[i - 1], vagas: info.vagas[i - 1] };
   }
   const todas = CARTA.map((_, n) => n).filter((n) => CARTA[n]);
   // Com 2 jogadores os Domínios saem do baralho.
@@ -57,7 +62,7 @@ export function montar(ordem: string[], rnd: Rnd, opcoes: Opcoes = {}): Estado {
   for (const p of ordem) comprar(j, p, 3);
   if (faccoes.includes('malandro')) {
     const itens = rnd.Shuffle([...ITENS_RUINA]);
-    IDS.filter((i) => CLAREIRAS[i].ruina).forEach((i, k) => (G.ruinas[i] = [itens[k]]));
+    info.ruinas.forEach((i, k) => (G.ruinas[i] = [itens[k]]));
   }
   G.primeiro = G.vez = ordem[rnd.Die(ordem.length) - 1];
   for (const f of ORDEM_DE_PREPARO) {
@@ -68,6 +73,14 @@ export function montar(ordem: string[], rnd: Rnd, opcoes: Opcoes = {}): Estado {
     if (f === 'alianca') G.apoiadores = comprar(j, null, 3);
     if (f === 'malandro') G.pendente.push({ tipo: 'prepMalandro', quem: p });
     if (f === 'corvos') G.pendente.push({ tipo: 'prepCorvos', quem: p });
+  }
+  // Marcos sorteados, postos antes do preparo das facções: o último da ordem e depois o penúltimo (Lei A.5).
+  const quantos = opcoes.marcos === 'dois' ? 2 : opcoes.marcos === 'um' ? 1 : 0;
+  if (quantos) {
+    const baralho = (Object.keys(MARCOS) as Marco[]).filter((m) => G.marcos[m] === undefined && (m !== 'copa' || ordem.length > 2));
+    const sorteados = rnd.Shuffle(baralho).slice(0, quantos);
+    const k = ordem.indexOf(G.primeiro);
+    G.pendente.unshift(...sorteados.map((marco, n): Decisao => ({ tipo: 'prepMarco', marco, quem: ordem[(k - 1 - n + 2 * ordem.length) % ordem.length] })));
   }
   if (!G.pendente.length) iniciarTurno(j, G.vez);
   return G;
@@ -132,10 +145,14 @@ function fimDoTurno(j: J, pid: string) {
   }
   if (f === 'alianca') extra = contar(G, 'base');
   if (f === 'malandro') {
+    G.mochila = G.mochila.filter((i) => !i.coagido); // coação não usada se perde
     malandro.descansar(G);
     extra = malandro.naTrilha(G, 'moedas');
   }
   if (f === 'corvos') extra = corvos.comprasExtras(G);
+  // Torre: quem governa a clareira dela ao fim do seu Anoitecer marca 1 ponto.
+  const passagem = G.marcos.torre;
+  if (passagem !== undefined && governa(G, passagem) === f) pontuar(G, pid, 1);
   comprar(j, pid, f === 'corvos' && G.turno.exerceu ? 0 : 1 + extra);
   G.turno.encerrando = true;
   const sobra = G.jogadores[pid].mao.length - 5;
@@ -147,6 +164,7 @@ function fimDoTurno(j: J, pid: string) {
 }
 
 export interface Resposta {
+  clareira?: number; // marco
   clareiras?: number[];
   carta?: number;
   cartas?: number[];
@@ -175,6 +193,10 @@ function responder(j: J, r: Resposta = {}): boolean {
   // Sai da fila antes, para o que a resposta provocar entrar atrás das outras.
   const sair = () => G.pendente.shift();
   switch (d.tipo) {
+    case 'prepMarco':
+      if (!porMarco(j, d.marco, r.clareira!)) return false;
+      sair();
+      return true;
     case 'prepMarquesa':
       if (!marquesa.preparar(G, r.canto!, r.serraria!, r.oficina!, r.recrutador!)) return false;
       sair();
@@ -200,7 +222,7 @@ function responder(j: J, r: Resposta = {}): boolean {
     case 'emboscada': {
       const b = G.batalha!;
       if (r.carta === undefined) { sair(); return true; }
-      if (!p.mao.includes(r.carta) || CARTA[r.carta].tipo !== 'emboscada' || !serve(r.carta, naipeDe(b.clareira))) return false;
+      if (!p.mao.includes(r.carta) || CARTA[r.carta].tipo !== 'emboscada' || !serve(r.carta, naipeDe(G, b.clareira))) return false;
       sair();
       usarEmboscada(j, pid, r.carta);
       const atk = pidDe(G, b.atacante)!;
@@ -219,7 +241,7 @@ function responder(j: J, r: Resposta = {}): boolean {
     case 'contraEmboscada': {
       const b = G.batalha!;
       if (r.carta === undefined) { sair(); resolverEmboscada(j); return true; }
-      if (!p.mao.includes(r.carta) || CARTA[r.carta].tipo !== 'emboscada' || !serve(r.carta, naipeDe(b.clareira))) return false;
+      if (!p.mao.includes(r.carta) || CARTA[r.carta].tipo !== 'emboscada' || !serve(r.carta, naipeDe(G, b.clareira))) return false;
       sair();
       usarEmboscada(j, pid, r.carta);
       b.passo = 'rolar';
@@ -266,12 +288,12 @@ function responder(j: J, r: Resposta = {}): boolean {
       return true;
     }
     case 'danos': {
-      const inteiros = G.mochila.filter((i) => !i.danificado).length;
+      const inteiros = G.mochila.filter((i) => !i.danificado && !i.coagido).length;
       const aliados = r.aliados ?? 0;
       const itens = r.itens ?? [];
       const n = Math.min(d.n, inteiros + d.comAliados);
       if (!Number.isInteger(aliados) || aliados < 0 || aliados > d.comAliados || aliados + itens.length !== n) return false;
-      if (!distintos(itens, itens.length) || !itens.every((i) => G.mochila[i] && !G.mochila[i].danificado)) return false;
+      if (!distintos(itens, itens.length) || !itens.every((i) => G.mochila[i] && !G.mochila[i].danificado && !G.mochila[i].coagido)) return false;
       sair();
       itens.forEach((i) => (G.mochila[i].danificado = true));
       const b = G.batalha;
@@ -285,7 +307,7 @@ function responder(j: J, r: Resposta = {}): boolean {
     case 'hospital': {
       if (r.carta === undefined) { sair(); return true; }
       const keep = IDS.find((i) => G.clareiras[i].fortaleza && podeColocar(G, i, 'marquesa'));
-      if (!keep || !p.mao.includes(r.carta) || !serve(r.carta, naipeDe(d.clareira))) return false;
+      if (!keep || !p.mao.includes(r.carta) || !serve(r.carta, naipeDe(G, d.clareira))) return false;
       sair();
       tirarDaMao(G, pid, r.carta);
       descartar(G, r.carta);
@@ -302,7 +324,7 @@ function responder(j: J, r: Resposta = {}): boolean {
       return true;
     }
     case 'indignacao':
-      if (!p.mao.includes(r.carta!) || !serve(r.carta!, naipeDe(d.clareira))) return false;
+      if (!p.mao.includes(r.carta!) || !serve(r.carta!, naipeDe(G, d.clareira))) return false;
       sair();
       tirarDaMao(G, pid, r.carta!);
       ganharApoiador(G, r.carta!);
@@ -364,7 +386,7 @@ export interface Args {
 
 export type Acao =
   | 'avancar' | 'fabricar' | 'ativarDominio' | 'pegarDominio' | 'melhoria' | 'comando' | 'sapateiro'
-  | 'mover' | 'batalhar' | 'marchar' | 'recrutar' | 'construir' | 'sobretrabalho' | 'acaoExtra'
+  | 'desobstruir' | 'mercado' | 'mover' | 'batalhar' | 'marchar' | 'recrutar' | 'construir' | 'sobretrabalho' | 'acaoExtra'
   | 'decretar' | 'cumprir' | 'revoltar' | 'espalhar' | 'mobilizar' | 'treinar' | 'organizar'
   | 'virar' | 'tramar' | 'trapacear' | 'expor' | 'renovar' | 'deslizar' | 'explorar' | 'ajudar' | 'missao' | 'golpe' | 'consertar' | 'especial';
 
@@ -383,6 +405,19 @@ function agir(j: J, pid: string, acao: Acao, a: Args): boolean {
   const principal = () => ((t.lutou = true), (t.marcha = 0), fez());
 
   if (acao === 'avancar') return avancar(j, pid, a);
+  if (acao === 'mercado') return trocarNoMercado(G, pid, a.carta!, a.n!) && fez();
+  if (acao === 'desobstruir') {
+    // Lei M.4.3: uma vez no Dia, gasta uma carta, libera um caminho com peça sua numa ponta e marca 1.
+    const par = fechados(G).find(([x, y]) => (x === a.de && y === a.para) || (x === a.para && y === a.de));
+    if (fase !== 'dia' || t.desobstruiu || !par || !par.some((i) => temPecas(G, i, f)) || !G.jogadores[pid].mao.includes(a.carta!)) return false;
+    tirarDaMao(G, pid, a.carta!);
+    descartar(G, a.carta!);
+    G.abertos.push(par);
+    t.desobstruiu = true;
+    pontuar(G, pid, 1);
+    registrar(G, `${f} liberou o caminho ${par[0]}-${par[1]}`);
+    return fez();
+  }
   if (acao === 'melhoria') return usarMelhoria(j, pid, a.carta!, a.alvo ?? a.clareira);
   if (acao === 'comando') {
     if (fase !== 'dia' || t.agiu || !alvo || !melhoriaEmJogo(G, pid, 'comando')) return false;
@@ -504,7 +539,7 @@ function agir(j: J, pid: string, acao: Acao, a: Args): boolean {
     }
     if (acao === 'explorar') return malandro.explorar(j, pid) && fez();
     if (acao === 'ajudar') return malandro.ajudar(j, pid, a.alvo!, a.item!, a.carta!, a.tomar) && fez();
-    if (acao === 'missao') return malandro.cumprirMissao(j, pid, a.missao!, a.premio!, a.coringa) && fez();
+    if (acao === 'missao') return malandro.cumprirMissao(j, pid, a.missao!, a.premio!, a.coringa, a.itens) && fez();
     if (acao === 'golpe') return malandro.golpe(j, a.alvo!, a.peca) && fez();
     if (acao === 'consertar') return malandro.consertar(G, a.item!) && fez();
     if (acao === 'especial') {
@@ -515,7 +550,7 @@ function agir(j: J, pid: string, acao: Acao, a: Args): boolean {
   return false;
 }
 
-export const destinosDaIncursao = (G: Estado, i: number) => vizinhas(i).filter((v) => podeColocar(G, v, 'corvos'));
+export const destinosDaIncursao = (G: Estado, i: number) => vizinhas(G, i).filter((v) => podeColocar(G, v, 'corvos'));
 
 /** Incursões que não pedem escolha (há corvos para todas as vizinhas, ou nenhum). */
 function resolverIncursoes(G: Estado) {
@@ -561,6 +596,7 @@ export function jogada(j: J, pid: string, mov: { acao: Acao; args?: Args } | { r
     if (G.pendente.length || G.batalha || pid !== G.vez || G.fase === 'preparo') return false;
     if (!agir(j, pid, mov.acao, mov.args ?? {})) return false;
   }
+  if (G.jogadores[pid].faccao === 'malandro') malandro.cobrarCoacao(G, pid);
   resolver(j);
   contadores(G);
   return true;
@@ -582,6 +618,7 @@ export function visao(G: Estado, pid: string | null): Estado {
     jogadores,
     baralho: [],
     baralhoMissoes: [],
+    mercado: G.mercado.map(() => 0),
     ruinas: Object.fromEntries(Object.entries(G.ruinas).map(([i, a]) => [i, a.map(() => '?' as Item)])),
     apoiadores: alianca ? G.apoiadores : [],
   };
@@ -599,7 +636,7 @@ export const RootGame: Game<Estado> = {
   name: meta.id,
   setup: ({ ctx, random }, opcoes?: Opcoes) => montar([...ctx.playOrder], random as Rnd, opcoes),
   validateSetupData: (opcoes: Opcoes | undefined, n: number) =>
-    (opcoes?.faccoes ? conferirFaccoes(opcoes.faccoes, n) : opcoes?.mesa !== undefined ? conferirFaccoes(daMesa(opcoes.mesa, n), n) : undefined),
+    (opcoes?.mapa !== undefined && !(opcoes.mapa in MAPAS) ? 'Mapa desconhecido.' : opcoes?.faccoes ? conferirFaccoes(opcoes.faccoes, n) : opcoes?.mesa !== undefined ? conferirFaccoes(daMesa(opcoes.mesa, n), n) : undefined),
   turn: { activePlayers: { all: Stage.NULL } },
   moves: {
     // client: false: o navegador não conhece o baralho nem rola os dados.

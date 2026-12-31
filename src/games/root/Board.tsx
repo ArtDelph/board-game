@@ -1,3 +1,4 @@
+import { MARCOS, type Marco } from '../../../games/root/marcos';
 import { useEffect, useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import type { Estado, Local } from '../../../games/root/estado';
@@ -60,6 +61,7 @@ export function RootBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Est
             {minhaVez && <Acoes key={`${G.vez}-${G.fase}`} G={G} pid={eu!} nome={nome} mapa={mapa} setMapa={setMapa} aoAbrir={setDoisToques} agir={(a: Acao, x: Args) => moves.agir(a, x)} />}
             <section className="rt-caixa">
               <p>Baralho {G.nBaralho} · Descarte {G.descarte.length}</p>
+              {(Object.entries(G.marcos) as [Marco, number][]).map(([m, i]) => <p key={m}>{MARCOS[m].icone} <strong>{MARCOS[m].nome}</strong> (clareira {i}): {MARCOS[m].efeito}</p>)}
               <p className="rt-itens">Itens para fabricar: {Object.entries(G.suprimento).flatMap(([i, n]) => Array.from({ length: n }, (_, k) => <Icone key={`${i}${k}`} peca={i} s={20} />))}</p>
               {G.disponiveis.length > 0 && <div className="rt-area">Domínios disponíveis: {G.disponiveis.map((c) => <CartaImg key={c} n={c} onClick={() => setFoco(c)} />)}</div>}
               {G.missoes.length > 0 && <div className="rt-missoes" aria-label="Missões abertas">{G.missoes.map((m) => <img key={m} src={urlMissao(m)} alt={nomeMissao(m)} title={nomeMissao(m)} />)}</div>}

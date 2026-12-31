@@ -1,12 +1,9 @@
 // Batalha em passos retomáveis: emboscada > dados > efeitos > contagem > baixas (Lei 4.3).
-import { CLAREIRAS, type Faccao } from './tabuleiro';
-import {
-  CARTA, construcoesETokens, descartar, pidDe, pontuar, registrar, removerGuerreiros, removerPeca,
-  temPecas, tirarDaMao, type Batalha, type Estado, type J, type Peca,
-} from './estado';
+import { type Faccao } from './tabuleiro';
+import { CARTA, construcoesETokens, descartar, pidDe, pontuar, registrar, removerGuerreiros, removerPeca, temPecas, tirarDaMao, type Batalha, type Estado, type J, type Peca } from './estado';
 
 const temMelhoria = (G: Estado, f: Faccao, id: string) => G.jogadores[pidDe(G, f)!].area.find((c) => CARTA[c].id === id);
-export const espadas = (G: Estado) => G.mochila.filter((i) => i.tipo === 'espada' && !i.danificado).length;
+export const espadas = (G: Estado) => G.mochila.filter((i) => i.tipo === 'espada' && !i.danificado && !i.coagido).length;
 const guerreiros = (G: Estado, i: number, f: Faccao) => G.clareiras[i].guerreiros[f] ?? 0;
 
 /** Cartas que cada lado pode usar depois da rolagem. */
@@ -21,7 +18,7 @@ export function efeitosDe(G: Estado, b: Batalha, lado: 'ataque' | 'defesa') {
 
 export function iniciarBatalha(j: J, atacante: Faccao, defensor: Faccao, clareira: number, aliado: Faccao | null = null) {
   const { G } = j;
-  if (G.batalha || atacante === defensor || !CLAREIRAS[clareira] || !pidDe(G, defensor)) return false;
+  if (G.batalha || atacante === defensor || !G.clareiras[clareira] || !pidDe(G, defensor)) return false;
   const atacaCom = atacante === 'malandro' ? temPecas(G, clareira, 'malandro') : guerreiros(G, clareira, atacante) > 0;
   if (!atacaCom || !temPecas(G, clareira, defensor)) return false;
   if (aliado && (atacante !== 'malandro' || aliado === defensor || G.relacoes[aliado] !== 3 || !guerreiros(G, clareira, aliado))) {
@@ -61,7 +58,7 @@ export function causarBaixas(j: J, f: Faccao, por: Faccao, n: number) {
   const b = G.batalha!;
   if (n <= 0) return;
   if (f === 'malandro') {
-    const inteiros = G.mochila.filter((i) => !i.danificado).length;
+    const inteiros = G.mochila.filter((i) => !i.danificado && !i.coagido).length;
     const comAliados = b.atacante === 'malandro' && b.aliado ? guerreiros(G, b.clareira, b.aliado) : 0;
     const total = Math.min(n, inteiros + comAliados);
     if (total) G.pendente.push({ tipo: 'danos', quem: pidDe(G, f)!, n: total, comAliados });

@@ -1,6 +1,9 @@
+import { espadas } from './combate';
+import { carregados } from './malandro';
+import { MISSOES } from './cartas';
 // Personagens de expansão do Malandro (cartas fornecidas e Lei do Root V.4-V.6, Pacote do Malandro).
 import { describe, expect, it } from 'vitest';
-import { itens, mesa } from './apoio';
+import { dar, itens, mesa } from './apoio';
 import { MALANDROS } from './cartas';
 import { PERSONAGENS } from './tabuleiro';
 
@@ -88,3 +91,61 @@ describe('personagens extras', () => {
     expect(m.G.mochila.every((i) => i.virado)).toBe(true);
   });
 });
+
+describe('Malandros do Homeland', () => {
+  const noDia = (personagem: string) => {
+    const m = mesa(['marquesa', 'aguias', 'malandro'], 'malandro', personagem);
+    m.G.fase = 'dia';
+    m.G.local = { clareira: 2 };
+    m.G.relacoes = { marquesa: 0, aguias: 0 };
+    return m;
+  };
+
+  it('Trapaceiro cumpre missão com dois itens quaisquer e ela volta ao baralho', () => {
+    const m = noDia('trapaceiro');
+    const missao = m.G.missoes[0];
+    const naipe = MISSOES.find((x) => x.imagem === missao)!.naipe;
+    m.G.local = { clareira: Number(Object.keys(m.G.clareiras).find((i) => m.G.clareiras[+i].naipe === naipe)) };
+    m.G.mochila = itens('bota', 'bota');
+    expect(m.faz('malandro', 'missao', { missao, premio: 'pontos', itens: [0, 1] })).toBe(true);
+    expect(m.de('malandro').pontos).toBe(1);
+    expect(m.G.missoesFeitas).toHaveLength(0);
+    expect([...m.G.baralhoMissoes, ...m.G.missoes]).toContain(missao);
+  });
+
+  it('Gladiador duela sem criar hostilidade', () => {
+    const m = noDia('gladiador');
+    m.G.clareiras[2].guerreiros.marquesa = 1;
+    const mao = m.de('malandro').mao.length;
+    expect(m.faz('malandro', 'especial', { item: 0, alvo: m.pid('marquesa') })).toBe(true);
+    expect(m.G.mochila[0]).toMatchObject({ virado: true, danificado: true });
+    expect(m.G.clareiras[2].guerreiros.marquesa).toBe(0);
+    expect(m.G.relacoes.marquesa).toBe(0);
+    expect(m.de('malandro').mao).toHaveLength(mao + 1);
+  });
+
+  it('Carcereiro troca uma carta por um item e perde 1 ponto depois da ação', () => {
+    const m = noDia('carcereiro');
+    m.G.mochila = [];
+    m.de('malandro').pontos = 5;
+    m.G.clareiras[2].guerreiros = {};
+    expect(m.faz('malandro', 'mover', { para: 1 })).toBe(false);
+    const carta = dar(m, 'malandro', 'emboscada-passaro');
+    expect(m.faz('malandro', 'especial', { carta, tomar: 'bota' })).toBe(true);
+    expect(m.de('malandro').pontos).toBe(5);
+    expect(m.faz('malandro', 'mover', { para: 1 })).toBe(true);
+    expect(m.de('malandro').pontos).toBe(4);
+    expect(m.G.mochila).toHaveLength(0);
+  });
+
+  it('o item coagido não conta como espada na batalha nem recebe dano', () => {
+    const m = noDia('carcereiro');
+    m.G.mochila = itens('tocha');
+    m.de('malandro').pontos = 5;
+    const carta = dar(m, 'malandro', 'emboscada-passaro');
+    expect(m.faz('malandro', 'especial', { carta, tomar: 'espada' })).toBe(true);
+    expect(espadas(m.G)).toBe(0);
+    expect(carregados(m.G)).toBe(1);
+  });
+});
+

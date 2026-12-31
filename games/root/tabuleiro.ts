@@ -1,5 +1,6 @@
 // Mapa de outono (conferido na imagem do guia oficial) e trilhas dos tabuleiros de facção.
 import type { Item, Naipe } from './cartas';
+import { INVERNO, LAGO, MONTANHA } from './mapas';
 
 export type Faccao = 'marquesa' | 'aguias' | 'alianca' | 'malandro' | 'corvos';
 export type NaipeClareira = Exclude<Naipe, 'passaro'>;
@@ -38,6 +39,38 @@ const arestas = (f: number[]) => f.map((a, i) => [a, f[(i + 1) % f.length]].sort
 export const florestasVizinhas = (i: number) =>
   FLORESTAS.flatMap((f, k) => (k !== i && arestas(f).some((e) => arestas(FLORESTAS[i]).includes(e)) ? [k] : []));
 
+export type MapaId = 'outono' | 'inverno' | 'lago' | 'montanha';
+export interface DadosMapa {
+  vagas: number[]; // por clareira 1..12, contando a da ruína
+  ruinas: number[];
+  caminhos: [number, number][];
+  fechados: [number, number][]; // montanha
+  rios: [number, number][]; // no lago, a margem entre clareiras costeiras
+  costeiras: number[];
+  cantos: number[];
+  oposto: Record<number, number>;
+  florestas: number[][];
+  pos: Record<number, [number, number]>; // no desenho de 1216x1114
+  matas: [number, number][]; // marcador de cada floresta
+  passagem?: number; // montanha: clareira da torre
+}
+export const MAPAS: Record<MapaId, DadosMapa> = {
+  outono: {
+    vagas: IDS.map((i) => CLAREIRAS[i].vagas),
+    ruinas: IDS.filter((i) => CLAREIRAS[i].ruina),
+    caminhos: CAMINHOS, fechados: [], rios: [[2, 4], [4, 7], [7, 11], [11, 9]], costeiras: [], cantos: CANTOS, oposto: OPOSTO, florestas: FLORESTAS,
+    pos: {
+      1: [135, 145], 2: [630, 125], 3: [1055, 250], 4: [480, 325], 5: [125, 440], 6: [360, 610],
+      7: [760, 525], 8: [1085, 575], 9: [125, 930], 10: [440, 990], 11: [700, 850], 12: [1035, 935],
+    },
+    matas: [[605, 265], [275, 380], [205, 660], [405, 845], [730, 390], [715, 710], [960, 680]],
+  },
+  inverno: INVERNO,
+  lago: LAGO,
+  montanha: { ...MONTANHA, passagem: 5 },
+};
+export const NOME_MAPA: Record<MapaId, string> = { outono: 'Outono', inverno: 'Inverno', lago: 'Lago', montanha: 'Montanha' };
+
 // Trilhas: o índice é quantas peças daquele tipo já estão no mapa.
 export const MADEIRA_CUSTO = [0, 1, 2, 3, 3, 4];
 export const PV_PREDIO = {
@@ -68,5 +101,9 @@ export const PERSONAGENS: Record<string, Item[]> = {
   aventureiro: ['bota', 'tocha', 'martelo'],
   gaviao: ['moedas', 'tocha', 'espada', 'besta'],
   ronin: ['bota', 'bota', 'tocha', 'espada'],
+  // Homeland
+  trapaceiro: ['bota', 'bule', 'besta', 'tocha'],
+  gladiador: ['bota', 'tocha', 'martelo'],
+  carcereiro: ['bota', 'besta', 'tocha'],
 };
 export const ITENS_RUINA: Item[] = ['bolsa', 'bota', 'martelo', 'espada'];

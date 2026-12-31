@@ -10,7 +10,9 @@ export const ajudaRoot = {
     'Aliança da Floresta: junta apoiadores, espalha simpatia (dá PV), faz revoltas e usa oficiais. Quem mexe na simpatia paga uma carta (Indignação).',
     'Malandro: um andarilho com itens. Explora ruínas, ajuda facções, cumpre missões e ataca. Itens gastos ficam virados até renovar.',
     'Conspiração dos Corvos: deixam tramas viradas e revelam depois (1 PV por trama aberta no mapa). Bomba limpa a clareira; Laço prende; Extorsão rouba cartas; Incursão espalha corvos quando sai. Os inimigos podem expor uma trama adivinhando o tipo.',
-    'Personagens do Malandro: Ladrão, Funileiro, Andarilho, Árbitro, Patife, Vagante, Aventureiro, Gavião e Ronin, cada um com um poder.',
+    'Personagens do Malandro: Ladrão, Funileiro, Andarilho, Árbitro, Patife, Vagante, Aventureiro, Gavião, Ronin, Trapaceiro, Gladiador e Carcereiro, cada um com um poder.',
+    'Mapas: no inverno o rio separa florestas. No lago, a balsa leva de uma margem a outra uma vez por turno (e quem vai compra 1 carta). Na montanha, gaste uma carta para liberar um caminho fechado (1 PV) e governe a torre no fim do seu Anoitecer para mais 1 PV.',
+    'Marcos (opção da sala): Mercado Negro, Copa Anciã, Balsa, Forja Lendária e Torre. Toque e segure o ícone no mapa para ver o que cada um faz.',
     'No fim da vez você compra carta e fica com no máximo 5.',
   ],
   dicas: [

@@ -1,9 +1,6 @@
 // Conspiração dos Corvos (Lei 13, expansão Submundo).
-import { CLAREIRAS, IDS, type NaipeClareira } from './tabuleiro';
-import {
-  CARTA, TIPOS_DE_TRAMA, colocarGuerreiros, limparClareira, naipeDe, podeColocar, pidDe, pontuar, registrar, removerPeca,
-  reserva, serve, temPecas, tirarDaMao, descartar, type J, type Estado, type TipoTrama,
-} from './estado';
+import { IDS, type NaipeClareira } from './tabuleiro';
+import { CARTA, TIPOS_DE_TRAMA, colocarGuerreiros, limparClareira, naipeDe, podeColocar, pidDe, pontuar, registrar, removerPeca, reserva, serve, temPecas, tirarDaMao, descartar, type J, type Estado, type TipoTrama } from './estado';
 
 export const NOME_TRAMA: Record<TipoTrama, string> = { bomba: 'Bomba', laco: 'Laço', extorsao: 'Extorsão', incursao: 'Incursão' };
 export const tramas = (G: Estado) => IDS.filter((i) => G.clareiras[i].trama);
@@ -12,8 +9,8 @@ export const tramasAbertas = (G: Estado) => IDS.filter((i) => G.clareiras[i].tra
 
 /** Um guerreiro em uma clareira de cada naipe. */
 export function preparar(G: Estado, clareiras: number[]) {
-  if (!Array.isArray(clareiras) || clareiras.length !== 3 || !clareiras.every((i) => CLAREIRAS[i] && podeColocar(G, i, 'corvos'))) return false;
-  if (new Set(clareiras.map(naipeDe)).size !== 3) return false;
+  if (!Array.isArray(clareiras) || clareiras.length !== 3 || !clareiras.every((i) => G.clareiras[i] && podeColocar(G, i, 'corvos'))) return false;
+  if (new Set(clareiras.map((i) => naipeDe(G, i))).size !== 3) return false;
   for (const i of clareiras) colocarGuerreiros(G, i, 'corvos', 1);
   return true;
 }
@@ -46,7 +43,7 @@ export function recrutar(j: J, pid: string, carta: number, naipe?: NaipeClareira
   if (G.turno.recrutou || !G.jogadores[pid].mao.includes(carta)) return false;
   const alvo = CARTA[carta].naipe === 'passaro' ? naipe : (CARTA[carta].naipe as NaipeClareira);
   if (!alvo) return false;
-  let onde = IDS.filter((i) => naipeDe(i) === alvo && podeColocar(G, i, 'corvos'));
+  let onde = IDS.filter((i) => naipeDe(G, i) === alvo && podeColocar(G, i, 'corvos'));
   const limite = reserva(G, 'corvos');
   if (!onde.length || !limite) return false;
   if (onde.length > limite) {
@@ -93,7 +90,7 @@ export function expor(j: J, pid: string, i: number, carta: number, palpite: Tipo
   const eu = G.jogadores[pid];
   const dono = pidDe(G, 'corvos');
   if (!dono || eu.faccao === 'corvos' || !c?.trama || c.trama.aberta || !TIPOS_DE_TRAMA.includes(palpite)) return false;
-  if (!temPecas(G, i, eu.faccao) || !eu.mao.includes(carta) || !serve(carta, naipeDe(i))) return false;
+  if (!temPecas(G, i, eu.faccao) || !eu.mao.includes(carta) || !serve(carta, naipeDe(G, i))) return false;
   if (c.trama.tipo === palpite) {
     registrar(G, `${eu.faccao} desmascarou a trama da clareira ${i}`);
     removerPeca(j, i, 'trama', { por: eu.faccao, exposicao: true });

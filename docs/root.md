@@ -1,16 +1,23 @@
 # Root
 
-Motor e tela prontos; **falta só registrar** (ver "Registro" no fim). Nunca foi aberto num navegador.
+Motor e tela prontos e registrados no site; faltam colar as opções de mapa e marcos (ver "Registro"). Nunca foi aberto num navegador.
 
 ## Feito
 - Motor (`games/root/`): mapa de outono, preparo, batalha em passos, fabricação, favores, domínio, melhorias, Marquesa, Águias, Aliança, Malandro e Conspiração dos Corvos.
-- Malandro: Ladrão, Funileiro, Andarilho (base), Árbitro, Patife, Vagante (cartas fornecidas), Aventureiro, Gavião e Ronin (texto da Lei, sem imagem).
+- Malandro: Ladrão, Funileiro, Andarilho (base), Árbitro, Patife, Vagante (cartas fornecidas), Aventureiro, Gavião, Ronin, Trapaceiro, Gladiador e Carcereiro (texto da Lei, sem imagem).
 - Tela (`src/games/root/`): mapa em SVG, painéis das facções, ações e decisões, cartas com a imagem original (tocar mostra a função; emboscada mostra o naipe).
 - "Como jogar": `games/root/ajuda.ts` + `src/games/root/ExplicaRoot.tsx`.
 - Testes: `games/root/*.test.ts` (regras e partidas aleatórias, 7 mesas) e `src/games/root/Board.test.tsx` (a tela desenha em cada fase e decisão; não testa cliques nem layout).
 - Arte (`assets/root/`, gerada pelo Codex; pedido em `PEDIDO-ARTE.md`). Sem o arquivo, a tela usa um desenho simples.
 
 Partida aleatória é lenta: rodar uma mesa por processo, em paralelo (`vitest run games/root/partida -t "marquesa\+aguias: "`).
+
+## Mapas (31/12/2026)
+Inverno, lago e montanha jogáveis (opção de sala `mapa`). Dados em `games/root/mapas.ts`: caminhos, vagas, ruínas e rio lidos nas figuras oficiais (inverno: [Learning to Play](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/Root_Base_Learn_to_Play_web_Oct_15_2020.pdf) p. 23; lago e montanha: [Learning to Play do Submundo](https://cdn.shopify.com/s/files/1/0106/0162/7706/files/Root_Underworld_Learn_to_Play_web_Oct_15_2020.pdf) p. 6-7); florestas calculadas dos caminhos. Naipes sorteados (4 de cada). Regras da Lei M.2-M.4: rio do inverno, balsa e margem do lago, caminhos fechados e torre da montanha.
+- Malandros do Homeland: vale a Lei V.10-V.12. A carta do Gladiador na biblioteca traz outro texto (é o da habilidade de capitão dos Patifes); o do Trapaceiro diz "ignorando os itens", a Lei pede dois itens quaisquer.
+- **A confirmar:** o Malandro e os Corvos usam a balsa sem governar (são Ágeis); a Lei só diz que os Nadadores precisam governar.
+- Lago e montanha não têm arte de fundo (ver `assets/root/PEDIDO-ARTE.md`).
+- Pântano e Desfiladeiro (Homeland): não feitos.
 
 ## Fontes
 - Cartas: `Downloads/root cards`, PDF "cartas de root traduzidas" (recortes em `assets/originais/root/`, sem alteração). Os demais PDFs são do Root RPG ou duplicam em inglês.
@@ -32,14 +39,32 @@ Partida aleatória é lenta: rodar uma mesa por processo, em paralelo (`vitest r
 | Emboscada antes da pergunta do Árbitro | confirmado | Lei 4.3.1-4.3.2; app de regras |
 | Os 9 personagens do Malandro implementados | confirmado | app de regras |
 
-## Ficou de fora
-- **Mapa de inverno**: a Lei só traz a regra do rio; não achei caminhos, vagas e ruínas em texto. Para fazer: foto do tabuleiro de inverno.
-- Mapas de lago e montanha.
-- Facções: Companhia Ribeirinha, Culto dos Lagartos (Ribeirinhos); Ducado Subterrâneo (Submundo); Senhor das Centenas, Guardiões de Ferro (Saqueadores); as do Homeland. Precisam das trilhas/cartas dos tabuleiros.
-- Baralho Exilados e Partidários; mercenários (hirelings), marcos, preparo avançado; robôs (Clockwork).
-- Malandros do Homeland (Trapaceiro, Gladiador, Carcereiro) e partida com dois Malandros.
+## Marcos (31/12/2026)
+Cinco dos seis em `games/root/marcos.ts` (opção de sala `marcos`: nenhum, um, dois), pelas cartas da [biblioteca oficial](https://cards.ledergames.com) e Lei A.5/L. Simplificação na Copa Anciã: "a construção da vaga extra" é a que sai com a clareira cheia.
 
-## Registro (arquivos compartilhados: ainda não editados)
+## Expansões da Ludopedia (25 itens, lida em 31/12/2026)
+| Item | Situação | O que falta / fotografar |
+|---|---|---|
+| Ribeirinhos | Árbitro, Patife e Vagante feitos; Companhia Ribeirinha e Culto dos Lagartos não | Os 2 tabuleiros (trilhas de entrepostos, preços, jardins) e as 4 cartas de espião |
+| Submundo | Corvos, mapas de lago e montanha feitos; Ducado não | Tabuleiro do Ducado e os 9 ministros |
+| Saqueadores (e edição Kickstarter) | Não | Guardiões de Ferro: regras completas na Lei 15; falta só saber os dois tipos de relíquia de cada uma das 3 estações (foto das estações). Senhor das Centenas: tabuleiro (trilhas do Tesouro) |
+| Expansão Origens | 3 Malandros feitos; Diáspora, Conselho, Patifes, pântano, desfiladeiro e 3 marcos não | Os 3 tabuleiros e o mapa pântano/desfiladeiro |
+| Pacote do Malandro | Feito | |
+| Pacote de Marcos | 5 de 6 | Cidade Perdida (vale os três naipes): sem falta de fonte, só não foi feita |
+| Baralho de Exilados e Partisans | Não | Textos estão na biblioteca; faltam os custos (nas imagens) e **quantas cópias de cada**: fotografar as 54 cartas |
+| Baralho de Escudeiros e Discípulos | Não | Igual: fotografar as 54 cartas |
+| Capangas (Ribeirinhos, Submundo, Saqueadores, Homeland x2) | Não | Textos na biblioteca; dá para fazer, é um sistema novo |
+| Autômata e Autômata 2 | Não | A Lei dos robôs é oficial; faltam os tabuleiros dos robôs |
+| Marcadores de resina e de sapo, playmats (3), sleeves, sacos GeekUp, Upgrade Kit | Nada a implementar | Só componentes físicos |
+| The Outsiders | Não | Expansão de fã, sem fonte oficial |
+
+Têm fonte e só não foram implementados: Cidade Perdida, partida com dois Malandros, preparo avançado, capangas. Antes de pedir foto de tabuleiro, vale procurar o número nas páginas em tamanho real e nas fotos de componentes dos media kits (só vi miniaturas).
+
+Também fora: preparo avançado (Lei A, texto completo, dá para fazer), partida com dois Malandros (Lei 9.7, idem).
+
+A Ludopedia mostrou uma verificação contra robôs no navegador sem janela; na janela visível abriu direto.
+
+## Registro (arquivos compartilhados: já colados por outra sessão; faltam só as opções de mapa e marcos em `Ficha.tsx`)
 
 `games/index.ts`
 ```ts
@@ -99,6 +124,12 @@ import capaRoot from '../../assets/root/capa.webp';
     ['marquesa,aguias,alianca,corvos', '4: Marquesa, Águias, Aliança, Corvos'],
     ['marquesa,aguias,malandro,corvos', '4: Marquesa, Águias, Malandro, Corvos'],
   ] }],
+```
+
+E, na mesma lista `root` do `OPC_BARALHO`, a escolha de mapa (falta colar):
+```ts
+  , { k: 'marcos', nome: 'Marcos (sorteados)', padrao: 'nenhum', sel: [['nenhum', 'Nenhum'], ['um', 'Um'], ['dois', 'Dois']] }
+  , { k: 'mapa', nome: 'Mapa', padrao: 'outono', sel: [['outono', 'Outono'], ['inverno', 'Inverno'], ['lago', 'Lago'], ['montanha', 'Montanha']] }
 ```
 
 `src/inicio/busca.ts`
