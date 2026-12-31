@@ -1,10 +1,11 @@
 export const ajudaImpostor = {
   objetivo: 'Fazer mais pontos: a mesa quer achar o impostor; o impostor quer passar despercebido.',
   passos: [
-    'Todos recebem a mesma palavra secreta, menos o impostor. Ao criar a sala, escolha o modo:',
+    'Todos recebem a mesma palavra secreta, menos o impostor. Ao criar a sala, escolha o modo e o tema (video games, filmes, séries, desenhos, música, futebol, internet ou tudo misturado):',
     'Com dica: o impostor sabe que é ele e recebe só a categoria.',
     'Palavra parecida: ele recebe outra palavra relacionada (praia e piscina, por exemplo), e ninguém sabe quem é o impostor, nem ele.',
-    'Na ordem sorteada, cada um dá uma dica curta sobre a palavra. São 2 voltas (dá para mudar ao criar a sala).',
+    'Perguntas: todos respondem a mesma pergunta, menos o impostor, que recebe uma parecida sem saber. As respostas aparecem juntas, com a pergunta da mesa, e todos debatem e votam. Não há dicas em voltas nem chute.',
+    'Nos outros dois modos: na ordem sorteada, cada um dá uma dica curta sobre a palavra. São 2 voltas (dá para mudar ao criar a sala).',
     'Depois todos votam em quem parece ser o impostor. O mais votado é acusado; se empatar, o impostor escapa.',
     'Pegaram o impostor? Ele ainda tem uma chance: adivinhar a palavra da mesa.',
     'Pontos: impostor pego vale 1 para cada um da mesa e mais 1 para quem votou nele. Se escapar, ele ganha 3. Se for pego e adivinhar, ganha 2.',

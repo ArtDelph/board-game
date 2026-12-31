@@ -52,7 +52,7 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   if (jogo === 'quitutes') return !G.fim && G.escolhas[eu] === undefined;
   if (jogo === 'arraial') return G.vez === eu || (!!G.oferta && !(eu in G.oferta.resp));
   if (jogo === 'igarape') return G.etapa === 'jogo' && G.vez === eu;
-  if (jogo === 'impostor') return (G.fase === 'dicas' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'voto' && !(eu in G.votos)) || (G.fase === 'chute' && G.acusado === eu);
+  if (jogo === 'impostor') return (G.fase === 'respostas' && !G.dicas.some((d: { p: string }) => d.p === eu)) || (G.fase === 'dicas' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'voto' && !(eu in G.votos)) || (G.fase === 'chute' && G.acusado === eu);
   if (jogo === 'stop') return G.fase === 'escrever' || (G.fase === 'votar' && !G.pronto.includes(eu));
   if (jogo === 'elo') return G.times[eu] === G.vez && (G.fase === 'dica' ? G.guias[G.vez] === eu : G.fase === 'palpite' && G.guias[G.vez] !== eu);
   if (jogo === 'dizai') return G.fase === 'vez' && G.vez === eu;

@@ -10,16 +10,19 @@ const TITULO = { pego: 'Pegaram o impostor!', escapou: 'O impostor escapou!', ad
 export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<ImpostorState>) {
   const nome = nomeDe(matchData);
   const seg = useRelogio(G, eu, () => moves.tempo());
-  useSomAoMudar(`${G.fase}-${G.dicas.length}-${G.rodada}`, G.fase === 'dicas' ? (G.dicas.length ? 'ekJogar' : 'distribuir') : G.fase === 'voto' ? 'tensao' : G.fase === 'resultado' ? (G.desfecho === 'pego' ? 'verdade' : 'mentira') : G.fase === 'fim' ? 'skVitoria' : 'virar');
+  useSomAoMudar(`${G.fase}-${G.dicas.length}-${G.rodada}`, G.fase === 'respostas' ? (G.dicas.length ? 'ekJogar' : 'distribuir') : G.fase === 'dicas' ? (G.dicas.length ? 'ekJogar' : 'distribuir') : G.fase === 'voto' ? 'tensao' : G.fase === 'resultado' ? (G.desfecho === 'pego' ? 'verdade' : 'mentira') : G.fase === 'fim' ? 'skVitoria' : 'virar');
 
   const vez = G.fase === 'dicas' ? G.ordem[G.pos % G.ordem.length] : null;
   const minhaVez = !!eu && vez === eu;
-  const jogando = G.fase === 'dicas' || G.fase === 'voto' || G.fase === 'chute';
+  const perguntas = G.modo === 'pergunta';
+  const respondi = !!eu && G.dicas.some((d) => d.p === eu);
+  const jogando = G.fase === 'respostas' || G.fase === 'dicas' || G.fase === 'voto' || G.fase === 'chute';
   const souImp = !!eu && G.impostores.includes(eu);
   const parecida = G.modo === 'palavra';
   const lista = (l: string[]) => l.map(nome).join(' e ');
   const status =
     G.fase === 'espera' ? 'Esperando começar'
+    : G.fase === 'respostas' ? (!eu ? 'Todos estão respondendo' : respondi ? 'Resposta enviada. Esperando os outros' : 'Responda à pergunta')
     : G.fase === 'dicas' ? (minhaVez ? 'Sua vez: dê uma dica' : `${nome(vez!)} está pensando na dica`)
     : G.fase === 'voto' ? (eu && G.votos[eu] ? 'Voto dado. Esperando os outros' : 'Quem é o impostor? Vote')
     : G.fase === 'chute' ? (G.acusado === eu ? (parecida ? 'O impostor era você! Adivinhe a palavra da mesa' : 'Pegaram você! Adivinhe a palavra') : `${nome(G.acusado!)} tenta adivinhar a palavra`)
@@ -33,11 +36,19 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
   return (
     <Mesa titulo="Impostor" status={status} seg={seg} extra={G.rodada ? `Rodada ${G.rodada} de ${G.rodadas} · ${G.qtd === 1 ? '1 impostor' : `${G.qtd} impostores`}` : undefined}>
       <Assentos ids={Object.keys(G.pontos)} nome={nome} eu={eu} pontos={G.pontos} ganho={G.fase === 'resultado' ? G.ganho : undefined} vez={vez}
-        marca={(p) => (G.fase === 'voto' && p in G.votos ? 'votou' : G.fase === 'resultado' && G.impostores.includes(p) ? 'impostor' : null)} />
+        marca={(p) => (G.fase === 'respostas' && G.dicas.some((d) => d.p === p) ? 'respondeu' : G.fase === 'voto' && p in G.votos ? 'votou' : G.fase === 'resultado' && G.impostores.includes(p) ? 'impostor' : null)} />
 
-      {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
+      {G.fase === 'espera' && <Comecar arte="impostor" matchData={matchData} eu={eu} onClick={() => moves.comecar()} texto={perguntas ? 'Todos respondem a mesma pergunta, menos o impostor, que recebe uma parecida sem saber. Depois as respostas aparecem e a mesa vota.' : parecida ? 'Todos recebem a mesma palavra, menos o impostor, que recebe uma parecida. Ninguém sabe quem é, nem ele.' : 'Todos recebem a mesma palavra, menos o impostor, que só recebe a categoria como dica.'} />}
 
-      {jogando && (
+      {perguntas && (G.fase === 'respostas' || G.fase === 'voto') && (
+        <section key={`p${G.rodada}`} className="im-segredo im-pergunta">
+          <small>{G.fase === 'voto' ? 'A pergunta da mesa era' : eu ? 'Sua pergunta' : 'Você está assistindo'}</small>
+          <b>{G.fase === 'voto' ? G.perguntaMesa : (eu && G.perguntas[eu]) || 'Pergunta secreta'}</b>
+          {eu && G.fase === 'voto' && G.perguntas[eu] !== G.perguntaMesa && <small>A sua era outra: "{G.perguntas[eu]}". Disfarce!</small>}
+        </section>
+      )}
+
+      {jogando && !perguntas && (
         <motion.section key={G.rodada} className="im-segredo" data-fase={G.fase} data-imp={souImp || undefined} initial={{ rotateY: 90, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ type: 'spring', bounce: 0.15, duration: 0.6 }}>
           <small>{parecida ? 'Sua palavra' : `Categoria: ${G.categoria}`}</small>
           <b>{G.palavra ?? (souImp ? 'Você é o impostor' : 'Palavra secreta')}</b>
@@ -47,7 +58,8 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
 
       {G.fase === 'resultado' && (
         <section className="fs-cartao im-fim">
-          <p>A palavra era <b>{G.palavra}</b>{G.parecida && <>, e a do impostor, <b>{G.parecida}</b></>}</p>
+          <p>{perguntas ? 'A pergunta era' : 'A palavra era'} <b>{G.palavra}</b>{G.parecida && <>, e a do impostor, <b>{G.parecida}</b></>}</p>
+          {perguntas && <ul className="im-votos">{G.dicas.map((d) => <li key={d.p}>{nome(d.p)}: {d.t || '(sem resposta)'}</li>)}</ul>}
           <p>{G.impostores.length === 1 ? 'Impostor' : 'Impostores'}: <b>{lista(G.impostores)}</b></p>
           {G.acusado ? <p>A mesa acusou {nome(G.acusado)}{G.chute ? `, que chutou "${G.chute}"` : ''}.</p> : <p>A votação empatou, ninguém foi acusado.</p>}
           <ul className="im-votos">{Object.entries(G.votos).map(([p, v]) => <li key={p}>{nome(p)} → {nome(v)}</li>)}</ul>
@@ -56,6 +68,7 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
       )}
 
       {minhaVez && <section className="fs-cartao"><Enviar key={G.pos} rotulo="Uma palavra ou expressão curta" botao="Dar dica" max={30} valida={valida} onEnviar={(t) => moves.dica(t)} foco /></section>}
+      {G.fase === 'respostas' && eu && !respondi && <section className="fs-cartao"><Enviar key={G.rodada} rotulo="Sua resposta" botao="Responder" max={60} onEnviar={(t) => moves.responder(t)} foco /></section>}
       {G.fase === 'chute' && G.acusado === eu && <section className="fs-cartao"><Enviar rotulo="Qual é a palavra?" botao="Chutar" max={40} onEnviar={(t) => moves.chutar(t)} foco /></section>}
       {G.fase === 'voto' && eu && (
         <section className="fs-cartao">
@@ -63,13 +76,13 @@ export function ImpostorBoard({ G, moves, playerID: eu, matchData }: BoardProps<
           <div className="im-urna">
             {G.ordem.filter((p) => p !== eu).map((p) => <button key={p} type="button" className="im-voto" aria-pressed={G.votos[eu] === p} onClick={() => moves.votar(p)}><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span>{G.dicas.filter((d) => d.p === p).map((d, i) => <b key={i}>{d.t || '(sem dica)'}</b>)}</button>)}
           </div>
-          <p className="im-minha">Você disse: <b>{G.dicas.filter((d) => d.p === eu).map((d) => d.t || '(sem dica)').join(', ') || '(sem dica)'}</b></p>
+          <p className="im-minha">{perguntas ? 'Você respondeu:' : 'Você disse:'} <b>{G.dicas.filter((d) => d.p === eu).map((d) => d.t || '(sem dica)').join(', ') || '(sem dica)'}</b></p>
         </section>
       )}
 
       {/* Na votação as dicas já aparecem dentro dos botões de voto. */}
-      {G.fase !== 'espera' && G.fase !== 'fim' && !(G.fase === 'voto' && eu) && G.dicas.length > 0 && (
-        <section className="im-dicas" aria-label="Dicas">
+      {G.fase !== 'espera' && G.fase !== 'fim' && !(perguntas && G.fase !== 'voto') && !(G.fase === 'voto' && eu) && G.dicas.length > 0 && (
+        <section className="im-dicas" aria-label={perguntas ? 'Respostas' : 'Dicas'}>
           {G.ordem.map((p) => (
             <div key={p} className="im-dica" data-vez={p === vez || undefined}>
               <small><Avatar p={p} nome={nome(p)} /><span>{nome(p)}</span></small>

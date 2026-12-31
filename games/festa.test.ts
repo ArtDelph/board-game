@@ -75,7 +75,7 @@ describe('impostor', () => {
     expect(c.G.pontos[imp]).toBe(3);
   });
   it('palavra parecida: ninguém descobre quem é o impostor, nem ele', () => {
-    const c = cena(ImpostorGame, 4, undefined, { modo: 'palavra', voltas: 1, rodadas: 20 });
+    const c = cena(ImpostorGame, 4, undefined, { modo: 'palavra', assunto: 'geral', voltas: 1, rodadas: 20 });
     c.j('0', 'comecar');
     const imp = c.G.impostores[0], civil = c.G.ordem.find((p: string) => p !== imp);
     const ver = (p: string | null) => ImpostorGame.playerView!({ G: c.G, ctx: c.ctx, playerID: p });

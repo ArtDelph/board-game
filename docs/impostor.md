@@ -3,6 +3,8 @@
 3 a 12 jogadores. Regra tradicional de festa; textos e palavras da casa (`games/palavras.ts`).
 
 - Modos (`modo`): `dica` (o impostor sabe que é ele e vê a categoria) e `palavra` (recebe a outra palavra de um par de `pares.ts`; ninguém sabe quem é, nem ele, até ser acusado ou sair o resultado).
+- Modo `pergunta` (`perguntas.ts`): todos respondem ao mesmo tempo (60 s); o impostor recebe a outra pergunta do par. Depois aparecem respostas e a pergunta da mesa, com debate e voto (150 s). Sem chute.
+- Tema (`assunto`, `temas.ts`): `todos` (padrão), geral, video games, filmes, séries, desenhos, música, futebol, internet. Vale para os três modos.
 - Opções: `rodadas` (1–20), `voltas` de dicas (1–3), `impostores` (1–3, limitado a menos da metade da mesa).
 - Tempos: dica 45 s, voto 60 s, chute 40 s, resultado 30 s. Sem dica a tempo, a vez passa em branco.
 - O servidor aceita dica com a palavra secreta: recusar avisaria o impostor. A tela só avisa quem sabe a palavra.
