@@ -53,7 +53,6 @@ const PAPEIS = ['#f4b8a8', '#bfd6f2', '#c9e2c0', '#ffe08a', '#e0cbea', '#f6d0a0'
 export const Avatar = ({ p, nome }: { p: string; nome: string }) => <i className="fs-avatar" style={{ background: PAPEIS[Number(p) % PAPEIS.length] }} aria-hidden="true">{[...nome.trim()][0]?.toUpperCase() ?? '?'}</i>;
 
 const ARTES: Record<string, ReactNode> = {
-  resistance: <><path d="M48 6l30 11v24c0 20-13 33-30 40-17-7-30-20-30-40V17z" fill="#f2b632" /><path d="M28 40q20-17 40 0-20 17-40 0z" fill="#fffdf7" /><circle cx="48" cy="40" r="6" fill="#1b2250" /></>,
   masmorra: <><path d="M18 76V34Q18 10 48 10t30 24v42z" fill="#d8432a" /><path d="M32 76V40q0-14 16-14t16 14v36z" fill="#1b2250" /><circle cx="57" cy="52" r="3" fill="#f2b632" /></>,
   impostor: <><path d="M14 34q34-14 68 0-1 34-22 34-8 0-12-10-4 10-12 10-21 0-22-34z" fill="#d8432a" /><path d="M25 44q9-7 17 2-9 7-17-2zM54 46q8-9 17-2-8 9-17 2z" fill="#fffdf7" /><path d="M48 20v-9M32 22l-5-8M64 22l5-8" /></>,
   stop: <><path d="M34 8h28l20 20v28L62 76H34L14 56V28z" fill="#d8432a" /><path d="M38 58V36M45 56V26M52 56V26M59 58V32M38 52q-6-8-10-5 3 14 12 20h12q8-3 7-15" stroke="#fffdf7" strokeWidth="5" /></>,
@@ -64,14 +63,14 @@ const ARTES: Record<string, ReactNode> = {
 };
 const Arte = ({ jogo }: { jogo: string }) => <svg className="fs-arte" viewBox="0 0 96 84" fill="none" stroke="#1b2250" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ARTES[jogo]}</svg>;
 
-export function Mesa({ titulo, status, seg, extra, children }: { titulo: string; status: string; seg?: number | null; extra?: ReactNode; children: ReactNode }) {
+export function Mesa({ titulo, status, seg, extra, classe, children }: { classe?: string; titulo: string; status: string; seg?: number | null; extra?: ReactNode; children: ReactNode }) {
   // A barra enche quando o relógio salta para cima (etapa nova).
   const relogio = useRef({ total: 1, ant: -1 });
   if (seg != null && seg > relogio.current.ant) relogio.current.total = Math.max(1, seg);
   relogio.current.ant = seg ?? -1;
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fs-mesa">
+      <div className={classe ? `fs-mesa ${classe}` : 'fs-mesa'}>
         <header className="fs-topo">
           <h2>{titulo}</h2>
           <div className="fs-linha">
@@ -106,12 +105,12 @@ export function Assentos({ ids, nome, eu, pontos, ganho, marca, vez }: { ids: st
 }
 
 /** Antes de começar: o tempo só corre depois que alguém aperta, com a mesa completa. */
-export function Comecar({ matchData, eu, onClick, texto, impede, arte }: { arte: string; matchData: MatchData; eu?: string | null; onClick: () => void; texto: string; impede?: string | null }) {
+export function Comecar({ matchData, eu, onClick, texto, impede, arte, figura }: { figura?: ReactNode; arte: string; matchData: MatchData; eu?: string | null; onClick: () => void; texto: string; impede?: string | null }) {
   const faltam = matchData?.filter((m) => !m.name).length ?? 0;
   const aviso = faltam ? (faltam === 1 ? 'Falta 1 pessoa entrar' : `Faltam ${faltam} pessoas entrarem`) : impede;
   return (
     <section className="fs-cartao fs-comecar">
-      <Arte jogo={arte} />
+      {figura ?? <Arte jogo={arte} />}
       <p>{texto}</p>
       {eu != null && <button type="button" className="ft-btn" disabled={!!aviso} onClick={onClick}>Começar</button>}
       {aviso && <p className="fs-mudo">{aviso}</p>}
