@@ -80,7 +80,8 @@ it('todo assento das mesas tem onde mostrar "Caiu"', async () => {
   expect(cssCaiu(['1'])).toContain('[data-assento="1"]');
   const fontes = Object.entries(import.meta.glob<string>('./games/*/*.tsx', { eager: true, query: '?raw', import: 'default' }));
   const nomes = /<strong|<h3|dx-placar|ito-jogadores/;
-  for (const [arq, txt] of fontes) if (/<\w+[^>]*data-(assento|jogador|estabulo)=\{/.test(txt)) expect(nomes.test(txt), arq).toBe(true);
+  // Pista da Olimpíada: são fichas no tabuleiro (data-assento só para a cor); o "Caiu" aparece na lista do Board.
+  for (const [arq, txt] of fontes) if (!arq.endsWith('olimpiada/Pista.tsx') && /<\w+[^>]*data-(assento|jogador|estabulo)=\{/.test(txt)) expect(nomes.test(txt), arq).toBe(true);
 });
 
 it('truco: o parceiro vê o sinal no assento; o adversário não', async () => {
