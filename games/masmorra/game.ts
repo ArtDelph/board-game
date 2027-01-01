@@ -300,5 +300,5 @@ export const MasmorraGame: Game<MasmorraState> = {
       for (const j of Object.values(G.jogadores)) Object.assign(j, { segundo: null, mao: [], monte: [], descarte: [], nMao: 0, nMonte: 0, nDescarte: 0 });
     }),
   },
-  endIf: ({ G }) => (G.fase === 'fim' ? { venceram: true } : undefined),
+  endIf: ({ G, ctx }) => (G.fase === 'fim' ? { vencedores: [...ctx.playOrder] } : undefined),
 };
