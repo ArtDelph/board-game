@@ -143,7 +143,7 @@ export function ResistanceBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
             <>
               <h3>Cartas de Trama compradas</h3>
               <div className="rs-tramas">
-                {G.compradas.map((k, i) => <button key={i} type="button" className="rs-trama" disabled={!lider} aria-pressed={carta === i} onClick={() => setCarta(i)}><b>{TRAMAS[k].nome}</b><small>{TRAMAS[k].texto}</small></button>)}
+                {G.compradas.map((k, i) => <button key={i} type="button" className="rs-trama" disabled={!lider} aria-pressed={carta === i} onClick={() => setCarta(i)}><img src={ARTE.trama} alt="" /><b>{TRAMAS[k].nome}</b><small>{TRAMAS[k].texto}</small></button>)}
               </div>
               {lider && (carta === null ? <p>Toque em uma carta e depois em quem vai recebê-la.</p> : <Alvos ids={todos.filter((p) => p !== eu)} nome={nome} onClick={(p) => { moves.dar(carta, p); setCarta(null); }} />)}
             </>

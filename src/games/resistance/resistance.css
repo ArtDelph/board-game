@@ -34,6 +34,7 @@
 .rs-nome[aria-pressed=true]{background:#14151a;color:#ece2c8}
 .rs-tramas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:10px}
 .rs-trama{display:grid;align-content:start;gap:6px;width:150px;min-height:120px;padding:10px;border:3px solid #14151a;border-radius:8px;background:#14151a;color:#ece2c8;font:500 .82rem 'DM Sans',sans-serif;cursor:pointer}
+.rs-trama img{width:100%;height:auto;border-radius:4px}
 .rs-trama b{font:800 1.2rem/1.05 'Big Shoulders Stencil','Fraunces',serif;color:#d9a441}
 .rs-trama[aria-pressed=true]{border-color:#c7331f;background:#2c5d86}
 .rs-trama:disabled{cursor:default}
