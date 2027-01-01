@@ -5,14 +5,23 @@ import { jogadas, nomeC, nomeLado, nomeP, outro, quemAge, vivos, type State, typ
 import { PERSONAGENS, SIMBOLOS, TIPOS, type Carta } from '../../../games/bangduel/cartas';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { arte } from './arte';
+import { Ampliar } from '../../Ampliar';
 import './bangduel.css';
 
-const Face = ({ c, sel, onClick, apagada }: { c: Carta; sel?: boolean; onClick?: () => void; apagada?: boolean }) => (
-  <button type="button" className="bd-carta" data-sel={sel || undefined} data-apagada={apagada || undefined} disabled={!onClick} onClick={onClick}
-    title={c.t === '?' ? 'Carta virada' : `${nomeC(c)} (${SIMBOLOS[c.s]}): ${TIPOS[c.t].texto}`} aria-label={c.t === '?' ? 'Carta virada' : `${nomeC(c)}, ${SIMBOLOS[c.s]}`} aria-pressed={sel}>
-    {c.t === '?' ? <span className="bd-verso">BANG!</span> : <><img src={arte(c.t)} alt="" /><i className="bd-simbolo">{SIMBOLOS[c.s]}</i></>}
-  </button>
-);
+/** Com `onClick` a carta joga/escolhe; sem ele, tocar amplia e mostra o que faz. */
+const Face = ({ c, sel, onClick, apagada }: { c: Carta; sel?: boolean; onClick?: () => void; apagada?: boolean }) => {
+  if (c.t === '?') return <span className="bd-carta"><span className="bd-verso">BANG!</span></span>;
+  const corpo = <><img src={arte(c.t)} alt="" /><i className="bd-simbolo">{SIMBOLOS[c.s]}</i></>;
+  if (!onClick) return (
+    <Ampliar titulo={nomeC(c)} descricao={<p>{TIPOS[c.t].texto}</p>} miniatura={<span className="bd-carta">{corpo}</span>}>
+      <img src={arte(c.t)} alt="" />
+    </Ampliar>
+  );
+  return (
+    <button type="button" className="bd-carta" data-sel={sel || undefined} data-apagada={apagada || undefined} onClick={onClick}
+      title={`${nomeC(c)} (${SIMBOLOS[c.s]}): ${TIPOS[c.t].texto}`} aria-label={`${nomeC(c)}, ${SIMBOLOS[c.s]}`} aria-pressed={sel}>{corpo}</button>
+  );
+};
 
 /** O que está sendo esperado, em uma frase. */
 function pedido(G: State, t: Tarefa | undefined): string {
@@ -103,7 +112,9 @@ export function BangDuelBoard({ G, ctx, moves, playerID, matchData }: BoardProps
             {G.revelado.length > 0 && <div className="bd-pilha"><small>Sorteio</small><div className="bd-fila">{G.revelado.map((c) => <Face key={c.id} c={c} />)}</div></div>}
             {abertas.length > 0 && <div className="bd-pilha"><small>À escolha</small><div className="bd-fila">{abertas.map((c) => {
               const a = acoes.find((x) => x.k.endsWith(`:${c.id}`) && !naMao.has(c.id));
-              return <Face key={c.id} c={c} onClick={a && (() => agir(a.k))} />;
+              return a
+                ? <div key={c.id} className="ver-abaixo"><Face c={c} onClick={() => agir(a.k)} /><Ampliar titulo={nomeC(c)} descricao={<p>{TIPOS[c.t].texto}</p>}><img src={arte(c.t)} alt="" /></Ampliar></div>
+                : <Face key={c.id} c={c} />;
             })}</div></div>}
             <ol className="bd-log" aria-live="polite">{G.log.slice(-4).map((l, i) => <li key={`${G.log.length}-${i}`}>{l}</li>)}</ol>
           </section>

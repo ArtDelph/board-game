@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Opcional } from './Opcional';
+import { TodasAsCartas } from './listas/Lista';
+import { LISTAS } from './listas/dados';
 import { ajuda } from '../games/ajuda';
 import turno from '../assets/coup/resumo-turno.jpg';
 import personagens from '../assets/coup/resumo-personagens.jpg';
@@ -145,6 +147,7 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
         <ol style={{ paddingLeft: 20, display: 'grid', gap: 6 }}>{a.passos.map((p) => <li key={p}>{p}</li>)}</ol>
         <p style={{ marginBottom: 4 }}><strong>Dicas</strong></p>
         <ul style={{ paddingLeft: 20, marginTop: 0 }}>{a.dicas.map((p) => <li key={p}>{p}</li>)}</ul>
+        {jogo in LISTAS && aberto && <TodasAsCartas key={jogo} jogo={jogo} />}
         {naMesa && (Demo || jogo === 'coup') && (
           <details key={String(aberto)} style={{ marginBottom: 16 }} onToggle={(e) => setVerDemo(e.currentTarget.open)}>
             <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '10px 0' }}>Ver demonstração</summary>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ampliar } from '../../Ampliar';
 import type { BoardProps } from 'boardgame.io/react';
 import { CARTA } from '../../../games/unstable-solo/cartas';
 import { LINHAS, COLUNAS, pontuar, type SoloState } from '../../../games/unstable-solo/game';
@@ -13,11 +14,16 @@ function Carta({ id, pequena = false, onClick, marca }: { id: string; pequena?: 
   if (!d) return null;
   const img = SOLO_IMG[id];
   const corpo = img ? <img src={img} alt={d.nome} draggable={false} /> : <span className="sl-sem">{d.nome}</span>;
+  const miolo = <>{corpo}{marca !== undefined && <b className="sl-marca">{marca}</b>}</>;
+  const descricao = <p>{d.efeito}</p>;
+  const grande = img ? <img src={img} alt="" /> : undefined;
+  // Sem ação, tocar amplia; com ação, a lupa fica embaixo para ver sem escolher.
+  if (!onClick) return <Ampliar titulo={d.nome} descricao={descricao} miniatura={<span className="sl-carta" data-p={pequena || undefined}>{miolo}</span>}>{grande}</Ampliar>;
   return (
-    <button type="button" className="sl-carta" data-p={pequena || undefined} onClick={onClick} disabled={!onClick} title={`${d.nome}: ${d.efeito}`} aria-label={d.nome}>
-      {corpo}
-      {marca !== undefined && <b className="sl-marca">{marca}</b>}
-    </button>
+    <span className="ver-abaixo">
+      <button type="button" className="sl-carta" data-p={pequena || undefined} onClick={onClick} title={`${d.nome}: ${d.efeito}`} aria-label={d.nome}>{miolo}</button>
+      <Ampliar titulo={d.nome} descricao={descricao}>{grande}</Ampliar>
+    </span>
   );
 }
 

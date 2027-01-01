@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** Lupa sobre uma carta: abre janela com a carta ampliada (children) e, opcionalmente, o que ela faz. */
 /** `miniatura`: em vez do botao da lupa, a propria miniatura vira o botao que abre a janela. */
-export function Ampliar({ titulo, descricao, miniatura, children }: { titulo: string; descricao?: ReactNode; miniatura?: ReactNode; children: ReactNode }) {
+export function Ampliar({ titulo, descricao, miniatura, children }: { titulo: string; descricao?: ReactNode; miniatura?: ReactNode; children?: ReactNode }) {
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -25,7 +25,7 @@ export function Ampliar({ titulo, descricao, miniatura, children }: { titulo: st
       <dialog ref={ref} className="ampliar-dlg" aria-label={titulo} onClose={() => setAberto(false)} onClick={(e) => e.target === ref.current && setAberto(false)}>
         {aberto && (
           <div className="ampliar-corpo">
-            <div className="ampliar-arte">{children}</div>
+            {children && <div className="ampliar-arte">{children}</div>}
             <div className="ampliar-txt">
               <h2>{titulo}</h2>
               {descricao}

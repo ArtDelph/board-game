@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { BoardProps } from 'boardgame.io/react';
 import { motion } from 'motion/react';
-import { CASAS, DRAGOES, LISTA_MIMOS, MIMOS, VIZINHAS, cartaDe, encaixe, nomeFicha, type Cor, type Mimo } from '../../../games/flamecraftduals/dados';
+import { CASAS, DRAGOES, LISTA_MIMOS, MIMOS, VIZINHAS, cartaDe, encaixe, nomeFicha, tiposDe, type Cor, type Mimo } from '../../../games/flamecraftduals/dados';
 import { livre, pontosDe, tamanhoMao, topo, type FcState } from '../../../games/flamecraftduals/game';
 import { arte } from '../../../assets/flamecraftduals';
 import { Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
@@ -170,6 +170,7 @@ export function FcBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<F
               {G.mao.map((f, i) => <button type="button" key={i} className="fcd-ficha" aria-pressed={idx === i} aria-label={`Colocar ${nomeFicha(f)}`} onClick={() => setIdx(i)}><FichaSolta ficha={f} /><small>{nomeFicha(f)}</small></button>)}
             </div>
           )}
+          {G.mao.length > 0 && !G.fim && [...new Set(G.mao.flatMap((f) => (f === 'chamego' ? ['chamego' as const] : tiposDe(f))))].map((c) => <p key={c} className="fcd-nota"><strong>{DRAGOES[c].nome}:</strong> {DRAGOES[c].poder}</p>)}
           {!minha && G.mao.length > 0 && !G.fim && <div className="fcd-botoes">{G.mao.map((f, i) => <FichaSolta key={i} ficha={f} />)}</div>}
           <div className="fcd-botoes">
             {livreDePendencia && G.etapa === 'puxar' && <button type="button" className="fcd-forte" onClick={() => moves.puxar()}>Puxar dragão do saco</button>}

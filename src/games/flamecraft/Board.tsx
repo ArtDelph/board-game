@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Ampliar } from '../../Ampliar';
 import type { BoardProps } from 'boardgame.io/react';
 import { BECO, BENS, COMPANHEIROS, TEXTO_MELHORIA, chique, dragao, encanto, loja, melhoria, type Bem as TBem, type Ficha } from '../../../games/flamecraft/dados';
 import { alvosTroca, opcoesNpc, pagamento, pedagio, podeAcender, podeVisitar, possui, semVisita, vagasPara, vizinhas, type FcState, type Jogador, type Ref } from '../../../games/flamecraft/game';
@@ -281,7 +282,7 @@ export function FlamecraftBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
         <span title="Dragões na mão">{j.nMao ?? j.mao.length} dragões</span>
         <span title="Visitantes escondidos">✦ {j.nVis ?? j.visitantes.length}</span>
         {j.pontuados.length > 0 && <span>Feitos: {j.pontuados.map((x) => chique(x).nome).join(', ')}</span>}
-        {j.comp && <span title={COMPANHEIROS[j.comp.id].texto}>{COMPANHEIROS[j.comp.id].nome}{j.comp.usado ? ' (usado)' : ''}</span>}
+        {j.comp && <span><Ampliar titulo={COMPANHEIROS[j.comp.id].nome} descricao={<p>{COMPANHEIROS[j.comp.id].texto}</p>} miniatura={<u>{COMPANHEIROS[j.comp.id].nome}{j.comp.usado ? ' (usado)' : ''}</u>} /></span>}
         {j.reservado && <span>Reservado: {encanto(j.reservado).nome}</span>}
         {j.melhorias.length > 0 && <span>Escamas: {j.melhorias.length}</span>}
         {sozinho && <span>Sua cor: <Bem f={j.cor} /></span>}

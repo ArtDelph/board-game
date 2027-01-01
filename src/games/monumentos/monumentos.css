@@ -70,6 +70,7 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-etapas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0;padding:0;list-style:none}
 .mnt-etapas li{display:grid;justify-items:center;align-content:start;gap:3px;padding:5px 3px;border:1.5px dashed #1b225077;border-radius:10px;text-align:center}
 .mnt-etapas li[data-prox]{border:2px solid var(--azul)}
+.mnt-etapas .ampliar-carta{display:grid;justify-items:center;align-content:start;gap:3px;width:100%}
 .mnt-etapas li[data-feita]{border-style:solid;background:#d5e8d6}
 .mnt-feitas{display:flex;flex-wrap:wrap;gap:8px 14px}
 .mnt-pilha{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -128,7 +129,7 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-minha{order:5;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 #1b225033}
 .mnt-cid>strong{font-size:1.4rem}
 .mnt-etapas li{background:#f7f0df;border-radius:8px;min-width:0}
-.mnt-etapas li>span,.mnt-etapas .mnt-ef{max-width:100%;flex-wrap:wrap;justify-content:center}
+.mnt-etapas .ampliar-carta>span,.mnt-etapas .mnt-ef{max-width:100%;flex-wrap:wrap;justify-content:center}
 .mnt-etapas li[data-feita]{background:#dcebdd}
 .mnt-etapas li[data-prox]{background:#fff0c2}
 .mnt-acao{order:4;border-style:solid;background:#fffaf0;box-shadow:0 3px 0 #d8432a55}
@@ -138,7 +139,7 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-mesa :focus-visible{outline:3px solid var(--verm);outline-offset:2px}
 @media (max-width:900px),(max-height:700px){.mnt-mesa{--z:.9}}
 @media (max-width:640px),(max-height:520px){.mnt-mesa{--z:.8}.mnt-assento{flex-basis:180px}.mnt-assento button{grid-template-columns:44px minmax(0,1fr)}.mnt-minha{grid-template-columns:80px minmax(0,1fr)}.mnt-etapas{grid-column:1/-1}.mnt-carta{width:calc(50% - 5px);max-width:150px;min-height:175px}.mnt-carta .mnt-un{white-space:normal}.mnt-botoes>*{flex:1 1 150px}}
-@media (max-width:380px){.mnt-mesa{--z:.7}.mnt-mao{padding:10px 6px}.mnt-carta{width:calc(50% - 5px)}.mnt-etapas{grid-template-columns:1fr}.mnt-etapas li{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);align-items:center}}
+@media (max-width:380px){.mnt-mesa{--z:.7}.mnt-mao{padding:10px 6px}.mnt-carta{width:calc(50% - 5px)}.mnt-etapas{grid-template-columns:1fr}.mnt-etapas li{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);align-items:center}.mnt-etapas .ampliar-carta{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);align-items:center}}
 @media (prefers-reduced-motion:reduce){.mnt-mesa *,.mnt-mesa *::before,.mnt-mesa *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Conte?do vari?vel cresce no fluxo, inclusive com nomes e custos longos. */
@@ -154,5 +155,5 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
   .mnt-carta{width:100%;max-width:150px}
   .mnt-minha{grid-template-columns:minmax(0,1fr)}
   .mnt-minha>.mnt-des{width:min(100%,130px);justify-self:center}
-  .mnt-etapas li{grid-template-columns:1fr}
+  .mnt-etapas li{grid-template-columns:1fr}.mnt-etapas .ampliar-carta{grid-template-columns:1fr}
 }
