@@ -82,7 +82,7 @@ export function NimmtBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
         <ul className="nb-mao" aria-label="Sua mão">
           {mao.map((c) => (
             <li key={c}>
-              <button type="button" aria-pressed={minha === c} disabled={faltam || mostrando || G.escolhendo !== null} onClick={() => moves.escolher(c)}><CartaN c={c} /></button>
+              <button type="button" aria-pressed={minha === c} disabled={faltam || mostrando || G.escolhendo !== null} onClick={() => moves.escolher(c, G.jogada)}><CartaN c={c} /></button>
             </li>
           ))}
         </ul>

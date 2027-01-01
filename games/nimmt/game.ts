@@ -114,7 +114,10 @@ export const NimmtGame: Game<NimmtState> = {
   moves: {
     escolher: {
       client: false,
-      move: ({ G, ctx, random, playerID: p }: C, c: unknown) => {
+      // Todos clicam ao mesmo tempo: aceita estado velho; `jogada` barra o clique atrasado da vez anterior.
+      ignoreStaleStateID: true,
+      move: ({ G, ctx, random, playerID: p }: C, c: unknown, jogada?: unknown) => {
+        if (jogada !== undefined && jogada !== G.jogada) return INVALID_MOVE;
         if (G.acabou || G.escolhendo !== null || !p || typeof c !== 'number' || !G.maos[p]?.includes(c)) return INVALID_MOVE;
         G.escolhidas[p] = c;
         if (ctx.playOrder.some((q) => G.escolhidas[q] === null)) return;
