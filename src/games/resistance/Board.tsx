@@ -12,7 +12,7 @@ export function ResistanceBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
   const [vendo, setVendo] = useState(false);
   const [aviso, setAviso] = useState(false);
   const etapa = `${G.fase}-${G.missoes.length}-${G.votacao?.n ?? 0}`;
-  useEffect(() => { setEscolha([]); setAviso(false); }, [etapa]);
+  useEffect(() => { setEscolha([]); setAviso(false); setVendo(false); }, [etapa]);
   const ultima = G.missoes[G.missoes.length - 1];
   useSomAoMudar(etapa, G.fase === 'fim' ? 'skVitoria' : G.fase === 'voto' ? 'tensao' : G.fase === 'missao' ? 'distribuir' : ultima ? (ultima.falhou ? 'mentira' : 'verdade') : 'virar');
 

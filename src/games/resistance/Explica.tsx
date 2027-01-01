@@ -7,7 +7,7 @@ const LEGENDAS = [
   'Ana lidera e escolhe quem vai: a 1ª missão com 5 pessoas leva 2.',
   'Todos votam. Maioria aprova: 3 a favor, 2 contra.',
   'Só Ana e Beto jogam cartas, em segredo.',
-  'Saiu 1 sabotagem: a missão falhou. Um dos dois é espião!',
+  'Cartas misturadas: ✓ e ✕. A missão falhou e um dos dois é espião!',
 ];
 
 export function ResistanceAnimado() {
@@ -20,7 +20,7 @@ export function ResistanceAnimado() {
           <li key={p} style={{ border: '2px solid #1b2250', borderRadius: 12, padding: '8px 2px', minHeight: 76, color: '#1b2250', background: i < 2 ? '#f2b632' : '#fffaf0' }}>
             <small>{p}</small>
             <motion.b key={k} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12 }} style={{ display: 'block', fontSize: 22 }}>
-              {k === 0 ? (i === 0 ? '★' : i === 1 ? '✓' : '·') : k === 1 ? (i < 3 ? '👍' : '👎') : i > 1 ? '·' : k === 2 ? '▮' : i === 0 ? '✓' : '✕'}
+              {k === 0 ? (i === 0 ? '★' : i === 1 ? '✓' : '·') : k === 1 ? (i < 3 ? '👍' : '👎') : i > 1 ? '·' : '▮'}
             </motion.b>
           </li>
         ))}
