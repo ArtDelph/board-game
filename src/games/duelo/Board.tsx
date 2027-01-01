@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Ampliar } from '../../Ampliar';
+import { descreverDuelo } from '../../listas/duelo';
 import type { BoardProps } from 'boardgame.io/react';
 import { motion } from 'motion/react';
 import { NOME_COR, SIMBOLOS, carta, descoberta, maravilha, type Cor } from '../../../games/duelo/cartas';
@@ -19,7 +21,7 @@ function Cidade({ G, p, nome, vez }: { G: DueloState; p: string; nome: string; v
       {!!j.cartas.length && (
         <ul className="du-pilhas">
           {CORES.flatMap((cor) => j.cartas.filter((id) => carta[id].cor === cor).map((id) => (
-            <li key={id} data-cor={cor} title={carta[id].nome}><span>{carta[id].nome}</span><Efeito x={carta[id]} /></li>
+            <li key={id} data-cor={cor}><Ampliar titulo={carta[id].nome} descricao={<p>{descreverDuelo(carta[id])}</p>} miniatura={<><span>{carta[id].nome}</span><Efeito x={carta[id]} /></>}><Arte id={id} /></Ampliar></li>
           )))}
         </ul>
       )}
@@ -27,10 +29,12 @@ function Cidade({ G, p, nome, vez }: { G: DueloState; p: string; nome: string; v
         <ul className="du-maravilhas">
           {j.maravilhas.map((m) => (
             <li key={m.id} data-feita={m.feita || undefined}>
-              <Arte id={m.id} maravilha />
-              <b>{m.feita ? '✓ ' : ''}{maravilha[m.id].nome}</b>
-              {!m.feita && <Custo x={maravilha[m.id]} />}
-              <Efeito x={maravilha[m.id]} />
+              <Ampliar titulo={maravilha[m.id].nome} descricao={<p>{descreverDuelo(maravilha[m.id])}</p>} miniatura={<>
+                <Arte id={m.id} maravilha />
+                <b>{m.feita ? '✓ ' : ''}{maravilha[m.id].nome}</b>
+                {!m.feita && <Custo x={maravilha[m.id]} />}
+                <Efeito x={maravilha[m.id]} />
+              </>}><Arte id={m.id} maravilha /></Ampliar>
             </li>
           ))}
         </ul>
@@ -38,7 +42,7 @@ function Cidade({ G, p, nome, vez }: { G: DueloState; p: string; nome: string; v
       {(!!ciencia.length || !!j.fichas.length) && (
         <p className="du-extra">
           {!!ciencia.length && <span>Ciência {ciencia.length}/6: {ciencia.map((s) => SIMBOLOS[s]).join(', ')}. </span>}
-          {!!j.fichas.length && <span>Descobertas: {j.fichas.map((f) => descoberta[f].nome).join(', ')}.</span>}
+          {!!j.fichas.length && <span>Descobertas: {j.fichas.map((f) => <Ampliar key={f} titulo={descoberta[f].nome} descricao={<p>{descoberta[f].texto}</p>} miniatura={<u>{descoberta[f].nome}</u>} />)}</span>}
         </p>
       )}
     </section>
@@ -93,7 +97,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
         <section className="du-painel" aria-label="Maravilhas à escolha">
           {G.oferta.map((id) => (
             <button key={id} type="button" className="du-opcao" disabled={!minha} onClick={() => moves.escolherMaravilha(id)}>
-              <Arte id={id} maravilha /><b>{maravilha[id].nome}</b><Custo x={maravilha[id]} /><Efeito x={maravilha[id]} />
+              <Arte id={id} maravilha /><b>{maravilha[id].nome}</b><Custo x={maravilha[id]} /><Efeito x={maravilha[id]} /><small>{descreverDuelo(maravilha[id])}</small>
             </button>
           ))}
         </section>
@@ -118,7 +122,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
             <p>{pend.tipo === 'destruir' ? 'Escolha a carta rival a destruir:' : pend.tipo === 'reviver' ? 'Construa de graça uma carta descartada:' : 'Escolha uma descoberta:'}</p>
             {opcoesPendentes(G).map((id) => (
               <button key={id} type="button" className="du-btn" onClick={() => moves.escolher(id)}>
-                <b>{nomeOpcao(id)}</b>{(pend.tipo === 'ficha' || pend.tipo === 'biblioteca') && <small>{descoberta[id].texto}</small>}
+                <b>{nomeOpcao(id)}</b><small>{pend.tipo === 'ficha' || pend.tipo === 'biblioteca' ? descoberta[id].texto : descreverDuelo(carta[id])}</small>
               </button>
             ))}
           </>
@@ -127,6 +131,7 @@ export function DueloBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProp
           <p>
             <b>{escolhida.nome}</b> <small>{NOME_COR[escolhida.cor]}</small> <Custo x={escolhida} /> <Efeito x={escolhida} />
             {escolhida.elo && <small>De graça com {carta[escolhida.elo].nome}</small>}
+            <small>{descreverDuelo(escolhida)}</small>
           </p>
         )}
         {podeJogar && custo && (

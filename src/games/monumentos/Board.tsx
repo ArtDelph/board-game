@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
+import { Ampliar } from '../../Ampliar';
 import type { BoardProps } from 'boardgame.io/react';
 import { CIDADES, NOME_RAMO, NOME_TIPO, RAMOS, carta, descrever, type Tipo } from '../../../games/monumentos/cartas';
 import {
@@ -53,7 +54,8 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
       {TIPOS.filter((t) => contar(G.jog[p], t)).map((t) => (
         <div key={t} className="mnt-pilha"><small>{NOME_TIPO[t]}</small>
           {G.jog[p].feitas.filter((id) => carta(id).tipo === t).map((id) => (
-            <motion.span key={id} className="mnt-feita" style={{ background: COR_TIPO[t] }} title={descrever(carta(id).ef)} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={mola}>{carta(id).nome}<Simbolos e={carta(id).ef} /></motion.span>
+            <Ampliar key={id} titulo={carta(id).nome} descricao={<p>{NOME_TIPO[carta(id).tipo]}. {descrever(carta(id).ef)}.</p>}
+              miniatura={<motion.span className="mnt-feita" style={{ background: COR_TIPO[t] }} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={mola}>{carta(id).nome}<Simbolos e={carta(id).ef} /></motion.span>} />
           ))}
         </div>
       ))}
@@ -143,7 +145,7 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
               <Monumento cidade={j.cidade} etapas={j.etapas} />
               <div className="mnt-cid"><strong>{CIDADES[j.cidade].nome}</strong><small>{CIDADES[j.cidade].monumento}</small>{numeros(eu)}{produz(eu, false)}
                 {j.guerra.length > 0 && <small>Confrontos: {j.guerra.map((x) => (x > 0 ? `+${x}` : x)).join(' · ')}</small>}</div>
-              <ol className="mnt-etapas">{CIDADES[j.cidade].etapas.map((e, i) => <li key={i} data-feita={i < j.etapas || undefined} data-prox={i === j.etapas || undefined} title={descrever(e.ef)}><b>{i < j.etapas ? '✓' : i + 1}</b><span><Recursos u={e.custo} /></span><Simbolos e={e.ef} /></li>)}</ol>
+              <ol className="mnt-etapas">{CIDADES[j.cidade].etapas.map((e, i) => <li key={i} data-feita={i < j.etapas || undefined} data-prox={i === j.etapas || undefined}><Ampliar titulo={`${CIDADES[j.cidade].monumento}: etapa ${i + 1}`} descricao={<p>{descrever(e.ef)}.</p>} miniatura={<><b>{i < j.etapas ? '✓' : i + 1}</b><span><Recursos u={e.custo} /></span><Simbolos e={e.ef} /></>} /></li>)}</ol>
               {construidas(eu)}
             </section>
           </>

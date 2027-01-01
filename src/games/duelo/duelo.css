@@ -15,6 +15,9 @@
 .du-cidade { display: grid; justify-items: center; gap: 5px; width: min(760px, 100%); padding: 6px 8px; box-sizing: border-box; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; }
 .du-cidade[data-vez] { background: #fff1c2; }
 .du-cab { display: flex; gap: 8px; align-items: center; }
+.du-pilhas .ampliar-carta { display: flex; align-items: center; gap: 3px; }
+.du-maravilhas .ampliar-carta { display: grid; justify-items: center; gap: 1px; }
+.du-extra .ampliar-carta { display: inline; margin-left: 6px; }
 .du-pilhas, .du-maravilhas { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 0; padding: 0; list-style: none; }
 .du-pilhas li { display: flex; align-items: center; gap: 3px; padding: 1px 5px; border: 1px solid #1b2250; border-radius: 6px; font-size: .68rem; background: var(--cor); }
 .du-maravilhas li { display: grid; justify-items: center; gap: 1px; padding: 3px 6px; border: 2px dashed #1b225088; border-radius: 8px; font-size: .68rem; }
@@ -52,7 +55,8 @@
 /* Arte abaixo dos dados da carta. */
 .du-arte { display: block; width: 100%; height: 64px; object-fit: cover; min-width: 0; }
 .du-carta .du-arte { flex: 1 1 35px; min-height: 35px; margin-top: 2px; }
-.du-maravilhas .du-arte { width: 90px; height: 48px; }
+.du-maravilhas .ampliar-carta .du-arte { width: 90px; height: 48px; }
+.ampliar-arte .du-arte { width: min(320px, 70vw); height: auto; }
 .du-opcao .du-arte { height: 80px; border-radius: 6px; }
 
 .du-piramide-rolagem { width: min(760px, 100%); overflow-x: auto; }

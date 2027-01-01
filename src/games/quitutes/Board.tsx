@@ -63,6 +63,10 @@ export function QuitutesBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
               <p className="fs-mudo" role="status">
                 {minha !== undefined ? `${NOMES[BARALHO[minha]]} guardada. Dá para trocar até todos escolherem.` : `Depois, sua mão vai para ${nome(prox!)}.`}
               </p>
+              <details className="fs-cartao">
+                <summary>O que cada quitute vale</summary>
+                {TIPOS.map((t) => <p key={t}><strong>{NOMES[t]}:</strong> {REGRAS[t]}</p>)}
+              </details>
             </section>
           )}
           <details className="qu-regras">

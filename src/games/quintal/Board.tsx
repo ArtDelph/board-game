@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { BARALHO, bonusCor, DUPLAS, EFEITOS, NOMES, pontos, type Dupla } from '../../../games/quintal/cartas';
 import { MINIMO, type QuintalState } from '../../../games/quintal/game';
 import { Assentos, Mesa, nomeDe, Placar, useSomAoMudar } from '../festa/Mesa';
+import { EXPLICA_QUINTAL } from '../../listas/quintal';
 import { Carta } from './Carta';
 import '../festa/novos.css';
 import './quintal.css';
@@ -116,6 +117,10 @@ export function QuintalBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPr
           {podeBaixar && !dupla && <p className="fs-mudo">Toque em duas cartas iguais para baixar a dupla.</p>}
           {dupla && <p className="fs-mudo">{NOMES[dupla]}: {EFEITOS[dupla]}.</p>}
           {faltam && <p className="fs-mudo">Esperando todos entrarem.</p>}
+          <details className="fs-cartao">
+            <summary>O que cada carta faz</summary>
+            {EXPLICA_QUINTAL.map(([n, t]) => <p key={n}><strong>{n}:</strong> {t}</p>)}
+          </details>
           <div className="fs-btns">
             {jogando && dupla && dupla !== 'gato' && !minhocaLivre && <button type="button" className="ft-btn" onClick={() => baixar()}>Baixar dupla</button>}
             {jogando && dupla === 'gato' && (vitimas.length

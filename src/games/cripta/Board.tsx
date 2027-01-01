@@ -1,4 +1,5 @@
 import type { BoardProps } from 'boardgame.io/react';
+import { EXPLICA_CRIPTA } from '../../listas/cripta';
 import { motion } from 'motion/react';
 import { RODADAS, jogaveis, venenosDe, type CriptaState } from '../../../games/cripta/game';
 import { VENENOS, type Naipe } from '../../../games/cripta/content';
@@ -47,6 +48,10 @@ export function CriptaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardPro
       </section>
       {eu != null && G.maos[eu] && <section className="cr-eu"><Assento G={G} p={eu} nome={nome(eu)} eu vez={minha} />
         <div className="cr-mao" aria-label="Sua mão">{G.maos[eu].slice().sort((a, b) => a.split('_')[0].localeCompare(b.split('_')[0]) || Number(a.split('_')[1]) - Number(b.split('_')[1])).map((c) => <button type="button" key={c} className="cr-botao-carta" disabled={!posso.includes(c)} onClick={() => moves.jogar(c)}><Carta carta={c} /></button>)}</div>
+        <details>
+          <summary>Cartas com efeito</summary>
+          {EXPLICA_CRIPTA.map(([n, t]) => <p key={n}><strong>{n}:</strong> {t}</p>)}
+        </details>
       </section>}
       <section className="cr-acoes">
         {minha && G.etapa === 'jogando' && !fora && <button type="button" onClick={() => moves.sair()} title="Guarda as gemas do saco; depois você joga cartas viradas até a rodada acabar">🚪 Sair da cripta</button>}

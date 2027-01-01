@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Ampliar } from '../../Ampliar';
 import type { BoardProps } from 'boardgame.io/react';
 import {
   alcancavel, cortadosDe, liberado, meus, podeDica, podeIsolar, podeNumero, rotuloNum, solos,
@@ -119,7 +120,7 @@ function PropriaBoard({ G, ctx, moves, playerID, matchData }: BoardProps<FioStat
           <Img n={bicho.id} />
           <span>
             <strong>{nome(p)}{p === G.capitao && ' ★'}{meuLugar && ' (você)'}</strong>
-            <small>{bicho.nome} · {EQUIPAMENTOS[bicho.poder].nome}{G.poderUsado[p] ? ' (usada)' : ''}</small>
+            <small>{bicho.nome} · <Ampliar titulo={EQUIPAMENTOS[bicho.poder].nome} descricao={<p>{EQUIPAMENTOS[bicho.poder].texto}</p>} miniatura={<u>{EQUIPAMENTOS[bicho.poder].nome}{G.poderUsado[p] ? ' (usada)' : ''}</u>} /></small>
           </span>
         </header>
         {G.reguas.map((g, r) => (g.dono === p ? suporte(r) : null))}

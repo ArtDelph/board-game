@@ -107,7 +107,9 @@ button.ui-assento:active{transform:translateY(2px);box-shadow:0 1px 0 var(--azul
 .espera .ui-assento--livre{background:transparent;border-style:dashed;box-shadow:none;color:var(--mudo);font:400 .95rem 'DM Sans',sans-serif}
 .espera-acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px}
 .ui-pagina{padding-bottom:calc(clamp(12px,3vmin,32px) + 56px)}
-.ampliar-carta{display:block;padding:0;margin:0;border:0;background:none;border-radius:8px;font:inherit}
+.ampliar-carta{display:block;padding:0;margin:0;border:0;background:none;border-radius:8px;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
+small .ampliar-carta,.bof-assento .ampliar-carta{display:inline}
+.ver-abaixo{display:inline-flex;flex-direction:column;align-items:center;gap:4px}.ver-abaixo>.ampliar-btn{position:static;flex:none}
 .ampliar-carta:focus-visible{outline:3px solid #d8432a;outline-offset:2px}
 .ps-palco{height:92px;perspective:400px}
 .ps-item{position:absolute;top:0;margin-left:-22px;margin-top:16px;display:block;width:44px;height:44px}
