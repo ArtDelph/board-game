@@ -5,9 +5,8 @@ import { PISTAS, REVIRAVOLTAS, TROFEUS, porId } from '../../../games/olimpiada/d
 import { aguardando, quantosEscolher, vencedoresDe, CORRIDAS, type OlimpiadaState } from '../../../games/olimpiada/game';
 import { Assentos, Mesa, nomeDe, useSomAoMudar } from '../festa/Mesa';
 import { Retrato } from './arte';
+import { Face, Pista } from './Pista';
 import './olimpiada.css';
-
-const COLUNAS = 8;
 
 function Carta({ id, marcada, aoTocar }: { id: string; marcada?: boolean; aoTocar?: () => void }) {
   const c = porId[id];
@@ -22,41 +21,6 @@ function Carta({ id, marcada, aoTocar }: { id: string; marcada?: boolean; aoToca
   return aoTocar
     ? <button type="button" className="ol-carta" aria-pressed={marcada} onClick={aoTocar}>{corpo}</button>
     : <div className="ol-carta">{corpo}</div>;
-}
-
-function Pista({ G, cor, aoVer }: { G: OlimpiadaState; cor: (dono: string) => number; aoVer: (id: string) => void }) {
-  const R = G.R!;
-  const p = PISTAS[R.pista];
-  const casaDe = (pos: number) => Math.max(0, Math.min(p.fim, R.invertida ? p.fim - pos : pos));
-  return (
-    <div className="ol-pista" data-pista={p.id} aria-label={`Pista ${p.nome}`}>
-      {Array.from({ length: p.fim + 1 }, (_, i) => {
-        const linha = Math.floor(i / COLUNAS);
-        const col = linha % 2 ? COLUNAS - 1 - (i % COLUNAS) : i % COLUNAS;
-        const casa = p.casas[i];
-        const aqui = R.vagas.filter((v) => (!v.fora || v.lugar) && casaDe(v.pos) === i);
-        const marca = i === 0 ? 'Largada' : i === p.fim ? 'Chegada' : casa?.tropeco ? '✖ cai' : casa?.estrela ? '★ +1'
-          : casa?.seta ? `${casa.seta > 0 ? '▶' : '◀'} ${Math.abs(casa.seta)}` : casa?.redemoinho !== undefined ? `◎ ${casa.redemoinho}`
-            : i === p.reviravolta ? '🌀' : i === p.curva1 ? '1ª curva' : i === p.curva2 ? '2ª curva' : '';
-        const ponto = R.pinhata.includes(R.invertida ? p.fim - i : i);
-        const fera = R.feraSolta !== null && casaDe(R.feraSolta) === i;
-        return (
-          <div key={i} className="ol-casa" style={{ gridRow: linha + 1, gridColumn: col + 1 }} data-tipo={casa?.tropeco ? 'tropeco' : casa?.estrela ? 'estrela' : casa?.seta ? 'seta' : casa?.redemoinho !== undefined ? 'giro' : i === 0 || i === p.fim ? 'ponta' : undefined}>
-            <small>{i}{marca && <b> {marca}</b>}{ponto && <b> •1</b>}</small>
-            <div className="ol-fichas">
-              {aqui.map((v) => (
-                <motion.button layoutId={`ol-${v.carta}`} key={v.carta} type="button" className="ol-ficha" data-assento={v.dono} data-cor={cor(v.dono)} data-caido={v.caido || undefined} data-chegou={v.lugar || undefined} onClick={() => aoVer(v.carta)} title={porId[v.carta].nome}>
-                  <Retrato id={v.fera ? 'lobisboca-fera' : v.carta} />
-                  {v.javalis > 0 && <i><Retrato id="javali-montaria" />{v.javalis > 1 ? v.javalis : ''}</i>}
-                </motion.button>
-              ))}
-              {fera && <span className="ol-ficha" title="Lobisboca solto"><Retrato id="lobisboca-fera" /></span>}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 export function OlimpiadaBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<OlimpiadaState>) {
@@ -104,15 +68,40 @@ export function OlimpiadaBoard({ G, ctx, moves, playerID: eu, matchData }: Board
             </div>
           )}
 
-          {R && G.fase !== 'draft' && <Pista G={G} cor={(d) => G.ordem.indexOf(d)} aoVer={(id) => setVer((v) => (v === id ? null : id))} />}
+          {R && G.fase !== 'draft' && (
+            <Pista G={G} cor={(d) => G.ordem.indexOf(d)} aoVer={(id) => setVer((v) => (v === id ? null : id))}>
+              {G.dado && (
+                <div className="ol-dado" aria-live="polite">
+                  {G.dado.valores.map((v, i) => (
+                    <motion.span key={`${G.dado!.seq}-${i}`} initial={{ rotate: -360, scale: 0.3, y: -30 }} animate={{ rotate: 0, scale: 1, y: 0 }} transition={{ type: 'spring', stiffness: 220, damping: 14, delay: i * 0.05 }}>
+                      <Face valor={v} />
+                    </motion.span>
+                  ))}
+                  <small>{porId[G.dado.carta].nome}</small>
+                </div>
+              )}
+              {vaga && (
+                <motion.div key={vaga.carta} className="ol-atual" data-assento={vaga.dono} initial={{ x: -24, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
+                  <Retrato id={vaga.fera ? 'lobisboca-fera' : vaga.carta} vivo />
+                  <p><strong>{porId[vaga.carta].nome}</strong><small>{nome(vaga.dono)} · {porId[vaga.carta].poder}</small></p>
+                </motion.div>
+              )}
+              {G.log.length > 0 && <motion.p key={`${ctx.numMoves}-${G.log.length}`} className="ol-fala" initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{texto(G.log[G.log.length - 1])}</motion.p>}
+              {minha && G.fase === 'corrida' && (
+                <div className="ol-acoes">
+                  {G.pergunta ? (
+                    <>
+                      <p>{texto(G.pergunta.texto)}</p>
+                      {G.pergunta.opcoes.map((o) => <button key={o.v} type="button" className="botao" onClick={() => moves.responder(o.v)}>{o.r}</button>)}
+                    </>
+                  ) : <button type="button" className="botao ol-jogar" onClick={() => moves.jogar()}>🎲 Jogar a vez de {porId[vaga!.carta].nome}</button>}
+                </div>
+              )}
+            </Pista>
+          )}
 
           {R && G.fase !== 'draft' && (
             <div className="ol-painel">
-              {G.dado && (
-                <motion.p key={G.dado.seq} className="ol-dado" initial={{ rotate: -40, scale: 0.6 }} animate={{ rotate: 0, scale: 1 }}>
-                  {G.dado.valores.map((v, i) => <span key={i}>{v}</span>)} <small>{porId[G.dado.carta].nome}</small>
-                </motion.p>
-              )}
               {R.reviravoltas.map((id) => { const r = REVIRAVOLTAS.find((x) => x.id === id)!; return <p key={id} className="ol-aviso"><b>🌀 {r.nome}</b> {r.texto}</p>; })}
               <ul className="ol-corredores">
                 {R.vagas.map((v) => (
@@ -129,17 +118,6 @@ export function OlimpiadaBoard({ G, ctx, moves, playerID: eu, matchData }: Board
                   {R.vagas.find((v) => v.carta === ver)?.poderes.filter((p) => p !== ver && porId[p]).map((p) => <span key={p}> Também: {porId[p].nome} ({porId[p].texto})</span>)}
                 </p>
               )}
-            </div>
-          )}
-
-          {minha && G.fase === 'corrida' && (
-            <div className="ol-acoes">
-              {G.pergunta ? (
-                <>
-                  <p>{texto(G.pergunta.texto)}</p>
-                  {G.pergunta.opcoes.map((o) => <button key={o.v} type="button" className="botao" onClick={() => moves.responder(o.v)}>{o.r}</button>)}
-                </>
-              ) : <button type="button" className="botao ol-jogar" onClick={() => moves.jogar()}>🎲 Jogar a vez de {porId[vaga!.carta].nome}</button>}
             </div>
           )}
 

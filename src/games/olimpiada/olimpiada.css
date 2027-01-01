@@ -2,31 +2,66 @@
 .ol-retrato { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
 .ol-sem { display: grid; place-items: center; border-radius: 50%; background: #f2b632; font: 700 1.1em Fraunces, serif; }
 
-.ol-pista { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 8px; background: #7fb069; border: 2px solid #1b2250; border-radius: 16px; box-shadow: 4px 4px 0 #1b2250; }
-.ol-casa { min-width: 0; min-height: 70px; display: flex; flex-direction: column; background: #f7f0df; border: 1.5px solid #1b2250; border-radius: 8px; padding: 2px; }
+/* Pista em anel: 13×5 deitada; 5×13 em pé nas telas estreitas. */
+.ol-pista { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); grid-auto-rows: minmax(86px, auto); grid-gap: 4px; padding: 10px; background: #c8643f; border: 3px solid #1b2250; border-radius: 26px; box-shadow: 5px 5px 0 #1b2250; }
+.ol-casa { grid-column: var(--c); grid-row: var(--l); min-width: 0; display: flex; flex-direction: column; background: #f7f0df; border: 1.5px solid #1b2250; border-radius: 8px; padding: 2px; }
+.ol-casa:first-child { border-top-left-radius: 16px; }
+.ol-casa[data-curva] { border: 3px dashed #d8432a; }
 .ol-casa[data-tipo='tropeco'] { background: #f6cfc4; }
 .ol-casa[data-tipo='estrela'] { background: #fbe2a0; }
 .ol-casa[data-tipo='seta'] { background: #cfe3f5; }
 .ol-casa[data-tipo='giro'] { background: #e2d4f3; }
-.ol-casa[data-tipo='ponta'] { background: #fff; }
-.ol-casa small { font-size: 10px; line-height: 1.15; overflow-wrap: anywhere; }
-.ol-fichas { display: flex; flex-wrap: wrap; gap: 1px; justify-content: center; align-content: flex-end; flex: 1; }
-.ol-ficha { position: relative; width: 46%; max-width: 54px; padding: 0; border: 2px solid #1b2250; border-radius: 50%; background: #fff; cursor: pointer; }
-.ol-ficha:only-child { width: 72%; }
+.ol-casa[data-par='1'] { background: #cdeedb; }
+.ol-casa[data-par='2'] { background: #ffdcc2; }
+.ol-casa[data-par='3'] { background: #cfe3f5; }
+.ol-casa[data-par='4'] { background: #f8d3e6; }
+.ol-casa[data-par='5'] { background: #e6ecb5; }
+.ol-casa[data-tipo='largada'] { background: #fff; }
+.ol-casa[data-tipo='chegada'] { background-color: #fff; background-image: linear-gradient(45deg, #c9cbd6 25%, transparent 25%, transparent 75%, #c9cbd6 75%), linear-gradient(45deg, #c9cbd6 25%, transparent 25%, transparent 75%, #c9cbd6 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+.ol-partida { background: repeating-linear-gradient(0deg, #f7f0df, #f7f0df 8px, #c8643f 8px, #c8643f 16px); border-style: dashed; }
+.ol-casa small { display: block; font-size: 10px; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.ol-casa small i { font: 700 12px Fraunces, serif; margin-right: 3px; }
+.ol-casa small b { display: inline-block; margin-right: 2px; }
+.ol-ponto { color: #d8432a; }
+.ol-fichas { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; flex: 1; }
+.ol-ficha { position: relative; display: block; width: 46px; height: 46px; margin: 1px; padding: 0; border: 2px solid #1b2250; border-radius: 50%; background: #fff; cursor: pointer; }
+.ol-ficha > span, .ol-ficha > span > .ol-retrato { width: 100%; height: 100%; }
+.ol-ficha > span, .ol-ficha > span > img { display: block; }
+.ol-casa[data-lotacao='2'] .ol-ficha { width: 30px; height: 30px; }
+.ol-casa[data-lotacao='media'] .ol-ficha { width: 28px; height: 28px; }
+.ol-casa[data-lotacao='cheia'] .ol-ficha { width: 19px; height: 19px; margin: 0; border-width: 1.5px; }
 .ol-ficha[data-cor='0'] { background: #ffd1c9; border-color: #d8432a; }
 .ol-ficha[data-cor='1'] { background: #cfe0ff; border-color: #2d5bd0; }
 .ol-ficha[data-cor='2'] { background: #d2f0cf; border-color: #2e8540; }
 .ol-ficha[data-cor='3'] { background: #ffe9a8; border-color: #b98200; }
 .ol-ficha[data-cor='4'] { background: #ecd6fb; border-color: #7b3fb0; }
 .ol-ficha[data-cor='5'] { background: #ccefef; border-color: #12767a; }
+.ol-ficha[data-vez] { animation: ol-pulso 1.1s ease-in-out infinite; }
+.ol-ficha[data-andando] > span { animation: ol-pulo 0.17s ease-in-out infinite; }
 .ol-ficha[data-caido] .ol-retrato { transform: rotate(90deg); opacity: 0.6; }
 .ol-ficha[data-chegou] { box-shadow: 0 0 0 3px #f2b632; }
-.ol-ficha i { display: flex; align-items: center; justify-content: center; font-size: 10px; font-style: normal; line-height: 1; }
-.ol-ficha i .ol-retrato { width: 60%; }
+.ol-ficha i { position: absolute; right: -2px; bottom: -2px; display: flex; align-items: center; width: 45%; font-size: 9px; font-style: normal; line-height: 1; }
+.ol-ficha i .ol-retrato { width: 100%; }
+@keyframes ol-pulso { 0%, 100% { box-shadow: 0 0 0 2px #f2b632; } 50% { box-shadow: 0 0 0 5px #f2b632; } }
+@keyframes ol-pulo { 50% { transform: translateY(-7px); } }
 
-.ol-painel, .ol-banco, .ol-acoes, .ol-log { background: #f7f0df; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 3px 3px 0 #1b2250; padding: 10px; }
-.ol-dado { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
-.ol-dado span { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid #1b2250; border-radius: 8px; background: #fff; font: 700 20px Fraunces, serif; }
+/* Gramado no meio do anel: dado, quem corre, narração e ações. */
+.ol-centro { grid-column: 2 / 13; grid-row: 2 / 5; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 10px; text-align: center; background: #7fb069 repeating-linear-gradient(90deg, transparent, transparent 36px, rgba(255, 255, 255, 0.14) 36px, rgba(255, 255, 255, 0.14) 72px); border: 2px solid #f7f0df; border-radius: 40px; }
+.ol-centro > * { max-width: 100%; margin: 4px 0; }
+
+.ol-painel, .ol-banco, .ol-log { background: #f7f0df; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 3px 3px 0 #1b2250; padding: 10px; }
+.ol-dado { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.ol-dado > span { margin: 3px; }
+.ol-dado small { width: 100%; font-weight: 700; }
+.ol-face { display: grid; grid-template-columns: repeat(3, 10px); grid-template-rows: repeat(3, 10px); grid-gap: 3px; padding: 6px; background: #fff; border: 2px solid #1b2250; border-radius: 10px; box-shadow: 3px 3px 0 #1b2250; }
+.ol-face i[data-on] { background: #1b2250; border-radius: 50%; }
+.ol-face b { grid-column: 1 / 4; grid-row: 1 / 4; align-self: center; font: 700 26px Fraunces, serif; }
+.ol-atual { display: flex; align-items: center; padding: 4px 12px 4px 6px; text-align: left; background: #f7f0df; border: 2px solid #1b2250; border-radius: 12px; }
+.ol-atual .ol-retrato { width: 52px; height: 52px; flex: none; margin-right: 8px; }
+.ol-atual p { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+.ol-atual strong { font-family: Fraunces, serif; }
+.ol-atual small { font-size: 12px; }
+.ol-fala { padding: 4px 10px; font-size: 13px; background: #fff; border: 1.5px solid #1b2250; border-radius: 10px; }
 .ol-aviso { margin: 6px 0; font-size: 14px; }
 .ol-corredores { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .ol-corredores button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff; border: 1.5px solid #1b2250; border-radius: 10px; padding: 4px 6px; color: inherit; font: inherit; cursor: pointer; }
@@ -36,7 +71,8 @@
 .ol-corredores [data-vez] button { box-shadow: 0 0 0 3px #f2b632; }
 .ol-corredores [data-fora] button { opacity: 0.55; }
 
-.ol-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.ol-acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.ol-acoes > * { margin: 3px; }
 .ol-acoes p { width: 100%; margin: 0; text-align: center; font-weight: 700; }
 .ol-acoes .botao { max-width: 100%; white-space: normal; }
 .ol-jogar { align-self: center; margin-top: 4px; }
@@ -53,9 +89,20 @@ button.ol-carta { cursor: pointer; }
 .ol-banco > .botao { display: block; margin: 10px auto 0; }
 .ol-log ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 
-@media (max-width: 640px) {
-  .ol-pista { gap: 2px; padding: 4px; }
-  .ol-casa { min-height: 56px; border-radius: 5px; padding: 1px; }
-  .ol-casa small b { display: block; font-size: 8px; }
-  .ol-ficha:only-child { width: 100%; }
+@media (max-width: 860px) {
+  .ol-pista { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(70px, auto); grid-gap: 2px; padding: 5px; border-radius: 18px; }
+  .ol-casa { grid-column: var(--l); grid-row: var(--c); border-radius: 5px; padding: 1px; }
+  .ol-casa:first-child { border-top-left-radius: 12px; }
+  .ol-partida { background: repeating-linear-gradient(90deg, #f7f0df, #f7f0df 8px, #c8643f 8px, #c8643f 16px); }
+  .ol-casa small b { display: block; margin: 0; font-size: 9px; }
+  .ol-centro { grid-column: 2 / 5; grid-row: 2 / 13; padding: 6px; border-radius: 22px; }
+  .ol-atual { flex-direction: column; text-align: center; padding: 6px; }
+  .ol-atual .ol-retrato { margin: 0 0 4px; }
+  .ol-ficha { width: 38px; height: 38px; }
+  .ol-casa[data-lotacao='2'] .ol-ficha { width: 25px; height: 25px; }
+  .ol-casa[data-lotacao='media'] .ol-ficha { width: 22px; height: 22px; margin: 0; }
+  .ol-casa[data-lotacao='cheia'] .ol-ficha { width: 16px; height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ol-ficha[data-vez], .ol-ficha[data-andando] > span { animation: none; }
 }
