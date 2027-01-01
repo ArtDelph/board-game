@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+  <rect width="300" height="300" fill="#1b2250"/>
+  <path d="M0 210L300 120v180H0z" fill="#d8432a"/>
+  <g stroke="#f7f0df" stroke-width="8" stroke-linejoin="round">
+    <path d="M150 46l78 28v62c0 52-34 88-78 108-44-20-78-56-78-108V74z" fill="#f2b632"/>
+    <path d="M96 140q54-44 108 0-54 44-108 0z" fill="#f7f0df" stroke="#1b2250"/>
+    <circle cx="150" cy="140" r="17" fill="#1b2250" stroke="none"/>
+  </g>
+  <text x="150" y="282" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="26" fill="#f7f0df">THE RESISTANCE</text>
+</svg>

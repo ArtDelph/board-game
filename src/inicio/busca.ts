@@ -30,6 +30,7 @@ const TERMOS: Record<string, string> = {
   viacao: 'viação ticket to ride onibus rotas trem mapa brasil',
   lobisomem: 'lobisomem werewolf lobos vila noite mafia cidade dorme miller',
   igarape: 'igarapé cooperativo vazas missoes amazonia the crew',
+  resistance: 'a resistencia resistance espioes espiao missao avalon papel oculto',
   coup: 'golpe blefe', skull: 'caveira', loveletter: 'carta de amor', saboteur: 'sabotador anao ouro',
   dixit: 'imagem com acao', impostor: 'spyfall infiltrado quem e o espiao', duvido: 'duvido perudo dudo dados mentiroso',
   fileira: 'fileira sequence sequencia', passo: 'passo no thanks nao obrigado', meio: 'meio a meio bohnanza feijao', ultima: 'última uno mau mau',

@@ -1,6 +1,7 @@
 import capaCoup from '../../assets/originais/coup/capa.jpg';
 import capaDixit from '../../assets/dixit/01.jpeg';
 import capaSkull from '../../assets/skull/capa.svg';
+import capaResistance from '../../assets/resistance/capa.svg';
 import capaDetetive from '../../assets/detetive/capa.svg';
 import capaVitrine from '../../assets/vitrine/capa.webp';
 import capaViraVira from '../../assets/viravira/capa.webp';
@@ -34,7 +35,8 @@ export const CAPAS: Record<string, string> = {
   'bombbusters': capa_bombbusters,
   'root': capa_root,
   'flamecraftduals': capa_flamecraftduals,
-  coup: capaCoup, dixit: capaDixit, skull: capaSkull, loveletter: capaLoveLetter, detetive: capaDetetive, vitrine: capaVitrine, viravira: capaViraVira,
+  coup: capaCoup, dixit: capaDixit,
+  resistance: capaResistance, skull: capaSkull, loveletter: capaLoveLetter, detetive: capaDetetive, vitrine: capaVitrine, viravira: capaViraVira,
   saboteur: capaSaboteur, unstable: capaUnstable, 'unstable-solo': capaUnstable, 'unstable-oficial': capaUnstable,
   'exploding-kittens': capaEk, ito: capaIto, ...CAPAS_NOVAS,
 };
@@ -56,6 +58,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   'flamecraftduals': ["tabuleiro", "Duelo de dragõezinhos: empilhe, empurre e troque fichas para abrir suas lojas."],
   coup: ['blefe', 'Minta sobre suas cartas e derrube a corte.'],
   skull: ['blefe', 'Aposte quantas flores vira sem achar a caveira.'],
+  resistance: ['blefe', 'Há espiões na equipe. Descubram antes que sabotem três missões.'],
   loveletter: ['blefe', 'Uma carta na mão, uma jogada e muita dedução.'],
   saboteur: ['blefe', 'Cavem até o ouro. Alguém está sabotando.'],
   dixit: ['festa', 'Dê uma pista que só parte da mesa entenda.'],
