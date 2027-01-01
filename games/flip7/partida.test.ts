@@ -36,7 +36,7 @@ describe('flip7', () => {
     c.j('0', 'dar');
     expect(c.j('1', 'escolher', '1')).toBe(true);
     expect(c.G.mesa['1'].nums).toEqual([1, 2]);
-    expect(c.G.escolha).toEqual({ quem: '1', carta: 'freeze' });
+    expect(c.G.escolha).toEqual({ t: 'acao', quem: '1', carta: 'freeze' });
   });
 
   it('partidas inteiras terminam sem perder carta', () => {
