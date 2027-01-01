@@ -19,8 +19,8 @@ Nomes, textos e arte são próprios. O nome original de cada corredor está em `
 
 ## Suposto por nós (conferir com o jogo físico)
 - Chip das corridas 2-4: 4/2, 5/2, 6/3 (o manual só dá 3/1 na 1ª).
-- Volta Mansa sem casas especiais, como no `magsim`. **Fontes em conflito:** magicalathlete.org diz que ela tem casas de tropeço, estrela e seta.
+- Volta Mansa sem casas especiais: **conferido** na foto oficial do tabuleiro inteiro (cmyk.games, `MA_29069_wide.jpg`). magicalathlete.org está errado nisso.
 - Casas do Mato Bravo e redemoinhos do Redemoinho vêm do simulador `magsim`.
 - Casas dos redemoinhos do Rodopio (5-9, 18-21, 25-27) são inventadas: não há fonte.
-- Chegada na casa 30 e curvas nas casas 12 e 15, em todas as pistas.
+- Chegada na casa 30 e curvas nas casas 12 e 15: **conferidas** na mesma foto para a Volta Mansa; nas outras pistas é suposição.
 - Variante de 3 jogadores com corredor duplo não foi feita.
