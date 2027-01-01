@@ -4966,7 +4966,7 @@
  },
  {
   "id": "alignment_change",
-  "arquivo": "alignment_change.png",
+  "arquivo": "alignment_change.webp",
   "nome": "Alignment Change",
   "tipo": "magic",
   "expansao": "Extras",
@@ -4979,7 +4979,7 @@
  },
  {
   "id": "caffeine_overload",
-  "arquivo": "caffeine_overload.png",
+  "arquivo": "caffeine_overload.webp",
   "nome": "Caffeine Overload",
   "tipo": "upgrade",
   "expansao": "Base",
@@ -4993,7 +4993,7 @@
  },
  {
   "id": "claw_machine",
-  "arquivo": "claw_machine.png",
+  "arquivo": "claw_machine.webp",
   "nome": "Claw Machine",
   "tipo": "upgrade",
   "expansao": "Base",
@@ -5007,7 +5007,7 @@
  },
  {
   "id": "dark_angel_unicorn",
-  "arquivo": "dark_angel_unicorn.png",
+  "arquivo": "dark_angel_unicorn.webp",
   "nome": "Dark Angel Unicorn",
   "tipo": "magical",
   "expansao": "Base",
@@ -5021,7 +5021,7 @@
  },
  {
   "id": "kiss_of_life",
-  "arquivo": "kiss_of_life.png",
+  "arquivo": "kiss_of_life.webp",
   "nome": "Kiss of Life",
   "tipo": "magic",
   "expansao": "Base",
@@ -5035,7 +5035,7 @@
  },
  {
   "id": "mother_goose_unicorn",
-  "arquivo": "mother_goose_unicorn.png",
+  "arquivo": "mother_goose_unicorn.webp",
   "nome": "Mother Goose Unicorn",
   "tipo": "magical",
   "expansao": "Base",
@@ -5049,7 +5049,7 @@
  },
  {
   "id": "necromancer_unicorn",
-  "arquivo": "necromancer_unicorn.png",
+  "arquivo": "necromancer_unicorn.webp",
   "nome": "Necromancer Unicorn",
   "tipo": "magical",
   "expansao": "Base",
@@ -5063,7 +5063,7 @@
  },
  {
   "id": "unicorn_oracle",
-  "arquivo": "unicorn_oracle.png",
+  "arquivo": "unicorn_oracle.webp",
   "nome": "Unicorn Oracle",
   "tipo": "magical",
   "expansao": "Base",
@@ -5076,7 +5076,7 @@
  },
  {
   "id": "rainbow_lasso",
-  "arquivo": "rainbow_lasso.png",
+  "arquivo": "rainbow_lasso.webp",
   "nome": "Rainbow Lasso",
   "tipo": "upgrade",
   "expansao": "Base",
@@ -5090,7 +5090,7 @@
  },
  {
   "id": "stable_artillery",
-  "arquivo": "stable_artillery.png",
+  "arquivo": "stable_artillery.webp",
   "nome": "Stable Artillery",
   "tipo": "upgrade",
   "expansao": "Base",
@@ -5104,7 +5104,7 @@
  },
  {
   "id": "super_neigh",
-  "arquivo": "super_neigh.png",
+  "arquivo": "super_neigh.webp",
   "nome": "Super Neigh",
   "tipo": "super-neigh",
   "expansao": "Base",
@@ -5117,7 +5117,7 @@
  },
  {
   "id": "survivalist_unicorn",
-  "arquivo": "survivalist_unicorn.png",
+  "arquivo": "survivalist_unicorn.webp",
   "nome": "Survivalist Unicorn",
   "tipo": "magical",
   "expansao": "Extras",
@@ -5130,7 +5130,7 @@
  },
  {
   "id": "vagabond_unicorn",
-  "arquivo": "vagabond_unicorn.png",
+  "arquivo": "vagabond_unicorn.webp",
   "nome": "Vagabond Unicorn",
   "tipo": "magical",
   "expansao": "Extras",
@@ -5143,7 +5143,7 @@
  },
  {
   "id": "baby_red",
-  "arquivo": "baby_red.png",
+  "arquivo": "baby_red.webp",
   "nome": "Baby Unicorn",
   "tipo": "baby",
   "expansao": "Extras",

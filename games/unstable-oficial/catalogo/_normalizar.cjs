@@ -27,7 +27,7 @@ const out=raw.map(x=>{const id=x.arquivo.replace(/\.jpg$/,'');const p=pacote(x);
 const faltam={alignment_change:'Alignment Change',caffeine_overload:'Caffeine Overload',claw_machine:'Claw Machine',dark_angel_unicorn:'Dark Angel Unicorn',kiss_of_life:'Kiss of Life',mother_goose_unicorn:'Mother Goose Unicorn',necromancer_unicorn:'Necromancer Unicorn',rainbow_lasso:'Rainbow Lasso',stable_artillery:'Stable Artillery',super_neigh:'Super Neigh',survivalist_unicorn:'Survivalist Unicorn',vagabond_unicorn:'Vagabond Unicorn',baby_red:'Baby Unicorn'};
 const tipoMap={unicorn:'magical',magic:'magic',upgrade:'upgrade',super_neigh:'super-neigh',baby:'baby'};
 for(const k in faltam){const r=ref[k==='baby_red'?'baby0':k];if(!r){console.log('sem ref',k);continue;}
- out.push({id:k,arquivo:k+'.png',nome:faltam[k],tipo:tipoMap[r.ty]||r.ty,expansao:'Extras',texto:r.d,subtipo:'',pacote:'extras',qtd:r.c,qtdRef:true,arte:'quadrada'});}
+ out.push({id:k,arquivo:k+'.webp',nome:faltam[k],tipo:tipoMap[r.ty]||r.ty,expansao:'Extras',texto:r.d,subtipo:'',pacote:'extras',qtd:r.c,qtdRef:true,arte:'quadrada'});}
 fs.writeFileSync('catalogo-final.json',JSON.stringify(out,null,1));
 const c={};for(const x of out)c[x.pacote]=(c[x.pacote]||0)+1;console.log(out.length,JSON.stringify(c));
 console.log('base sem ref (qtd=1 assumida):',out.filter(x=>x.pacote==='base'&&!x.qtdRef).map(x=>x.id).join(' '));

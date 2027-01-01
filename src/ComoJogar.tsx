@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type R
 import { Opcional } from './Opcional';
 import { ajuda } from '../games/ajuda';
 import turno from '../assets/coup/resumo-turno.jpg';
-import personagens from '../assets/coup/resumo-personagens.jpg';
+import personagens from '../assets/coup/resumo-personagens.webp';
 
 /** Demonstração animada de cada jogo, baixada só ao abrir a janela. */
 const DEMOS: Record<string, ComponentType> = {

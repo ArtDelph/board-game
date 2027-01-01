@@ -3,7 +3,7 @@ import { CARTAS, PACOTES, def } from '../../../games/unstable-oficial/cartas';
 import catalogo from '../../../games/unstable-oficial/catalogo/catalogo.json';
 import { NOME_TIPO } from '../../../assets/unstable';
 import { meta } from '../../../games/unstable-oficial/meta';
-import versoUrl from '../../../assets/unstable-oficial/verso.png';
+import versoUrl from '../../../assets/unstable-oficial/verso.webp';
 import { Ampliar } from '../../Ampliar';
 import ptTextos from '../../../games/unstable-oficial/catalogo/pt.json';
 
@@ -12,7 +12,7 @@ const traduz = (t: string) => (ptTextos as Record<string, string>)[t] ?? t;
 
 export type Zona = 'mao' | 'estabulo' | 'descarte' | 'resposta' | 'bercario' | 'lista' | 'oculta';
 
-// Arte oficial: jpg = carta completa (moldura/texto em ingles); png com arte:'quadrada' = so ilustracao (moldura papelaria aqui).
+// Arte oficial: jpg = carta completa (moldura/texto em ingles); webp com arte:'quadrada' = so ilustracao (moldura papelaria aqui).
 const ARQ = import.meta.glob('../../../assets/unstable-oficial/cartas/*', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const POR_ARQ: Record<string, string> = Object.fromEntries(Object.entries(ARQ).map(([k, v]) => [k.split('/').pop()!, v]));
 const QUADRADA = new Set((catalogo as { id: string; arte?: string }[]).filter((c) => c.arte === 'quadrada').map((c) => c.id));

@@ -10,8 +10,8 @@ import { tokensClassico, type TokensArte } from './tokens';
  * Basta soltar um <id>.jpg na pasta que ele passa a ser usado (ex.: duque.jpg).
  * Sem foto: carta desenhada no mesmo estilo (branca, nome cursivo, faixa menta).
  */
-const fotos = import.meta.glob('../originais/coup/*.{jpg,png}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-export const img = (nome: string) => fotos[`../originais/coup/${nome}.jpg`] ?? fotos[`../originais/coup/${nome}.png`];
+const fotos = import.meta.glob('../originais/coup/*.{jpg,png,webp}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export const img = (nome: string) => fotos[`../originais/coup/${nome}.jpg`] ?? fotos[`../originais/coup/${nome}.png`] ?? fotos[`../originais/coup/${nome}.webp`];
 
 export const tokensFoto: TokensArte = { ...tokensClassico, id: 'funbox', razao: 1.72 };
 const W = 200;
