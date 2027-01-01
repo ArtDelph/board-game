@@ -70,6 +70,7 @@ import { meta as dueloMeta } from './duelo/meta';
 import { meta as draculaMeta } from './dracula/meta';
 import { meta as jaipurMeta } from './jaipur/meta';
 import { meta as bangduelMeta } from './bangduel/meta';
+import { meta as olimpiadaMeta } from './olimpiada/meta';
 import { meta as criptaMeta } from './cripta/meta';
 import { meta as skyteamMeta } from './skyteam/meta';
 import { meta as harmoniesMeta } from './harmonies/meta';
@@ -157,6 +158,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: draculaMeta },
   { meta: jaipurMeta },
   { meta: bangduelMeta },
+  { meta: olimpiadaMeta },
   { meta: criptaMeta },
   { meta: skyteamMeta },
   { meta: harmoniesMeta },

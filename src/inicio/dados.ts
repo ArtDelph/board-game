@@ -11,6 +11,7 @@ import capaUnstable from '../../assets/unstable/capa.webp';
 import capaEk from '../../assets/exploding-kittens/capa.webp';
 import { CAPAS_NOVAS } from '../../assets/capas';
 import capa_bang from '../../assets/bang/capa.webp';
+import capa_olimpiada from '../../assets/olimpiada/capa.webp';
 import capa_bangduel from '../../assets/bangduel/capa.webp';
 import capa_catan from '../../assets/catan/capa.webp';
 import capa_wingspan from '../../assets/wingspan/capa.webp';
@@ -20,6 +21,7 @@ import capa_root from '../../assets/root/capa.webp';
 import capa_flamecraftduals from '../../assets/flamecraftduals/capa.webp';
 
 export const CAPAS: Record<string, string> = {
+  'olimpiada': capa_olimpiada,
   'bang': capa_bang,
   'bangduel': capa_bangduel,
   'catan': capa_catan,
@@ -73,6 +75,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   ladrilheiro: ['tabuleiro', 'Pegue ladrilhos por cor e monte o mosaico mais bonito sem deixar sobra no chão.'],
   dracula: ['blefe', 'Duelo de dois: o vampiro quer a vila, o caçador quer o coração dele.'],
   jaipur: ['tabuleiro', 'Duelo de mercadores: troque, junte camelos e venda na hora certa.'],
+  olimpiada: ['caos', 'Corrida de dado com 72 corredores que quebram as regras.'],
   bangduel: ['caos', 'Faroeste para 2: Lei contra Foras da Lei, dois pistoleiros de cada lado.'],
   cripta: ['blefe', 'Vazas na masmorra: junte gemas e saia antes do veneno.'],
   skyteam: ['tabuleiro', 'Cooperativo para 2: piloto e copiloto pousam o avião só com dados, em silêncio.'],

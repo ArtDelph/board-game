@@ -1,0 +1,61 @@
+.ol-mesa { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1040px; margin: 0 auto; padding-bottom: 96px; color: #1b2250; }
+.ol-retrato { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.ol-sem { display: grid; place-items: center; border-radius: 50%; background: #f2b632; font: 700 1.1em Fraunces, serif; }
+
+.ol-pista { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 8px; background: #7fb069; border: 2px solid #1b2250; border-radius: 16px; box-shadow: 4px 4px 0 #1b2250; }
+.ol-casa { min-width: 0; min-height: 70px; display: flex; flex-direction: column; background: #f7f0df; border: 1.5px solid #1b2250; border-radius: 8px; padding: 2px; }
+.ol-casa[data-tipo='tropeco'] { background: #f6cfc4; }
+.ol-casa[data-tipo='estrela'] { background: #fbe2a0; }
+.ol-casa[data-tipo='seta'] { background: #cfe3f5; }
+.ol-casa[data-tipo='giro'] { background: #e2d4f3; }
+.ol-casa[data-tipo='ponta'] { background: #fff; }
+.ol-casa small { font-size: 10px; line-height: 1.15; overflow-wrap: anywhere; }
+.ol-fichas { display: flex; flex-wrap: wrap; gap: 1px; justify-content: center; align-content: flex-end; flex: 1; }
+.ol-ficha { position: relative; width: 46%; max-width: 54px; padding: 0; border: 2px solid #1b2250; border-radius: 50%; background: #fff; cursor: pointer; }
+.ol-ficha:only-child { width: 72%; }
+.ol-ficha[data-cor='0'] { background: #ffd1c9; border-color: #d8432a; }
+.ol-ficha[data-cor='1'] { background: #cfe0ff; border-color: #2d5bd0; }
+.ol-ficha[data-cor='2'] { background: #d2f0cf; border-color: #2e8540; }
+.ol-ficha[data-cor='3'] { background: #ffe9a8; border-color: #b98200; }
+.ol-ficha[data-cor='4'] { background: #ecd6fb; border-color: #7b3fb0; }
+.ol-ficha[data-cor='5'] { background: #ccefef; border-color: #12767a; }
+.ol-ficha[data-caido] .ol-retrato { transform: rotate(90deg); opacity: 0.6; }
+.ol-ficha[data-chegou] { box-shadow: 0 0 0 3px #f2b632; }
+.ol-ficha i { display: flex; align-items: center; justify-content: center; font-size: 10px; font-style: normal; line-height: 1; }
+.ol-ficha i .ol-retrato { width: 60%; }
+
+.ol-painel, .ol-banco, .ol-acoes, .ol-log { background: #f7f0df; border: 2px solid #1b2250; border-radius: 14px; box-shadow: 3px 3px 0 #1b2250; padding: 10px; }
+.ol-dado { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+.ol-dado span { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid #1b2250; border-radius: 8px; background: #fff; font: 700 20px Fraunces, serif; }
+.ol-aviso { margin: 6px 0; font-size: 14px; }
+.ol-corredores { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ol-corredores button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fff; border: 1.5px solid #1b2250; border-radius: 10px; padding: 4px 6px; color: inherit; font: inherit; cursor: pointer; }
+.ol-corredores .ol-retrato { width: 40px; flex: none; }
+.ol-corredores span { display: flex; flex-direction: column; min-width: 0; }
+.ol-corredores small { font-size: 12px; }
+.ol-corredores [data-vez] button { box-shadow: 0 0 0 3px #f2b632; }
+.ol-corredores [data-fora] button { opacity: 0.55; }
+
+.ol-acoes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.ol-acoes p { width: 100%; margin: 0; text-align: center; font-weight: 700; }
+.ol-acoes .botao { max-width: 100%; white-space: normal; }
+.ol-jogar { align-self: center; margin-top: 4px; }
+
+.ol-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ol-carta { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px; text-align: center; color: #1b2250; background: #fff; border: 2px solid #1b2250; border-radius: 12px; font: inherit; }
+button.ol-carta { cursor: pointer; }
+.ol-carta[aria-pressed='true'] { background: #fbe2a0; box-shadow: 0 0 0 3px #d8432a; }
+.ol-carta .ol-retrato { max-width: 96px; }
+.ol-carta strong { font-family: Fraunces, serif; }
+.ol-carta em { font-size: 12px; color: #d8432a; }
+.ol-carta span:last-child { font-size: 12px; line-height: 1.25; }
+.ol-banco h3 { margin: 0 0 6px; font-family: Fraunces, serif; }
+.ol-banco > .botao { display: block; margin: 10px auto 0; }
+.ol-log ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .ol-pista { gap: 2px; padding: 4px; }
+  .ol-casa { min-height: 56px; border-radius: 5px; padding: 1px; }
+  .ol-casa small b { display: block; font-size: 8px; }
+  .ol-ficha:only-child { width: 100%; }
+}

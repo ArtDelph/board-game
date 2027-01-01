@@ -61,6 +61,7 @@ import { ajudaDuelo } from './duelo/ajuda';
 import { ajudaDracula } from './dracula/ajuda';
 import { ajudaJaipur } from './jaipur/ajuda';
 import { ajudaBangDuel } from './bangduel/ajuda';
+import { ajudaOlimpiada } from './olimpiada/ajuda';
 import { ajudaCripta } from './cripta/ajuda';
 import { ajudaSkyteam } from './skyteam/ajuda';
 import { ajudaHarmonies } from './harmonies/ajuda';
@@ -136,6 +137,7 @@ export const ajuda: Record<string, Ajuda> = {
   dracula: ajudaDracula,
   jaipur: ajudaJaipur,
   bangduel: ajudaBangDuel,
+  olimpiada: ajudaOlimpiada,
   cripta: ajudaCripta,
   skyteam: ajudaSkyteam,
   harmonies: ajudaHarmonies,

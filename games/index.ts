@@ -104,7 +104,8 @@ import { meta as rabiscoMeta } from './rabisco/meta';
 import { RabiscoGame } from './rabisco/game';
 import { meta as livreMeta } from './livre/meta';
 import { LivreGame } from './livre/game';
-import { meta as vitrineMeta } from './vitrine/meta';
+
+import { meta as vitrineMeta } from './vitrine/meta';
 import { VitrineGame } from './vitrine/game';
 import { meta as viraviraMeta } from './viravira/meta';
 import { ViraViraGame } from './viravira/game';
@@ -147,6 +148,8 @@ import { meta as harmoniesMeta } from './harmonies/meta';
 import { HarmoniesGame } from './harmonies/game';
 import { JaipurGame } from './jaipur/game';
 import { BangDuelGame } from './bangduel/game';
+import { meta as olimpiadaMeta } from './olimpiada/meta';
+import { OlimpiadaGame } from './olimpiada/game';
 import { CriptaGame } from './cripta/game';
 import { meta as coroaSalMeta } from './coroasal/meta';
 import { CoroaSalGame } from './coroasal/game';
@@ -244,6 +247,7 @@ export const games: GameEntry[] = [
   { meta: draculaMeta, game: DraculaGame },
   { meta: jaipurMeta, game: JaipurGame },
   { meta: bangduelMeta, game: BangDuelGame },
+  { meta: olimpiadaMeta, game: OlimpiadaGame },
   { meta: criptaMeta, game: CriptaGame },
   { meta: skyteamMeta, game: SkyTeamGame },
   { meta: harmoniesMeta, game: HarmoniesGame },
