@@ -1,6 +1,6 @@
 # The Resistance (Don Eskridge)
 
-5 a 10 jogadores. Opções da sala: Avalon (papéis) e cartas de Trama. Arte própria (`assets/resistance/`).
+5 a 10 jogadores. Opções da sala: Avalon (papéis) e cartas de Trama. Arte própria: pintada pelo Codex em `assets/resistance/codex/`; fichas de voto e líder em SVG (os outros SVGs são a versão desenhada anterior).
 
 | Jogadores | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|
