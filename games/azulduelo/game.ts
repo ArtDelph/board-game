@@ -171,6 +171,8 @@ function abastecer(G: AzulDueloState, embaralhar: Embaralhar) {
   // A grande não pode sair toda de uma cor, se houver outra cor disponível.
   let grande = puxar(G, 5, embaralhar);
   while (grande.length === 5 && new Set(grande).size === 1 && [...G.saco, ...G.torre].some((c) => c !== grande[0])) {
+    // Saco só com essa cor: traz a torre, senão o sorteio repete para sempre.
+    if (!G.saco.some((c) => c !== grande[0])) G.saco.push(...G.torre.splice(0));
     G.saco = embaralhar([...G.saco, ...grande]);
     grande = puxar(G, 5, embaralhar);
   }
