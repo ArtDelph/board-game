@@ -125,14 +125,14 @@ export function FcBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<F
           <svg className="fcd-tabuleiro" viewBox="-170 -180 340 360" role="group" aria-label="Tabuleiro">
             {CASAS.map((_, i) => {
               const pilha = G.tab[i], f = pilha[pilha.length - 1], pode = alvos.includes(i);
-              const rotulo = `Casa ${i + 1}: ${G.chafariz === i ? 'chafariz' : f ? `${nomeFicha(f)}${pilha.length > 1 ? `, pilha de ${pilha.length}` : ''}` : 'vazia'}`;
+              const rotulo = `Casa ${i + 1}: ${G.chafariz === i ? 'chafariz' : f ? `${nomeFicha(f)}${pilha.length > 1 ? `, em cima de: ${pilha.slice(0, -1).reverse().map(nomeFicha).join(', ')}` : ''}` : 'vazia'}`;
               return (
                 <g key={i} transform={`translate(${CENTROS[i].x} ${CENTROS[i].y})`} className="fcd-casa" data-alvo={pode || undefined} data-de={de === i || destino === i || undefined} data-ativo={G.ativo?.casa === i || undefined} data-realce={realce.includes(i) || undefined}
                   role="button" tabIndex={pode ? 0 : -1} aria-disabled={!pode} aria-label={rotulo} onClick={() => clicar(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clicar(i); } }}>
                   <polygon points={hexagono(RAIO - 2)} />
-                  {pilha.slice(0, -1).map((_, k) => <circle key={k} cy={(pilha.length - 1 - k) * 4} r="30" fill="#d9c9a3" stroke="#1b2250" strokeWidth="1.5" />)}
-                  {f && <motion.g key={`${f}-${pilha.length}`} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}><Dragao ficha={f} /></motion.g>}
-                  {pilha.length > 1 && <g transform="translate(22 -22)"><circle r="9" fill="#1b2250" /><text textAnchor="middle" y="4" fill="#fffaf0" fontSize="12" fontWeight="700">{pilha.length}</text></g>}
+                  {/* Numa pilha, a de cima encolhe e as de baixo ficam à vista (da mais alta para a mais baixa). */}
+                  {f && <g transform={pilha.length > 1 ? 'translate(0 -9) scale(0.68)' : undefined}><motion.g key={`${f}-${pilha.length}`} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 22 }}><Dragao ficha={f} /></motion.g></g>}
+                  {pilha.slice(0, -1).reverse().map((b, k, l) => <g key={k} transform={`translate(${(k - (l.length - 1) / 2) * 21} 22) scale(0.3)`}><Dragao ficha={b} /></g>)}
                   {G.chafariz === i && (arte('chafariz') ? <image href={arte('chafariz')} x="-32" y="-34" width="64" height="64" /> : <g><circle r="26" fill="#9fb8a8" stroke="#1b2250" strokeWidth="2" /><path d="M-14 12h28l-4-8h-6v-12q10-2 8-10-6 8-10 2-4 6-10-2-2 8 8 10v12h-10z" fill="#4f7a66" /></g>)}
                 </g>
               );

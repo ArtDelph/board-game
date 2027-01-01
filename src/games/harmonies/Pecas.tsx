@@ -36,14 +36,22 @@ export function Tabuleiro({ lado, tab, podem, onCasa, rotulo }: { lado: Lado; ta
             onClick={pode ? () => onCasa?.(i) : undefined}
             onKeyDown={pode ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCasa?.(i); } } : undefined}>
             <polygon className="hm-chao" points={hexa(x, y)} />
-            {/* Cada peça sobe 5px, para a altura aparecer. */}
-            {pilha.map((cor, k) => <polygon key={k} points={hexa(x, y - k * 5, R - 4 - k * 2)} fill={TINTA[cor]} stroke="#1b2250" strokeWidth="1.5" />)}
-            {n > 0 && !cubo && <text x={x} y={y - (n - 1) * 5 + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill={pilha[n - 1] === 'amarelo' ? '#1b2250' : '#fff'}>{SINAL[pilha[n - 1]]}{n > 1 ? n : ''}</text>}
-            {cubo && <>
-              <clipPath id={`hm-${uid}-${i}`}><circle cx={x} cy={y - (n - 1) * 5} r="15" /></clipPath>
-              <circle cx={x} cy={y - (n - 1) * 5} r="16.5" fill="#f7f0df" stroke="#1b2250" strokeWidth="2" />
-              {arte(cubo) && <image href={arte(cubo)} x={x - 15} y={y - (n - 1) * 5 - 15} width="30" height="30" clipPath={`url(#hm-${uid}-${i})`} />}
-            </>}
+            {/* Cada peça sobe 5px; numa pilha o conjunto encolhe e as de baixo aparecem no pé da casa. */}
+            <g transform={n > 1 ? `translate(${x} ${y - 5}) scale(0.7) translate(${-x} ${-y})` : undefined}>
+              {pilha.map((cor, k) => <polygon key={k} points={hexa(x, y - k * 5, R - 4 - k * 2)} fill={TINTA[cor]} stroke="#1b2250" strokeWidth="1.5" />)}
+              {n > 0 && !cubo && <text x={x} y={y - (n - 1) * 5 + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill={pilha[n - 1] === 'amarelo' ? '#1b2250' : '#fff'}>{SINAL[pilha[n - 1]]}</text>}
+              {cubo && <>
+                <clipPath id={`hm-${uid}-${i}`}><circle cx={x} cy={y - (n - 1) * 5} r="15" /></clipPath>
+                <circle cx={x} cy={y - (n - 1) * 5} r="16.5" fill="#f7f0df" stroke="#1b2250" strokeWidth="2" />
+                {arte(cubo) && <image href={arte(cubo)} x={x - 15} y={y - (n - 1) * 5 - 15} width="30" height="30" clipPath={`url(#hm-${uid}-${i})`} />}
+              </>}
+            </g>
+            {pilha.slice(0, -1).reverse().map((cor, k, l) => (
+              <g key={k} transform={`translate(${x + (k - (l.length - 1) / 2) * 14} ${y + 17})`}>
+                <circle r="6" fill={TINTA[cor]} stroke="#1b2250" strokeWidth="1.2" />
+                <text textAnchor="middle" y="3" fontSize="8.5" fontWeight="700" fill={cor === 'amarelo' ? '#1b2250' : '#fff'}>{SINAL[cor]}</text>
+              </g>
+            ))}
             {pode && <polygon className="hm-marca" points={hexa(x, y)} />}
           </g>
         );

@@ -137,10 +137,10 @@ export function AzulDueloBoard({ G, ctx, moves, playerID: eu, matchData }: Board
     const topo = s[s.length - 1];
     if (topo === undefined) return null;
     return (
-      <button key={k} type="button" className="ad-pega" disabled={!podePegar} aria-label={`${CORES[topo]} na lua${s.length > 1 ? `, pilha de ${s.length}` : ''}`}
+      <button key={k} type="button" className="ad-pega" disabled={!podePegar} aria-label={`${CORES[topo]} na lua${s.length > 1 ? `, em cima de: ${s.slice(0, -1).reverse().map((c) => CORES[c]).join(', ')}` : ''}`} data-pilha={s.length > 1 || undefined}
         data-sel={(sel?.tipo === 'lua' && sel.cor === topo) || undefined} onClick={() => setSel({ tipo: 'lua', cor: topo })}>
         <Peca cor={topo} />
-        {s.length > 1 && <b>{s.length}</b>}
+        {s.length > 1 && <span className="ad-sob">{s.slice(0, -1).reverse().map((c, i) => <i key={i}><Peca cor={c} /></i>)}</span>}
       </button>
     );
   });
