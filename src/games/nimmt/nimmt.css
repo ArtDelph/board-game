@@ -1,0 +1,28 @@
+.nb-assentos { display: grid; justify-items: center; gap: 4px; width: 100%; }
+.nb-legenda { margin: 0; font-size: .8rem; color: #4a5076; }
+.nb-legenda svg, .nb-soma svg, .nb-pegar svg { width: 16px; height: 13px; vertical-align: -1px; }
+.nb-filas { --nb-l: 52px; list-style: none; margin: 0; display: grid; justify-content: center; gap: 10px; }
+.nb-filas li { display: flex; align-items: center; gap: 10px; }
+.nb-fila { display: flex; gap: 5px; }
+.nb-vaga { display: grid; place-items: center; width: var(--nb-l); height: calc(var(--nb-l) * 1.4); box-sizing: border-box; border: 2px dashed #1b225044; border-radius: 8px; }
+.nb-sexta { border-color: #d8432a; color: #b93420; font-weight: 800; }
+.nb-soma, .nb-pegar { flex: none; width: 74px; text-align: center; font-weight: 800; }
+.nb-pegar { padding-inline: 4px; font-size: .85rem; }
+.nb-reveladas, .nb-mao { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; }
+.nb-reveladas { --nb-l: 40px; }
+.nb-reveladas li { display: grid; justify-items: center; gap: 4px; }
+.nb-reveladas small { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-mao { --nb-l: 60px; padding-top: 10px; }
+.nb-mao button { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; transition: transform .15s; }
+.nb-mao button:hover:not(:disabled) { transform: translateY(-4px); }
+.nb-mao button:disabled { cursor: default; }
+.nb-mao button[aria-pressed='true'] { transform: translateY(-10px); outline: 3px solid #d8432a; outline-offset: 2px; }
+.nb-log { list-style: none; margin: 0; padding: 0; min-height: 4.2em; text-align: center; font-size: .92rem; line-height: 1.4; color: #4a5076; }
+.nb-log li[data-levou] { color: #a52b18; font-weight: 700; }
+@media (max-width: 560px) {
+  .nb-filas { --nb-l: 38px; padding-inline: 6px; }
+  .nb-filas li { gap: 5px; }
+  .nb-fila { gap: 3px; }
+  .nb-soma, .nb-pegar { width: 54px; font-size: .78rem; }
+  .nb-mao { --nb-l: 52px; gap: 6px; }
+}

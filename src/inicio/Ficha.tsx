@@ -56,6 +56,7 @@ const OPC_BARALHO: Record<string, OpcBar[]> = {
   fileira: [{ k: 'times', nome: 'Times (6 ou 12 pessoas)', padrao: '2', sel: [['2', '2 times'], ['3', '3 times']] }],
   quintal: [{ k: 'meta', nome: 'Pontos para vencer (0 = pelo número de jogadores)', padrao: 0, num: [0, 80, 5] }],
   duvido: [{ k: 'patos', nome: 'Patos para acabar', padrao: 3, num: [2, 10, 1] }, { k: 'segundos', nome: 'Segundos por vez (0 = sem limite)', padrao: 0, num: [0, 120, 5] }],
+  nimmt: [{ k: 'limite', nome: 'Fim ao passar de (bois)', padrao: 66, num: [20, 200, 1] }],
   flip7: [{ k: 'meta', nome: 'Meta de pontos', padrao: 200, num: [50, 500, 10] }],
   balaio: [{ k: 'meta', nome: 'Meta de frutas', padrao: 40, num: [20, 100, 5] }],
   grampo: [{ k: 'segundos', nome: 'Segundos por etapa (0 = sem limite)', padrao: 180, num: [0, 600, 30] }],

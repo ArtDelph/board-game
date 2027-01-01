@@ -33,7 +33,7 @@ const TERMOS: Record<string, string> = {
   coup: 'golpe blefe', skull: 'caveira', loveletter: 'carta de amor', saboteur: 'sabotador anao ouro',
   dixit: 'imagem com acao', impostor: 'spyfall infiltrado quem e o espiao', duvido: 'duvido perudo dudo dados mentiroso',
   fileira: 'fileira sequence sequencia', passo: 'passo no thanks nao obrigado', meio: 'meio a meio bohnanza feijao', ultima: 'última uno mau mau',
-  quintal: 'quintal sea salt paper', quatro: 'quatro em linha lig 4 quatro em linha connect four', flip7: 'flip 7 flip sete cartas sorte the op', balaio: 'balaio dados can\'t stop',
+  quintal: 'quintal sea salt paper', quatro: 'quatro em linha lig 4 quatro em linha connect four', nimmt: '6 nimmt take 6 pega em 6 bufalo boi cabeca de boi carroca cheia numeros', flip7: 'flip 7 flip sete cartas sorte the op', balaio: 'balaio dados can\'t stop',
   quemsera: 'quem será cara a cara quem sou eu adivinha quem', grampo: 'grampo codigo secreto decrypto', pavio: 'pavio curto bomba palavra bomb party',
   tierup: 'tier up tier list ranking niveis cooperativo', cruzamento: 'cruzamento entre linhas cross clues crosswords codinomes', varal: 'varal do arraial hanabi cooperativo deducao bandeirinhas', xepa: 'xepa splendor feira fichas gemas', beirario: 'beira-rio carcassonne pecas mapa rio', dizai: 'diz aí cada coisa que existe everything ever tapple categorias', stop: 'adedonha adedanha', masmorra: '5 minute dungeon masmorra cooperativo tempo real', pistaunica: 'pista única just one pistas cooperativo', elo: 'elo codinomes codenames codigo secreto',
   rabisco: 'rabisco desenhar desenho adivinhar gartic pictionary', 'exploding-kittens': 'gatos explosivos', unstable: 'unicornio', 'unstable-oficial': 'unicornio',

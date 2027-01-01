@@ -24,6 +24,7 @@ import stop from './stop.svg';
 import dizai from './dizai.webp';
 import balaio from './balaio.webp';
 import flip7 from './flip7.svg';
+import nimmt from './nimmt.svg';
 import quatro from './quatro.webp';
 import duvido from './duvido.webp';
 import quintal from './quintal.webp';
@@ -110,6 +111,7 @@ export const CAPAS_NOVAS: Record<string, string> = {
   dizai,
   balaio,
   flip7,
+  nimmt,
   quatro,
   duvido,
   quintal,

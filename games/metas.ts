@@ -47,6 +47,7 @@ import { meta as duvidoMeta } from './duvido/meta';
 import { meta as quatroMeta } from './quatro/meta';
 import { meta as balaioMeta } from './balaio/meta';
 import { meta as flip7Meta } from './flip7/meta';
+import { meta as nimmtMeta } from './nimmt/meta';
 import { meta as dizaiMeta } from './dizai/meta';
 import { meta as masmorraMeta } from './masmorra/meta';
 import { meta as stopMeta } from './stop/meta';
@@ -113,6 +114,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: dizaiMeta },
   { meta: balaioMeta },
   { meta: flip7Meta },
+  { meta: nimmtMeta },
   { meta: quatroMeta },
   { meta: duvidoMeta },
   { meta: quintalMeta },

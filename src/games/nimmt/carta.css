@@ -1,0 +1,8 @@
+.nb-carta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: var(--nb-l, 52px); height: calc(var(--nb-l, 52px) * 1.4); box-sizing: border-box; padding: 2px; border: 2px solid #1b2250; border-radius: 8px; background: #fffdf7; color: #1b2250; box-shadow: 0 2px 0 #1b2250; }
+.nb-carta b { font: 800 calc(var(--nb-l, 52px) * .42)/1 Fraunces, Georgia, serif; font-variant-numeric: tabular-nums; }
+.nb-carta[data-bois='2'] { background: #cfe0f7; }
+.nb-carta[data-bois='3'] { background: #fbd874; }
+.nb-carta[data-bois='5'] { background: #f4ab99; }
+.nb-carta[data-bois='7'] { background: #7a3f8f; color: #fff; }
+.nb-chifres { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; max-width: 100%; }
+.nb-chifres svg { width: calc(var(--nb-l, 52px) * .21); height: auto; }

@@ -96,6 +96,8 @@ import { meta as balaioMeta } from './balaio/meta';
 import { BalaioGame } from './balaio/game';
 import { meta as flip7Meta } from './flip7/meta';
 import { Flip7Game } from './flip7/game';
+import { meta as nimmtMeta } from './nimmt/meta';
+import { NimmtGame } from './nimmt/game';
 import { meta as dizaiMeta } from './dizai/meta';
 import { DizAiGame } from './dizai/game';
 import { meta as masmorraMeta } from './masmorra/meta';
@@ -205,6 +207,7 @@ export const games: GameEntry[] = [
   { meta: dizaiMeta, game: DizAiGame },
   { meta: balaioMeta, game: BalaioGame },
   { meta: flip7Meta, game: Flip7Game },
+  { meta: nimmtMeta, game: NimmtGame },
   { meta: quatroMeta, game: QuatroGame },
   { meta: duvidoMeta, game: DuvidoGame },
   { meta: quintalMeta, game: QuintalGame },
