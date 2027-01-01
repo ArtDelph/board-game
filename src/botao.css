@@ -1,0 +1,9 @@
+/* Botões das janelas, mesas e início (.hp-btn). Carregado em todas as telas: cores próprias, sem depender de .hp. */
+.hp-btn{--azul:#1b2250;--ouro:#f2b632;--verm-tx:#b93420}
+.hp-btn{min-height:44px;padding:8px 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul)!important;font:700 .95rem 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:transform .12s ease-out,box-shadow .12s ease-out;box-shadow:0 3px 0 var(--azul);touch-action:manipulation}
+@media (hover:hover){.hp-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 0 var(--azul)}}
+.hp-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--azul)}
+.hp-btn:disabled{opacity:.6;cursor:not-allowed}
+.hp-btn--vermelho{background:var(--verm-tx,#b93420);color:#fff!important}
+.hp-btn--azul{background:var(--azul);color:#fff!important}
+.hp-btn--ouro{background:var(--ouro);color:#1b2250!important}

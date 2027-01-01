@@ -6,14 +6,6 @@
 .hp a{color:inherit}
 .hp :focus-visible,.ficha :focus-visible{outline:3px solid var(--verm);outline-offset:2px}
 
-/* Botões */
-.hp-btn{min-height:44px;padding:8px 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul)!important;font:700 .95rem 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;transition:transform .12s ease-out,box-shadow .12s ease-out;box-shadow:0 3px 0 var(--azul);touch-action:manipulation}
-@media (hover:hover){.hp-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 0 var(--azul)}}
-.hp-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--azul)}
-.hp-btn:disabled{opacity:.6;cursor:not-allowed}
-.hp-btn--vermelho{background:var(--verm-tx,#b93420);color:#fff!important}
-.hp-btn--azul{background:var(--azul);color:#fff!important}
-.hp-btn--ouro{background:var(--ouro);color:#1b2250!important}
 .hp-limpar{min-height:44px;border:0;background:none;padding:2px 6px;color:var(--verm-tx);font:700 .9rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .hp-msg{margin:0;font-size:.9rem;color:var(--mudo)}
 .hp-msg:empty{display:none}

@@ -12,6 +12,7 @@ import { Opcional } from './Opcional';
 import { TelaCarregando } from './TelaCarregando';
 import { TelaErro } from './TelaErro';
 import { catalogo as games } from '../games/metas';
+import './botao.css';
 import './index.css';
 import './aparencia.css';
 import './prefs';
