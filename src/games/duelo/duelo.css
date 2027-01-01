@@ -55,7 +55,8 @@
 /* Arte abaixo dos dados da carta. */
 .du-arte { display: block; width: 100%; height: 64px; object-fit: cover; min-width: 0; }
 .du-carta .du-arte { flex: 1 1 35px; min-height: 35px; margin-top: 2px; }
-.du-maravilhas .du-arte { width: 90px; height: 48px; }
+.du-maravilhas .ampliar-carta .du-arte { width: 90px; height: 48px; }
+.ampliar-arte .du-arte { width: min(320px, 70vw); height: auto; }
 .du-opcao .du-arte { height: 80px; border-radius: 6px; }
 
 .du-piramide-rolagem { width: min(760px, 100%); overflow-x: auto; }

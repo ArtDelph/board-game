@@ -17,8 +17,8 @@ export const LISTAS: Record<string, () => Promise<Grupo[]>> = {
     return [g('Cartas', Object.values(CARTAS).map((c) => [`${c.valor} · ${c.nome}`, c.texto]))];
   },
   dracula: async () => {
-    const { PODERES } = await import('../../games/dracula/game');
-    return [g('Poder de cada valor (para quem descarta a carta)', Object.entries(PODERES).map(([v, t]) => [`Carta ${v}`, t]))];
+    const [{ PODERES }, { NOMES }] = await Promise.all([import('../../games/dracula/game'), import('../../assets/dracula')]);
+    return [g('Poder de cada valor (para quem descarta a carta)', Object.entries(PODERES).map(([v, t]) => [`${v} · ${NOMES[Number(v) as keyof typeof NOMES]}`, t]))];
   },
   'exploding-kittens': async () => {
     const { CARTAS } = await import('../../games/exploding-kittens/cartas');
@@ -105,12 +105,8 @@ export const LISTAS: Record<string, () => Promise<Grupo[]>> = {
       g('Poções (duas doses)', ['Habilidade', 'Energia', 'Sorte'].map((n) => [`Poção de ${n}`, `Restaura a ${n}.`]))];
   },
   cripta: async () => {
-    const { COM_GEMA } = await import('../../games/cripta/content');
-    return [g('Cartas com efeito', [
-      [`${COM_GEMA.join(', ')} (de qualquer naipe)`, 'Carta com gema desenhada: põe 1 gema na vaza.'],
-      ['7 de Osso, Chave e Tocha', 'Venenosos para quem levar a vaza: serpente, escorpião e aranha.'],
-      ['5 e 7 de Erva', 'Antídotos: cobrem um 7 venenoso.'],
-    ])];
+    const { EXPLICA_CRIPTA } = await import('./cripta');
+    return [g('Cartas com efeito', EXPLICA_CRIPTA)];
   },
   encantados: async () => {
     const { CARTAS } = await import('../../games/encantados/game');
@@ -133,8 +129,8 @@ export const LISTAS: Record<string, () => Promise<Grupo[]>> = {
     return [g('Quitutes', TIPOS.map((t) => [NOMES[t], REGRAS[t]]))];
   },
   quintal: async () => {
-    const { DUPLAS, NOMES, EFEITOS } = await import('../../games/quintal/cartas');
-    return [g('Duplas', DUPLAS.map((t) => [NOMES[t], `Baixando a dupla: ${EFEITOS[t]}.`]))];
+    const { EXPLICA_QUINTAL } = await import('./quintal');
+    return [g('Cartas', EXPLICA_QUINTAL)];
   },
   harmonies: async () => {
     const { ESPIRITOS } = await import('../../games/harmonies/cartas');
