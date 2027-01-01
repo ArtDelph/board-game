@@ -13,7 +13,7 @@ Fora da lista por já existirem parecidos: Codinomes (Elo), Decrypto (Grampo), U
 | 5 | Mergulho em Equipe | The Crew | 3-5 (variante para 2) | Vazas cooperativas: cada missão exige que certas pessoas ganhem certas cartas, com comunicação muito limitada. | Campanha de fases curtas que pede "só mais uma". | Média (muitas missões; reaproveita o código de vazas) |
 | 6 | Trevo de Pistas | So Clover! | 3-6 | Cada um escreve uma palavra ligando pares de cartas num trevo; depois o grupo remonta o trevo embaralhado, com carta intrusa. | Cooperativo de associação que rende conversa. | Média (arrastar e girar no celular) |
 | 7 | Rodízio | Sushi Go Party! | 2-8 | Escolhe uma carta, passa a mão adiante e pontua combinações após três rodadas. | Partida de 15 minutos, todos jogam ao mesmo tempo. | Baixa (reaproveita Monumentos) |
-| 8 | Sete Diferentes | Flip 7 | 3-12 | Pedir carta ou parar; número repetido zera a rodada, sete diferentes dão bônus. | Sorte e coragem com muita gente. | Baixa (lembra o Balaio) |
+| 8 | Flip 7 (pronto) | Flip 7 | 3-12 | Pedir carta ou parar; número repetido zera a rodada, sete diferentes dão bônus. | Sorte e coragem com muita gente. | Baixa (lembra o Balaio) |
 | 9 | Páreo de Jegue | Camel Up | 3-8 | Apostas numa corrida maluca em que os bichos se empilham e carregam uns aos outros. | Viradas absurdas até o último dado. | Média (animação importa) |
 | 10 | Ladrilheiro (pronto) | Azul | 2-4 | Pega ladrilhos de uma cor em fábricas ou no centro e monta um mosaico; sobra tira ponto. | Simples, bonito e com disputa direta. | Média |
 | 11 | Arraiá | Hanabi | 2-5 | Cooperativo: cada um vê as cartas dos outros, não as suas, e gasta dicas para montar sequências por cor. | Tensão de grupo quando a dica é entendida. | Média |

@@ -46,6 +46,7 @@ import { meta as quintalMeta } from './quintal/meta';
 import { meta as duvidoMeta } from './duvido/meta';
 import { meta as quatroMeta } from './quatro/meta';
 import { meta as balaioMeta } from './balaio/meta';
+import { meta as flip7Meta } from './flip7/meta';
 import { meta as dizaiMeta } from './dizai/meta';
 import { meta as stopMeta } from './stop/meta';
 import { meta as eloMeta } from './elo/meta';
@@ -108,6 +109,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: stopMeta },
   { meta: dizaiMeta },
   { meta: balaioMeta },
+  { meta: flip7Meta },
   { meta: quatroMeta },
   { meta: duvidoMeta },
   { meta: quintalMeta },

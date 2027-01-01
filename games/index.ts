@@ -94,6 +94,8 @@ import { meta as quatroMeta } from './quatro/meta';
 import { QuatroGame } from './quatro/game';
 import { meta as balaioMeta } from './balaio/meta';
 import { BalaioGame } from './balaio/game';
+import { meta as flip7Meta } from './flip7/meta';
+import { Flip7Game } from './flip7/game';
 import { meta as dizaiMeta } from './dizai/meta';
 import { DizAiGame } from './dizai/game';
 import { meta as stopMeta } from './stop/meta';
@@ -197,6 +199,7 @@ export const games: GameEntry[] = [
   { meta: stopMeta, game: StopGame },
   { meta: dizaiMeta, game: DizAiGame },
   { meta: balaioMeta, game: BalaioGame },
+  { meta: flip7Meta, game: Flip7Game },
   { meta: quatroMeta, game: QuatroGame },
   { meta: duvidoMeta, game: DuvidoGame },
   { meta: quintalMeta, game: QuintalGame },

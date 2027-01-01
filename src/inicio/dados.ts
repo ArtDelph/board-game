@@ -64,6 +64,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   ultima: ['baralho', 'Livre-se das cartas e avise quando sobrar uma. Tem o modo Sem dó.'],
   quintal: ['baralho', 'Duplas e coleções de quintal: pare agora ou arrisque uma última chance.'],
   quatro: ['festa', 'Solte as bolinhas e alinhe quatro antes do adversário.'],
+  flip7: ['festa', 'Peça cartas sem repetir números: pare na hora certa ou estoure.'],
   balaio: ['festa', 'Dados de colheita: guarde as frutas ou arrisque mais uma.'],
   quemsera: ['tabuleiro', 'Descubra o personagem do outro com perguntas de sim ou não.'],
   grampo: ['festa', 'Duas equipes, códigos secretos e interceptação.'],

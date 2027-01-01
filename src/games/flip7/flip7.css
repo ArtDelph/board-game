@@ -1,0 +1,33 @@
+.f7-adversarios, .f7-eu { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 10px; }
+.f7-adversarios { max-width: 1100px; --f7-l: 34px; }
+.f7-eu { max-width: 760px; --f7-l: 54px; }
+.f7-jogador { display: flex; flex-direction: column; gap: 6px; width: 258px; max-width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2px solid #1b2250; border-radius: 14px; background: #fffdf7; box-shadow: 0 3px 0 #1b2250; }
+.f7-eu .f7-jogador { width: 100%; }
+.f7-jogador[data-vez] { background: #fdeab8; outline: 3px solid #d8432a; outline-offset: 1px; }
+.f7-jogador[data-status='estourou'] { background: #fbe3dc; }
+.f7-jogador header { display: flex; align-items: center; gap: 7px; }
+.f7-jogador header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f7-dealer { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #1b2250; color: #fffdf7; font: 800 .72rem/1 'DM Sans', sans-serif; font-style: normal; }
+.f7-total { flex: none; font: 800 1.35rem/1 Fraunces, Georgia, serif; font-variant-numeric: tabular-nums; }
+.f7-cartas { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; min-height: calc(var(--f7-l) * 1.4 + 3px); }
+.f7-vazio { align-self: center; color: #4a5076; font-size: .85rem; }
+.f7-jogador footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 20px; margin-top: auto; font-size: .82rem; font-weight: 700; }
+.f7-jogador footer em { font-style: normal; padding: 2px 8px; border-radius: 999px; background: #1b2250; color: #fffdf7; font-size: .75rem; }
+.f7-jogador[data-status='estourou'] footer em { background: #b93420; }
+.f7-centro { display: flex; align-items: center; gap: 16px; max-width: 620px; }
+.f7-monte { flex: none; display: grid; justify-items: center; gap: 6px; font-weight: 700; }
+.f7-verso { display: grid; place-items: center; width: 56px; aspect-ratio: 5 / 7; box-sizing: border-box; border: 2px solid #1b2250; border-radius: 10px; background: repeating-conic-gradient(#d8432a 0 15deg, #b93420 0 30deg); box-shadow: 0 2px 0 #1b2250, 3px 5px 0 -1px #1b225055; color: #fffdf7; font: 800 2rem/1 Fraunces, Georgia, serif; }
+.f7-painel { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 10px; }
+.f7-log { list-style: none; margin: 0; padding: 0; min-height: 4.2em; display: flex; flex-direction: column; justify-content: flex-end; font-size: .95rem; line-height: 1.4; }
+.f7-log li { color: #4a5076; }
+.f7-log li:last-child { color: #1b2250; font-weight: 700; }
+.f7-log li[data-k='estourou']:last-child { color: #a52b18; }
+.f7-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+@media (max-width: 560px) {
+  .f7-adversarios { --f7-l: 28px; gap: 6px; }
+  .f7-adversarios .f7-jogador { width: calc(50% - 3px); padding: 6px; }
+  .f7-eu { --f7-l: 42px; }
+  .f7-centro { gap: 10px; }
+  .f7-verso { width: 42px; font-size: 1.5rem; }
+  .f7-monte { font-size: .8rem; }
+}
