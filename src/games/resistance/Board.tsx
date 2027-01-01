@@ -96,6 +96,7 @@ export function ResistanceBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
               );
             })}
           </ol>
+          {G.missoes.map((m, i) => m.aberta && <p key={i} className="rs-rejeicoes">Holofote na missão {i + 1}: {nome(m.aberta.p)} jogou {m.aberta.c === 'f' ? 'Sabotar' : 'Sucesso'}</p>)}
           <p className="rs-rejeicoes" aria-label={`${G.rejeicoes} de 5 equipes rejeitadas`}>
             <span>Rejeições</span>{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i < G.rejeicoes || undefined} />)}
           </p>
@@ -191,7 +192,7 @@ export function ResistanceBoard({ G, ctx, moves, playerID: eu, matchData }: Boar
       {G.fase === 'assassino' && papel === 'assassino' && (
         <section className="fs-cartao">
           <h3>Quem é Merlin?</h3>
-          <Alvos ids={todos.filter((p) => p !== eu)} nome={nome} marcados={escolha} onClick={(p) => setEscolha([p])} />
+          <Alvos ids={todos.filter((p) => p !== eu && G.sabe?.[p] !== 'mau')} nome={nome} marcados={escolha} onClick={(p) => setEscolha([p])} />
           <button type="button" className="ft-btn ft-btn--verm" disabled={!escolha.length} onClick={() => moves.assassinar(escolha[0])}>Assassinar</button>
         </section>
       )}

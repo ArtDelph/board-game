@@ -9,7 +9,7 @@ export type Fase = 'espera' | 'trama' | 'time' | 'voto' | 'confianca' | 'holofot
 /** 's' = sim no voto, sucesso na missão. '' = já escolheu, mas a escolha está escondida. */
 export type Voto = 's' | 'n' | '';
 export type Carta = 's' | 'f' | '';
-export interface Missao { lider: string; time: string[]; sabotagens: number; falhou: boolean }
+export interface Missao { lider: string; time: string[]; sabotagens: number; falhou: boolean; aberta?: { p: string; c: Carta } }
 export interface Votacao { n: number; lider: string; time: string[]; votos: Record<string, Voto>; aprovada: boolean; vetou?: string }
 export interface ResistanceState {
   fase: Fase;
@@ -121,7 +121,9 @@ function confirmar(G: ResistanceState, ctx: Ctx) {
 }
 function resolver(G: ResistanceState, ctx: Ctx) {
   const sabotagens = Object.values(G.cartas).filter((x) => x === 'f').length;
-  G.missoes.push({ lider: G.lider, time: [...G.time], sabotagens, falhou: sabotagens >= precisa(ctx.numPlayers, G.missoes.length) });
+  // A carta do holofote fica registrada: a mesa é limpa logo em seguida.
+  const aberta = G.holofote ? { p: G.holofote, c: G.cartas[G.holofote] } : undefined;
+  G.missoes.push({ lider: G.lider, time: [...G.time], sabotagens, falhou: sabotagens >= precisa(ctx.numPlayers, G.missoes.length), ...(aberta && { aberta }) });
   const falhas = G.missoes.filter((m) => m.falhou).length;
   if (falhas >= 3) return acabar(G, 'espioes', 'missoes');
   if (G.missoes.length - falhas >= 3) {
