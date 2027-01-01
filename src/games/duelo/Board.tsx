@@ -40,10 +40,10 @@ function Cidade({ G, p, nome, vez }: { G: DueloState; p: string; nome: string; v
         </ul>
       )}
       {(!!ciencia.length || !!j.fichas.length) && (
-        <p className="du-extra">
+        <div className="du-extra">
           {!!ciencia.length && <span>Ciência {ciencia.length}/6: {ciencia.map((s) => SIMBOLOS[s]).join(', ')}. </span>}
           {!!j.fichas.length && <span>Descobertas: {j.fichas.map((f) => <Ampliar key={f} titulo={descoberta[f].nome} descricao={<p>{descoberta[f].texto}</p>} miniatura={<u>{descoberta[f].nome}</u>} />)}</span>}
-        </p>
+        </div>
       )}
     </section>
   );

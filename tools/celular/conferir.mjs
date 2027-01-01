@@ -1,5 +1,6 @@
 // Confere pelo DOM (sem prints) se algum elemento fixo cobre uma ação no celular.
 // Rodar só quando pedido:  node tools/celular/conferir.mjs [jogo ...]
+// Meio e fim de partida: gere os estados (ver estados.setup.ts) e passe ESTADOS=<pasta>. Pode rodar em paralelo.
 // Abre o front num Vite próprio, com partida local no navegador: não usa `npm run server` nem o banco.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -27,7 +28,11 @@ const jogos = readdirSync(join(raiz, 'games')).flatMap((id) => {
   return [{ id, mesas: [...new Set([Math.min(max, Math.max(min, 4)), max])] }];
 }).filter((j) => process.argv.length < 3 || process.argv.includes(j.id));
 
+const perfil = mkdtempSync(join(tmpdir(), 'celular-'));
 const vite = await createServer({
+  cacheDir: join(perfil, 'vite'), // processos em paralelo não podem dividir o cache
+  // Tudo pré-otimizado: reotimizar no meio derruba a importação do tabuleiro.
+  optimizeDeps: { entries: ['index.html', 'src/**/*.{ts,tsx}', '!src/**/*.test.*'] },
   configFile: false, root: raiz, logLevel: 'error', plugins: [react()],
   envDir: join(raiz, 'tools/celular'), // sem .env: o front não aponta para o site no ar
   resolve: { alias: [{ find: /^boardgame\.io\/multiplayer$/, replacement: join(raiz, 'tools/celular/local.js') }] },
@@ -36,7 +41,6 @@ const vite = await createServer({
 await vite.listen();
 const base = vite.resolvedUrls.local[0];
 
-const perfil = mkdtempSync(join(tmpdir(), 'celular-'));
 const nav = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run', '--mute-audio',
   '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost', 'about:blank']);
 const porta = await new Promise((ok, erro) => {
@@ -59,8 +63,9 @@ const avaliar = async (expression) => (await cdp('Runtime.evaluate', { expressio
 const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Roda antes da página: credencial na sala, regras já vistas e a API de mentira. */
-function preparar(jogo, n) {
+function preparar(jogo, n, estado) {
   window.__n = n;
+  window.__estado = estado;
   localStorage.clear();
   localStorage.setItem(`bg:${jogo}:teste`, JSON.stringify({ playerID: '0', credentials: 'x', t: Date.now() }));
   const get = Storage.prototype.getItem;
@@ -76,16 +81,17 @@ function preparar(jogo, n) {
 }
 
 /** Roda na página: devolve a lista de problemas. */
-function medir() {
+function medir(dentro) {
   const nome = (e) => `${e.tagName.toLowerCase()}${e.classList.length ? `.${[...e.classList].join('.')}` : ''} "${(e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
-  const visivel = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
+  const visivel = (e) => { if (e.closest('[inert]')) return false; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
   const todos = [...document.body.querySelectorAll('*')];
-  const fixos = todos.filter((e) => { const s = getComputedStyle(e); return s.position === 'fixed' && s.pointerEvents !== 'none' && visivel(e); });
-  const acoes = todos.filter((e) => e.matches('button,a[href],input,select,textarea,[role=button]') && visivel(e));
+  const fixos = todos.filter((e) => { const s = getComputedStyle(e); return s.position === 'fixed' && s.pointerEvents !== 'none' && visivel(e); }).filter((e) => { const m = [...document.querySelectorAll('dialog[open]')].find((d) => d.matches(':modal')); return !m || m.contains(e); });
+  const acoes = todos.filter((e) => (!dentro || e.closest(dentro)) && e.matches('button,a[href],input,select,textarea,[role=button]') && visivel(e));
+  const fundo = (e) => { const r = e.getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1 && e.firstElementChild; };
   const achados = new Set();
-  for (const a of fixos) for (const b of fixos) {
+  for (let [a, b] of fixos.flatMap((x) => fixos.map((y) => [x, y]))) {
     if (a === b || a.contains(b) || b.contains(a) || !(a.compareDocumentPosition(b) & 4)) continue;
-    const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    const p = (fundo(a) || a).getBoundingClientRect(), q = (fundo(b) || b).getBoundingClientRect();
     if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) achados.add(`fixos se cruzam: ${nome(a)} x ${nome(b)}`);
   }
   // Rola cada ação para o meio: se ainda assim um fixo está por cima, não há como tocar.
@@ -96,36 +102,128 @@ function medir() {
     if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) { achados.add(`fora da tela: ${nome(a)}`); continue; }
     const topo = document.elementFromPoint(x, y);
     const fixo = topo && !a.contains(topo) && fixos.find((f) => f.contains(topo) && !f.contains(a));
+    if (fixo && fundo(fixo) && !fixo.contains(a)) continue; // atrás de uma tela modal: de propósito
     if (fixo) achados.add(`coberto: ${nome(a)} por ${nome(fixo)}`);
     // Bloco do fluxo passando por cima (cartas em leque aparecem aqui: conferir antes de mexer).
     else if (topo && !a.contains(topo) && !topo.contains(a) && topo.closest('label')?.control !== a) achados.add(`por baixo de outro: ${nome(a)} sob ${nome(topo)}`);
+  }
+  // Caixa menor que o conteúdo, sem recorte nem rolagem: o que sobra cai por cima do vizinho.
+  for (const e of todos) {
+    const s = getComputedStyle(e);
+    if (dentro || s.overflowY !== 'visible' || !e.clientHeight || !visivel(e) || e.closest('svg,[inert]')) continue;
+    const base = e.getBoundingClientRect().bottom;
+    const vaza = [...e.children].find((f) => !['absolute', 'fixed'].includes(getComputedStyle(f).position) && visivel(f) && f.getBoundingClientRect().bottom > base + 16);
+    if (vaza) achados.add(`vaza da caixa: ${nome(vaza)} de ${nome(e)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) achados.add(`a página anda para o lado (${document.documentElement.scrollWidth}px)`);
   return [...achados];
 }
 
+/** Roda na página: toca nas explicações e nas cartas e acusa jogada sem querer, janela que não cabe e carta secreta à mostra. */
+async function tocar(medir) {
+  const achados = new Set();
+  let explicacoes = 0, toques = 0;
+  const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const passo = () => window.__estadoAtual()?._stateID;
+  const nome = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} "${(e.getAttribute('aria-label') || e.textContent || e.querySelector('img')?.alt || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
+  const fechar = async () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); await espera(30); };
+  for (const e of document.querySelectorAll('button button, button dialog, a button, label .ampliar-carta, button .ampliar-carta')) achados.add(`controle dentro de controle: ${nome(e)} em ${nome(e.parentElement.closest('button,a,label'))}`);
+  // Explicações: nunca jogam; abrem e fecham dentro da tela.
+  const vistos = new Map();
+  for (const e of document.querySelectorAll('.ampliar-carta, .ampliar-btn, main summary')) {
+    const chave = nome(e);
+    vistos.set(chave, (vistos.get(chave) ?? 0) + 1);
+    if (vistos.get(chave) > 1 || vistos.size > 40 || !e.isConnected || !e.checkVisibility()) continue;
+    explicacoes++;
+    const antes = passo();
+    e.click();
+    await espera(60);
+    if (passo() !== antes) achados.add(`explicação jogou: ${chave}`);
+    if (e.tagName === 'SUMMARY') {
+      for (const a of medir()) achados.add(`com "${chave}" aberto: ${a}`);
+      e.click();
+    } else {
+      const d = document.querySelector('dialog[open]');
+      if (!d) achados.add(`não abriu: ${chave}`);
+      else {
+        const r = d.getBoundingClientRect();
+        if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) achados.add(`janela não cabe: ${chave}`);
+        for (const a of medir('dialog[open]')) if (!a.startsWith('fixos')) achados.add(`na janela de ${chave}: ${a}`);
+      }
+      await fechar();
+      if (passo() !== antes) achados.add(`fechar a explicação jogou: ${chave}`);
+    }
+    await espera(30);
+  }
+  // Duelo: carta virada não aparece no DOM nem abre janela.
+  const G = window.__estadoAtual()?.G;
+  for (const e of document.querySelectorAll('[class*=du-][class*=virada], .du-carta[data-virada], .bd-verso')) {
+    const antes = passo();
+    e.click();
+    await espera(60);
+    if (passo() !== antes) achados.add(`carta virada jogou: ${nome(e)}`);
+    if (document.querySelector('dialog[open]')) { achados.add(`carta virada abriu janela: ${nome(e)}`); await fechar(); }
+  }
+  void G;
+  // Toque nas cartas e botões da mesa: anota o que joga direto e mede a tela que aparece depois.
+  const fixo = (e) => { for (let x = e; x; x = x.parentElement) if (getComputedStyle(x).position === 'fixed') return true; return false; };
+  const tipos = new Map();
+  const cartas = [...document.querySelectorAll('button')].filter((e) => {
+    if (e.disabled || e.matches('.ampliar-btn, .ampliar-carta') || e.closest('dialog') || !e.checkVisibility() || fixo(e)) return false;
+    const t = `${e.className}|${e.parentElement?.className}`;
+    tipos.set(t, (tipos.get(t) ?? 0) + 1);
+    return tipos.get(t) <= 2;
+  });
+  for (const e of cartas.slice(0, 10)) {
+    if (!e.isConnected || e.disabled) continue;
+    toques++;
+    const antes = passo(), chave = nome(e);
+    e.click();
+    await espera(150);
+    const jogou = passo() !== antes;
+    if (jogou) achados.add(`1 toque já joga: ${chave}`);
+    for (const a of medir(document.querySelector('dialog[open]') ? 'dialog[open]' : undefined)) achados.add(`depois de tocar em ${chave}: ${a}`);
+    await fechar();
+  }
+  return { achados: [...achados], feito: `${explicacoes} explicações, ${toques} toques` };
+}
+
+const ESTADOS = process.env.ESTADOS;
 let problemas = 0, script;
 try {
   await cdp('Page.enable');
-  for (const { id, mesas } of jogos) for (const n of mesas) for (const [width, height] of TELAS) {
-    const onde = `${id} (${n}) ${width}x${height}`;
-    await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
-    await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
-    if (script) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
-    ({ identifier: script } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(${preparar})(${JSON.stringify(id)},${n})` }));
-    await cdp('Page.navigate', { url: 'about:blank' });
-    await cdp('Page.navigate', { url: `${base}?game=${id}&match=teste` });
-    // A mesa está pronta quando o chat (montado junto do tabuleiro) aparece.
-    let pronta = false;
-    for (let i = 0; i < 100 && !pronta; i++) { await pausa(200); pronta = await avaliar(`!!document.querySelector('[class*=chat]')`); }
-    if (!pronta) { console.log(`${onde}: a mesa não abriu (${await avaliar('document.body.innerText.slice(0,120)')})`); problemas++; continue; }
-    await pausa(1500);
-    // A janela de espera cobre tudo de propósito; se sobrou aberta, sai antes de medir.
-    await avaliar(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
-    await pausa(100);
-    const achados = await avaliar(`(${medir})()`);
-    problemas += achados.length;
-    console.log(achados.length ? `${onde}:\n  ${achados.join('\n  ')}` : `${onde}: ok`);
+  for (const { id, mesas } of jogos) for (const n of mesas) {
+    const arq = ESTADOS && join(ESTADOS, `${id}-${n}.json`);
+    if (ESTADOS && !existsSync(arq)) { console.log(`${id} (${n}): sem estados gerados`); continue; }
+    const pontos = arq ? Object.entries(JSON.parse(readFileSync(arq, 'utf8'))).filter(([, e]) => e) : [['início', null]];
+    for (const [ponto, estado] of pontos) {
+      if (script) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
+      ({ identifier: script } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(${preparar})(${JSON.stringify(id)},${n},${JSON.stringify(estado)})` }));
+      for (const [i, [width, height]] of TELAS.entries()) {
+        const onde = `${id} (${n}) ${ponto} ${width}x${height}`;
+        await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile: true });
+        await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
+        // A mesa está pronta quando o chat (montado junto do tabuleiro) aparece; tenta duas vezes.
+        let pronta = false;
+        for (let vez = 0; vez < 2 && !pronta; vez++) {
+          await cdp('Page.navigate', { url: 'about:blank' });
+          await cdp('Page.navigate', { url: `${base}?game=${id}&match=teste` });
+          for (let k = 0; k < 60 && !pronta; k++) { await pausa(200); pronta = await avaliar(`!!document.querySelector('[class*=chat]')`); }
+        }
+        if (!pronta) { console.log(`${onde}: a mesa não abriu (${await avaliar('document.body.innerText.slice(0,120)')})`); problemas++; continue; }
+        await pausa(900);
+        const achados = [];
+        // Janela aberta (espera, resultado) cobre o resto de propósito: mede dentro dela, fecha e mede a mesa.
+        if (await avaliar(`!!document.querySelector('dialog[open]')`)) achados.push(...(await avaliar(`(${medir})('dialog[open]')`)).filter((a) => !a.startsWith('fixos')).map((a) => `na janela inicial: ${a}`));
+        await avaliar(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+        await pausa(100);
+        achados.push(...await avaliar(`(${medir})()`));
+        let feito = '';
+        if (i !== 1) { const t = await avaliar(`(${tocar})(${medir})`); achados.push(...t.achados); feito = ` (${t.feito})`; }
+        problemas += achados.length;
+        console.log(achados.length ? `${onde}:\n  ${achados.join('\n  ')}` : `${onde}: ok${feito}`);
+      }
+    }
   }
 } finally {
   ws.close();

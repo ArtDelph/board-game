@@ -8,6 +8,7 @@
 .fcd-assento strong { font: 700 1rem 'Fraunces', Georgia, serif; }
 .fcd-guardado { display: inline-flex; align-items: center; gap: 4px; }
 .fcd-centro, .fcd-mao { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: stretch; }
+.fcd-mao > div { display: flex; }
 .fcd-mimos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; width: 100%; }
 .fcd-mimo { display: grid; gap: 3px; align-content: start; padding: 8px 10px; max-width: 230px; text-align: left; font: inherit; color: inherit; }
 .fcd-mimos .fcd-mimo { max-width: none; cursor: pointer; }
@@ -22,7 +23,7 @@
 .fcd-casa:focus-visible { outline: none; }
 .fcd-casa:focus-visible polygon { stroke: #1b2250; stroke-width: 5; }
 .fcd-eu { display: grid; gap: 8px; justify-items: center; width: 100%; }
-.fcd-carta { width: var(--fcd-carta); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; text-align: center; }
+.fcd-carta { width: var(--fcd-carta); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; text-align: center; }
 .fcd-carta[data-marcada] { background: #f4b8a8; }
 .fcd-carta[data-fonte] { background: #e2efe6; }
 .fcd-carta header { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 4px; border-radius: 7px; padding: 2px 6px; }
