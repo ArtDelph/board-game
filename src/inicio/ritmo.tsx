@@ -7,7 +7,7 @@ const RITMO: Record<string, [10 | 30 | 60, boolean]> = {
   'bombbusters': [30, false],
   'root': [60, false],
   'flamecraftduals': [30, false],
-  duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], dracula: [30, false], jaipur: [30, false], bangduel: [30, false], cripta: [30, false], skyteam: [30, false], harmonies: [30, false], aceiro: [30, false],
+  masmorra: [30, false], duelo: [30, false], novecaudas: [30, true], ladrilheiro: [30, false], azulduelo: [30, false], dracula: [30, false], jaipur: [30, false], bangduel: [30, false], cripta: [30, false], skyteam: [30, false], harmonies: [30, false], aceiro: [30, false],
   abissal: [30, true],
   barracao: [30, true],
   encantados: [30, true],

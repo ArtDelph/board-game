@@ -10,6 +10,8 @@ import capaSaboteur from '../../assets/saboteur/capa.jpg';
 import capaUnstable from '../../assets/unstable/capa.webp';
 import capaEk from '../../assets/exploding-kittens/capa.webp';
 import { CAPAS_NOVAS } from '../../assets/capas';
+import capa_masmorra from '../../assets/masmorra/capa.webp';
+import capa_azulduelo from '../../assets/azulduelo/capa.svg';
 import capa_bang from '../../assets/bang/capa.webp';
 import capa_olimpiada from '../../assets/olimpiada/capa.webp';
 import capa_bangduel from '../../assets/bangduel/capa.webp';
@@ -21,7 +23,9 @@ import capa_root from '../../assets/root/capa.webp';
 import capa_flamecraftduals from '../../assets/flamecraftduals/capa.webp';
 
 export const CAPAS: Record<string, string> = {
+  'azulduelo': capa_azulduelo,
   'olimpiada': capa_olimpiada,
+  'masmorra': capa_masmorra,
   'bang': capa_bang,
   'bangduel': capa_bangduel,
   'catan': capa_catan,
@@ -42,6 +46,7 @@ export const TIPOS: { id: Tipo; nome: string }[] = [
 
 /** Tipo e uma frase que diz como é jogar. */
 export const SOBRE: Record<string, [Tipo, string]> = {
+  'masmorra': ["caos", "Cooperativo em tempo real: atravessem a masmorra em 5 minutos, sem turnos."],
   'bang': ["blefe", "Faroeste com papéis secretos: descubra quem é quem antes do tiroteio."],
   'catan': ["tabuleiro", "Povoe a sesmaria: colha, troque e construa antes dos vizinhos."],
   'wingspan': ["tabuleiro", "Atraia aves para floresta, campo e alagado e monte combinações."],
@@ -74,6 +79,7 @@ export const SOBRE: Record<string, [Tipo, string]> = {
   duelo: ['tabuleiro', 'Duelo de cidades: pegue cartas da pirâmide, erga maravilhas e vença pela guerra, pela ciência ou nos pontos.'],
   novecaudas: ['baralho', 'Duelo de raposas: cada vaza puxa a trilha do seu clã, e você também joga as cartas do rival.'],
   ladrilheiro: ['tabuleiro', 'Pegue ladrilhos por cor e monte o mosaico mais bonito sem deixar sobra no chão.'],
+  azulduelo: ['tabuleiro', 'Para dois: monte o domo com placas e ladrilhos do sol e da lua.'],
   dracula: ['blefe', 'Duelo de dois: o vampiro quer a vila, o caçador quer o coração dele.'],
   jaipur: ['tabuleiro', 'Duelo de mercadores: troque, junte camelos e venda na hora certa.'],
   olimpiada: ['caos', 'Corrida de dado com 72 corredores que quebram as regras.'],

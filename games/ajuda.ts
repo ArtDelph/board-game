@@ -20,6 +20,7 @@ import { ajudaMonumentos } from './monumentos/ajuda';
 import { ajudaImobiliaria } from './imobiliaria/ajuda';
 import { ajudaMochilao } from './mochilao/ajuda';
 import { ajudaImpostor } from './impostor/ajuda';
+import { ajudaMasmorra } from './masmorra/ajuda';
 import { ajudaStop } from './stop/ajuda';
 import { ajudaDizAi } from './dizai/ajuda';
 import { ajudaBalaio } from './balaio/ajuda';
@@ -57,6 +58,7 @@ import { ajudaBarracao } from './barracao/ajuda';
 import { ajudaAbissal } from './abissal/ajuda';
 import { ajudaAceiro } from './aceiro/ajuda';
 import { ajudaLadrilheiro } from './ladrilheiro/ajuda';
+import { ajudaAzulDuelo } from './azulduelo/ajuda';
 import { ajudaNovecaudas } from './novecaudas/ajuda';
 import { ajudaDuelo } from './duelo/ajuda';
 import { ajudaDracula } from './dracula/ajuda';
@@ -85,6 +87,7 @@ export const ajuda: Record<string, Ajuda> = {
   imobiliaria: ajudaImobiliaria,
   mochilao: ajudaMochilao,
   impostor: ajudaImpostor,
+  masmorra: ajudaMasmorra,
   stop: ajudaStop,
   dizai: ajudaDizAi,
   balaio: ajudaBalaio,
@@ -134,6 +137,7 @@ export const ajuda: Record<string, Ajuda> = {
   abissal: ajudaAbissal,
   aceiro: ajudaAceiro,
   ladrilheiro: ajudaLadrilheiro,
+  azulduelo: ajudaAzulDuelo,
   novecaudas: ajudaNovecaudas,
   duelo: ajudaDuelo,
   dracula: ajudaDracula,

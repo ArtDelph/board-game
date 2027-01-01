@@ -65,6 +65,7 @@ const DEMOS: Record<string, ComponentType> = {
   'flip7': lazy(() => import('./ExplicaFlip7').then((m) => ({ default: m.Flip7Animado }))),
   'balaio': lazy(() => import('./ExplicaBalaio').then((m) => ({ default: m.BalaioAnimado }))),
   'dizai': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.DizAiAnimado }))),
+  'masmorra': lazy(() => import('./ExplicaMasmorra').then((m) => ({ default: m.MasmorraAnimado }))),
   'stop': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.StopAnimado }))),
   'elo': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.EloAnimado }))),
   'rabisco': lazy(() => import('./ExplicaFesta').then((m) => ({ default: m.RabiscoAnimado }))),
@@ -90,6 +91,7 @@ const DEMOS: Record<string, ComponentType> = {
   'abissal': lazy(() => import('./ExplicaAbissal').then((m) => ({ default: m.AbissalAnimado }))),
   'aceiro': lazy(() => import('./ExplicaAceiro').then((m) => ({ default: m.AceiroAnimado }))),
   'ladrilheiro': lazy(() => import('./ExplicaLadrilheiro').then((m) => ({ default: m.LadrilheiroAnimado }))),
+  'azulduelo': lazy(() => import('./ExplicaAzulDuelo').then((m) => ({ default: m.AzulDueloAnimado }))),
   'duelo': lazy(() => import('./ExplicaDuelo').then((m) => ({ default: m.DueloAnimado }))),
   'novecaudas': lazy(() => import('./ExplicaNoveCaudas').then((m) => ({ default: m.NoveCaudasAnimado }))),
 };

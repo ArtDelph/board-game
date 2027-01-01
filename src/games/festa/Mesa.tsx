@@ -53,6 +53,7 @@ const PAPEIS = ['#f4b8a8', '#bfd6f2', '#c9e2c0', '#ffe08a', '#e0cbea', '#f6d0a0'
 export const Avatar = ({ p, nome }: { p: string; nome: string }) => <i className="fs-avatar" style={{ background: PAPEIS[Number(p) % PAPEIS.length] }} aria-hidden="true">{[...nome.trim()][0]?.toUpperCase() ?? '?'}</i>;
 
 const ARTES: Record<string, ReactNode> = {
+  masmorra: <><path d="M18 76V34Q18 10 48 10t30 24v42z" fill="#d8432a" /><path d="M32 76V40q0-14 16-14t16 14v36z" fill="#1b2250" /><circle cx="57" cy="52" r="3" fill="#f2b632" /></>,
   impostor: <><path d="M14 34q34-14 68 0-1 34-22 34-8 0-12-10-4 10-12 10-21 0-22-34z" fill="#d8432a" /><path d="M25 44q9-7 17 2-9 7-17-2zM54 46q8-9 17-2-8 9-17 2z" fill="#fffdf7" /><path d="M48 20v-9M32 22l-5-8M64 22l5-8" /></>,
   stop: <><path d="M34 8h28l20 20v28L62 76H34L14 56V28z" fill="#d8432a" /><path d="M38 58V36M45 56V26M52 56V26M59 58V32M38 52q-6-8-10-5 3 14 12 20h12q8-3 7-15" stroke="#fffdf7" strokeWidth="5" /></>,
   elo: <><circle cx="34" cy="42" r="21" fill="#f2b632" /><circle cx="62" cy="42" r="21" fill="#bfd6f2" /><path d="M48 27a21 21 0 0 1 0 30 21 21 0 0 1 0-30z" fill="#1b2250" /></>,

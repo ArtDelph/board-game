@@ -98,6 +98,8 @@ import { meta as flip7Meta } from './flip7/meta';
 import { Flip7Game } from './flip7/game';
 import { meta as dizaiMeta } from './dizai/meta';
 import { DizAiGame } from './dizai/game';
+import { meta as masmorraMeta } from './masmorra/meta';
+import { MasmorraGame } from './masmorra/game';
 import { meta as stopMeta } from './stop/meta';
 import { StopGame } from './stop/game';
 import { meta as eloMeta } from './elo/meta';
@@ -135,6 +137,8 @@ import { meta as aceiroMeta } from './aceiro/meta';
 import { AceiroGame } from './aceiro/game';
 import { meta as ladrilheiroMeta } from './ladrilheiro/meta';
 import { LadrilheiroGame } from './ladrilheiro/game';
+import { meta as azulDueloMeta } from './azulduelo/meta';
+import { AzulDueloGame } from './azulduelo/game';
 import { meta as novecaudasMeta } from './novecaudas/meta';
 import { NoveCaudasGame } from './novecaudas/game';
 import { meta as dueloMeta } from './duelo/meta';
@@ -196,6 +200,7 @@ export const games: GameEntry[] = [
   { meta: ekMeta, game: ExplodingKittensGame },
   { meta: itoMeta, game: ItoGame },
   { meta: impostorMeta, game: ImpostorGame },
+  { meta: masmorraMeta, game: MasmorraGame },
   { meta: stopMeta, game: StopGame },
   { meta: dizaiMeta, game: DizAiGame },
   { meta: balaioMeta, game: BalaioGame },
@@ -245,6 +250,7 @@ export const games: GameEntry[] = [
   { meta: abissalMeta, game: AbissalGame },
   { meta: aceiroMeta, game: AceiroGame },
   { meta: ladrilheiroMeta, game: LadrilheiroGame },
+  { meta: azulDueloMeta, game: AzulDueloGame },
   { meta: novecaudasMeta, game: NoveCaudasGame },
   { meta: dueloMeta, game: DueloGame },
   { meta: draculaMeta, game: DraculaGame },

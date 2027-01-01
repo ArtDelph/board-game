@@ -48,6 +48,7 @@ import { meta as quatroMeta } from './quatro/meta';
 import { meta as balaioMeta } from './balaio/meta';
 import { meta as flip7Meta } from './flip7/meta';
 import { meta as dizaiMeta } from './dizai/meta';
+import { meta as masmorraMeta } from './masmorra/meta';
 import { meta as stopMeta } from './stop/meta';
 import { meta as eloMeta } from './elo/meta';
 import { meta as rabiscoMeta } from './rabisco/meta';
@@ -66,6 +67,7 @@ import { meta as barracaoMeta } from './barracao/meta';
 import { meta as abissalMeta } from './abissal/meta';
 import { meta as aceiroMeta } from './aceiro/meta';
 import { meta as ladrilheiroMeta } from './ladrilheiro/meta';
+import { meta as azulDueloMeta } from './azulduelo/meta';
 import { meta as novecaudasMeta } from './novecaudas/meta';
 import { meta as dueloMeta } from './duelo/meta';
 import { meta as draculaMeta } from './dracula/meta';
@@ -106,6 +108,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: ekMeta },
   { meta: itoMeta },
   { meta: impostorMeta },
+  { meta: masmorraMeta },
   { meta: stopMeta },
   { meta: dizaiMeta },
   { meta: balaioMeta },
@@ -155,6 +158,7 @@ export const catalogo: { meta: GameMeta }[] = [
   { meta: abissalMeta },
   { meta: aceiroMeta },
   { meta: ladrilheiroMeta },
+  { meta: azulDueloMeta },
   { meta: novecaudasMeta },
   { meta: dueloMeta },
   { meta: draculaMeta },
