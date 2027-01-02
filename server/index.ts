@@ -6,9 +6,10 @@ import { rotasMusica } from './musica';
 import { rotasContas, usuarioDe } from './contas';
 import { Entrega } from './entrega';
 import { gruposSalvos, guardarGrupo, PgStorage, PAUSA_MAX } from './storage';
-import { iniciarDb, ok, sb } from './db';
+import { iniciarDb, lista, ok, sb } from './db';
 import { rotasPausa } from './pausa';
 import { rotasDesfazer } from './desfazer';
+import { rotasCadeira } from './cadeira';
 import { rotasErros } from './erros';
 import { rotasHistorico } from './historico';
 import { amizadesDe, convitesDe, rotasAmigos } from './amigos';
@@ -81,9 +82,20 @@ rotasDesfazer(server.router, {
   publicar: (id, type, dado) => entrega.publish(`MATCH-${id}`, { type, args: [id, dado] }),
 });
 rotasErros(server.router, (e) => ok(sb.from('erro_tela').insert(e)));
-rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
+const esquecerNoGrupo = rotasGrupos(server.router, (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover, guardarGrupo,
   (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
   (id, md) => (server.db as any).setMetadata(id, md));
+rotasCadeira(server.router, {
+  metadata: (id) => (server.db as any).fetch(id, { metadata: true }).metadata,
+  gravar: (id, md) => (server.db as any).setMetadata(id, md),
+  acabou: (id) => (server.db as any).fetch(id, { state: true }).state?.ctx.gameover !== undefined,
+  caiuEm: (id, assento) => storage.caiuEm(id, assento),
+  usuario: usuarioDe,
+  assentosDe: async (id, usuario) => (await lista(sb.from('assento_usuario').select('assento').eq('match_id', id).eq('usuario_id', usuario))).map((l: any) => Number(l.assento)),
+  soltar: async (id, assento) => { await ok(sb.from('assento_usuario').delete().eq('match_id', id).eq('assento', assento)); },
+  publicar: (id, type, dado) => entrega.publish(`MATCH-${id}`, { type, args: [id, dado] }),
+  trocada: (id, assento) => { storage.esquecerDesfazer(id); esquecerNoGrupo(id, assento); },
+});
 /** Quem esta na sala (assento da partida ou membro do grupo): vale para voz e musica. */
 const naSala = (game: string, match: string, playerID: string, cred: string) => {
   if (game === 'grupo') return membroDoGrupo(match, playerID, cred);

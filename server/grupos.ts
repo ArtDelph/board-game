@@ -294,4 +294,12 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     if (g.membros.length || g.tv) mudou(g); else { grupos.delete(g.id); guardar(g.id, null); }
     ctx.body = { ok: true };
   });
+  /** Cadeira passada a outra pessoa: a reserva do dono antigo deixa de valer. */
+  return (match: string, assento: number) => {
+    for (const g of grupos.values()) {
+      if (g.jogo?.match !== match) continue;
+      const pid = g.jogo.pids[assento];
+      if (pid !== undefined && g.chaves?.[pid]) { delete g.chaves[pid]; mudou(g); }
+    }
+  };
 }

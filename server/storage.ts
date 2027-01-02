@@ -37,6 +37,8 @@ export class PgStorage extends Sync {
   private ultimo = new Map<string, number>();
   /** Filas de escrita por sala: evita corrida entre createMatch/setState/setMetadata/wipe. */
   private filas = new Map<string, Promise<unknown>>();
+  /** Desde quando cada cadeira (`sala:assento`) está sem conexão; só em memória. */
+  private caidos = new Map<string, number>();
   /** Salvas adiadas (rabiscos): uma por sala. */
   private adiadas = new Map<string, NodeJS.Timeout>();
 
@@ -92,6 +94,11 @@ export class PgStorage extends Sync {
   }
   setMetadata(id: string, md: Server.MatchData) {
     this.metadata.set(id, md);
+    // O boardgame.io altera o objeto no lugar: o instante da queda é anotado aqui.
+    for (const [assento, p] of Object.entries((md as any).players ?? {})) {
+      if ((p as any).isConnected !== false) this.caidos.delete(`${id}:${assento}`);
+      else this.caiuEm(id, assento);
+    }
     if (!this.adiadas.has(id)) this.salvar(id); // com salva adiada, vai junto nela
   }
   setState(id: string, state: State, deltalog?: LogEntry[]) {
@@ -116,7 +123,17 @@ export class PgStorage extends Sync {
     const go = (state.ctx as any).gameover;
     if (go !== undefined) registrarFim(id, this.metadata.get(id)?.gameName ?? '', go, (state.G as any)?.blefes).catch(logErr);
   }
+  /** Quando a cadeira caiu; sem registro (servidor reiniciado) conta a partir de agora. */
+  caiuEm(id: string, assento: string): number {
+    const chave = `${id}:${assento}`;
+    const t = this.caidos.get(chave) ?? Date.now();
+    this.caidos.set(chave, t);
+    return t;
+  }
+  /** Quem assume uma cadeira não desfaz a jogada do dono anterior. */
+  esquecerDesfazer(id: string) { this.anteriores.delete(id); }
   wipe(id: string) {
+    for (const chave of this.caidos.keys()) if (chave.startsWith(`${id}:`)) this.caidos.delete(chave);
     clearTimeout(this.adiadas.get(id));
     this.adiadas.delete(id);
     this.state.delete(id);

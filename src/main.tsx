@@ -45,8 +45,8 @@ function App() {
   // Modo festa: tela da TV, sem assento.
   const tv = !!match && q.has('tv');
   const tvGrupo = !match && !!grupo && q.has('tv');
-  // Membro do grupo assistindo: mesma mesa da TV, sem assento.
-  const vendo = !!match && !!grupo && q.has('ver');
+  // Assistindo (do grupo ou de sala lotada): mesma mesa da TV, sem assento.
+  const vendo = !!match && q.has('ver');
   useEffect(manterPresenca, []);
   const jogo = q.get('game') ?? 'coup';
   const jogando = match ? jogo : '';

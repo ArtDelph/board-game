@@ -9,7 +9,8 @@ import { Carregando, Convite, Estado, voltarLobby } from './salaUi';
 import { catalogo as games } from '../games/metas';
 import { TelaCarregando } from './TelaCarregando';
 import { navegar } from './nav';
-import { chaveSala, lerCred, lobby, semSala, sentar, type Cred } from './assento';
+import { assumirCadeira, esquecerCred, lerCred, lobby, recuperarCred, semSala, sentar, type Cred } from './assento';
+import { CadeiraCaida } from './CadeiraCaida';
 
 type Fase = 'carregando' | 'ok' | 'inexistente' | 'erro';
 
@@ -76,7 +77,6 @@ function DesfazerBtn({ matchID, cred }: { matchID: string; cred: Cred }) {
 
 /** Sala por link: ?game=coup&match=ID. Credenciais guardadas em localStorage. */
 export function Sala({ game, matchID }: { game: string; matchID: string }) {
-  const chave = chaveSala(game, matchID);
   const [cred, setCred] = useState<Cred | null>(() => lerCred(game, matchID));
   const [match, setMatch] = useState<LobbyAPI.Match | null>(null);
   const [fase, setFase] = useState<Fase>('carregando');
@@ -112,12 +112,12 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
     comRetry(() => lobby.getMatch(game, matchID)).then((m) => {
       if (!vivo) return;
       if (!m.players.find((p) => String(p.id) === cred.playerID)?.name) {
-        try { localStorage.removeItem(chave); } catch { /* ok */ }
+        esquecerCred(game, matchID);
         setMatch(m); setFase('ok'); setCred(null);
       }
     }).catch((e) => {
       if (!vivo) return;
-      if (semSala(e)) { try { localStorage.removeItem(chave); } catch { /* ok */ } setFase('inexistente'); setCred(null); }
+      if (semSala(e)) { esquecerCred(game, matchID); setFase('inexistente'); setCred(null); }
     });
     return () => { vivo = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -132,16 +132,52 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
 
   const tentou = useRef(false);
   const [logado, setLogado] = useState(!!tokenConta());
+  // Logado e sem credencial aqui: antes de sentar, vê se a conta já tem cadeira nesta sala.
+  const [recuperando, setRecuperando] = useState(() => !cred && !!tokenConta());
+  /** A credencial deixou de valer: a cadeira foi para outra pessoa (ou a conta ainda a tem em outra credencial). */
+  const [passada, setPassada] = useState(false);
+  useEffect(() => {
+    if (!recuperando || !Cliente) return;
+    let vivo = true;
+    void recuperarCred(game, matchID).then((c) => {
+      if (!vivo) return;
+      if (c) { setPassada(false); setCred(c); }
+      setRecuperando(false);
+    });
+    return () => { vivo = false; };
+  }, [recuperando]); // eslint-disable-line react-hooks/exhaustive-deps
+  function perdeuCadeira() {
+    esquecerCred(game, matchID);
+    // Com link de cadeira aberto, a credencial velha só sai do caminho: a tela de assumir aparece.
+    setPassada(!convite); setCred(null); setRecuperando(!!tokenConta());
+  }
+
+  // Link de cadeira passada (`&cadeira=`): assume em vez de sentar num lugar livre.
+  const [convite, setConvite] = useState(() => new URLSearchParams(location.search).get('cadeira'));
+  function tirarConvite() {
+    const q = new URLSearchParams(location.search);
+    q.delete('cadeira');
+    history.replaceState(history.state, '', `${location.pathname}?${q}`);
+    setConvite(null);
+  }
+  async function assumir(nomeJogador: string) {
+    if (nomeJogador) guardarNome(nomeJogador);
+    setEntrando(true); setErro('');
+    try {
+      const c = await assumirCadeira(game, matchID, convite!, nomeJogador);
+      if (montado.current) { tirarConvite(); setCred(c); }
+    } catch (e) { if (montado.current) setErro(msgErro(e)); } finally { if (montado.current) setEntrando(false); }
+  }
   // Logado: entra sozinho no primeiro assento livre com o nome da conta.
   useEffect(() => {
-    if (cred || !match || match.gameover || tentou.current || !logado || !match.players.some((p) => !p.name)) return;
+    if (recuperando || passada || convite || cred || !match || match.gameover || tentou.current || !logado || !match.players.some((p) => !p.name)) return;
     tentou.current = true;
     let vivo = true;
     sincronizarEu()
       .then((u) => { if (!vivo) return; if (u) void entrar(u.nome); else setLogado(false); })
       .catch(() => { if (vivo) setLogado(false); });
     return () => { vivo = false; };
-  }, [match, cred]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [match, cred, recuperando, convite]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** Busca o estado atual antes de sentar; se o assento foi pego no meio, tenta o próximo livre uma vez. */
   async function entrar(nomeJogador: string) {
@@ -172,7 +208,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
       <button type="button" className="ui-btn ui-btn--primario" onClick={voltarLobby}>Voltar ao início</button>
     </Estado>;
   }
-  if (cred) return <><Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} /><DesfazerBtn matchID={matchID} cred={cred} /><PausaBtn matchID={matchID} cred={cred} p={pausa} setP={setPausa} /></>;
+  if (cred) return <><Cliente matchID={matchID} playerID={cred.playerID} credentials={cred.credentials} /><DesfazerBtn matchID={matchID} cred={cred} /><PausaBtn matchID={matchID} cred={cred} p={pausa} setP={setPausa} /><CadeiraCaida game={game} matchID={matchID} cred={cred} onInvalida={perdeuCadeira} onValida={() => { if (convite) tirarConvite(); }} /></>;
 
   const voltar = <button type="button" className="ui-btn" onClick={voltarLobby}>Voltar ao início</button>;
   if (fase === 'carregando' && !match) {
@@ -186,6 +222,14 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
   if (fase === 'erro' && !match) {
     return <Estado titulo="Não consegui abrir a sala" erro texto={erro}>
       <button type="button" className="ui-btn ui-btn--primario" onClick={() => carregar()}>Tentar de novo</button>{voltar}
+    </Estado>;
+  }
+  // Quem veio de um grupo mantém a barra e o caminho de volta.
+  const grupoUrl = new URLSearchParams(location.search).get('grupo');
+  const assistir = () => navegar(`?${new URLSearchParams({ game, match: matchID, ...(temaUrl ? { tema: temaUrl } : {}), ...(grupoUrl ? { grupo: grupoUrl } : {}), ver: '1' })}`);
+  if (passada && !recuperando) {
+    return <Estado titulo="Sua cadeira foi passada" texto="A mesa concordou em dar o seu lugar a outra pessoa enquanto você estava fora.">
+      <button type="button" className="ui-btn ui-btn--primario" onClick={assistir}>Assistir</button>{voltar}
     </Estado>;
   }
   if (match?.gameover) {
@@ -211,7 +255,7 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
     <main className="ui-pagina">
       <header className="ui-cab">
         <h1>Mesa de <em>{nomeJogo}</em></h1>
-        <p className="ui-sub">{livres === 0 ? 'Sem lugar livre' : livres === 1 ? 'Falta só você' : `${livres} lugares livres`}</p>
+        <p className="ui-sub">{convite ? 'Você vai assumir a cadeira de quem caiu' : livres === 0 ? 'Sem lugar livre' : livres === 1 ? 'Falta só você' : `${livres} lugares livres`}</p>
       </header>
       <section className="ui-card" aria-labelledby="sala-jogadores">
         <h2 id="sala-jogadores">Quem já entrou <small className="ui-mudo">({players.length - livres}/{players.length})</small></h2>
@@ -219,15 +263,20 @@ export function Sala({ game, matchID }: { game: string; matchID: string }) {
           ? <p className="ui-mudo">Ninguém ainda.</p>
           : <ul className="ui-assentos">{players.filter((p) => p.name).map((p) => <li key={p.id}><span className="ui-assento">{p.name}</span></li>)}</ul>}
         {pausada && <p className="ui-mudo" role="status">Sala pausada: guardada até {hora(pausa!.expiraEm!)}.</p>}
-        {livres === 0 && <p className="ui-msg ui-msg--erro" role="alert">Sala lotada. Peça um novo link a quem criou a sala.</p>}
-        {livres > 0 && logado && <Carregando texto="Entrando com a sua conta…" />}
-        {livres > 0 && !logado && (
-          <form className="ui-form" onSubmit={(e) => { e.preventDefault(); if (!entrando) entrar(nome.trim()); }}>
+        {recuperando && <Carregando texto="Procurando a sua cadeira…" />}
+        {!recuperando && !convite && livres === 0 && <>
+          <p className="ui-mudo" role="status">Sala lotada. Dá para assistir sem ver o que é secreto.</p>
+          <button type="button" className="ui-btn ui-btn--primario" onClick={assistir}>Assistir</button>
+        </>}
+        {!recuperando && !convite && livres > 0 && logado && <Carregando texto="Entrando com a sua conta…" />}
+        {!recuperando && (convite || (livres > 0 && !logado)) && (
+          <form className="ui-form" onSubmit={(e) => { e.preventDefault(); if (!entrando) void (convite ? assumir(nome.trim()) : entrar(nome.trim())); }}>
             <label className="ui-campo">
               <span>Seu nome</span>
               <input value={nome} maxLength={20} autoComplete="nickname" autoFocus={ehDesktop} placeholder="Como os amigos te chamam…" onChange={(e) => setNome(e.target.value)} />
             </label>
-            <button type="submit" className="ui-btn ui-btn--primario" disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar na partida'}</button>
+            <button type="submit" className="ui-btn ui-btn--primario" disabled={entrando}>{entrando ? 'Entrando…' : convite ? 'Assumir a cadeira' : 'Entrar na partida'}</button>
+            {convite && erro && <button type="button" className="ui-btn" onClick={() => { setErro(''); tirarConvite(); }}>Abrir a sala sem o link</button>}
           </form>
         )}
         {erro && <p className="ui-msg ui-msg--erro" role="alert">{erro}</p>}
