@@ -1,5 +1,9 @@
+import { CIENCIA } from './perguntas-ciencia';
+import { HISTORIA } from './perguntas-historia';
+import { VARIADAS } from './perguntas-variadas';
+
 // Perguntas próprias, só com fatos estáveis. A resposta é sempre um inteiro positivo na unidade pedida.
-export const PERGUNTAS: [string, number][] = [
+const BASE: [string, number][] = [
   // Brasil: história
   ['Em que ano o Rio de Janeiro foi fundado por Estácio de Sá?', 1565],
   ['Em que ano Salvador foi fundada como primeira capital do Brasil?', 1549],
@@ -323,3 +327,5 @@ export const PERGUNTAS: [string, number][] = [
   ['Quantos sinais diferentes dá para formar com os 6 pontos do braille, sem contar a cela vazia?', 63],
   ['Quantos apertos de mão acontecem se 20 pessoas se cumprimentam todas entre si, uma vez cada?', 190],
 ];
+
+export const PERGUNTAS: [string, number][] = [...BASE, ...HISTORIA, ...CIENCIA, ...VARIADAS];
