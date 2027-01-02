@@ -2,7 +2,7 @@
 // Fonte: faces oficiais e o manual (docs/bang.md); o efeito da Cactus nao e oficial.
 import { defDe, ehAzul, ehVagao, numeroDe, tipoDe, type Carta } from './cartas';
 export { ehVagao };
-import {
+import { lance,
   aPartirDe, comprar, curar, descartar, distancia, alcance, doMonte, empilhar, log, mesaVale, naipe, nomeCarta, sortear, tem, tiroEm,
   tirarDaMao, tirarDaMesa, vivos, type BangState, type C, type Poder, type Resposta, type Tarefa,
 } from './motor';
@@ -178,6 +178,7 @@ export function poderTrem(C: C, p: string, x: Poder & { avancar?: boolean }): bo
     G.usos[`leito:${p}`] = 1;
     tirarDaMesa(G, p, c);
     descartar(G, c);
+    lance(G, { t: 'carta', de: p, alvo: q, carta: c });
     empilhar(G, { ...tiroEm(p, q, 1, 'Vagão-Leito'), fonte: c });
     return true;
   }

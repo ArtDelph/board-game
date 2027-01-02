@@ -31,3 +31,6 @@
 - Estrutura Control/Chaos (standalone) e NSFW standalone 135 cartas: https://unstable-unicorns-control-and-chaos.backerkit.com/hosted_preorders/project_updates
 - Bloqueados (não usados): unstablegameswiki.com (403), unstableunicorns.fandom.com (402).
 - Ids de busca consultados (só resumo): Wiki Unstable Games, páginas UU - Baby Dragoncorn (Black) e UU - Dragon Protection (versões do texto).
+
+## Pesquisa de animações e aviso de vez (2027-01-02)
+- URLs de origem listadas no fim de `docs/pesquisa-animacoes.md`.

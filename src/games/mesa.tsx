@@ -7,6 +7,7 @@ import { atualizarGrupo, chamar, grupoAtivo, lerId, quemJoga, salvarId, useGrupo
 import { navegar } from '../nav';
 import { Convite } from '../salaUi';
 import { playSom } from './coup/som';
+import { AvisoVez } from './efeitos/AvisoVez';
 import { ComoJogar } from '../ComoJogar';
 import { ajuda } from '../../games/ajuda';
 
@@ -14,15 +15,16 @@ export type Jogador = { id: number | string; name?: string; isConnected?: boolea
 type Msg = { id: string; sender: string; payload: unknown };
 
 /** "Sua vez" em todos os jogos: som e vibração quando a vez chega; com a aba escondida, também o título. "Anda logo!" cutuca só quem está na vez. */
-export function SuaVez({ minha, jogo, eu, mensagens }: { minha: boolean; jogo: string; eu: string; mensagens: Msg[] }) {
+export function SuaVez({ minha, jogo, eu, mensagens, texto = 'Sua vez!' }: { minha: boolean; jogo: string; eu: string; mensagens: Msg[]; texto?: string }) {
+  const [toque, setToque] = useState(0);
   const antes = useRef(minha);
   const agora = useRef(minha);
   agora.current = minha;
   const titulo = useRef(document.title);
   const chamar = (forte: boolean) => {
     if (document.visibilityState === 'hidden') document.title = 'Sua vez! · Mesa & Amigos';
-    // O Coup ja tem o proprio som de turno.
-    if (forte || jogo !== 'coup') playSom('turno', { vol: forte ? 3 : 1.6 });
+    setToque((n) => n + 1);
+    playSom('suaVez', { vol: forte ? 1.5 : 1 });
     navigator.vibrate?.(forte ? [80, 60, 80] : 50);
   };
   useEffect(() => {
@@ -43,7 +45,7 @@ export function SuaVez({ minha, jogo, eu, mensagens }: { minha: boolean; jogo: s
     if (!agora.current || Date.now() - ultima.current < 10_000) return;
     if (novas.some((m) => m.sender !== eu && (m.payload as { r?: unknown } | null)?.r === 'Anda logo!')) { ultima.current = Date.now(); chamar(true); }
   }, [mensagens.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  return null;
+  return <AvisoVez toque={toque} ativo={minha} texto={texto} />;
 }
 
 const CAIU_MS = 5000;

@@ -1,7 +1,7 @@
 // Gold Rush: pepitas, equipamentos (marrom = na hora; preto = fica) e os poderes que mexem com ouro.
 // Precos e efeitos: faces oficiais das cartas + manual e FAQ (docs/bang.md).
 import { tipoDe, type Carta, type Efeito } from './cartas';
-import {
+import { lance,
   alcance, curar, distancia, comprar, empilhar, ev, itemValido, log, resolver,
   sortear, tem, tiroEm, tirarDaMao, descartar, temCarta, vivos, type BangState, type C, type Poder, type Uso,
 } from './motor';
@@ -159,6 +159,7 @@ export function poderOuro(C: C, p: string, x: Poder, naVez: boolean): boolean {
     G.jogadas++;
     ganhar(G, p, 1);
     log(C, `{${p}} troca uma Cerveja por 1 pepita.`);
+    lance(G, { t: 'carta', de: p, carta: c });
     cervejaJogada(C);
     return true;
   }

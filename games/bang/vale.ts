@@ -2,7 +2,7 @@
 // Fonte: faces oficiais das cartas e o manual/FAQ do Expansion Pack (docs/bang.md).
 import { defDe, tipoDe, type Carta } from './cartas';
 import { reembolsar } from './trem';
-import {
+import { lance,
   aPartirDe, checarFim, comprar, curar, descartar, empilhar, log, mesaVale, nomeCarta, tem, temCarta, tiroEm, usarErrou,
   tirarDaMao, tirarDaMesa, sortearDaMao, valeErrou, vivos, type BangState, type C, type Resposta, type Tarefa,
 } from './motor';
@@ -136,6 +136,7 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
       tirarDaMao(G, t.alvo, c);
       descartar(G, c);
       log(C, `{${t.alvo}} escapa com ${nomeCarta(c)}.`);
+      lance(G, { t: 'carta', de: t.alvo, carta: c });
       sair(C);
       return true;
     }
@@ -153,6 +154,7 @@ export const RESP_VALE: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean
     tirarDaMao(G, t.p2, c);
     descartar(G, c);
     log(C, `{${t.p2}} salva {${t.alvo}}!`);
+    lance(G, { t: 'carta', de: t.p2, alvo: t.alvo, carta: c });
     const dano = [...G.pilha].reverse().find((x) => x.k === 'dano' && x.p === t.alvo);
     if (dano) { dano.n--; (dano.salvos ??= []).push({ quem: t.p2, de: r.op }); }
     // um so basta para cada vida: os outros deixam de ser chamados quando nao sobra dano

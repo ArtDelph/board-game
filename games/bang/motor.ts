@@ -104,11 +104,14 @@ export interface BangState {
   /** Corrida do Ouro: mais um turno. */
   outroTurno?: boolean;
   log: { n: number; t: string }[];
+  /** So para a tela animar (carta jogada, tiro, desvio, dano): nunca muda regra. So cartas ja publicas. */
+  lances?: Lance[];
   seq: number;
   vencedor: Vencedor | null;
   /** Regras de 3 jogadores: papeis abertos e cada um cacando um alvo. */
   trio: { alvo: Record<string, string>; sobrevivencia: boolean } | null;
 }
+export interface Lance { n: number; t: 'carta' | 'tiro' | 'desvio' | 'dano'; de?: string; alvo?: string; carta?: Carta; v?: number }
 export interface Sorte { Shuffle<T>(a: T[]): T[]; Die(n: number): number }
 export interface C { G: BangState; random: Sorte }
 
@@ -306,6 +309,12 @@ export const viradasNaSorte = (G: BangState, p: string) => 1 + (tem(G, p, 'trevo
 export function log(C: C, t: string) {
   C.G.log.push({ n: ++C.G.seq, t });
   if (C.G.log.length > 60) C.G.log.shift();
+}
+
+export function lance(G: BangState, l: Omit<Lance, 'n'>) {
+  const ls = (G.lances ??= []);
+  ls.push({ n: (ls[ls.length - 1]?.n ?? 0) + 1, ...l });
+  if (ls.length > 20) ls.shift();
 }
 
 export const descartar = (G: BangState, c: Carta) => { G.descarte.push(c); };
@@ -920,6 +929,7 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
   tiro(C, t) {
     const { G } = C;
     if (!G.jog[t.alvo].vivo) { pop(G); return; }
+    if (!t.visto) { t.visto = true; lance(G, { t: 'tiro', de: t.de ?? undefined, alvo: t.alvo }); }
     if (t.inevitavel) { pop(G); acertou(C, t); return; }
     if (t.barrilOk !== undefined) {
       if (t.barrilOk) t.faltam--;
@@ -928,6 +938,7 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
     if (t.faltam <= 0) {
       pop(G);
       log(C, `{${t.alvo}} desviou.`);
+      lance(G, { t: 'desvio', de: t.de ?? undefined, alvo: t.alvo });
       if (t.cacto) curarCacto(G, t.fonte, t.alvo);
       // Por um Triz! / Volta-Volta: a carta que atiraram vai para quem desviou
       if (t.evitou) devolver(G, t.fonte, t.alvo);
@@ -956,6 +967,7 @@ const EXEC: Record<string, (C: C, t: Tarefa) => void> = {
     for (const quem of muralhas) revide(C, t.p, quem);
     if (t.n <= 0) return;
     j.vida -= t.n;
+    lance(G, { t: 'dano', alvo: t.p, v: t.n });
     log(C, `{${t.p}} perde ${t.n} ${t.n > 1 ? 'vidas' : 'vida'}.`);
     if (t.de && t.de !== t.p) ganhar(G, t.de, t.n);
     if (j.vida <= 0) empilhar(G, { k: 'morrendo', p: t.p, n: t.n, de: t.de });
@@ -1012,12 +1024,14 @@ export function usarErrou(C: C, p: string, r: Resposta): boolean {
   if (r.pagar !== undefined && (tipoDe(c) !== 'agacha' || !podePagar(G, p, r.pagar) || r.pagar.length !== 2)) return false;
   if (tipoDe(c) === 'caixa' && G.jog[p].mesa.includes(c)) {
     log(C, `{${p}} usou ${nomeCarta(c)}.`);
+    lance(G, { t: 'carta', de: p, carta: c });
     gastar(C, p, c, 2);
     return true;
   }
   if (!tirarDaMao(G, p, c)) tirarDaMesa(G, p, c);
   descartar(G, c);
   log(C, `{${p}} usou ${nomeCarta(c)}.`);
+  lance(G, { t: 'carta', de: p, carta: c });
   if (r.pagar) {
     pagar(C, p, r.pagar);
     G.descarte.splice(G.descarte.indexOf(c), 1);
@@ -1319,6 +1333,8 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
       tirarDaMao(G, p, c);
       descartar(G, c);
       log(C, `{${p}} desvia o tiro para {${q}}.`);
+      lance(G, { t: 'carta', de: p, alvo: q, carta: c });
+      lance(G, { t: 'tiro', de: p, alvo: q });
       delete t.cacto;
       t.alvo = q;
       delete t.usados;
@@ -1359,6 +1375,7 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
     descartar(G, c);
     j.vida += valorCerveja(G, p);
     log(C, `{${p}} bebe uma cerveja no sufoco.`);
+    lance(G, { t: 'carta', de: p, carta: c });
     troco(C, p, c);
     cervejaJogada(C);
     limonada(C, p);
@@ -1388,6 +1405,7 @@ const RESP: Record<string, (C: C, t: Tarefa, r: Resposta) => boolean> = {
     }
     descartar(G, c);
     log(C, `{${p}} descarta ${nomeCarta(c)}.`);
+    lance(G, { t: 'carta', de: p, carta: c });
     pop(G);
     // no duelo, a vez de descartar passa ao outro
     if (t.duelo) {
@@ -1477,8 +1495,11 @@ export const itemValido = (G: BangState, q: string, item?: Carta | 'mao') => (it
 
 /** Joga uma carta da mao (ou usa uma verde da mesa) na fase de jogar. */
 export function jogarCarta(C: C, p: string, c: Carta, u: Uso): boolean {
-  if (!jogarDaqui(C, p, c, u)) return false;
   const { G } = C;
+  // antes de resolver, para a carta aparecer antes dos efeitos dela; jogada recusada desfaz
+  const antes = G.lances?.slice();
+  lance(G, { t: 'carta', de: p, alvo: u.alvo, carta: c });
+  if (!jogarDaqui(C, p, c, u)) { G.lances = antes; return false; }
   // Joao Exclusivo: entrou em jogo, as outras de mesmo nome saem
   if (tem(G, p, 'exclusivo') && G.ordem.some((q) => G.jog[q].mesa.includes(c))) {
     for (const q of G.ordem) for (const x of G.jog[q].mesa.filter((y) => y !== c && tipoDe(y) === tipoDe(c))) {

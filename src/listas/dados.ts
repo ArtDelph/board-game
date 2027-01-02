@@ -1,6 +1,6 @@
 // "Todas as cartas" do Como jogar: cada jogo baixa o próprio conteúdo só quando a lista é aberta.
 // Os textos vêm do conteúdo de cada jogo; nada de efeito escrito de memória.
-export type Item = [nome: string, texto: string];
+export type Item = [nome: string, texto: string, img?: string];
 export interface Grupo { titulo: string; itens: Item[] }
 
 const g = (titulo: string, itens: Item[]): Grupo => ({ titulo, itens: [...new Map(itens.map((x) => [`${x[0]}|${x[1]}`, x])).values()] });
@@ -39,9 +39,10 @@ export const LISTAS: Record<string, () => Promise<Grupo[]>> = {
     return PACOTES.map((p) => g(`Pacote ${p.nome}`, CARTAS.filter((c) => c.pacote === p.id).map((c) => [c.nome, traduz(c.texto)]))).filter((x) => x.itens.length);
   },
   bang: async () => {
-    const [{ CARTAS }, { PESSOAS }, { EQUIPS }, { EVENTOS }] = await Promise.all([import('../../games/bang/cartas'), import('../../games/bang/pessoas'), import('../../games/bang/ouro'), import('../../games/bang/eventos')]);
-    return [deNomeadas('Cartas', Object.values(CARTAS)), deNomeadas('Personagens', Object.values(PESSOAS)),
-      deNomeadas('Equipamentos (Corrida do Ouro)', Object.values(EQUIPS)), deNomeadas('Eventos', Object.values(EVENTOS))];
+    const [{ CARTAS }, { PESSOAS }, { EQUIPS }, { EVENTOS }, { arteCarta, artePessoa }] = await Promise.all([import('../../games/bang/cartas'), import('../../games/bang/pessoas'), import('../../games/bang/ouro'), import('../../games/bang/eventos'), import('../games/bang/arte')]);
+    const comArte = (titulo: string, l: Record<string, Nomeada>, arte: (id: string) => string | undefined) => g(titulo, Object.entries(l).map(([id, c]) => [c.nome, c.texto, arte(id)]));
+    return [comArte('Cartas', CARTAS, arteCarta), comArte('Personagens', PESSOAS, artePessoa),
+      comArte('Equipamentos (Corrida do Ouro)', EQUIPS, arteCarta), comArte('Eventos', EVENTOS, arteCarta)];
   },
   bangduel: async () => {
     const { TIPOS, PERSONAGENS } = await import('../../games/bangduel/cartas');

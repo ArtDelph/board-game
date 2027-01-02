@@ -9,16 +9,15 @@ import { Comemoracao } from '../perfil/Comemoracao';
 import { vezNaFesta } from '../../games/festa';
 import { amordacado, soGesto } from '../../games/bang/gag';
 import { travarVoz } from './vozTrava';
-
-/** Sky Team: os dois ficam ativos no motor, mas a vez é G.vez (ou a confirmação pendente). */
-const vezNaCabine = (jogo: string, G: any, eu: string): boolean | null => // eslint-disable-line @typescript-eslint/no-explicit-any
-  jogo !== 'skyteam' ? null : G.fase === 'conversa' ? !G.prontos.includes(eu) : G.rolando.length ? G.rolando.includes(eu) : G.vez === eu;
 import { vezNoTruco } from '../../games/truco/sinais';
 import { Opcional } from '../Opcional';
 import { playSom, setSom, useSom } from './coup/som';
 import { mudarMusica, useMusica } from '../musica/loja';
 
 const Voz = lazy(() => import('./voz').then((m) => ({ default: m.Voz })));
+
+/** A vez lê o estado de cada jogo: um campo inesperado não pode derrubar a mesa. */
+const vezSegura = (f: () => boolean, reserva: boolean) => { try { return f(); } catch { return reserva; } };
 
 type ChatMsg = { id: string; sender: string; payload: unknown };
 const REACOES = ['👏', '😂', '🤨', '😱', '🔥', '😭', 'Blefe!', 'Boa!', 'Anda logo!'];
@@ -197,7 +196,7 @@ export function comChat<P extends object>(Board: ComponentType<P>): ComponentTyp
             Reconectando… sua partida está salva
           </div>
         )}
-        {eu !== null && <SuaVez minha={!acabou && (jogo in FRASES ? vezNoTruco(props.G, eu) : (jogo === 'root' ? vezNoRoot(props.G, eu) : null) ?? vezNaCabine(jogo, props.G, eu) ?? vezNaFesta(jogo, props.G, eu) ?? !!props.isActive)} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} />}
+        {eu !== null && <SuaVez minha={!acabou && vezSegura(() => jogo in FRASES ? vezNoTruco(props.G, eu) : (jogo === 'root' ? vezNoRoot(props.G, eu) : null) ?? vezNaFesta(jogo, props.G, eu, props.ctx?.currentPlayer) ?? !!props.isActive, !!props.isActive)} jogo={jogo} eu={eu} mensagens={props.chatMessages ?? []} texto={jogo === 'bang' && props.G.pilha.at(-1)?.k !== 'jogar' ? 'Sua resposta!' : undefined} />}
         {!acabou && <TelaAcesa />}
         {regras && <ComoJogar jogo={jogo} nome={catalogo.find((g) => g.meta.id === jogo)?.meta.nome ?? ''} aoFechar={() => setRegras(false)} />}
         {eu !== null && props.matchID && !grupo && !acabou && !regras && <SalaDeEspera jogadores={jogadores} jogo={jogo} match={props.matchID} eu={eu} />}

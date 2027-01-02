@@ -63,6 +63,12 @@ const DEFS = {
   trEmbaralha: { arq: 'carta-embaralhar', vol: 0.4, varia: 0.06 },
   trSinal: { arq: 'moeda-unica', vol: 0.22, varia: 0.05 },
   ekVez: { arq: 'carta-colocar', vol: 0.2, varia: 0.05 },
+  // Aviso de vez (todos os jogos) e efeitos de faroeste/palco
+  suaVez: { arq: 'suaVez', vol: 0.5, varia: 0.02 },
+  tiro: { arq: 'tiro', vol: 0.55, varia: 0.1 },
+  ricochete: { arq: 'ricochete', vol: 0.35, varia: 0.16 },
+  impacto: { arq: 'impacto', vol: 0.55, varia: 0.1 },
+  palco: { arq: 'palco', vol: 0.4, varia: 0.12 },
 } satisfies Record<string, Def>;
 export type NomeSom = keyof typeof DEFS;
 

@@ -46,7 +46,24 @@ function semColocar(G: any, eu: string) {
 }
 
 /** Todos ficam ativos o tempo todo nos jogos de festa; aqui, se a mesa espera por `eu` (som e título "Sua vez"). null = não é jogo de festa. */
-export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
+export function vezNaFesta(jogo: string, G: any, eu: string, atual?: string): boolean | null {
+  // Catan e Sky Team: todos ativos no motor; decisões fora do turno também avisam.
+  if (jogo === 'catan') return G.fase === 'voto' ? G.voto.ordem[G.voto.i] === eu : Object.keys(G.descartar).length ? eu in G.descartar : G.fase === 'ouro' ? !!G.ouro[eu] : G.pend.length ? G.pend.some((x: { p: string }) => x.p === eu) : atual === eu || (!!G.oferta && !G.oferta.resp[eu]) || (!!G.ex?.oferta && !G.ex.oferta.aceitos.includes(eu));
+  if (jogo === 'skyteam') return G.fase === 'conversa' ? !G.prontos.includes(eu) : G.rolando.length ? G.rolando.includes(eu) : G.extra !== null ? eu === '1' : G.troca ? G.troca.p !== eu : (G.ficha ?? G.vez) === eu;
+  if (jogo === 'exploding-kittens') return G.janela ? G.janela.aguardando.includes(eu) : G.fila.length ? G.fila[0].jogador === eu : G.vez === eu;
+  if (jogo === 'unstable' || jogo === 'unstable-oficial') return G.pendente ? G.pendente.jogador === eu : G.resposta ? G.resposta.aguardando.includes(eu) : G.fase === 'preparo' ? !G.estabulos[eu].length : atual === eu;
+  if (jogo === 'wingspan') return G.montando ? !G.jogadores[eu].pronto : G.pergunta ? G.pergunta.p === eu : atual === eu;
+  if (jogo === 'blackjack') return G.fase === 'apostas' ? G.ativos.includes(eu) && !(G.aposta[eu] > 0) : G.fase === 'jogando' && G.vez === eu;
+  if (jogo === 'bombbusters' && G.of) return G.of.pend.length ? G.of.pend[0].quem === eu : G.of.vez === eu;
+  if (jogo === 'ito') return G.fase === 'tema' || (G.fase === 'ordem' && G.cartas.some((c: { dono: string; id: unknown }) => c.dono === eu && !G.linha.includes(c.id)));
+  if (jogo === 'livre') return false;
+  if (jogo === 'dixit') return G.etapa === 'escolher' ? eu !== G.narrador && G.jogadas[eu] == null : G.etapa === 'votar' ? eu !== G.narrador && G.votos[eu] == null : G.narrador === eu;
+  if (jogo === 'vitrine') return G.etapa === 'virar' ? !G.pronto[eu] : G.vez === eu;
+  if (jogo === 'mochilao') return G.oferta ? G.oferta.para === eu : atual === eu;
+  if (jogo === 'bang') return G.pilha[G.pilha.length - 1]?.espera === eu;
+  if (jogo === 'monumentos') return !G.vencedores && !!G.jog[eu] && !G.escolhas[eu];
+  if (jogo === 'nimmt') return !G.acabou && (G.escolhendo !== null ? G.escolhendo === eu : G.escolhidas[eu] === null);
+  if (jogo === 'olimpiada') return G.fase === 'draft' ? G.fila[0] === eu : G.fase === 'escolha' ? !G.escolhas[eu] : G.fase === 'corrida' && !!G.R && (G.pergunta ? G.pergunta.de : G.R.vagas[G.R.vez].dono) === eu;
   if (jogo === 'novecaudas') return G.fase === 'troca' ? !G.troca[eu] : G.fase === 'ficha' ? Number(eu) % 2 === G.pendente : G.vez === eu;
   if (jogo === 'bangduel') {
     const t = G.pilha[G.pilha.length - 1];

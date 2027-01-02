@@ -1,0 +1,53 @@
+/* Camada de efeitos de todos os jogos. So transform/opacity. TV = Chrome 78: sem inset, clamp, min/max nem gap em flex. */
+.av-camada,.pl-camada{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;pointer-events:none;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.pl-camada{z-index:45}
+.av-camada{z-index:46}
+
+/* Aviso de vez */
+.av-moldura,.av-brilho{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0}
+.av-moldura{box-shadow:inset 0 0 0 2px #f2b632;transition:opacity .3s ease}
+.av-moldura[data-ativo]{opacity:.45}
+.av-brilho{box-shadow:inset 0 0 0 4px #f2b632,inset 0 0 56px #f2b632b3;animation:av-brilho 1.4s ease-out both}
+.av-lugar{position:absolute;top:60px;left:0;right:0;text-align:center}
+.av-faixa{display:inline-block;max-width:86vw;padding:8px 30px 10px;border:3px solid #1b2250;border-radius:14px;background:#b93420;color:#fffaf0;box-shadow:0 5px 0 #1b2250;font:700 1.7rem/1.1 'Fraunces',Georgia,serif;letter-spacing:-.02em}
+@keyframes av-brilho{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+/* Carta em destaque: a posicao e a escala de .pl-lugar sao medidas no Palco */
+.pl-lugar{position:absolute;top:0;left:50%;font-size:16px}
+html[data-tv] .pl-lugar{font-size:22px}
+.pl-carta{width:16.5em;max-width:88vw;padding:.75em .9em 1em;border:3px solid #1b2250;border-radius:1.1em;background:#fffaf0;box-shadow:0 6px 0 #1b2250,0 18px 40px #1b225040;text-align:center;cursor:pointer}
+.pl-carta p,.pl-carta h3{margin:0;overflow-wrap:break-word}
+.pl-carta .pl-quem{font-weight:700;font-size:.95em;line-height:1.3}
+.pl-carta img{display:block;height:15em;max-width:100%;margin:.55em auto 0;border:2px solid #1b2250;border-radius:.6em;object-fit:contain}
+.pl-carta h3{margin-top:.35em;color:#b93420;font:700 1.6em/1.1 'Fraunces',Georgia,serif;letter-spacing:-.02em}
+.pl-carta .pl-efeito{display:-webkit-box;margin-top:.3em;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:.9em;line-height:1.35}
+
+/* Golpes: cada .pl-ponto e uma origem (0,0) ja no lugar e girada */
+.pl-ponto{position:absolute;top:0;left:0;width:0;height:0}
+.pl-ponto>*{position:absolute;display:block}
+.pl-ponto svg{top:-50px;left:-50px;width:100px;height:100px;overflow:visible;stroke:#1b2250;stroke-width:3;stroke-linejoin:round}
+/* deslocamentos = ponto de contato de cada desenho (assets/efeitos) em cima da origem */
+.pl-clarao{top:-95px;left:-11px;width:180px;height:180px;transform-origin:11px 95px;animation:pl-clarao calc(var(--t)*.4) ease-out both}
+.pl-ricochete{top:-137px;left:-101px;width:220px;height:220px;transform-origin:101px 137px;animation:pl-baque var(--t) ease-out both}
+.pl-rastro{top:-3px;left:0;height:6px;border-radius:3px;background:linear-gradient(90deg,#f2b63200,#f2b632 55%,#d8432a);transform-origin:0 50%;animation:pl-rastro var(--t) linear both}
+.pl-bala{top:-7px;left:-13px;width:26px;height:14px;border:2.5px solid #1b2250;border-radius:4px 9px 9px 4px;background:#f2b632;animation:pl-bala var(--t) linear both}
+.pl-anel{top:-45px;left:-45px;width:90px;height:90px;border:5px solid #d8432a;border-radius:50%;animation:pl-anel calc(var(--t)*.55) calc(var(--t)*.4) ease-out both}
+.pl-anel--ja{animation-delay:0s}
+.pl-faisca{fill:#f2b632;animation:pl-faisca calc(var(--t)*.45) calc(var(--t)*.4) ease-out both}
+.pl-baque{top:-98px;left:-98px;width:200px;height:200px;animation:pl-baque var(--t) ease-out both}
+.pl-selo,.pl-perda{left:-100px;width:200px;text-align:center;font:800 2rem/1.1 'Fraunces',Georgia,serif;letter-spacing:-.02em;text-shadow:-2px -2px 0 #fffaf0,2px -2px 0 #fffaf0,-2px 2px 0 #fffaf0,2px 2px 0 #fffaf0,0 3px 0 #fffaf0}
+.pl-selo{top:22px;color:#1b2250;animation:pl-selo var(--t) ease-out both}
+.pl-perda{top:-26px;color:#fffaf0;font-size:2.9rem;text-shadow:-2px -2px 0 #1b2250,2px -2px 0 #1b2250,-2px 2px 0 #1b2250,2px 2px 0 #1b2250,0 4px 0 #1b2250;animation:pl-selo var(--t) ease-out both}
+@keyframes pl-clarao{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+@keyframes pl-faisca{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25) rotate(14deg)}}
+@keyframes pl-rastro{0%,6%{opacity:1;transform:scaleX(0)}42%{opacity:1;transform:scaleX(1)}80%,100%{opacity:0;transform:scaleX(1)}}
+@keyframes pl-bala{0%,6%{opacity:1;transform:translateX(0)}42%{opacity:1;transform:translateX(var(--d))}43%,100%{opacity:0;transform:translateX(var(--d))}}
+@keyframes pl-anel{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes pl-baque{0%{opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1.2)}28%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+@keyframes pl-selo{0%{opacity:0;transform:scale(1.5) rotate(-5deg)}16%{opacity:1;transform:scale(.96) rotate(-5deg)}26%,70%{opacity:1;transform:scale(1) rotate(-5deg)}100%{opacity:0;transform:translateY(-22px) rotate(-5deg)}}
+@keyframes pl-aparece{0%,100%{opacity:0}20%,75%{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .pl-voo{display:none}
+  .pl-ponto>*{animation:pl-aparece var(--t) linear both}
+}

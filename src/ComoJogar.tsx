@@ -144,11 +144,11 @@ export function ComoJogar({ jogo, nome, className = 'hp-btn', children, aoFechar
         style={{ maxWidth: 720, width: '92vw', maxHeight: '90dvh', overflow: 'auto', overscrollBehavior: 'contain', border: '3px solid #1b2250', borderRadius: 16, background: '#f7f0df', color: '#1b2250', padding: 24 }}>
         <h2 style={{ marginTop: 0 }}>Como jogar {nome}</h2>
         <p><strong>Objetivo:</strong> {a.objetivo}</p>
+        {jogo in LISTAS && aberto && <TodasAsCartas key={jogo} jogo={jogo} />}
         {!naMesa && visual}
         <ol style={{ paddingLeft: 20, display: 'grid', gap: 6 }}>{a.passos.map((p) => <li key={p}>{p}</li>)}</ol>
         <p style={{ marginBottom: 4 }}><strong>Dicas</strong></p>
         <ul style={{ paddingLeft: 20, marginTop: 0 }}>{a.dicas.map((p) => <li key={p}>{p}</li>)}</ul>
-        {jogo in LISTAS && aberto && <TodasAsCartas key={jogo} jogo={jogo} />}
         {naMesa && (Demo || jogo === 'coup') && (
           <details key={String(aberto)} style={{ marginBottom: 16 }} onToggle={(e) => setVerDemo(e.currentTarget.open)}>
             <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '10px 0' }}>Ver demonstração</summary>

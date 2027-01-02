@@ -11,6 +11,8 @@ import { PESSOAS } from '../../../games/bang/pessoas';
 import { arteCarta, artePapel, artePessoa, verso } from './arte';
 import { Formulario } from './Formulario';
 import { useSomBang } from './useSomBang';
+import { Palco } from '../efeitos/Palco';
+import type { LanceVisual } from '../efeitos/tipos';
 import './bang.css';
 
 const mola = { type: 'spring', bounce: 0, duration: 0.35 } as const;
@@ -34,6 +36,13 @@ export function BangBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Ban
   const nome = (id: string) => matchData?.find((m) => String(m.id) === id)?.name ?? `Jogador ${Number(id) + 1}`;
   const frase = (t: string) => t.replace(/\{(\d+)\}/g, (_, id) => (id === eu ? 'você' : nome(id)));
   useSomBang(G, eu);
+  const quem = (id: string) => (id === eu ? 'você' : nome(id));
+  const lances = (G.lances ?? []).map(({ n, t, de, alvo, carta, v }): LanceVisual => {
+    if (t === 'dano') return { n, t, alvo, texto: `-${v ?? 1}` };
+    if (t !== 'carta' || !carta || carta === 'x') return { n, t, de, alvo };
+    const legenda = [de, alvo !== de ? alvo : undefined].filter((p): p is string => p !== undefined).map(quem).join(' → ');
+    return { n, t, de, alvo, titulo: nomeDe(carta), legenda: legenda.replace(/^você/, 'Você'), texto: defDe(carta).texto, img: arteCarta(tipoDe(carta)) };
+  });
   const [sel, setSel] = useState<Carta | null>(null);
   const [poder, setPoder] = useState<string | null>(null);
   const [zoom, setZoom] = useState<Zoom | null>(null);
@@ -217,6 +226,8 @@ export function BangBoard({ G, ctx, moves, playerID, matchData }: BoardProps<Ban
             </div>
           </section>
         )}
+
+        <Palco lances={lances} />
 
         <Janela aberta={!!zoom} fechar={() => setZoom(null)} rotulo="Carta ampliada">
           {zoom && <>{zoom.img && <img className="bg-zoom" src={zoom.img} alt="" />}<p><b>{zoom.titulo}</b><br />{zoom.texto}</p></>}
