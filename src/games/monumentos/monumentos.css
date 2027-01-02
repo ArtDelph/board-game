@@ -71,6 +71,8 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
 .mnt-etapas li{display:grid;justify-items:center;align-content:start;gap:3px;padding:5px 3px;border:1.5px dashed #1b225077;border-radius:10px;text-align:center}
 .mnt-etapas li[data-prox]{border:2px solid var(--azul)}
 .mnt-etapas .ampliar-carta{display:grid;justify-items:center;align-content:start;gap:3px;width:100%}
+/* O botão é o único filho da etapa: ocupa a linha toda, não só a primeira coluna do li no celular estreito. */
+.mnt-etapas li>.ampliar-carta{grid-column:1/-1}
 .mnt-etapas li[data-feita]{border-style:solid;background:#d5e8d6}
 .mnt-feitas{display:flex;flex-wrap:wrap;gap:8px 14px}
 .mnt-pilha{display:flex;flex-wrap:wrap;align-items:center;gap:4px}

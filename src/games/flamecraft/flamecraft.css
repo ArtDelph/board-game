@@ -28,6 +28,8 @@
 .bof-oculta { justify-content: center; font-size: .8rem; background: #e6d3a8; }
 .bof-fila { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: stretch; }
 .bof-par { display: grid; gap: 3px; justify-items: center; }
+/* No resumo do Como jogar o dragão vem com nome: a caixa do ícone cresce junto. */
+.xr-icone:has(.bof-dragao) { height: auto; }
 .bof-dragao { display: block; min-width: 0; }
 .bof-dragao > * { display: grid; justify-items: center; gap: 1px; width: 100%; max-width: 92px; margin: 0 auto; padding: 2px; font: inherit; color: inherit; background: none; border: 0; }
 .bof-dragao > button { cursor: pointer; border: 2px solid #d8432a; border-radius: 8px; background: #fff7e0; }

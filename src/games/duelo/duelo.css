@@ -22,7 +22,7 @@
 .du-pilhas li { display: flex; align-items: center; gap: 3px; padding: 1px 5px; border: 1px solid #1b2250; border-radius: 6px; font-size: .68rem; background: var(--cor); }
 .du-maravilhas li { display: grid; justify-items: center; gap: 1px; padding: 3px 6px; border: 2px dashed #1b225088; border-radius: 8px; font-size: .68rem; }
 .du-maravilhas li[data-feita] { border-style: solid; background: #f2b63255; }
-.du-extra { font-size: .72rem; text-align: center; }
+.du-extra { margin: 0; font-size: .72rem; text-align: center; }
 [data-cor='marrom'] { --cor: #dcc0a0; } [data-cor='cinza'] { --cor: #d5d9e6; } [data-cor='vermelha'] { --cor: #f1a597; } [data-cor='azul'] { --cor: #bfd6f2; }
 [data-cor='verde'] { --cor: #c9e2c0; } [data-cor='amarela'] { --cor: #ffe08a; } [data-cor='roxa'] { --cor: #e0cbea; }
 /* Pirâmide: 12 meias-colunas; cada carta ocupa 2. */

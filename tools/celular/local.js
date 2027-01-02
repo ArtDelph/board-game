@@ -13,6 +13,9 @@ export const SocketIO = () => (opts) => {
   const t = fabrica({ ...opts, game, numPlayers: n });
   const ligar = t.connect.bind(t);
   t.connect = () => {
+    // O conferir.mjs injeta aqui um estado de meio ou fim de partida, e lê o estado depois dos toques.
+    window.__estadoAtual = () => t.master.storageAPI.fetch(t.matchID, { state: true }).state;
+    if (window.__estado) t.master.storageAPI.createMatch(t.matchID, { initialState: window.__estado, metadata: { gameName: game.name, players: {}, createdAt: 0, updatedAt: 0 } });
     ligar();
     const dados = Array.from({ length: n }, (_, id) => ({ id, name: NOMES[id], isConnected: true }));
     setTimeout(() => t.notifyClient({ type: 'matchData', args: [t.matchID, dados] }), 100);

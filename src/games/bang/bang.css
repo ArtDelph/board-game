@@ -68,7 +68,7 @@ html[data-pano] .bg-mesa{background-origin:border-box!important}
 .bg-vagao{--borda:#6d4327}
 .bg-carta i:empty{display:none}
 .bg-mercado{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.bg-log{list-style:none;margin:0;padding:6px 6px 0;width:min(420px,82vw);height:8.2em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-top:1.5px dashed #1b225055;font-size:.8rem;line-height:1.5;text-align:center;color:#4a5076}
+.bg-log{list-style:none;margin:0;padding:6px 6px 0;width:min(420px,82vw);max-width:100%;box-sizing:border-box;height:8.2em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;border-top:1.5px dashed #1b225055;font-size:.8rem;line-height:1.5;text-align:center;color:#4a5076}
 .bg-log li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .bg-log li:last-child{white-space:normal;font-weight:800;color:var(--azul)}
 
@@ -99,6 +99,8 @@ html[data-pano] .bg-mesa{background-origin:border-box!important}
 /* Fim: abaixo dos botoes fixos (50) e da faixa de revanche (49), com espaco proprio em cima e embaixo */
 .bg-final{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:54px 8px 126px;background:#1b2250b3}
 .bg-final .bg-cartao{max-height:100%;overflow:auto;min-width:min(90vw,300px);text-align:center}
+/* Deitado, o aviso de revanche sobe mais que os 126px reservados. */
+@media (max-height:500px){.bg-final{padding-bottom:142px}}
 .bg-placar{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:4px}
 .bg-placar li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed #1b225044}
 .bg-placar li[data-vence]{font-weight:800;color:#b0331c}

@@ -92,10 +92,10 @@ export function WingspanBoard({ G, ctx, moves, playerID: eu, matchData }: BoardP
         </div>
 
         {G.fim && (
-          <table className="wg-placar">
+          <div className="wg-rola"><table className="wg-placar">
             <thead><tr><th>Jogador</th><th>Aves</th><th>Bônus</th><th>Metas</th><th>Ovos</th><th>Guardado</th><th>Sob</th>{G.cfg.oceania && <th>Néctar</th>}{G.jardim && <th>Trilha</th>}{G.duet && <th>Mapa</th>}<th>Total</th></tr></thead>
             <tbody>{G.fim.placar.map((x) => <tr key={x.p} data-venceu={G.fim!.vencedores.includes(x.p) || undefined}><th>{nome(x.p)}</th><td>{x.aves}</td><td>{x.bonus}</td><td>{x.metas}</td><td>{x.ovos}</td><td>{x.guardada}</td><td>{x.sob}</td>{G.cfg.oceania && <td>{x.nectar}</td>}{G.jardim && <td>{x.beija}</td>}{G.duet && <td>{x.mapa}</td>}<td><b>{x.total}</b></td></tr>)}</tbody>
-          </table>
+          </table></div>
         )}
 
         <div className="wg-centro">

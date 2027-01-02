@@ -33,3 +33,40 @@ Conferido no Chrome sem janela, com toque simulado e servidor em memória, a 375
 Rodada completa: só as cartas em leque de Buraco, Copas e Sueca em pé (uma carta da mão sob a vizinha, esperado em leque). Nenhum outro achado, inclusive Mochilão, Detetive, Impostor e os jogos da madrugada. Exploding Kittens e Saboteur vão até 5 e 10 (máximo das opções padrão).
 
 Não cobre: meio e fim de partida, janela de espera, botão de voz (depende do servidor), grupo, texto ou desenho coberto que não seja botão e aparelho de verdade.
+
+## Jogos novos: meio e fim de partida (01/01/2027)
+
+Root, Flamecraft Duals, Flamecraft, Bomb Busters, Bang!, Catan, Wingspan, Bang! The Duel, 5-Minute Dungeon, 6 nimmt!, Azul Duelo, e também Duelo e Monumentos. A 360x640, 375x812 e 812x375, em Chrome sem janela, sem prints e sem aparelho de verdade.
+
+Como: os robôs dos testes geram um estado de meio e um de fim de partida (e um de "fora da vez", quando existe), que o `conferir.mjs` carrega no mestre local. A 360x640 e 812x375 ele toca pelo DOM nas explicações de cartas e nos botões da mesa.
+
+```
+SAIDA=<pasta> npx vitest run -c tools/celular/estados.config.ts <arquivo>   # ver estados.setup.ts
+ESTADOS=<pasta> node tools/celular/conferir.mjs <jogo ...>                   # pode rodar em paralelo
+```
+
+### Corrigido
+- Flamecraft Duals: cada carta da mesa ganhava a altura da área toda (612px a 360x640) e vazava por cima das ações.
+- Monumentos a 360 e 375px: as etapas do monumento caíam numa coluna de 28px e vazavam (regressão da carta clicável).
+- Flamecraft, "Como jogar": o dragão do resumo invadia os cartões vizinhos.
+- Bang!: histórico saía do cartão deitado; cartão de fim de jogo entrava sob o aviso de revanche.
+- Wingspan: a tabela do placar final saía da mesa para o lado (agora rola dentro do próprio espaço).
+- Cripta: no fim, o aviso de revanche cobria as cartas da mão.
+- Duelo: a janela das Descobertas ficava dentro de um `<p>` (HTML inválido, erro no console).
+
+### Cartas clicáveis e listas
+- Toques nos três tamanhos: nenhuma explicação mudou a partida e as janelas couberam na tela.
+- Duelo: nenhuma carta virada abriu janela ao toque. O nome dela não chega ao navegador (filtro do servidor, coberto por teste).
+- "Todas as cartas e o que fazem" aberta, com os grupos, nos 30 jogos que têm lista (`AJUDA=1`).
+- Unstable Solo, Cripta, Quintal e Quitutes (mesas alteradas pela mesma mudança) também conferidos; Unstable Solo só no início da partida.
+
+### Fica como está (jogam com um toque: decidir se querem confirmação)
+- 6 nimmt!, Cripta, 5-Minute Dungeon (tempo real), Unstable Solo (virar carta) e Wingspan (carta que responde a uma pergunta).
+- Botões de ação explícitos: Encerrar turno/vez, Pegar ficha, Habilidade, escolha de maravilha no Duelo, Tentar de novo.
+
+### Não coberto
+- "Fora da vez" onde o robô não gerou esse estado (Root, Bang!, Bang! The Duel, Catan, Wingspan, 6 nimmt!, Dungeon).
+- 5-Minute Dungeon: o "fim" é o do primeiro chefe. Opções e expansões: só o padrão.
+- Os toques são uma amostra (até 40 explicações e 10 botões por tela), não todas as jogadas.
+- Texto ou desenho sobreposto que não é botão só é pego em parte (quando vaza da própria caixa).
+- Aparelho de verdade.
