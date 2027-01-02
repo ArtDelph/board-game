@@ -10,6 +10,8 @@ export interface GrupoEstado {
   partidas?: number;
   /** Ids dos jogos terminados nesta noite. */
   jogados?: string[];
+  /** Pids que o líder excluiu. */
+  expulsos?: number[];
   /** Chat do grupo (só para quem é membro). */
   conversa?: { id: number; pid: number; nome: string; texto: string }[];
   jogo: { game: string; match: string; tema: string; n: number; pids?: number[]; acabou?: boolean } | null;
@@ -33,6 +35,13 @@ export const esquecerGrupo = (id: string) => {
     localStorage.removeItem(`bg:grupo:${id}`);
     if (localStorage.getItem(ATIVO) === id) localStorage.removeItem(ATIVO);
   } catch { /* sem espaco */ }
+};
+
+/** Fui excluído: o grupo deixa de ser o ativo. A identidade fica guardada, senão a conta entraria de novo sozinha. */
+export const fuiExcluido = (g: GrupoEstado, eu: Identidade | null) => {
+  if (!eu || !g.expulsos?.includes(eu.pid)) return false;
+  try { if (localStorage.getItem(ATIVO) === g.id) localStorage.removeItem(ATIVO); } catch { /* sem espaco */ }
+  return true;
 };
 
 /** Último nome usado neste aparelho: ninguém digita duas vezes. */
@@ -79,6 +88,7 @@ function fonte(id: string) {
         const g = await chamar<GrupoEstado>(`/grupo/${id}`, eu ? { token: eu.token } : {}, 'GET');
         if (n < aplicado) return;
         aplicado = n;
+        fuiExcluido(g, eu);
         const antes = nova.atual;
         const t = JSON.stringify(g);
         if (t === texto && !antes.erro && !antes.inexistente) return;

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { lerId, useGrupo } from './grupoApi';
-import { irParaMesa, minhaCadeira } from './grupoJogo';
+import { assistir, irParaMesa, minhaCadeira } from './grupoJogo';
 import { importar } from './importar';
 import { navegar } from './nav';
 
@@ -12,17 +12,22 @@ export function GrupoBarra({ id, match }: { id: string; match: string }) {
   const eu = lerId(id);
   const [aberta, setAberta] = useState(false);
   const indo = useRef(false);
+  const excluido = !!eu && !!g?.expulsos?.includes(eu.pid);
   const saiu = !!g && g.jogo?.match !== match;
   useEffect(() => {
-    if (!saiu || !g || indo.current) return;
+    if (!saiu || !g || excluido || indo.current) return;
     indo.current = true;
     const paraGrupo = () => navegar(`?grupo=${id}`);
     if (eu && minhaCadeira(g, eu) !== null) irParaMesa(g, eu).then((foi) => { if (!foi) paraGrupo(); }, paraGrupo).finally(() => { indo.current = false; });
-    else { indo.current = false; paraGrupo(); }
+    else {
+      indo.current = false;
+      // Quem está assistindo acompanha o grupo para o jogo novo.
+      if (g.jogo && new URLSearchParams(location.search).has('ver')) assistir(g); else paraGrupo();
+    }
   }, [saiu, g?.jogo?.match]); // eslint-disable-line react-hooks/exhaustive-deps
   // Jogo trocado ou outra mesa: a janela de troca fecha para todos.
   useEffect(() => { setAberta(false); }, [match, g?.jogo?.match]);
-  if (!g || !eu || inexistente || saiu) return null;
+  if (!g || !eu || inexistente || saiu || excluido) return null;
   const lider = g.lider === eu.pid;
   const pedidos = new Set(g.membros.flatMap((m) => m.votos ?? [])).size;
   return (

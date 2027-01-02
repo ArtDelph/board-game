@@ -204,6 +204,7 @@ export function FimDeJogo({ id, jogo, match, eu: assento, n }: { id: string; jog
   const eu = lerId(id);
   const [trocar, setTrocar] = useState(false);
   if (!g || !eu) return null;
+  if (g.expulsos?.includes(eu.pid)) return <div className="fim" role="status"><span>O líder excluiu você do grupo.</span><a className="ui-btn" href={location.pathname}>Ir ao início</a></div>;
   const janela = trocar && <Suspense fallback={null}><TrocarJogo g={g} eu={eu} aoFechar={() => setTrocar(false)} /></Suspense>;
   if (g.lider !== eu.pid) return (
     <div className="fim" role="status"><span>{g.membros.find((m) => m.pid === g.lider)?.nome ?? 'O líder'} escolhe o que vem agora…</span>

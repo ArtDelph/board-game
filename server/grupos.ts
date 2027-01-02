@@ -35,6 +35,8 @@ export interface Grupo {
   chaves?: Record<number, string>;
   /** Jogos que ja terminaram nesta noite. */
   jogados?: string[];
+  /** Pids que o lider excluiu (pids nunca se repetem): o aparelho da pessoa se reconhece aqui. */
+  expulsos?: number[];
   /** Grupo aberto por uma TV (modo festa): ultima consulta (ms). Vale mesmo sem ninguem dentro. */
   tv?: number;
   /** Ultima gravacao no banco (ms). */
@@ -52,7 +54,7 @@ const VALE = 6 * 3600_000;
 const grupos = new Map<string, Grupo>();
 const nomeLimpo = (s: unknown) => String(s ?? '').trim().slice(0, 20) || 'Jogador';
 const aqui = (m: Membro) => Date.now() - m.visto < AUSENTE;
-const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo && { ...g.jogo, acabou: g.lugares === null }, v: g.v, partidas: g.partidas, jogados: g.jogados ?? [], membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
+const publico = (g: Grupo) => ({ id: g.id, lider: g.lider, jogo: g.jogo && { ...g.jogo, acabou: g.lugares === null }, v: g.v, partidas: g.partidas, jogados: g.jogados ?? [], expulsos: g.expulsos ?? [], membros: g.membros.map((m) => ({ pid: m.pid, nome: m.nome, aqui: aqui(m), olha: !!m.olha, vitorias: g.vitorias[m.pid] ?? 0, votos: g.votos[m.pid] ?? [] })) });
 
 /** Chat do grupo: so na memoria, fora do objeto `Grupo`, para nao ir ao banco. */
 type Fala = { id: number; pid: number; nome: string; texto: string };
@@ -203,6 +205,17 @@ export function rotasGrupos(router: Router<any, any>, fimDe: (match: string) => 
     const novo = Number(q(ctx, 'novo'));
     if (!g.membros.some((m) => m.pid === novo)) ctx.throw(400, 'Membro invalido');
     g.lider = novo;
+    mudou(g);
+    ctx.body = publico(g);
+  });
+  // Excluir do grupo. Nao e banimento (pelo link a pessoa volta) e a partida em andamento segue igual.
+  router.post('/grupo/:id/excluir', (ctx) => {
+    const g = achar(ctx);
+    const m = souLider(ctx, g);
+    const pid = Number(q(ctx, 'pid') || NaN);
+    if (pid === m.pid || !g.membros.some((x) => x.pid === pid)) ctx.throw(400, 'Membro invalido');
+    tirar(g, pid);
+    (g.expulsos ??= []).push(pid);
     mudou(g);
     ctx.body = publico(g);
   });

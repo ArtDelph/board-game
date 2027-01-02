@@ -16,6 +16,14 @@ const SAI = 'bg:saiDaMesa';
 export const sairDaMesa = (match: string) => { try { sessionStorage.setItem(SAI, match); } catch { /* privado */ } };
 export const saiDaMesa = (match: string) => { try { return sessionStorage.getItem(SAI) === match; } catch { return false; } };
 
+/** Abre a mesa atual só para assistir (`ver=1`): sem cadeira e sem ver o que é secreto. */
+export function assistir(g: GrupoEstado) {
+  if (!g.jogo) return;
+  const { game, match, tema } = g.jogo;
+  try { sessionStorage.removeItem(SAI); } catch { /* privado */ }
+  navegar(`?${new URLSearchParams({ game, match, tema, grupo: g.id, ver: '1' })}`);
+}
+
 /** Pega a cadeira que o servidor guardou para mim; sala sem reserva = senta como qualquer um. */
 async function ocupar(g: GrupoEstado, eu: Identidade, pos: number) {
   const { game, match } = g.jogo!;

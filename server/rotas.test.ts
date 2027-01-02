@@ -96,6 +96,16 @@ it('grupo: só o líder tira os outros da próxima partida', async () => {
   expect((await chamaGrupo(`/grupo/${ana.id}/olhar`, { token: bia.token, sim: '1' })).membros[1].olha).toBe(true);
   expect((await chamaGrupo(`/grupo/${ana.id}/olhar`, { token: ana.token, pid: String(bia.pid), sim: '0' })).membros[1].olha).toBe(false);
 });
+it('grupo: só o líder exclui alguém do grupo', async () => {
+  const ana = await chamaGrupo('/grupo/criar', { nome: 'Ana' });
+  const bia = await chamaGrupo(`/grupo/${ana.id}/entrar`, { nome: 'Bia' });
+  expect(await chamaGrupo(`/grupo/${ana.id}/excluir`, { token: bia.token, pid: String(ana.pid) })).toBe(403);
+  expect(await chamaGrupo(`/grupo/${ana.id}/excluir`, { token: ana.token, pid: String(ana.pid) })).toBe(400);
+  const x = await chamaGrupo(`/grupo/${ana.id}/excluir`, { token: ana.token, pid: String(bia.pid) });
+  expect(x.membros.map((m: any) => m.pid)).toEqual([ana.pid]);
+  expect(x.expulsos).toEqual([bia.pid]);
+  expect(await chamaGrupo(`/grupo/${ana.id}/votar`, { token: bia.token, jogos: 'coup' })).toBe(403);
+});
 it('sala avulsa vira um grupo só, e só para quem estava nela', async () => {
   const a = await chamaGrupo('/sala/m/grupo', { playerID: '0', credentials: 'abc' });
   expect(a.id).toBeTruthy();

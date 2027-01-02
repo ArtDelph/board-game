@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LocalTrack, RemoteTrack, Room } from 'livekit-client';
 import { lerCred } from '../assento';
-import { API, lerId, useGrupo } from '../grupoApi';
+import { API, chamar, lerId, useGrupo, type GrupoEstado } from '../grupoApi';
 import { useVozTravada } from './vozTrava';
 
 /** Botao de voz/camera (LiveKit). Some se o servidor nao tiver LiveKit configurado. */
@@ -137,7 +137,18 @@ export function VozGrupo({ id }: { id: string }) {
   const membros = useRef<{ pid: number; nome: string }[]>([]);
   membros.current = g?.membros ?? [];
   const eu = lerId(id);
-  if (!eu) return null;
+  // Aba escondida não consulta o grupo: confere à parte (sem token, para não contar como presente) se fui excluído.
+  const [fora, setFora] = useState<number | null>(null); // pid excluído (quem volta ganha outro)
+  useEffect(() => {
+    const t = setInterval(() => {
+      const meu = lerId(id);
+      if (document.visibilityState !== 'hidden' || !meu) return;
+      chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET').then((x) => { if (x.expulsos?.includes(meu.pid)) setFora(meu.pid); }).catch(() => {});
+    }, 15_000);
+    return () => clearInterval(t);
+  }, [id]);
+  // Excluído: desmonta a chamada (a limpeza do Voz desconecta).
+  if (!eu || fora === eu.pid || g?.expulsos?.includes(eu.pid)) return null;
   const slotDe = (identity: string) => String(membros.current.findIndex((m) => String(m.pid) === identity.split('-').pop()));
   return <Voz key={eu.pid} game="grupo" match={id} playerID={String(eu.pid)} cred={eu.token} nome={membros.current.find((m) => m.pid === eu.pid)?.nome} slotDe={slotDe} />;
 }

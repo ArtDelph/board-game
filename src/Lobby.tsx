@@ -5,7 +5,7 @@ import { Aparencia } from './Aparencia';
 import { chaveSala, lobby, semSala } from './assento';
 import { comRetry, msgErro } from './conexao';
 import { Conta, useEu } from './Conta';
-import { chamar, esquecerGrupo, grupoAtivo, guardarNome, lerId, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
+import { chamar, esquecerGrupo, fuiExcluido, grupoAtivo, guardarNome, lerId, lerNome, salvarId, textoErro, type GrupoEstado, type Identidade } from './grupoApi';
 import { importar } from './importar';
 import { CAPAS, SOBRE, TIPOS, type Tipo } from './inicio/dados';
 import { casaBusca, semAcento } from './inicio/busca';
@@ -48,7 +48,7 @@ function MeuGrupo({ id, aoSumir }: { id: string; aoSumir: () => void }) {
   useEffect(() => {
     let vivo = true;
     comRetry(() => chamar<GrupoEstado>(`/grupo/${id}`, {}, 'GET'), 3)
-      .then((x) => { if (vivo) setG(x); })
+      .then((x) => { if (!vivo) return; if (fuiExcluido(x, lerId(id))) aoSumir(); else setG(x); })
       .catch((e) => { if (vivo && (e as { status?: number })?.status === 404) { esquecerGrupo(id); aoSumir(); } });
     return () => { vivo = false; };
   }, [id]); // eslint-disable-line react-hooks/exhaustive-deps

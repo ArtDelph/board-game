@@ -45,6 +45,8 @@ function App() {
   // Modo festa: tela da TV, sem assento.
   const tv = !!match && q.has('tv');
   const tvGrupo = !match && !!grupo && q.has('tv');
+  // Membro do grupo assistindo: mesma mesa da TV, sem assento.
+  const vendo = !!match && !!grupo && q.has('ver');
   useEffect(manterPresenca, []);
   const jogo = q.get('game') ?? 'coup';
   const jogando = match ? jogo : '';
@@ -56,7 +58,7 @@ function App() {
       {!match && <AvisoServidor />}
       <TelaErro key={busca}>
         <Suspense fallback={<TelaCarregando />}>
-          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : tv ? <Tv key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : tvGrupo ? <TvGrupo key={grupo} id={grupo!} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
+          {q.get('reset') ? <Redefinir token={q.get('reset')!} /> : tv ? <Tv key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : vendo ? <Palco key={`${jogo}:${match}`} game={jogo} matchID={match!} /> : match ? <Sala key={`${jogo}:${match}`} game={jogo} matchID={match} /> : tvGrupo ? <TvGrupo key={grupo} id={grupo!} /> : grupo ? <Grupo id={grupo} /> : q.get('perfil') ? <Perfil /> : <Lobby />}
         </Suspense>
       </TelaErro>
       {grupo && !tvGrupo && <Opcional><Suspense fallback={null}><VozGrupo id={grupo} /></Suspense></Opcional>}
@@ -64,7 +66,7 @@ function App() {
       {(match || (grupo && !tvGrupo)) && <Opcional><Suspense fallback={null}><Musica key={grupo ?? match} game={grupo ? 'grupo' : jogo} match={grupo ?? match!} /></Suspense></Opcional>}
       {match && grupo && <GrupoBarra id={grupo} match={match} />}
       {(match || grupo) && <SairBtn grupo={grupo} match={match} />}
-      {match && !tv && <CopiarLinkBtn />}
+      {match && !tv && !vendo && <CopiarLinkBtn />}
       {match && !tv && (
         <Opcional>
           <Suspense fallback={null}>
