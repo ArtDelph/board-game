@@ -14,6 +14,13 @@
 .fcd-mimos .fcd-mimo { max-width: none; cursor: pointer; }
 .fcd-mimos .fcd-mimo:disabled { opacity: .5; cursor: default; }
 .fcd-mimo small, .fcd-mimo em { font-size: .75rem; }
+.fcd-poderes { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.fcd-poderes > p { flex-basis: 100%; margin: 0; text-align: center; }
+.fcd-poder { display: flex; gap: 8px; align-items: center; max-width: 300px; padding: 6px 10px; text-align: left; font: inherit; font-size: .8rem; color: inherit; background: #fffdf7; border: 2px solid #1b2250; border-radius: 12px; box-shadow: 0 3px 0 #1b2250; }
+button.fcd-poder { cursor: pointer; }
+.fcd-poder svg { flex: none; }
+.fcd-poder > span, .fcd-poder > span > * { display: block; }
+.fcd-poder > span > span strong { display: inline; }
 .fcd-tabuleiro { width: min(100%, 460px, 58dvh); min-width: min(100%, 300px); height: auto; }
 .fcd-casa polygon { fill: #e6d3a8; stroke: #8a6a3a; stroke-width: 2; }
 .fcd-casa[data-alvo] { cursor: pointer; }

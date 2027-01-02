@@ -117,6 +117,28 @@ export function FcBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<F
           </section>
         )}
 
+        {/* O que cada dragão faz, à vista antes de colocá-lo. */}
+        {G.mao.length > 0 && !G.fim && (
+          <section className="fcd-poderes" aria-label="O que o dragão faz">
+            {G.mao.map((f, i) => {
+              const tipos = f === 'chamego' ? (['chamego'] as const) : tiposDe(f);
+              const corpo = (
+                <>
+                  <FichaSolta ficha={f} />
+                  <span>
+                    {tipos.map((c) => <span key={c}><strong>{DRAGOES[c].nome} ({DRAGOES[c].oficio}):</strong> {DRAGOES[c].poder}</span>)}
+                    {tipos.length > 1 && <em>Ao ativar, escolha um dos dois.</em>}
+                  </span>
+                </>
+              );
+              return minha && G.etapa === 'colocar' && !G.pend
+                ? <button type="button" key={i} className="fcd-poder" aria-pressed={idx === i} aria-label={`Colocar ${nomeFicha(f)}`} onClick={() => setIdx(i)}>{corpo}</button>
+                : <div key={i} className="fcd-poder">{corpo}</div>;
+            })}
+            {!G.podeAtivar && <p className="fcd-nota">Desta vez o dragão é colocado sem ativar o poder.</p>}
+          </section>
+        )}
+
         {G.etapa === 'mimo' && !G.fim ? (
           <section className="fcd-mimos" aria-label="Mimos">
             {LISTA_MIMOS.map((m: Mimo) => <button type="button" key={m} className="fcd-mimo" disabled={!minha || G.mimos.includes(m)} onClick={() => moves.escolherMimo(m)}><strong>{MIMOS[m].nome}</strong><em>{MIMOS[m].ativo ? 'ativo' : 'passivo'}</em><small>{MIMOS[m].texto}</small></button>)}
@@ -165,13 +187,6 @@ export function FcBoard({ G, ctx, moves, playerID: eu, matchData }: BoardProps<F
 
         <section className="fcd-acoes" aria-label="Ações">
           {dica && <p role="status">{dica}</p>}
-          {minha && G.etapa === 'colocar' && !G.pend && (
-            <div className="fcd-botoes">
-              {G.mao.map((f, i) => <button type="button" key={i} className="fcd-ficha" aria-pressed={idx === i} aria-label={`Colocar ${nomeFicha(f)}`} onClick={() => setIdx(i)}><FichaSolta ficha={f} /><small>{nomeFicha(f)}</small></button>)}
-            </div>
-          )}
-          {G.mao.length > 0 && !G.fim && [...new Set(G.mao.flatMap((f) => (f === 'chamego' ? ['chamego' as const] : tiposDe(f))))].map((c) => <p key={c} className="fcd-nota"><strong>{DRAGOES[c].nome}:</strong> {DRAGOES[c].poder}</p>)}
-          {!minha && G.mao.length > 0 && !G.fim && <div className="fcd-botoes">{G.mao.map((f, i) => <FichaSolta key={i} ficha={f} />)}</div>}
           <div className="fcd-botoes">
             {livreDePendencia && G.etapa === 'puxar' && <button type="button" className="fcd-forte" onClick={() => moves.puxar()}>Puxar dragão do saco</button>}
             {livreDePendencia && G.etapa === 'ativar' && G.ativo && (
