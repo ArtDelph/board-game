@@ -48,7 +48,7 @@ export function CoupBoard(props: Props) {
   const log = useLog(props, onEvento);
   const emJogo =ordem.reduce((s, p) => s + G.jogadores[p].moedas, 0);
 
-  const alvos = ordem.filter((p) => p !== eu && vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id) }));
+  const alvos = ordem.filter((p) => p !== eu && vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id), moedas: G.jogadores[id].moedas }));
   const opts: OpcoesCoup = { inquisidor: G.inquisidor, embaixador: G.embaixador, duque: G.duque, reforma: G.reforma, inquisicao: G.inquisicao, marcador: G.marcador, desordemIneficaz: G.desordemIneficaz };
   const minhaVez = !!eu && !vencedor && ctx.currentPlayer === eu && G.etapa === 'acao';
 
@@ -189,7 +189,7 @@ export function CoupBoard(props: Props) {
             ) : (stage === 'responderAcao' || stage === 'responderBloqueio' || stage === 'dividendosContestar') && pend ? (
               <Respostas pend={pend} etapa={stage} eu={eu} opts={opts} matchData={matchData} moves={moves} />
             ) : minhaVez && G.etapa !== 'escolhaInicial' ? (
-              <Acoes moedas={meu.moedas} ordem={acoesDisponiveis(opts)} alvos={alvos} placar={ordem.filter((p) => vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id), moedas: G.jogadores[id].moedas }))} onAcao={(a: AcaoId, ...args: string[]) => moves[a](...args)} religiaoImpede={(id: string) => !!G.reforma && eu !== null && religiaoImpede(G, eu, id)} />
+              <Acoes moedas={meu.moedas} ordem={acoesDisponiveis(opts)} alvos={alvos} mao={meu.cartas.flatMap((c) => (!c.revelada && c.id ? [c.id as CartaId] : []))} placar={ordem.filter((p) => vivo(G.jogadores[p])).map((id) => ({ id, nome: nome(id), moedas: G.jogadores[id].moedas }))} onAcao={(a: AcaoId, ...args: string[]) => moves[a](...args)} religiaoImpede={(id: string) => !!G.reforma && eu !== null && religiaoImpede(G, eu, id)} />
             ) : (
               <p className="coup-aviso coup-aviso--espera">
                 {G.etapa === 'acao' ? `${nome(ctx.currentPlayer)} está escolhendo uma ação…` : 'Aguardando os outros jogadores…'}

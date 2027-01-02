@@ -2,7 +2,11 @@ html,body,#root{margin:0;height:100%;height:100dvh;overflow:hidden;background:#f
 *,*::before,*::after{box-sizing:border-box}
 :focus-visible{outline:3px solid var(--verm);outline-offset:2px}
 dialog{overscroll-behavior:contain}
-:root{--bg:#f7f0df;--azul:#1b2250;--verm:#d8432a;--ouro:#f2b632;--texto:#1b2250;--mudo:#5d6280;--erro:#b3261e;--verm-tx:#b93420;color-scheme:light}
+:root{--bg:#f7f0df;--azul:#1b2250;--verm:#d8432a;--ouro:#f2b632;--texto:#1b2250;--mudo:#5d6280;--erro:#b3261e;--verm-tx:#b93420;color-scheme:light;
+/* Tampo das mesas: grao de papel + luz no centro (por cima de qualquer cor de fundo). Sombra de contato das pecas apoiadas. */
+--grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+--tampo:var(--grao),radial-gradient(ellipse 75% 65% at 50% 42%,rgba(255,255,255,.75),rgba(255,255,255,0) 60%,rgba(138,106,42,.16) 100%);
+--contato:0 12px 18px -10px rgba(27,34,80,.45)}
 .ui-pagina{height:100dvh;overflow:auto;display:grid;align-content:center;align-content:safe center;justify-items:center;gap:clamp(12px,2.4vmin,24px);padding:clamp(12px,3vmin,32px);text-align:center;font-size:clamp(.95rem,2.2vmin,1.1rem);background:var(--bg) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul)}
 .ui-pagina h1,.ui-pagina h2{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;color:var(--azul)}
 .ui-pagina h1{font-size:clamp(2rem,6vmin,3.2rem);text-wrap:balance}

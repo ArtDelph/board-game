@@ -1,4 +1,4 @@
-.coup-mesa{--ouro:#f2b632;--ouro-claro:#f7dc7a;--azul:#1b2250;--verm:#d8432a;--bg:#f7f0df;--papel:#fffdf7;--painel:#fffdf7;--texto:#1b2250;--mudo:#5d6280;--z:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1.2vh,12px);padding:clamp(6px,1.6vmin,16px);height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;min-height:0;background:var(--bg) linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--texto);font-family:'DM Sans',system-ui,sans-serif;font-size:clamp(.78rem,1.9vmin,1.05rem);position:relative}
+.coup-mesa{--ouro:#f2b632;--ouro-claro:#f7dc7a;--azul:#1b2250;--verm:#d8432a;--bg:#f7f0df;--papel:#fffdf7;--painel:#fffdf7;--texto:#1b2250;--mudo:#5d6280;--z:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1.2vh,12px);padding:clamp(6px,1.6vmin,16px);height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;min-height:0;background:var(--tampo),var(--bg);color:var(--texto);font-family:'DM Sans',system-ui,sans-serif;font-size:clamp(.78rem,1.9vmin,1.05rem);position:relative}
 .coup-mesa h2,.coup-mesa h3{font-family:'Fraunces',Georgia,serif;font-weight:500;letter-spacing:-.01em;color:var(--azul)}
 .coup-topo{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
 .coup-topo h2{margin:0}.coup-status{margin:0;font-weight:600}
@@ -235,6 +235,8 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-assento--eliminado .coup-selo{color:var(--verm-tx)}
 .coup-moedas{background:var(--ouro-claro);border:2px solid var(--azul);color:var(--azul)}
 .coup-delta{color:#8a5d00;font-weight:800}.coup-delta[data-dir=perde]{color:var(--verm-tx)}
+/* Carta clicavel (perder/entregar): ja vem marcada, sem depender de hover */
+.coup-assento--eu .coup-carta__btn{border-color:var(--verm);box-shadow:0 0 0 4px #d8432a47}
 .coup-carta__btn:hover,.coup-carta__btn[data-estado=escolhida]{border-color:var(--verm)}
 .coup-carta .coup-carta-foto,.coup-carta svg{box-shadow:0 3px 0 #1b225055,0 6px 12px #1b225033}
 .coup-cam{border:2px solid var(--azul);box-shadow:0 2px 0 var(--azul)}
@@ -267,6 +269,21 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-acao__icone{background:color-mix(in srgb,var(--c) 55%,#fff);color:var(--azul);border:2px solid var(--azul);box-shadow:none}
 .coup-acao:disabled .coup-acao__icone{color:var(--azul);border-color:var(--azul)}
 .coup-acao__nome,.coup-resp>span{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:0}
+.coup-acoes__lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
+.coup-acoes .coup-acao{min-width:0;min-height:0;padding:3px 8px 3px 6px;gap:6px}
+.coup-acoes .coup-acao__icone{width:28px;height:28px}
+.coup-acoes .coup-acao__nome{font-size:.95rem}
+.coup-acoes .coup-acao__sub{font-size:.72rem;line-height:1.25}
+@media (min-width:761px){.coup-base{grid-template-columns:minmax(0,1fr) minmax(0,3.6fr)}}
+.coup-acao__efeito{font:700 .76rem/1.15 'DM Sans',sans-serif;color:var(--azul)}
+.coup-acao__mao{display:inline-block;margin-left:5px;padding:0 6px;border:1.5px solid var(--azul);border-radius:999px;font-style:normal;font-weight:700;font-size:.72rem;white-space:nowrap;color:var(--azul);background:#fff}
+.coup-acao__mao[data-tem=sim]{background:var(--azul);color:#fff}
+.coup-acao__mao[data-tem=nao]{border-style:dashed;color:var(--verm-tx)}
+/* Escolha de alvo no topo do painel: nunca fica escondida embaixo das acoes */
+.coup-acoes{display:flex;flex-direction:column}
+.coup-acoes>.coup-alvos{order:-1;margin:0 0 8px;padding:0 0 8px;border-top:0;border-bottom:1px dashed #1b225055}
+.coup-acoes>.coup-alvos~.coup-alvos{order:-1}
+.coup-alvos .coup-btn small{margin-left:6px;font-weight:500;opacity:.75}
 .coup-acao__sub,.coup-resp small{font-family:'DM Sans',sans-serif;color:var(--mudo)}
 .coup-acao__custo{background:var(--ouro);color:var(--azul);border:2px solid var(--azul);box-shadow:0 2px 0 var(--azul)}
 .coup-resp svg{color:var(--azul)}
@@ -305,7 +322,7 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 /* Tesouro e Corte legiveis sobre o fundo creme (sem feltro): placas de papel. */
 .coup-centro-mesa{gap:clamp(14px,4vmin,36px)}
 .coup-pilha{padding:10px 18px 8px;border-radius:18px;background:var(--papel,#fffaf0);border:2px solid var(--azul);box-shadow:0 4px 0 var(--azul);gap:8px}
-.coup-pilha small{color:var(--azul);font:700 clamp(.85rem,2vmin,1.05rem) 'Fraunces',Georgia,serif;text-shadow:none;letter-spacing:.02em}
+.coup-pilha small{color:var(--azul);font:700 calc(1.15rem / var(--z)) 'Fraunces',Georgia,serif;text-shadow:none;letter-spacing:.02em}
 .coup-pilha--tesouro{background:color-mix(in srgb,var(--ouro) 35%,#fffaf0)}
 .coup-pilha--corte{background:color-mix(in srgb,var(--azul) 10%,#fffaf0)}
 .coup-pilha__moedas{filter:drop-shadow(0 2px 0 #1b225040)}
@@ -315,7 +332,7 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 
 .coup-relig{height:1.6em;width:auto;margin-left:6px;vertical-align:middle;border-radius:4px;box-shadow:0 1px 4px #0006;background:#fff}
 .coup-asilo{display:grid;justify-items:center;gap:4px;color:var(--ouro-claro)}.coup-asilo img{width:64px;border-radius:6px;box-shadow:0 2px 6px #0008}
-.coup-marcador{padding:2px 10px;border-radius:999px;border:1px solid var(--ouro);background:#0004;color:var(--ouro-claro);font-size:.8rem}
+.coup-marcador{padding:4px 14px;border-radius:999px;border:2px solid var(--azul);background:var(--papel);color:var(--azul);font-weight:700;font-size:calc(1.05rem / var(--z))}
 
 /* Layout em linhas, sem sobreposicao: oponentes (topo) / centro / eu (base). `zoom` encolhe o layout de verdade (scale nao). */
 .coup-arena{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(4px,1vh,10px)}
@@ -329,14 +346,17 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 .coup-assento--eu .coup-moedas{margin-top:0}
 
 .coup-cadeira[data-lado=eu]{justify-self:center;width:fit-content;max-width:100%}
-.coup-centro-mesa{zoom:calc(var(--z) * .72);gap:clamp(8px,2vmin,20px)}
+.coup-centro-mesa{zoom:calc(var(--z) * .62);gap:clamp(8px,2vmin,20px)}
 .coup-centro-mesa .coup-pilha{padding:6px 12px 5px}
 .coup-arena[data-jogadores="5"] .coup-cadeira,.coup-arena[data-jogadores="6"] .coup-cadeira{zoom:calc(var(--z) * .9)}
-.coup-centro-mesa{zoom:calc(var(--z) * .62)}
 .coup-area{gap:clamp(8px,1.6vh,16px);padding-block:4px}
-.coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .85)}
+.coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .92)}
 .coup-cadeira[data-lado=eu]{zoom:calc(var(--z) * .9)}
-.coup-arena[data-jogadores="5"] .coup-cadeira[data-lado=outro],.coup-arena[data-jogadores="6"] .coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .78)}
+.coup-arena[data-jogadores="5"] .coup-cadeira[data-lado=outro],.coup-arena[data-jogadores="6"] .coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * .85)}
+@media (min-height:760px) and (min-width:761px){.coup-centro-mesa{zoom:calc(var(--z) * .82)}
+.coup-cadeira[data-lado=eu]{margin-top:12px}
+.coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * 1.15)}
+.coup-arena[data-jogadores="5"] .coup-cadeira[data-lado=outro],.coup-arena[data-jogadores="6"] .coup-cadeira[data-lado=outro]{zoom:calc(var(--z) * 1.05)}}
 @media (max-width:640px){
 .coup-base{grid-template-rows:minmax(0,1fr) auto;max-height:46dvh}
 .coup-centro{max-height:13dvh;overflow:hidden}.coup-logbox{max-height:13dvh}
@@ -352,8 +372,8 @@ box-shadow:0 0 0 10px var(--bg),0 0 0 13px var(--azul),10px 14px 0 13px #1b22502
 /* Asilo no mesmo padrao visual das pilhas (alinhado, sem ficar torto). */
 .coup-asilo{align-self:center;display:grid;justify-items:center;gap:6px;padding:10px 18px 8px;border-radius:18px;background:color-mix(in srgb,var(--ouro) 18%,#fffaf0);border:2px solid var(--azul);box-shadow:0 4px 0 var(--azul);color:var(--azul)}
 .coup-asilo img{width:auto;height:clamp(76px,12vmin,120px);border-radius:6px}
-.coup-asilo small{font:700 clamp(.85rem,2vmin,1.05rem) 'Fraunces',Georgia,serif;letter-spacing:.02em;color:var(--azul)}
-.coup-asilo__n{font:600 clamp(.75rem,1.8vmin,.95rem) 'DM Sans',system-ui,sans-serif;color:var(--mudo)}
+.coup-asilo small{font:700 calc(1.15rem / var(--z)) 'Fraunces',Georgia,serif;letter-spacing:.02em;color:var(--azul)}
+.coup-asilo__n{font:600 calc(1rem / var(--z)) 'DM Sans',system-ui,sans-serif;color:var(--mudo)}
 .coup-centro-mesa{align-items:center;justify-content:center}
 
 /* === acabamento: sem barra lateral colorida, sem rotulo em maiusculas, selo de vez parado (o anel ja pulsa) === */

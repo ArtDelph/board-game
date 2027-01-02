@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { ACOES, personagemDaAcao, type AcaoId } from '../../../games/coup/content/cartas';
+import { ACOES, personagemDaAcao, type AcaoId, type CartaId } from '../../../games/coup/content/cartas';
 import { arte, tema } from './util';
 
 // Acoes sem personagem: cor neutra (ouro) ou de ataque (golpe).
@@ -11,7 +11,9 @@ interface Props {
   moedas: number;
   /** Acoes disponiveis nesta partida, na ordem de exibicao (acoesDisponiveis). */
   ordem: AcaoId[];
-  alvos: { id: string; nome: string }[];
+  alvos: { id: string; nome: string; moedas: number }[];
+  /** Minhas cartas ainda ocultas: marca cada acao de personagem como "voce tem" ou "blefe". */
+  mao: CartaId[];
   /** Jogadores vivos com moedas (para Redistribuicao). */
   placar: Placar[];
   onAcao: (acao: AcaoId, ...args: string[]) => void;
@@ -38,10 +40,18 @@ const DESC: Record<AcaoId, string> = {
   corrupcao: 'Reforma: diga que NÃO tem o Duque e pegue as moedas do Asilo. Pode ser contestada.',
   subverter: 'Inquisição: pague 1 moeda ao Tesouro e vire o marcador (Inquisidor/Duque).',
 };
+/** Efeito curto, sempre visivel: no toque, o botao ja executa a acao. */
+const EFEITO: Record<AcaoId, string> = {
+  renda: '+1 moeda', ajudaExterna: '+2 moedas', golpe: 'Alvo perde 1 carta', taxar: '+3 moedas', assassinar: 'Alvo perde 1 carta',
+  extorquir: 'Rouba 2 moedas', trocar: 'Troca com a Corte', trocarInq: 'Troca 1 carta', examinar: 'Vê 1 carta alheia', desordem: 'Mexe nas cartas',
+  cooperacao: '+3 e dá 1', redistribuicao: 'Move 3 moedas', dividendos: '+4 moedas', conversao: 'Muda a religião', corrupcao: 'Pega o Asilo', subverter: 'Vira o marcador',
+};
 const MIN_MOEDAS: Partial<Record<AcaoId, number>> = { conversao: 1, subverter: 1 };
+/** No celular a mesa rola: leva a escolha de alvo para a tela. */
+const mostrar = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest' });
 const IMPEDIDAS: AcaoId[] = ['golpe', 'assassinar', 'extorquir'];
 
-export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImpede }: Props) {
+export function Acoes({ moedas, ordem: ORDEM, alvos, mao, placar, onAcao, religiaoImpede }: Props) {
   const { Icone } = arte;
   const [escolhendo, setEscolhendo] = useState<AcaoId | null>(null);
   const [doador, setDoador] = useState<string | null>(null);
@@ -67,10 +77,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
 
   return (
     <section className="coup-acoes" aria-label="Suas ações">
-      <h3 className="coup-titulo">
-        Sua vez
-        {obrigatorio && <span className="coup-titulo__aviso">Golpe obrigatório (10+ moedas)</span>}
-      </h3>
+      {obrigatorio && <h3 className="coup-titulo"><span className="coup-titulo__aviso">Golpe obrigatório (10+ moedas)</span></h3>}
       <div className="coup-acoes__lista" role="group">
         {ORDEM.map((a) => {
           const def = ACOES[a];
@@ -98,7 +105,11 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
               </span>
               <span className="coup-acao__txt">
                 <span className="coup-acao__nome">{tema.acoes[a]}</span>
-                <span className="coup-acao__sub">{motivo || (carta ? tema.cartas[carta].nome : (EXTRA_SUB[a] ?? 'Sem risco'))}</span>
+                <span className="coup-acao__efeito">{EFEITO[a]}</span>
+                <span className="coup-acao__sub">
+                  {motivo || (carta ? tema.cartas[carta].nome : (EXTRA_SUB[a] ?? 'Sem risco'))}
+                  {!motivo && carta && <em className="coup-acao__mao" data-tem={mao.includes(carta) ? 'sim' : 'nao'}>{mao.includes(carta) ? 'você tem' : 'blefe'}</em>}
+                </span>
               </span>
               {def.custo > 0 && (
                 <span className="coup-acao__custo" aria-label={`custa ${def.custo} moedas`}>
@@ -109,9 +120,9 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
           );
         })}
       </div>
-      <p className="coup-acoes__dica" aria-live="polite">{dica && ORDEM.includes(dica) ? DESC[dica] : 'Passe o mouse ou toque numa ação para ver o que ela faz.'}</p>
+      {!escolhendo && <p className="coup-acoes__dica" aria-live="polite">{dica && ORDEM.includes(dica) ? DESC[dica] : 'Passe o mouse ou toque numa ação para ver o que ela faz.'}</p>}
       {escolhendo === 'redistribuicao' && (
-        <div className="coup-alvos" role="group" aria-label="Redistribuição: desempate">
+        <div className="coup-alvos" ref={mostrar} role="group" aria-label="Redistribuição: desempate">
           {!doador ? (
             <>
               <span className="coup-alvos__rotulo">Empate: tirar 3 moedas de quem?</span>
@@ -127,7 +138,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
         </div>
       )}
       {escolhendo === 'conversao' && (
-        <div className="coup-alvos" role="group" aria-label="Conversão">
+        <div className="coup-alvos" ref={mostrar} role="group" aria-label="Conversão">
           <span className="coup-alvos__rotulo">Converter quem?</span>
           <button type="button" className="coup-btn coup-btn--alvo" onClick={() => { onAcao('conversao'); fechar(); }}>Eu mesmo (1 moeda)</button>
           {moedas >= 2 && alvos.map((t) => <button key={t.id} type="button" className="coup-btn coup-btn--alvo" onClick={() => { onAcao('conversao', t.id); fechar(); }}>{t.nome} (2 moedas)</button>)}
@@ -135,7 +146,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
         </div>
       )}
       {escolhendo && escolhendo !== 'redistribuicao' && escolhendo !== 'conversao' && (
-        <div className="coup-alvos" role="group" aria-label={`Alvo de ${tema.acoes[escolhendo]}`}>
+        <div className="coup-alvos" ref={mostrar} role="group" aria-label={`Alvo de ${tema.acoes[escolhendo]}`}>
           <span className="coup-alvos__rotulo">
             <Icone id="alvo" tamanho={18} /> Escolha o alvo
           </span>
@@ -149,7 +160,7 @@ export function Acoes({ moedas, ordem: ORDEM, alvos, placar, onAcao, religiaoImp
                 fechar();
               }}
             >
-              {t.nome}
+              {t.nome} <small>{t.moedas === 1 ? '1 moeda' : `${t.moedas} moedas`}</small>
             </button>
           ))}
           <button type="button" className="coup-btn coup-btn--fantasma" onClick={fechar}>
