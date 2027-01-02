@@ -2,7 +2,7 @@
    --w = largura da carta do Campo (6 colunas x 5 fileiras), limitada pela altura e pela largura. */
 .sl-mesa { --topo-fixo: calc(max(6px, env(safe-area-inset-top)) + clamp(40px, 5.5vmin, 44px) + 8px); --w: clamp(46px, min(calc((100vw - 46px) / 6), calc((100dvh - 330px) / 7)), 80px);
   box-sizing: border-box; height: 100dvh; overflow: hidden auto; overscroll-behavior: contain; border: 0 solid transparent; border-width: var(--topo-fixo) 0 60px; padding: 0 8px 10px;
-  display: flex; flex-direction: column; gap: 10px; background: #f7f0df linear-gradient(transparent 31px, #1b225011 32px) 0 0 / 100% 32px; color: #1b2250; font-family: 'DM Sans', sans-serif; }
+  display: flex; flex-direction: column; gap: 10px; background: var(--tampo),#f7f0df; color: #1b2250; font-family: 'DM Sans', sans-serif; }
 .sl-mesa > * { flex: none; }
 html[data-pano] .sl-mesa { background-origin: border-box !important; }
 .sl-topo { text-align: center; }

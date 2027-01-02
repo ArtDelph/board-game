@@ -3,7 +3,7 @@
 .mo-mesa{--azul:#1b2250;--papel:#fffaf0;--verm:#d8432a;--ouro:#f2b632;--lado:min(96vw,620px);
   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;gap:10px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;
   border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 8px 10px;
-  background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.9rem}
+  background:var(--tampo),#f7f0df;color:var(--azul);font-family:'DM Sans',sans-serif;font-size:.9rem}
 html[data-pano] .mo-mesa{background-origin:border-box!important}
 .mo-mesa *{box-sizing:border-box}
 .mo-mesa p{margin:0}

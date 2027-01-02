@@ -4,7 +4,7 @@
   --cel:clamp(26px,calc((100vw - 42px) / var(--cols) - 2px),46px);--celh:calc(var(--cel) * 1.57);
   display:grid;grid-template-columns:minmax(0,1fr);align-content:safe center;justify-items:center;gap:clamp(6px,1.4vh,14px);
   height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:var(--topo-fixo) 0 var(--base-fixa);padding:0 clamp(8px,2vmin,20px) 10px;
-  background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',sans-serif;font-size:clamp(.875rem,1.9vmin,1rem)}
+  background:var(--tampo),#f7f0df;color:#1b2250;font-family:'DM Sans',sans-serif;font-size:clamp(.875rem,1.9vmin,1rem)}
 html[data-pano] .sb-mesa{background-origin:border-box!important}
 .sb-mesa *{box-sizing:border-box}
 .sb-topo{text-align:center;max-width:min(640px,100%)}

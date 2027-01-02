@@ -1,5 +1,5 @@
 /* Mesa do Ito. As bordas transparentes reservam o topo (botoes fixos) e a base (Voz/Chat): a mesa rola so entre elas. */
-.ito-mesa{--c:84px;--slot:38px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#f7f0df linear-gradient(transparent 31px,#1b225011 32px) 0 0/100% 32px;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
+.ito-mesa{--c:84px;--slot:38px;height:100dvh;overflow:hidden auto;overscroll-behavior:contain;box-sizing:border-box;border:0 solid transparent;border-width:calc(max(6px,env(safe-area-inset-top)) + clamp(40px,5.5vmin,44px) + 8px) 0 60px;padding:0 14px 12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--tampo),#f7f0df;color:#1b2250;font-family:'DM Sans',system-ui,sans-serif}
 .ito-mesa>*{flex:none}
 html[data-pano] .ito-mesa{background-origin:border-box!important}
 @media (max-height:760px),(max-width:700px){.ito-mesa{--c:66px}}
