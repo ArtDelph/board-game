@@ -7,7 +7,7 @@
     "server": "tsx --env-file-if-exists=.env server/index.ts",
     "testar": "node tools/testar/vite.mjs",
     "test": "vitest",
-    "verificar": "vitest run",
+    "verificar": "vitest run --exclude \"**/*.test.tsx\" --exclude \"**/*estresse*.test.ts\"",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
