@@ -47,18 +47,26 @@ ESTADOS=<pasta> node tools/celular/conferir.mjs <jogo ...>                   # p
 
 ### Corrigido
 - Flamecraft Duals: cada carta da mesa ganhava a altura da área toda (612px a 360x640) e vazava por cima das ações.
-- Bang! deitado: o cartão de fim de jogo entrava sob o aviso de revanche.
+- Monumentos a 360 e 375px: as etapas do monumento caíam numa coluna de 28px e vazavam (regressão da carta clicável).
+- Flamecraft, "Como jogar": o dragão do resumo invadia os cartões vizinhos.
+- Bang!: histórico saía do cartão deitado; cartão de fim de jogo entrava sob o aviso de revanche.
+- Wingspan: a tabela do placar final saía da mesa para o lado (agora rola dentro do próprio espaço).
+- Cripta: no fim, o aviso de revanche cobria as cartas da mão.
 - Duelo: a janela das Descobertas ficava dentro de um `<p>` (HTML inválido, erro no console).
 
-### Toque nas cartas
-- Nas explicações abertas (Duelo, Monumentos, Bang! The Duel, Bomb Busters, Flamecraft), nenhum toque mudou a partida, e as janelas couberam na tela.
+### Cartas clicáveis e listas
+- Toques nos três tamanhos: nenhuma explicação mudou a partida e as janelas couberam na tela.
 - Duelo: nenhuma carta virada abriu janela ao toque. O nome dela não chega ao navegador (filtro do servidor, coberto por teste).
+- "Todas as cartas e o que fazem" aberta, com os grupos, nos 30 jogos que têm lista (`AJUDA=1`).
+- Unstable Solo, Cripta, Quintal e Quitutes (mesas alteradas pela mesma mudança) também conferidos; Unstable Solo só no início da partida.
 
-### Fica como está (jogam com um toque, como antes: decidir se querem confirmação)
-- 6 nimmt! (carta da mão), 5-Minute Dungeon (carta da mão; é em tempo real), Wingspan (carta que responde a uma pergunta).
-- Botões de ação explícitos: Encerrar turno/vez, Pegar ficha, Habilidade, Visitar, Tentar de novo.
+### Fica como está (jogam com um toque: decidir se querem confirmação)
+- 6 nimmt!, Cripta, 5-Minute Dungeon (tempo real), Unstable Solo (virar carta) e Wingspan (carta que responde a uma pergunta).
+- Botões de ação explícitos: Encerrar turno/vez, Pegar ficha, Habilidade, escolha de maravilha no Duelo, Tentar de novo.
 
 ### Não coberto
-- "Fora da vez" em Root, Bang!, Bang! The Duel, Catan, Wingspan, 6 nimmt! e Dungeon (o robô não gerou esse estado).
+- "Fora da vez" onde o robô não gerou esse estado (Root, Bang!, Bang! The Duel, Catan, Wingspan, 6 nimmt!, Dungeon).
 - 5-Minute Dungeon: o "fim" é o do primeiro chefe. Opções e expansões: só o padrão.
 - Os toques são uma amostra (até 40 explicações e 10 botões por tela), não todas as jogadas.
+- Texto ou desenho sobreposto que não é botão só é pego em parte (quando vaza da própria caixa).
+- Aparelho de verdade.

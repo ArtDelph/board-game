@@ -110,9 +110,9 @@ function medir(dentro) {
   // Caixa menor que o conteúdo, sem recorte nem rolagem: o que sobra cai por cima do vizinho.
   for (const e of todos) {
     const s = getComputedStyle(e);
-    if (dentro || s.overflowY !== 'visible' || !e.clientHeight || !visivel(e) || e.closest('svg,[inert]')) continue;
-    const base = e.getBoundingClientRect().bottom;
-    const vaza = [...e.children].find((f) => !['absolute', 'fixed'].includes(getComputedStyle(f).position) && visivel(f) && f.getBoundingClientRect().bottom > base + 16);
+    if ((dentro && !e.closest(dentro)) || s.overflowY !== 'visible' || !e.clientHeight || !visivel(e) || e.closest('svg,[inert]')) continue;
+    const { bottom: base, right } = e.getBoundingClientRect();
+    const vaza = [...e.children].find((f) => !['absolute', 'fixed'].includes(getComputedStyle(f).position) && visivel(f) && (f.getBoundingClientRect().bottom > base + 16 || f.getBoundingClientRect().right > right + 8 || (f.scrollWidth > f.clientWidth + 8 && f.clientWidth > 0 && getComputedStyle(f).overflowX === 'visible' && f.matches('button'))));
     if (vaza) achados.add(`vaza da caixa: ${nome(vaza)} de ${nome(e)}`);
   }
   if (document.documentElement.scrollWidth > innerWidth + 1) achados.add(`a página anda para o lado (${document.documentElement.scrollWidth}px)`);
@@ -179,7 +179,7 @@ async function tocar(medir) {
     toques++;
     const antes = passo(), chave = nome(e);
     e.click();
-    await espera(150);
+    await espera(900);
     const jogou = passo() !== antes;
     if (jogou) achados.add(`1 toque já joga: ${chave}`);
     for (const a of medir(document.querySelector('dialog[open]') ? 'dialog[open]' : undefined)) achados.add(`depois de tocar em ${chave}: ${a}`);
@@ -218,8 +218,24 @@ try {
         await avaliar(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
         await pausa(100);
         achados.push(...await avaliar(`(${medir})()`));
+        if (process.env.AJUDA) {
+          await avaliar(`document.querySelector('.ajuda-btn')?.click()`);
+          await pausa(600);
+          await avaliar(`[...document.querySelectorAll('dialog[open] details')].forEach((d) => { d.open = true; })`);
+          await pausa(900);
+          await avaliar(`[...document.querySelectorAll('dialog[open] details')].forEach((d) => { d.open = true; })`);
+          await pausa(300);
+          const r = await avaliar(`(() => { const d = document.querySelector('dialog[open]'); if (!d) return null; const q = d.getBoundingClientRect(); return { itens: d.querySelectorAll('details li').length, fora: q.left < -1 || q.right > innerWidth + 1 || q.top < -1 || q.bottom > innerHeight + 1, lado: [d, ...d.querySelectorAll('*')].some((e) => e.scrollWidth > e.clientWidth + 2 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowX) && e.querySelector('details')) }; })()`);
+          const a = r ? (await avaliar(`(${medir})('dialog[open]')`)).filter((x) => !x.startsWith('fixos')) : ['Como jogar não abriu'];
+          if (r?.fora) a.push('janela do Como jogar não cabe');
+          if (r?.lado) a.push('Como jogar rola para o lado');
+          if (r && !r.itens) a.push('lista de cartas não apareceu');
+          problemas += a.length;
+          console.log(a.length ? `${onde} ajuda:\n  ${a.join('\n  ')}` : `${onde} ajuda: ok (${r.itens} cartas listadas)`);
+          continue;
+        }
         let feito = '';
-        if (i !== 1) { const t = await avaliar(`(${tocar})(${medir})`); achados.push(...t.achados); feito = ` (${t.feito})`; }
+        { const t = await avaliar(`(${tocar})(${medir})`); achados.push(...t.achados); feito = ` (${t.feito})`; }
         problemas += achados.length;
         console.log(achados.length ? `${onde}:\n  ${achados.join('\n  ')}` : `${onde}: ok${feito}`);
       }

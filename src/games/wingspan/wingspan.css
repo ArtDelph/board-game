@@ -55,6 +55,8 @@ button.wg-carta{cursor:pointer}
 .wg-bonus{margin:0;padding-left:18px}
 .wg-log ul{margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto}
 .wg-log summary{cursor:pointer}
+/* Muitas colunas: no celular a tabela rola para o lado em vez de sair da mesa. */
+.wg-rola{width:100%;max-width:100%;min-width:0;overflow-x:auto;padding-bottom:4px}
 .wg-placar{width:100%;border-collapse:separate;border-spacing:0;padding:6px;font-size:.82rem}
 .wg-placar td,.wg-placar th{padding:3px 5px;text-align:center}
 .wg-placar tr[data-venceu]{background:#fff3cf}
