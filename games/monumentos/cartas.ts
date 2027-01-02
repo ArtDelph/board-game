@@ -134,3 +134,25 @@ export function descrever(e: Efeito): string {
   if (e.graca) r.push('Uma construção de graça por era');
   return r.join('. ');
 }
+
+/** Versao visual "Maravilhas": so nome e arte da cidade; recursos e etapas continuam os da cidade sorteada. */
+export const MARAVILHAS: { id: string; nome: string; monumento: string }[] = [
+  { id: 'gizah', nome: 'Gizé', monumento: 'A Grande Pirâmide' },
+  { id: 'halikarnassos', nome: 'Halicarnasso', monumento: 'O Mausoléu' },
+  { id: 'olympia', nome: 'Olímpia', monumento: 'A Estátua de Zeus' },
+  { id: 'ephesos', nome: 'Éfeso', monumento: 'O Templo de Ártemis' },
+  { id: 'babylon', nome: 'Babilônia', monumento: 'Os Jardins Suspensos' },
+  { id: 'byzantium', nome: 'Bizâncio', monumento: 'Santa Sofia' },
+  { id: 'petra', nome: 'Petra', monumento: 'O Tesouro' },
+  { id: 'siracusa', nome: 'Siracusa', monumento: 'O Templo de Atena' },
+  { id: 'rhodos', nome: 'Rodes', monumento: 'O Colosso' },
+  { id: 'alexandria', nome: 'Alexandria', monumento: 'O Farol' },
+  { id: 'ur', nome: 'Ur', monumento: 'O Zigurate' },
+  { id: 'manneken', nome: 'Bruxelas', monumento: 'Manneken Pis' },
+  { id: 'roma', nome: 'Roma', monumento: 'O Coliseu' },
+  { id: 'abusimbel', nome: 'Abu Simbel', monumento: 'Os Templos de Abu Simbel' },
+  { id: 'carthage', nome: 'Cartago', monumento: 'O Porto de Cartago' },
+  { id: 'pequim', nome: 'Pequim', monumento: 'A Grande Muralha' },
+];
+/** Nome e monumento de quem joga, conforme a versao da sala. */
+export const cidadeDe = (j: { cidade: number; arte?: number }) => (j.arte === undefined ? CIDADES[j.cidade] : { ...CIDADES[j.cidade], ...MARAVILHAS[j.arte] });

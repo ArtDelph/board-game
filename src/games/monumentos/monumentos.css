@@ -157,3 +157,13 @@ html[data-pano] .mnt-mesa{background-origin:border-box!important}
   .mnt-minha>.mnt-des{width:min(100%,130px);justify-self:center}
   .mnt-etapas li{grid-template-columns:1fr}.mnt-etapas .ampliar-carta{grid-template-columns:1fr}
 }
+
+/* Versao Maravilhas: carta inteira com as fichas de etapa embaixo, tudo no fluxo. */
+.mnt-maravilha{display:flex;flex-direction:column;align-items:center}
+.mnt-maravilha-carta{display:block;width:100%;height:auto;border-radius:6px}
+.mnt-fichas{display:flex;justify-content:center;width:100%;margin-top:3px}
+.mnt-fichas img{border-radius:50%;display:block;width:30%;max-width:34px;height:auto;margin:0 1px;opacity:.22;filter:grayscale(1)}
+.mnt-fichas img[data-feita]{opacity:1;filter:none}
+.mnt-minha>.ampliar-carta{display:block;width:100%;min-width:0;padding:0;border:0;background:none;cursor:pointer}
+@media (max-width:280px){.mnt-minha>.ampliar-carta{width:130px;max-width:100%;justify-self:center}}
+.ampliar-arte .mnt-maravilha-carta{width:auto;max-width:100%}

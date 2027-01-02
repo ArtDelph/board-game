@@ -1,10 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { CIDADES, NOME_REC, type Carta, type Efeito, type Rec, type Tipo } from '../../../games/monumentos/cartas';
+import { MARAVILHAS, NOME_REC, cidadeDe, type Carta, type Efeito, type Rec, type Tipo } from '../../../games/monumentos/cartas';
 
 const ARTES = import.meta.glob<string>('../../../assets/monumentos/*.webp', { eager: true, query: '?url', import: 'default' });
 const arte = (id: string) => ARTES[`../../../assets/monumentos/${id}.webp`];
 const CIDADES_ARTE = ['cidade-porto-ambar', 'cidade-serra-do-sino', 'cidade-vila-das-mares', 'cidade-campo-dos-ventos', 'cidade-fornalha', 'cidade-lagoa-clara', 'cidade-alto-das-estrelas'];
+
+const CARTAS_MARAVILHA = import.meta.glob<string>('../../../assets/monumentos/maravilhas/*.webp', { eager: true, query: '?url', import: 'default' });
+const maravilha = (id: string) => CARTAS_MARAVILHA[`../../../assets/monumentos/maravilhas/${id}.webp`];
+
+/** Carta inteira, usada na mesa e na janela ampliada. */
+export const CartaMaravilha = ({ arte: m }: { arte: number }) => <img className="mnt-maravilha-carta" src={maravilha(MARAVILHAS[m].id)} alt="" width="400" height="614" />;
 
 function Ilustracao({ id, className }: { id: string; className: string }) {
   const [falhou, setFalhou] = useState(false);
@@ -100,11 +106,18 @@ const PARTES: ReactNode[][] = [
   [<ellipse key="a" cx="60" cy="82" rx="54" ry="11" fill="#7fb9c4" />, <><path d="M24 80V44Q24 30 34 30T44 44V80ZM76 80V44Q76 30 86 30T96 44V80Z" fill="#bfd6f2" /><path d="M30 60L38 48M82 60L90 48" /></>, <><path d="M46 82V30Q46 10 60 10T74 30V82Z" fill="#e6f0fb" /><path d="M54 50L66 32M54 62L66 44" /></>],
   [<path key="a" d="M8 92V76H36V92Z" fill="#c3c7d1" />, <path key="b" d="M36 92V60H62V92ZM62 92V44H84V92Z" fill="#fffaf0" />, <><path d="M84 92V28H110V92Z" fill="#4a74b4" /><path d="M97 4L100 12H108L102 17L104 25L97 20L90 25L92 17L86 12H94Z" fill="#f2b632" /></>],
 ];
-export function Monumento({ cidade, etapas }: { cidade: number; etapas: number }) {
+export function Monumento({ cidade, etapas, arte: m }: { cidade: number; etapas: number; arte?: number }) {
+  const nome = cidadeDe({ cidade, arte: m });
+  if (m !== undefined) return (
+    <div className="mnt-des mnt-maravilha" role="img" aria-label={`${nome.nome}, ${nome.monumento}: ${etapas} de 3 etapas`}>
+      <CartaMaravilha arte={m} />
+      <span className="mnt-fichas">{[0, 1, 2].map((i) => <img key={i} src={maravilha('ficha')} alt="" width="128" height="128" data-feita={i < etapas || undefined} />)}</span>
+    </div>
+  );
   return (
     <div className="mnt-des mnt-monumento">
     <Ilustracao id={CIDADES_ARTE[cidade]} className="mnt-monumento-arte" />
-    <svg className="mnt-monumento-etapas" viewBox="0 0 120 100" fill="none" stroke="#1b2250" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round" role="img" aria-label={`${CIDADES[cidade].monumento}: ${etapas} de 3 etapas`}>
+    <svg className="mnt-monumento-etapas" viewBox="0 0 120 100" fill="none" stroke="#1b2250" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round" role="img" aria-label={`${nome.monumento}: ${etapas} de 3 etapas`}>
       <path d="M2 94H118" />
       {PARTES[cidade].map((x, i) => (i < etapas
         ? <motion.g key={`${i}s`} initial={{ y: -26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20 }}>{x}</motion.g>

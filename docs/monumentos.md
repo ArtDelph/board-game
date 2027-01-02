@@ -9,3 +9,4 @@ Jogo próprio de escolha simultânea e passagem de mãos, em três eras. Nome, c
 - "Só para você" (Pouso de Tropeiros, Roda das Marés): produção que os vizinhos não compram.
 - A escolha não pode ser desfeita. Carta vendida ou usada no monumento não é revelada.
 - Equilíbrio dos números ainda não foi testado com gente jogando.
+- Versão "Maravilhas" (opção de sala, padrão): só o nome e a arte das cidades mudam, com as 16 cartas enviadas pelo dono (`assets/monumentos/maravilhas/`). Recursos e etapas não são os dos tabuleiros oficiais.

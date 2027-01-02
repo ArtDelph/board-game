@@ -125,11 +125,12 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
   })));
   const [lob, setLob] = useState(() => lerLob(ult.lob));
   const [bangExp, setBangExp] = useState<string[]>(() => varios<string>(ult.bangExp, EXP_BANG.map((e) => e.id)));
+  const [visualMnt, setVisualMnt] = useState<'maravilhas' | 'cidades'>(() => um(ult.visualMnt, ['maravilhas', 'cidades'] as const, 'maravilhas'));
   function voltarPadrao() {
     guardarOpcoes(id, null); setTemUltima(false);
     setTurma({ temas: false, fotos: false }); setTema('funbox'); setEmb(''); setDuq(''); setVars({});
     setS2(id === 'saboteur' && n > 10); setExps([]); setExps2(pacotesPadraoUo()); setEdicaoUo('2'); setAlvoUo('depois'); setUnModo('classico');
-    setEkBar(ekPadrao()); setEkExp([]); setOpc({}); setLob(lerLob(null)); setBangExp([]);
+    setEkBar(ekPadrao()); setEkExp([]); setOpc({}); setLob(lerLob(null)); setBangExp([]); setVisualMnt('maravilhas');
   }
   const [temasStop, setTemasStop] = useState<string[]>(() => lerTemas().marcados);
   const [msg, setMsg] = useState('');
@@ -150,6 +151,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     if (id === 'bang') return bangExp.length ? { expansoes: bangExp } : undefined;
     if (id === 'lobisomem') return setupLob(lob, n);
     if (id === 'coup') return setupCoup(emb, duq, tema, vars);
+    if (id === 'monumentos') return visualMnt === 'maravilhas' ? { visual: visualMnt } : undefined;
     if (id === 'saboteur') return s2 ? { expansao: 's2' } : undefined;
     if (id === 'unstable') return exps.length || unModo !== 'classico' ? { ...(exps.length ? { pacotes: validarPacotes(exps) } : {}), ...(unModo !== 'classico' ? { modo: validarModo(unModo) } : {}) } : undefined;
     if (id === 'unstable-oficial') return { pacotes: validarPacotesUo(exps2), ...(alvoUo === 'antes' ? { alvo: 'antes' } : {}), ...(edicaoUo === '1' ? { edicao: '1' } : {}) };
@@ -158,6 +160,7 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     return setupTurma(id, turma);
   };
   const extras = [
+    id === 'monumentos' && (visualMnt === 'maravilhas' ? 'cartas das maravilhas' : 'cidades originais'),
     id === 'saboteur' && s2 && 'Saboteur 2',
     id === 'unstable' && unModo !== 'classico' && `modo ${MODOS.find((m) => m.id === unModo)!.nome}`,
     id === 'unstable' && PACOTES.filter((p) => exps.includes(p.id)).map((p) => p.nome).join(', '),
@@ -175,11 +178,11 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
     if (!pode(n)) { setMsg(`${meta.nome} aceita ${faixa(meta)} com estas opções.`); return; }
     if (id === 'stop' && temasStop.length < MIN_TEMAS) { setMsg(`Marque pelo menos ${MIN_TEMAS} temas.`); return; }
     if (id === 'lobisomem' && erroLob(lob, n)) { setMsg(erroLob(lob, n)!); return; }
-    if (aoTestar) { guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp }); aoTestar(n, setupData(), tema); return; }
+    if (aoTestar) { guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp, visualMnt }); aoTestar(n, setupData(), tema); return; }
     setBusy(true); setMsg('');
     try {
       const { matchID } = await comRetry(() => lobby.createMatch(id, { numPlayers: n, unlisted: true, setupData: setupData() }));
-      guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp });
+      guardarOpcoes(id, { turma, tema, emb, duq, vars, s2, exps, exps2, edicaoUo, alvoUo, unModo, ekBar, ekExp, opc, lob, bangExp, visualMnt });
       if (grupo) {
         await chamar(`/grupo/${grupo.id}/jogo`, { token: grupo.token, game: id, match: matchID, tema, pids: grupo.pids.join() });
         await atualizarGrupo(grupo.id); // a barra ou a página do grupo leva todos para a mesa
@@ -289,6 +292,18 @@ export function Ficha({ meta, pessoas, grupo, aoFechar, aoTestar }: { meta: Game
               {([['2', '2ª edição (padrão)', 'Mother Goose, Oracle, Necromancer, Claw Machine...'], ['1', '1ª edição', 'Extra Tail, Rainbow Mane, Puppicorn, Lasso...']] as const).map(([v, nome, sub]) => (
                 <label key={v} className={edicaoUo === v ? 'is-sel' : ''}>
                   <input type="radio" name="edicao-uo" checked={edicaoUo === v} onChange={() => setEdicaoUo(v)} />
+                  <strong>{nome}</strong><span>{sub}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>}
+
+          {id === 'monumentos' && <fieldset>
+            <legend>Cartas das cidades <Ajuda dica="Muda só o nome e a arte das cidades; as regras são as mesmas." /></legend>
+            <div className="hp-opcoes">
+              {([['maravilhas', 'Maravilhas (padrão)', 'Gizé, Babilônia, Rodes, Petra...'], ['cidades', 'Cidades originais', 'Porto Âmbar, Serra do Sino...']] as const).map(([v, nome, sub]) => (
+                <label key={v} className={visualMnt === v ? 'is-sel' : ''}>
+                  <input type="radio" name="visual-mnt" checked={visualMnt === v} onChange={() => setVisualMnt(v)} />
                   <strong>{nome}</strong><span>{sub}</span>
                 </label>
               ))}

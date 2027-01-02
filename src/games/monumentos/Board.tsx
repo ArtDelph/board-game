@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import { Ampliar } from '../../Ampliar';
 import type { BoardProps } from 'boardgame.io/react';
-import { CIDADES, NOME_RAMO, NOME_TIPO, RAMOS, carta, descrever, type Tipo } from '../../../games/monumentos/cartas';
+import { NOME_RAMO, NOME_TIPO, RAMOS, carta, cidadeDe, descrever, type Tipo } from '../../../games/monumentos/cartas';
 import {
   VENDA, VITORIA, contar, direita, efeitosDe, encadeada, escudos, esquerda, opcoes, producao, repetida, temGraca, vizinhos,
   type Escolha, type Modo, type MonState, type Pago, type Placar,
 } from '../../../games/monumentos/game';
-import { COR_TIPO, Icone, Monumento, Recursos, Rosto, Simbolos } from './Desenhos';
+import { COR_TIPO, CartaMaravilha, Icone, Monumento, Recursos, Rosto, Simbolos } from './Desenhos';
 import { useMonSom } from './useMonSom';
 import './monumentos.css';
 
@@ -73,6 +73,11 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
       </span>
     );
   };
+  /** Carta da maravilha: toque para ampliar. */
+  const minha = (x: MonState['jog'][string]) => {
+    const desenho = <Monumento cidade={x.cidade} etapas={x.etapas} arte={x.arte} />;
+    return x.arte === undefined ? desenho : <Ampliar titulo={cidadeDe(x).nome} descricao={<p>{cidadeDe(x).monumento}.</p>} miniatura={desenho}><CartaMaravilha arte={x.arte} /></Ampliar>;
+  };
   const produz = (p: string, venda: boolean) => <span className="mnt-prod" title={venda ? 'O que os vizinhos podem comprar' : 'O que você produz por rodada'}>{producao(G.jog[p], venda).map((u, i) => <span key={i} className="mnt-un" data-dupla={u.length > 1 || undefined}><Recursos u={u} /></span>)}</span>;
 
   const textoPago = (x: Pago, moedas: number) => {
@@ -87,7 +92,7 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
   };
 
   const acoes = (id: string) => {
-    const c = carta(id), prox = CIDADES[j!.cidade].etapas[j!.etapas], livre = encadeada(j!, id);
+    const c = carta(id), prox = cidadeDe(j!).etapas[j!.etapas], livre = encadeada(j!, id);
     return (
       <div className="mnt-acao">
         <p><b>{c.nome}</b> · {NOME_TIPO[c.tipo]}. {descrever(c.ef)}.{c.gratis && ` De graça para quem tem ${carta(c.gratis).nome}.`}</p>
@@ -104,15 +109,15 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
   return (
     <MotionConfig reducedMotion="user">
       <div className="mnt-mesa">
-        <header className="mnt-topo"><p className="mnt-marca">MONUMENTOS <span>✦</span> CRÔNICA DAS CIDADES</p><p className="mnt-status" role="status" aria-live="polite" data-minha={podeAgir || undefined}>{status}</p>
+        <header className="mnt-topo"><p className="mnt-marca">{G.jog[ctx.playOrder[0]].arte === undefined ? 'MONUMENTOS' : '7 WONDERS'} <span>✦</span> CRÔNICA DAS CIDADES</p><p className="mnt-status" role="status" aria-live="polite" data-minha={podeAgir || undefined}>{status}</p>
           <motion.small key={`${G.era}-${G.rodada}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>Era {G.era} de 3 · carta {G.rodada} de 6 · mãos passam para a {G.era === 2 ? 'direita ▶' : 'esquerda ◀'} · confronto vale {VITORIA[G.era]}</motion.small></header>
 
         <section className="mnt-outros" aria-label="Outras cidades">
           {outros.map((p) => (
-            <article key={p} data-assento={p} className="mnt-assento" data-viz={!!lado(p) || undefined} style={{ '--cid': CIDADES[G.jog[p].cidade].cor } as React.CSSProperties}>
+            <article key={p} data-assento={p} className="mnt-assento" data-viz={!!lado(p) || undefined} style={{ '--cid': cidadeDe(G.jog[p]).cor } as React.CSSProperties}>
               <button type="button" aria-expanded={aberto === p} onClick={() => setAberto(aberto === p ? null : p)}>
-                <Monumento cidade={G.jog[p].cidade} etapas={G.jog[p].etapas} />
-                <span className="mnt-quem"><strong>{nome(p)}</strong><small>{lado(p) || CIDADES[G.jog[p].cidade].nome}</small></span>
+                <Monumento cidade={G.jog[p].cidade} etapas={G.jog[p].etapas} arte={G.jog[p].arte} />
+                <span className="mnt-quem"><strong>{nome(p)}</strong><small>{lado(p) ? `${G.jog[p].arte === undefined ? '' : `${cidadeDe(G.jog[p]).nome} · `}${lado(p)}` : cidadeDe(G.jog[p]).nome}</small></span>
                 <span className="mnt-pronto" data-ok={!!G.escolhas[p] || undefined}>{acabou ? '' : G.escolhas[p] ? 'pronto' : 'pensando'}</span>
                 {numeros(p)}{produz(p, true)}
                 <span className="mnt-tipos">{TIPOS.filter((t) => contar(G.jog[p], t)).map((t) => <i key={t} style={{ background: COR_TIPO[t] }} title={NOME_TIPO[t]}>{contar(G.jog[p], t)}</i>)}</span>
@@ -121,7 +126,7 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
             </article>
           ))}
         </section>
-        {aberto && G.jog[aberto] && aberto !== eu && <section className="mnt-cartao" aria-label={`Construções de ${nome(aberto)}`}><strong>{nome(aberto)} · {CIDADES[G.jog[aberto].cidade].nome}</strong>{construidas(aberto)}</section>}
+        {aberto && G.jog[aberto] && aberto !== eu && <section className="mnt-cartao" aria-label={`Construções de ${nome(aberto)}`}><strong>{nome(aberto)} · {cidadeDe(G.jog[aberto]).nome}</strong>{construidas(aberto)}</section>}
 
         {j && eu && (
           <>
@@ -141,11 +146,11 @@ export function MonumentosBoard({ G, ctx, moves, playerID, matchData }: BoardPro
             {escolhida && acoes(escolhida)}
             {minhaEscolha && !acabou && <p className="mnt-acao">Você escolheu <b>{carta(minhaEscolha.id).nome}</b>: {minhaEscolha.modo === 'vender' ? 'vender' : minhaEscolha.modo === 'etapa' ? 'erguer o monumento' : 'construir'}.</p>}
 
-            <section className="mnt-cartao mnt-minha" data-assento={eu} aria-label="Sua cidade" style={{ '--cid': CIDADES[j.cidade].cor } as React.CSSProperties}>
-              <Monumento cidade={j.cidade} etapas={j.etapas} />
-              <div className="mnt-cid"><strong>{CIDADES[j.cidade].nome}</strong><small>{CIDADES[j.cidade].monumento}</small>{numeros(eu)}{produz(eu, false)}
+            <section className="mnt-cartao mnt-minha" data-assento={eu} aria-label="Sua cidade" style={{ '--cid': cidadeDe(j).cor } as React.CSSProperties}>
+              {minha(j)}
+              <div className="mnt-cid"><strong>{cidadeDe(j).nome}</strong><small>{cidadeDe(j).monumento}</small>{numeros(eu)}{produz(eu, false)}
                 {j.guerra.length > 0 && <small>Confrontos: {j.guerra.map((x) => (x > 0 ? `+${x}` : x)).join(' · ')}</small>}</div>
-              <ol className="mnt-etapas">{CIDADES[j.cidade].etapas.map((e, i) => <li key={i} data-feita={i < j.etapas || undefined} data-prox={i === j.etapas || undefined}><Ampliar titulo={`${CIDADES[j.cidade].monumento}: etapa ${i + 1}`} descricao={<p>{descrever(e.ef)}.</p>} miniatura={<><b>{i < j.etapas ? '✓' : i + 1}</b><span><Recursos u={e.custo} /></span><Simbolos e={e.ef} /></>} /></li>)}</ol>
+              <ol className="mnt-etapas">{cidadeDe(j).etapas.map((e, i) => <li key={i} data-feita={i < j.etapas || undefined} data-prox={i === j.etapas || undefined}><Ampliar titulo={`${cidadeDe(j).monumento}: etapa ${i + 1}`} descricao={<p>{descrever(e.ef)}.</p>} miniatura={<><b>{i < j.etapas ? '✓' : i + 1}</b><span><Recursos u={e.custo} /></span><Simbolos e={e.ef} /></>} /></li>)}</ol>
               {construidas(eu)}
             </section>
           </>

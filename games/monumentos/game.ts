@@ -1,7 +1,7 @@
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE } from 'boardgame.io/core';
 import { meta } from './meta';
-import { BASICOS, CARTAS, CIDADES, RAMOS, carta, type Efeito, type Rec, type Tipo } from './cartas';
+import { BASICOS, CARTAS, CIDADES, MARAVILHAS, RAMOS, carta, type Efeito, type Rec, type Tipo } from './cartas';
 
 export type Modo = 'construir' | 'etapa' | 'vender' | 'graca';
 /** Moedas pagas ao vizinho da esquerda e ao da direita. */
@@ -9,6 +9,8 @@ export interface Pago { esq: number; dir: number }
 export interface Escolha { id: string; modo: Modo; pago: Pago }
 export interface Jog {
   cidade: number;
+  /** Indice em MARAVILHAS (so na versao Maravilhas). */
+  arte?: number;
   moedas: number;
   feitas: string[];
   /** Etapas prontas do monumento. */
@@ -229,11 +231,12 @@ export const MonumentosGame: Game<MonState> = {
   name: meta.id,
   minPlayers: meta.minPlayers,
   maxPlayers: meta.maxPlayers,
-  setup: ({ ctx, random }: any) => {
+  setup: ({ ctx, random }: any, dados?: { visual?: unknown }) => {
     const cid = random.Shuffle(CIDADES.map((_, i) => i));
+    const artes = dados?.visual === 'maravilhas' ? random.Shuffle(MARAVILHAS.map((_, i) => i)) : null;
     const G: MonState = {
       era: 0, rodada: 1, maos: {}, escolhas: {}, ultima: {}, placar: null, vencedores: null, log: [], seq: 0,
-      jog: Object.fromEntries(ctx.playOrder.map((p: string, i: number) => [p, { cidade: cid[i], moedas: MOEDAS_INICIO, feitas: [], etapas: 0, guerra: [], graca: 0 }])),
+      jog: Object.fromEntries(ctx.playOrder.map((p: string, i: number) => [p, { cidade: cid[i], ...(artes ? { arte: artes[i] } : {}), moedas: MOEDAS_INICIO, feitas: [], etapas: 0, guerra: [], graca: 0 }])),
     };
     novaEra(G, ctx, random);
     return G;
