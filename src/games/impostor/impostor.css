@@ -60,3 +60,15 @@
   .rb-lado>.im-espiar{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));align-content:start;overflow:hidden auto}
   .im-espiar li{width:auto}
 }
+
+/* Um traço por vez: legenda das canetas e a folha única na votação. */
+.im-cores{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;width:100%;font-size:.8rem;font-weight:700}
+.im-cores li{display:flex;align-items:center;gap:4px}.im-cores li[data-vez]{text-decoration:underline}
+.im-cores i,.im-tinta{display:inline-block;width:18px;border-radius:99px}.im-tinta{height:8px}
+.im-folhao{width:min(640px,100%);box-sizing:border-box}
+.im-folhao .rb-folha{flex:none;container-type:normal;padding:0;max-width:none}.im-folhao .rb-tela{width:100%;box-shadow:none}
+/* Celular em pé: cartão e legenda em linhas separadas, e a folha cede a altura da legenda. */
+@media (max-width:599px) and (orientation:portrait){
+  .rb-area:has(.im-cores) .rb-lado{flex-wrap:wrap}
+  .rb-area:has(.im-cores) .rb-folha{max-width:calc((100dvh - 450px)*4/3)}
+}

@@ -57,7 +57,7 @@ export function vezNaFesta(jogo: string, G: any, eu: string): boolean | null {
   if (jogo === 'quitutes') return !G.fim && G.escolhas[eu] === undefined;
   if (jogo === 'arraial') return G.vez === eu || (!!G.oferta && !(eu in G.oferta.resp));
   if (jogo === 'igarape') return G.etapa === 'jogo' && G.vez === eu;
-  if (jogo === 'impostor') return (G.fase === 'desenho' && !G.prontos.includes(eu)) || (G.fase === 'respostas' && !G.dicas.some((d: { p: string }) => d.p === eu)) || (G.fase === 'dicas' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'voto' && !(eu in G.votos)) || (G.fase === 'chute' && G.acusado === eu);
+  if (jogo === 'impostor') return (G.fase === 'desenho' && !G.prontos.includes(eu)) || (G.fase === 'traco' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'respostas' && !G.dicas.some((d: { p: string }) => d.p === eu)) || (G.fase === 'dicas' && G.ordem[G.pos % G.ordem.length] === eu) || (G.fase === 'voto' && !(eu in G.votos)) || (G.fase === 'chute' && G.acusado === eu);
   if (jogo === 'masmorra') return false; // tempo real: não há vez
   if (jogo === 'resistance') return G.falta.includes(eu) || G.pendente?.quem === eu || (G.fase === 'trama' && G.lider === eu && !G.pendente && !G.falta.length) || (G.fase === 'time' && G.lider === eu && !G.falta.length) || (G.fase === 'voto' && !(eu in G.votos) && (G.formadores.includes(eu) || G.formadores.every((p: string) => p in G.votos))) || (G.fase === 'missao' && G.time.includes(eu) && !(eu in G.cartas)) || (G.fase === 'assassino' && G.papeis[eu] === 'assassino');
   if (jogo === 'stop') return G.fase === 'escrever' || (G.fase === 'votar' && !G.pronto.includes(eu));

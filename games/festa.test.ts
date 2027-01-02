@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { argsNoLog, cena, malformados, mesa } from './_teste/util';
 import { chave, quase } from './festa';
 import { PALAVRAS } from './palavras';
+import { canetaDe } from './impostor/game';
 import { ImpostorGame } from './impostor/game';
 import { PARES } from './impostor/pares';
 import { StopGame } from './stop/game';
@@ -270,5 +271,64 @@ describe('impostor: modo desenho', () => {
     expect(c.G.fase).toBe('voto');
     expect(c.j(a, 'traco', t)).toBe(false);
     expect(Object.keys(ver(imp).desenhos).sort()).toEqual([a, b].sort());
+  });
+});
+
+describe('impostor: um traço por vez', () => {
+  it('só o jogador da vez risca, um traço com a própria cor; no fim das voltas vem o voto', () => {
+    const c = cena(ImpostorGame, 3, undefined, { modo: 'traco', rodadas: 1, voltas: 1 });
+    c.j('0', 'comecar');
+    expect(c.G.fase).toBe('traco');
+    const imp = c.G.impostores[0] as string;
+    const pedaco = (p: string, novo = true) => { const { cor, esp } = canetaDe(p); return codificar(novo, cor, esp, [[1, 1]]); };
+    const [a, b] = c.G.ordem as string[];
+    const ver = ImpostorGame.playerView!({ G: c.G, ctx: c.ctx, playerID: imp });
+    expect(ver.palavra).toBeNull();
+    expect(ver.categoria).not.toBe('');
+    expect(c.j(b, 'traco', pedaco(b))).toBe(false);
+    expect(c.j(a, 'passar')).toBe(false);
+    expect(c.j(a, 'traco', pedaco(b))).toBe(false);
+    expect(c.j(a, 'traco', pedaco(a))).toBe(true);
+    expect(c.j(a, 'traco', pedaco(a))).toBe(false);
+    expect(c.j(a, 'traco', pedaco(a, false))).toBe(true);
+    expect(c.j(a, 'desfazer')).toBe(true);
+    expect(c.G.desenhos[a]).toEqual({});
+    for (const p of c.G.ordem as string[]) {
+      expect(c.j(p, 'traco', pedaco(p))).toBe(true);
+      expect(c.j(p, 'passar')).toBe(true);
+    }
+    expect(c.G.fase).toBe('voto');
+  });
+});
+
+describe('impostor: desenho extremo', () => {
+  it('o impostor recebe metade da cena e acerta com a outra', () => {
+    const c = cena(ImpostorGame, 3, undefined, { modo: 'extremo', rodadas: 1 });
+    c.j('0', 'comecar');
+    expect(c.G.fase).toBe('desenho');
+    const imp = c.G.impostores[0] as string;
+    const ver = ImpostorGame.playerView!({ G: c.G, ctx: c.ctx, playerID: imp });
+    expect(ver.palavra).toBeNull();
+    expect(ver.oculta).toBeNull();
+    expect(ver.inicio).toContain('???');
+    expect(ver.inicio).not.toContain(c.G.oculta);
+    for (const p of c.G.ordem) c.j(p, 'pronto');
+    for (const p of c.G.ordem as string[]) c.j(p, 'votar', p === imp ? c.G.ordem.find((x: string) => x !== imp) : imp);
+    expect(c.G.fase).toBe('chute');
+    const certa = c.G.oculta.split(' ').pop();
+    expect(c.j(imp, 'chutar', certa)).toBe(true);
+    expect(c.G.desfecho).toBe('adivinhou');
+  });
+});
+
+describe('impostor: chute no extremo', () => {
+  it('uma lista de palpites com o certo no meio não vale', () => {
+    const c = cena(ImpostorGame, 3, undefined, { modo: 'extremo', rodadas: 1 });
+    c.j('0', 'comecar');
+    const imp = c.G.impostores[0] as string;
+    for (const p of c.G.ordem) c.j(p, 'pronto');
+    for (const p of c.G.ordem as string[]) c.j(p, 'votar', p === imp ? c.G.ordem.find((x: string) => x !== imp) : imp);
+    expect(c.j(imp, 'chutar', `xis ${c.G.oculta.split(' ').pop()} zebra`)).toBe(true);
+    expect(c.G.desfecho).toBe('pego');
   });
 });

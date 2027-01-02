@@ -40,17 +40,21 @@ export function Tela({ tracos }: { tracos: Record<string, string> }) {
 }
 
 /** Folha do artista: desenha na hora no próprio aparelho e manda os pedaços a cada 250 ms. */
-export function Prancheta({ inicial, enviar, desfazer, limpar }: { inicial: Record<string, string>; enviar: (s: string) => void; desfazer: () => void; limpar: () => void }) {
+export function Prancheta({ inicial, enviar, desfazer, limpar, unico }: { inicial: Record<string, string>; enviar: (s: string) => void; desfazer: () => void; limpar: () => void;
+  /** Um traço só, com caneta fixa (Impostor, um traço por vez); `pecas` = quantos pedaços dele já foram. */
+  unico?: { cor: number; esp: number; pecas: number; max: number; passar: () => void } }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const feitos = useRef<string[]>(emOrdem(inicial));
   // Lápis: `pts` são os que faltam mandar. Figura: `ini` até `ult`, mandada inteira ao soltar.
   const atual = useRef<{ id: number; tipo: 'lapis' | 'l' | 'r' | 'R' | 'e' | 'E'; novo: boolean; pts: Ponto[]; ini: Ponto; ult: Ponto; cor: number; esp: number } | null>(null);
   const [pintar] = useState(criarPintor);
+  // Quantos pedaços já havia na folha antes do meu traço.
+  const [base] = useState(() => feitos.current.length - (unico?.pecas ?? 0));
   const previa = useRef<Folha | null>(null);
   const [ferr, setFerr] = useState<Ferramenta>('lapis');
   const [cheio, setCheio] = useState(false);
-  const [cor, setCor] = useState(0);
-  const [esp, setEsp] = useState(0);
+  const [cor, setCor] = useState(unico?.cor ?? 0);
+  const [esp, setEsp] = useState(unico?.esp ?? 0);
   const mandar = useRef(enviar);
   mandar.current = enviar;
 
@@ -73,7 +77,7 @@ export function Prancheta({ inicial, enviar, desfazer, limpar }: { inicial: Reco
     mostrar(cv.current, f);
   };
   const guardar = (s: string) => {
-    if (feitos.current.length >= MAX_PEDACOS) return;
+    if (unico ? feitos.current.length - base >= unico.max : feitos.current.length >= MAX_PEDACOS) return;
     feitos.current.push(s);
     mandar.current(s);
   };
@@ -100,6 +104,7 @@ export function Prancheta({ inicial, enviar, desfazer, limpar }: { inicial: Reco
   };
   const baixar = (e: PointerEvent<HTMLCanvasElement>) => {
     if (atual.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (unico && feitos.current.length > base) return;
     e.preventDefault();
     const p = ponto(e);
     if (ferr === 'b') {
@@ -137,7 +142,7 @@ export function Prancheta({ inicial, enviar, desfazer, limpar }: { inicial: Reco
     redesenhar();
   };
   const voltar = () => {
-    if (!feitos.current.length || atual.current) return;
+    if (feitos.current.length <= (unico ? base : 0) || atual.current) return;
     while (feitos.current.length) if (feitos.current.pop()![0] !== 'c') break;
     redesenhar();
     desfazer();
@@ -149,14 +154,19 @@ export function Prancheta({ inicial, enviar, desfazer, limpar }: { inicial: Reco
       <div className="rb-folha">
         <canvas ref={cv} className="rb-tela rb-tela--minha" width={LARG} height={ALT} aria-label="Área de desenho" onPointerDown={baixar} onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} />
       </div>
-      <div className="rb-ferr" role="group" aria-label="Ferramentas">
+      {unico ? (
+        <div className="rb-ferr" role="group" aria-label="Seu traço">
+          <button type="button" className="rb-acao" disabled={!unico.pecas} onClick={voltar}>Refazer traço</button>
+          <button type="button" className="rb-acao" disabled={!unico.pecas} onClick={unico.passar}>Passar a vez</button>
+        </div>
+      ) : <div className="rb-ferr" role="group" aria-label="Ferramentas">
         {CORES.map((c, i) => <button key={c} type="button" className="rb-cor" style={{ background: c }} aria-label={i === 1 ? 'branco (borracha)' : NOMES_CORES[i]} aria-pressed={cor === i} onClick={() => setCor(i)} />)}
         {ESPESSURAS.map((x, i) => <button key={x} type="button" className="rb-esp" aria-label={['Traço fino', 'Traço médio', 'Traço grosso'][i]} aria-pressed={esp === i} onClick={() => setEsp(i)}><i style={{ width: 6 + i * 7, height: 6 + i * 7 }} /></button>)}
         {FERRAMENTAS.map(([id, nome, icone]) => <button key={id} type="button" className="rb-esp" aria-label={nome} title={nome} aria-pressed={ferr === id} onClick={() => setFerr(id)}><svg viewBox="0 0 24 24" aria-hidden="true">{icone}</svg></button>)}
         <button type="button" className="rb-esp" aria-label="Figuras preenchidas" title="Figuras preenchidas" aria-pressed={cheio} onClick={() => setCheio(!cheio)}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" fill="currentColor" /></svg></button>
         <button type="button" className="rb-acao" onClick={voltar}>Desfazer</button>
         <button type="button" className="rb-acao" onClick={apagar}>Limpar</button>
-      </div>
+      </div>}
     </>
   );
 }
